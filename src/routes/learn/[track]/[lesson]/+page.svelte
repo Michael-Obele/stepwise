@@ -4,4 +4,11 @@
 	let { data }: PageProps = $props();
 </script>
 
-<Player lesson={data.lesson} trackId={data.trackId} />
+<Player
+	lesson={data.lesson}
+	trackId={data.trackId}
+	trackTitle={data.trackTitle}
+	moduleTitle={data.moduleTitle}
+	moduleHref={'/' + data.trackId + '/' + data.moduleId}
+	nextLesson={data.nextLesson}
+/>

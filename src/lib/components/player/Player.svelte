@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { Lesson } from '../../content/types';
 	import type { AnswerRecord } from '../../progress/exportImport';
 	import {
@@ -23,8 +23,20 @@
 	let {
 		lesson,
 		trackId,
-		recordProgress = true
-	}: { lesson: Lesson; trackId: string; recordProgress?: boolean } = $props();
+		trackTitle,
+		recordProgress = true,
+		nextLesson = null,
+		moduleHref = '/',
+		moduleTitle = ''
+	}: {
+		lesson: Lesson;
+		trackId: string;
+		trackTitle?: string;
+		recordProgress?: boolean;
+		nextLesson?: { href: string; title: string } | null;
+		moduleHref?: string;
+		moduleTitle?: string;
+	} = $props();
 
 	const fullLessonKey = $derived(trackId + '/' + lesson.id);
 	let hydrated = false;
@@ -163,6 +175,52 @@
 	const diagramMaxStage = $derived(step && step.type === 'diagram' ? step.visual.highlights.length : 0);
 	const showCodeMax = $derived(step && step.type === 'showCode' ? Math.max(0, step.focus.length - 1) : 0);
 
+	const isSubStageStep = $derived(step?.type === 'showCode' || step?.type === 'diagram');
+	const subStage = $derived.by(() => {
+		if (step?.type === 'showCode') return focusIndex;
+		if (step?.type === 'diagram') return diagramStage;
+		return 0;
+	});
+	const subMax = $derived.by(() => {
+		if (step?.type === 'showCode') return showCodeMax;
+		if (step?.type === 'diagram') return diagramMaxStage;
+		return 0;
+	});
+	const progressPercent = $derived.by(() => {
+		if (total <= 0) return 0;
+		const fraction = isSubStageStep ? (index + (subStage + 1) / (subMax + 1)) / total : (index + 1) / total;
+		return Math.min(100, Math.max(0, fraction * 100));
+	});
+	const counterText = $derived.by(() => {
+		const base = 'Step ' + (index + 1) + ' of ' + total;
+		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 part ' + (subStage + 1) + ' of ' + (subMax + 1);
+		return base;
+	});
+	const shortCounterText = $derived.by(() => {
+		const base = (index + 1) + '/' + total;
+		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 ' + (subStage + 1) + '/' + (subMax + 1);
+		return base;
+	});
+	const breadcrumbTrack = $derived(trackTitle && trackTitle.trim() ? trackTitle : trackId);
+	const breadcrumbText = $derived(moduleTitle ? breadcrumbTrack + ' \u00b7 ' + moduleTitle : breadcrumbTrack);
+
+	let stepEl: HTMLDivElement | undefined;
+	let lastFocusedIndex = -1;
+	$effect(() => {
+		const current = index;
+		if (lastFocusedIndex === -1) {
+			lastFocusedIndex = current;
+			return;
+		}
+		if (current === lastFocusedIndex) return;
+		lastFocusedIndex = current;
+		void tick().then(() => {
+			if (!stepEl) return;
+			stepEl.focus({ preventScroll: true });
+			stepEl.scrollIntoView({ block: 'start' });
+		});
+	});
+
 	function advance() {
 		if (finished || !step || !canNext) return;
 		if (step.type === 'showCode' && focusIndex < showCodeMax) {
@@ -208,7 +266,15 @@
 			if (target.isContentEditable) return;
 			if (target.closest('button, [role="radio"], a')) return;
 		}
-		if (event.key === 'ArrowRight') {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			const primary = stepEl?.querySelector<HTMLElement>('[data-primary-action]');
+			if (primary) {
+				primary.click();
+				return;
+			}
+			if (canNext) advance();
+		} else if (event.key === 'ArrowRight') {
 			event.preventDefault();
 			advance();
 		} else if (event.key === 'ArrowLeft') {
@@ -235,26 +301,34 @@
 
 <section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-hidden px-4 pb-6">
 	<header class="sticky top-0 z-20 -mx-4 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 px-4 py-3 backdrop-blur">
-		<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-			<h1 class="min-w-0 text-2xl font-semibold break-words">{lesson.title}</h1>
-			<div class="flex shrink-0 flex-wrap items-center gap-2">
-				<p class="text-sm text-neutral-600 dark:text-neutral-400">Step {index + 1} of {total} · about {lesson.minutes} minutes</p>
+		<div class="flex items-center gap-3">
+			<a
+				href={moduleHref}
+				aria-label="Exit lesson"
+				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			><span aria-hidden="true">←</span><span class="hidden sm:inline">&nbsp;Exit</span></a>
+			<div class="min-w-0 flex-1">
+				<h1 class="truncate text-base font-semibold sm:text-lg">{lesson.title}</h1>
+				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText} · about {lesson.minutes} minutes</p>
+			</div>
+			<div class="flex shrink-0 items-center gap-2">
+				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
 				<ThemeToggle />
 			</div>
 		</div>
 		<div
-			class="mt-3 h-2 overflow-hidden rounded bg-neutral-200 dark:bg-neutral-800"
+			class="mt-2 h-1.5 overflow-hidden rounded bg-neutral-200 dark:bg-neutral-800"
 			role="progressbar"
-			aria-valuenow={index + 1}
-			aria-valuemin={1}
-			aria-valuemax={total}
+			aria-valuenow={Math.round(progressPercent)}
+			aria-valuemin={0}
+			aria-valuemax={100}
 			aria-label="Lesson progress"
 		>
-			<div class="h-2 rounded bg-emerald-700 transition-all motion-reduce:transition-none" style="width: {((index + 1) / total) * 100}%"></div>
+			<div class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none" style="width: {progressPercent}%"></div>
 		</div>
 	</header>
 
-	<div class="mt-6 min-w-0 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm sm:p-5">
+	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm outline-none sm:p-5">
 		{#if step}
 			{#key index}
 				{#if step.type === 'say'}
@@ -332,33 +406,42 @@
 		{/if}
 	</div>
 
-	<footer class="mt-6 flex min-w-0 items-center justify-between gap-3">
-		<button
-			type="button"
-			class="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-			disabled={index === 0 && focusIndex === 0 && diagramStage === 0}
-			onclick={back}
-		>Back</button>
-		{#if step?.type === 'fill' && !canNext}
-			<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
-				{fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
-			</p>
-		{:else if step?.type === 'edit' && !canNext}
-			<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Check, submit as attested, or skip to unlock Next.</p>
-		{:else if (step?.type === 'predict' || step?.type === 'quiz') && !canNext}
-			<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
-		{:else}
-			<span></span>
-		{/if}
-		{#if step?.type !== 'recap'}
+	{#if finished}
+	<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
+		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Next lesson: {nextLesson.title}</a>{/if}
+		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
+		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
+	</footer>
+	{:else}
+		<footer class="mt-6 flex min-w-0 items-center justify-between gap-3">
 			<button
 				type="button"
-				class="shrink-0 rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-				disabled={!canNext || isLast}
-				onclick={advance}
-			>Next</button>
-		{:else}
-			<span></span>
-		{/if}
-	</footer>
+				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+				disabled={index === 0 && focusIndex === 0 && diagramStage === 0}
+				onclick={back}
+			>Back</button>
+			{#if step?.type === 'fill' && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
+					{fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
+				</p>
+			{:else if step?.type === 'edit' && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Check, submit as attested, or skip to unlock Next.</p>
+			{:else if (step?.type === 'predict' || step?.type === 'quiz') && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
+			{:else}
+				<span></span>
+			{/if}
+			{#if step?.type !== 'recap'}
+				<button
+					type="button"
+					class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+					disabled={!canNext || isLast}
+					onclick={advance}
+				>Next</button>
+			{:else}
+				<span></span>
+			{/if}
+		</footer>
+
+	{/if}
 </section>
