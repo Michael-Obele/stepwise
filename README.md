@@ -128,7 +128,7 @@ Companion: re-run the installer for your system to update the bundle and launche
 
 ## Progress: export, import, and reset
 
-Progress has no account and no server file. Finished lessons, answers, and settings save in this browser only, in IndexedDB database `stepwise`, version 2, stores `finished`, `answers`, and `settings`. That storage is in `src/lib/progress/store.ts`. Clearing browser data for the site deletes it.
+Progress has no account and no server file. Finished lessons, answers, and settings save in this browser only, in IndexedDB database `stepwise`, version 2, stores `finished`, `answers`, and `settings`. Opening this version 2 database with an older build cannot save progress; the data stays intact, and returning to the current build resumes saving. That storage is in `src/lib/progress/store.ts`. Clearing browser data for the site deletes it.
 
 All three controls are on the home page, in the Settings section at the bottom of `/`.
 
