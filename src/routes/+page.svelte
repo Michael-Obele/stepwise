@@ -193,7 +193,14 @@
 	async function confirmImport(): Promise<void> {
 		if (!importPending) return;
 		const counts = progressCounts(importPending);
-		await replaceProgress(importPending);
+		try {
+			// importPending is $state: IndexedDB cannot clone reactive proxies,
+			// so save a plain snapshot (svelte-idb put throws otherwise).
+			await replaceProgress($state.snapshot(importPending));
+		} catch (err) {
+			importError = err instanceof Error ? err.message : String(err);
+			return;
+		}
 		importPending = null;
 		importMessage = counts.finished + ' finished lessons, ' + counts.answers + ' answers imported.';
 		try {
