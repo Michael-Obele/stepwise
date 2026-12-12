@@ -107,6 +107,10 @@ async function runAndCompare(
 	accepts?: string[],
 ): Promise<void> {
 	const profile = profileForRun(track.profile);
+	if (!profile) {
+		skips.push(at + ': ' + what + ' compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
+		return;
+	}
 	const r = await runProfile(profile, { code });
 	if (r.kind === 'tool-missing') {
 		skips.push(at + ': ' + what + ' compile-run SKIPPED (tool missing: ' + profile + ', reinstall recorded at M4)');
@@ -161,7 +165,12 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			}
 			await runAndCompare(track, sat, completed, step.expectedOutput, step.normalize, 'fill', step.acceptOutputs);
 		} else if (step.type === 'edit') {
-			const profile = profileForTest(track.profile);
+			const testProfile = profileForTest(track.profile);
+			if (!testProfile) {
+				skips.push(sat + ': edit compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
+				continue;
+			}
+			const profile = testProfile;
 			const merged: Record<string, string> = {};
 			for (const t of step.tests) Object.assign(merged, t.files);
 			const sol = await runProfile(profile, { code: step.solution, testFiles: merged });

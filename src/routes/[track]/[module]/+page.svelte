@@ -57,7 +57,7 @@
 			<li>
 				{#if locked}
 					<span
-						class="block rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 text-neutral-500 dark:text-neutral-400"
+						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 text-neutral-500 dark:text-neutral-400"
 					>
 						<span class="font-medium">{lesson.title}</span>
 						<span class="mt-1 block text-sm">Locked: finish {missing.join(', ')} first.</span>
@@ -65,7 +65,7 @@
 				{:else}
 					<a
 						href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-						class="block rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm hover:border-emerald-500 {upNextId === lesson.lessonId ? 'ring-2 ring-emerald-700' : ''}"
+						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm hover:border-emerald-500 {upNextId === lesson.lessonId ? 'ring-2 ring-emerald-700' : ''}"
 					>
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							{lesson.title}

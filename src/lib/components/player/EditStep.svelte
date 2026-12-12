@@ -55,7 +55,9 @@
 	let via = $state<string | undefined>(undefined);
 	let paste = $state('');
 
-	async function execute(profile: ProfileName, testFiles?: Record<string, string>): Promise<RunResult | undefined> {
+	const noRunner = $derived(runProfileName === null);
+	async function execute(profile: ProfileName | null, testFiles?: Record<string, string>): Promise<RunResult | undefined> {
+		if (!profile) { result = { kind: 'skipped', reason: 'No runner for this language yet. You can still download the exercise folder, run the tests yourself, and submit as learner-attested.' }; via = 'No runner'; return result; }
 		busy = true;
 		result = undefined;
 		via = undefined;
@@ -161,8 +163,8 @@
 	<p class="mb-3"><span class="rounded-full bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span></p>
 {/if}
 
-<div class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100">
-	<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-neutral-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
+<div class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
+	<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
 		{#each gutterLines as n}<div>{n}</div>{/each}
 	</div>
 	<textarea
@@ -174,7 +176,7 @@
 		spellcheck="false"
 		rows={Math.max(lineCount, 6)}
 		aria-label="Code editor"
-		class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-neutral-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
+		class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
 	></textarea>
 </div>
 
@@ -184,7 +186,9 @@
 	<input {...runCode.fields.testFiles.as('text', '{}')} />
 </form>
 
-{#if result}
+{#if noRunner}
+	<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Download the exercise folder below, run its tests yourself, and submit as learner-attested.' }} /></div>
+{:else if result}
 	<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute(testProfileName, mergedTests)} /></div>
 {/if}
 
@@ -198,9 +202,9 @@
 	<button
 		type="button"
 		onclick={resetStarter}
-		class="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Reset starter</button>
-	<button
+	{#if !noRunner}<button
 		type="button"
 		disabled={busy}
 		onclick={() => void execute(runProfileName)}
@@ -212,22 +216,22 @@
 		disabled={busy}
 		onclick={() => void doCheck()}
 		class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>{busy ? 'Checking…' : 'Check'}</button>
+	>{busy ? 'Checking…' : 'Check'}</button>{/if}
 	<button
 		type="button"
 		onclick={downloadFolder}
-		class="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Download exercise folder</button>
 	{#if !skipped}
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 	{/if}
 </div>
 
-<div class="mt-5 rounded-lg border border-neutral-200 dark:border-neutral-800 p-3">
+<div class="mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
 	<label for="manual-paste" class="text-sm font-medium">Manual mode</label>
 	<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">No runner available? Download the exercise folder above, run its check command locally, then paste your final code or test output here.</p>
 	<textarea
@@ -236,13 +240,13 @@
 		rows={4}
 		aria-label="Paste your local test output or final code"
 		placeholder="Paste your local test output or final code"
-		class="mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 text-sm whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+		class="mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 text-sm whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 	></textarea>
 	<button
 		type="button"
 		disabled={paste.trim().length === 0}
 		onclick={submitAttested}
-		class="mt-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Submit as learner-attested</button>
 </div>
 

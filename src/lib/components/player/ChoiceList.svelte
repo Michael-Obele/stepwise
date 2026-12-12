@@ -28,7 +28,7 @@
 			<label
 				class="flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-2 text-left focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {selected === i
 					? 'border-emerald-700 bg-emerald-50 font-medium dark:bg-emerald-950'
-					: 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
+					: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
 			>
 				<input
 					type="radio"
@@ -43,6 +43,6 @@
 		{/each}
 	</div>
 	<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-		{#if feedback}<p class="rounded-lg bg-neutral-100 dark:bg-neutral-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">{#if verdictPrefix}<span class="font-semibold">{verdictPrefix}</span>{verdictRest}{:else}{feedback}{/if}</p>{/if}
+		{#if feedback}<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">{#if verdictPrefix}<span class="font-semibold">{verdictPrefix}</span>{verdictRest}{:else}{feedback}{/if}</p>{/if}
 	</div>
 </div>

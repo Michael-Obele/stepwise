@@ -1,0 +1,408 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import ThemeToggle from '../../lib/components/ThemeToggle.svelte';
+	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
+	import { activityByLesson, pickContinueLesson } from '../../lib/progress/logic';
+	import { loadProgress } from '../../lib/progress/store';
+	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
+	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
+	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let mounted = $state(false);
+	let finishedRecords = $state<FinishedRecord[]>([]);
+	let answerRecords = $state<AnswerRecord[]>([]);
+	let storageError = $state('');
+
+	const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
+	const activity = $derived(activityByLesson(finishedRecords, answerRecords));
+	const continueLesson = $derived(
+		mounted ? pickContinueLesson(data.catalogLessons, finishedKeys, activity) : undefined
+	);
+	const recentFinished = $derived.by(() => {
+		return [...finishedRecords]
+			.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
+			.map((f) => data.catalogLessons.find((l) => l.trackId + '/' + l.lessonId === f.id))
+			.filter((l) => l !== undefined)
+			.slice(0, 8);
+	});
+
+	function trackOf(trackId: string): string {
+		return data.tracks.find((t) => t.id === trackId)?.title ?? trackId;
+	}
+	function conceptTitle(trackId: string, conceptId: string): string {
+		return (
+			data.catalogConcepts.find((c) => c.trackId === trackId && c.conceptId === conceptId)?.title ??
+			conceptId
+		);
+	}
+	function trackLessons(trackId: string) {
+		return data.catalogLessons.filter((l) => l.trackId === trackId);
+	}
+	function trackFinishedCount(trackId: string): number {
+		return trackLessons(trackId).filter((l) => finishedKeys.has(l.trackId + '/' + l.lessonId)).length;
+	}
+	function moduleFinishedCount(trackId: string, moduleId: string, lessonIds: string[]): number {
+		return lessonIds.filter((id) => finishedKeys.has(trackId + '/' + id)).length;
+	}
+	function lessonHref(trackId: string, lessonId: string): string {
+		return '/learn/' + trackId + '/' + lessonId;
+	}
+
+	onMount(async () => {
+		try {
+			const progress = await loadProgress();
+			finishedRecords = progress.finished;
+			answerRecords = progress.answers;
+		} catch {
+			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
+		}
+		mounted = true;
+	});
+
+	// Curriculum import: files are validated in the browser, then written by the
+	// loopback companion into the local ./content folder. Nothing reaches a server.
+	interface StagedFile {
+		rawPath: string;
+		path: string;
+		text: string;
+		ok: boolean;
+		reason: string;
+	}
+	interface ImportResult {
+		written: string[];
+		rejected: Array<{ path: string; reason: string }>;
+	}
+
+	const CURRICULUM_PATH =
+		/^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
+
+	let staged = $state<StagedFile[]>([]);
+	let importing = $state(false);
+	let importError = $state('');
+	let companionDown = $state(false);
+	let importResult = $state<ImportResult | null>(null);
+
+	function normalizePath(raw: string): string {
+		return raw
+			.replace(/\\/g, '/')
+			.replace(/^\.\//, '')
+			.replace(/^content\//, '');
+	}
+
+	function validateStaged(rawPath: string, text: string): StagedFile {
+		const path = normalizePath(rawPath);
+		const base: StagedFile = { rawPath, path, text, ok: true, reason: '' };
+		if (text.length > 100 * 1024) {
+			return { ...base, ok: false, reason: 'File is over 100 KB.' };
+		}
+		if (!CURRICULUM_PATH.test(path)) {
+			return {
+				...base,
+				ok: false,
+				reason:
+					'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json.'
+			};
+		}
+		if (path.endsWith('/README.md')) {
+			return base;
+		}
+		let parsed: unknown;
+		try {
+			parsed = JSON.parse(text);
+		} catch (err) {
+			return { ...base, ok: false, reason: 'Not valid JSON: ' + (err instanceof Error ? err.message : String(err)) };
+		}
+		const schema = path.endsWith('/track.json')
+			? trackSchema
+			: path.endsWith('/module.json')
+				? moduleSchema
+				: lessonSchema;
+		const result = v.safeParse(schema, parsed);
+		if (!result.success) {
+			const issue = result.issues[0];
+			const at = issue?.path?.map((p) => String(p.key)).join('.') || '(root)';
+			return { ...base, ok: false, reason: 'Schema: ' + at + ' ' + (issue?.message ?? 'wrong shape') };
+		}
+		return base;
+	}
+
+	async function stageFiles(list: FileList | File[] | null): Promise<void> {
+		if (!list || list.length === 0) return;
+		importResult = null;
+		importError = '';
+		companionDown = false;
+		const next: StagedFile[] = [];
+		for (const file of Array.from(list)) {
+			const rel = file.webkitRelativePath && file.webkitRelativePath.length > 0 ? file.webkitRelativePath : file.name;
+			const text = await file.text();
+			next.push(validateStaged(rel, text));
+		}
+		staged = [...staged, ...next];
+	}
+
+	function folderAttr(node: HTMLInputElement) {
+		node.setAttribute('webkitdirectory', '');
+	}
+
+	const okCount = $derived(staged.filter((f) => f.ok).length);
+
+	async function doImport(): Promise<void> {
+		const ready = staged.filter((f) => f.ok);
+		if (ready.length === 0) return;
+		importError = '';
+		importResult = null;
+		companionDown = false;
+		const token = getCompanionToken();
+		if (!token) {
+			companionDown = true;
+			importError =
+				'No companion token is saved in this browser yet. Pair the companion first (see the guide), or copy the files by hand using the steps below.';
+			return;
+		}
+		const files: Record<string, string> = {};
+		for (const f of ready) files[f.path] = f.text;
+		importing = true;
+		try {
+			const response = await fetch(companionBaseUrl() + '/import-curriculum', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json', 'x-stepwise-token': token },
+				body: JSON.stringify({ files })
+			});
+			if (!response.ok) {
+				let message = 'Companion answered status ' + response.status + '.';
+				try {
+					const body = (await response.json()) as { message?: string };
+					if (body.message) message = body.message;
+				} catch {
+					// keep the status message
+				}
+				importError = message;
+				return;
+			}
+			importResult = (await response.json()) as ImportResult;
+		} catch {
+			companionDown = true;
+			importError =
+				'The companion did not answer at ' + companionBaseUrl() + '. Start it with bun run companion in the repo folder, or copy the files by hand using the steps below.';
+		} finally {
+			importing = false;
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>Your dashboard: Stepwise progress and curriculum import</title>
+	<meta
+		name="description"
+		content="Your Stepwise progress on this machine: continue where you left off, track progress per language, check runners, and import a generated curriculum pack locally."
+	/>
+</svelte:head>
+
+<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80">
+	<div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
+		<a href="/" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+			<span aria-hidden="true" class="inline-flex size-6 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white">S</span>
+			Stepwise
+		</a>
+		<nav aria-label="Dashboard sections" class="ml-2 flex min-w-0 flex-wrap gap-1">
+			<a href="/" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Home</a>
+			<a href="/guide" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Guide</a>
+			<a href="/dashboard" aria-current="page" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3">Dashboard</a>
+		</nav>
+		<div class="ml-auto flex shrink-0 items-center">
+			<ThemeToggle />
+		</div>
+	</div>
+</header>
+
+<main class="mx-auto w-full max-w-6xl px-4 py-10">
+	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Your dashboard</p>
+	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your progress, on this machine</h1>
+	<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+		Everything here runs locally. Progress lives in this browser, lesson code runs on this machine, and nothing reaches a Stepwise server.
+	</p>
+
+	{#if storageError}
+		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
+	{/if}
+
+	{#if mounted && finishedRecords.length === 0 && answerRecords.length === 0}
+		<section aria-labelledby="first-run-heading" class="mt-8 rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+				<h2 id="first-run-heading" class="text-xl font-semibold">Nothing finished yet, and that is fine</h2>
+				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+					Start with lesson 1. It takes a few minutes, wrong guesses cost nothing, and your progress saves in this browser as you go.
+				</p>
+				<div class="mt-4 flex flex-wrap gap-3">
+					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
+					<a href="/guide#toolchains" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-neutral-700 dark:hover:border-emerald-500">Install a toolchain first</a>
+				</div>
+				<p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">You need Dart, Go, or Rust installed for code steps; reading steps work with none. The <a href="/guide#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide toolchains section</a> links each official installer.</p>
+			</div>
+		</section>
+	{:else if mounted && continueLesson}
+		<section aria-labelledby="continue-heading" class="mt-8">
+			<h2 id="continue-heading" class="sr-only">Continue</h2>
+			<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="block rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-2 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950">
+				<span class="block rounded-2xl p-4">
+					<span class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Continue</span>
+					<span class="mt-1 block text-xl font-semibold">{continueLesson.title}</span>
+					<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">{trackOf(continueLesson.trackId)} · {conceptTitle(continueLesson.trackId, continueLesson.conceptId)} · about {continueLesson.minutes} minutes</span>
+				</span>
+			</a>
+		</section>
+	{/if}
+
+	<section aria-labelledby="tracks-progress-heading" class="mt-12">
+		<h2 id="tracks-progress-heading" class="text-2xl font-semibold">Progress by track</h2>
+		<div class="mt-6 flex flex-col gap-6">
+			{#each data.tracks as track (track.id)}
+				{@const total = trackLessons(track.id).length}
+				{@const done = mounted ? trackFinishedCount(track.id) : 0}
+				{@const pct = total > 0 ? Math.round((done / total) * 100) : 0}
+				<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<div class="flex flex-wrap items-baseline justify-between gap-2">
+							<h3 class="text-lg font-semibold"><a href={'/' + track.id} class="rounded-lg focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none hover:underline">{track.title}</a></h3>
+							<p class="text-sm text-neutral-600 dark:text-neutral-400">{done} of {total} lessons finished · {pct}%</p>
+						</div>
+						<div class="mt-3 h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-pine-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={track.title + ' progress, ' + pct + ' percent'}>
+							<div class="h-full rounded-full bg-emerald-600" style="width: {pct}%"></div>
+						</div>
+						<p class="mt-4 text-sm font-medium text-neutral-700 dark:text-neutral-300">Modules</p>
+						<ul class="mt-2 flex flex-col gap-1">
+							{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}
+								<li>
+									<a href={'/' + track.id + '/' + mod.id} class="inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-1 text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+										<span class="font-medium">{mod.title}</span>
+										<span class="text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) : 0} of {mod.lessons.length} finished</span>
+									</a>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	{#if mounted && recentFinished.length > 0}
+		<section aria-labelledby="recent-heading" class="mt-12">
+			<h2 id="recent-heading" class="text-2xl font-semibold">Recently finished</h2>
+			<ul class="mt-4 flex flex-col gap-1">
+				{#each recentFinished as lesson (lesson.trackId + '/' + lesson.lessonId)}
+					<li>
+						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 items-center text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+							{lesson.title} <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)})</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	<section aria-labelledby="runner-heading" class="mt-12">
+		<h2 id="runner-heading" class="text-2xl font-semibold">Runner status</h2>
+		<div class="mt-4 rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+				<RunnerStatus />
+			</div>
+		</div>
+	</section>
+
+	<section id="import-curriculum" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
+		<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
+		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file.
+		</p>
+
+		<div class="mt-4 flex flex-wrap gap-2">
+			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+				Choose lesson files
+				<input type="file" accept=".json,application/json" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+			</label>
+			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-visible:ring-emerald-700 dark:border-neutral-700">
+				Choose a folder
+				<input type="file" accept=".json,application/json" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+			</label>
+			{#if staged.length > 0}
+				<button type="button" onclick={() => { staged = []; importResult = null; importError = ''; }} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear list</button>
+			{/if}
+		</div>
+		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium based browsers. In other browsers, choose the JSON files directly; keep their paths like go/modules/01-basics/lessons/01-hello.json.</p>
+
+		{#if staged.length > 0}
+			<ul aria-label="Files ready to import" class="mt-4 flex flex-col gap-2">
+				{#each staged as file (file.rawPath + '|' + file.path)}
+					<li class="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
+						{#if file.ok}
+							<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
+						{:else}
+							<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
+						{/if}
+						<span class="font-mono text-xs break-all">{file.path}</span>
+						{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
+					</li>
+				{/each}
+			</ul>
+			<div class="mt-3 flex flex-wrap items-center gap-3">
+				<button type="button" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</button>
+				<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
+			</div>
+		{/if}
+
+		{#if importError}
+			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
+		{/if}
+
+		{#if importResult}
+			<div class="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
+				{#if importResult.written.length > 0}
+					<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
+					<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">
+						{#each importResult.written as path (path)}<li>{path}</li>{/each}
+					</ul>
+				{:else}
+					<p class="text-sm text-emerald-950 dark:text-emerald-100">No files were written.</p>
+				{/if}
+				{#if importResult.rejected.length > 0}
+					<p class="mt-3 text-sm font-medium text-red-900 dark:text-red-100">Rejected by the companion:</p>
+					<ul class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100">
+						{#each importResult.rejected as item (item.path)}<li><span class="font-mono">{item.path}</span>: {item.reason}</li>{/each}
+					</ul>
+				{/if}
+				<p class="mt-3 text-sm text-emerald-950 dark:text-emerald-100">Reload the app to see new lessons served locally; if you built the site statically, rebuild it.</p>
+			</div>
+		{/if}
+
+		<details class="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
+			<summary class="min-h-11 cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">No companion? Import by hand</summary>
+			<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+				<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
+				<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>
+				<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
+			</ol>
+		</details>
+	</section>
+
+	<section aria-labelledby="quick-links-heading" class="mt-12">
+		<h2 id="quick-links-heading" class="text-2xl font-semibold">Quick links</h2>
+		<ul class="mt-4 flex flex-col gap-1">
+			<li><a href="/guide" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Read the setup guide</a></li>
+			<li><a href="/guide#build-with-ai" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a></li>
+			<li><a href="/#settings" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Manage progress in Settings on home</a></li>
+		</ul>
+	</section>
+
+	<footer class="mt-16 border-t border-neutral-200 pt-6 dark:border-pine-800">
+		<p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+			<span class="font-semibold text-neutral-900 dark:text-neutral-100">Stepwise</span>
+			<a href="/" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Home</a>
+			<a href="/guide" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide</a>
+		</p>
+		<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Progress stays in your browser. No accounts.</p>
+	</footer>
+</main>

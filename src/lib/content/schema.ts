@@ -151,7 +151,11 @@ export const trackSchema = v.object({
 	id,
 	title: str,
 	languageVersion: str,
-	profile: v.picklist(['dart-run', 'go-run', 'rust-run']),
+	profile: v.pipe(
+		v.string(),
+		v.minLength(3, 'profile must look like dart-run or python-run'),
+		v.regex(/^[a-z0-9][a-z0-9-]*$/, 'profile must use lowercase letters, digits, and hyphens, like dart-run or python-run'),
+	),
 	modules: v.array(id),
 });
 

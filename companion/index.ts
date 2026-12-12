@@ -149,6 +149,9 @@ const server = Bun.serve({
 			}
 			const profile = body.profile;
 			const code = body.code;
+			if (typeof profile === 'string' && profile.length > 0 && !PROFILES.includes(profile as ProfileName)) {
+				return jsonResponse({ error: 'unknown-profile', message: 'No runner profile named ' + profile + ' in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts.' }, 400, origin);
+			}
 			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles)) {
 				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 50 KB and valid testFiles.' }, 400, origin);
 			}
@@ -194,6 +197,55 @@ const server = Bun.serve({
 				return jsonResponse({ kind: 'timeout', detail: 'Timed out after ' + plan.timeoutMs / 1000 + ' seconds. ' + detail }, 200, origin);
 			}
 			return jsonResponse({ kind: exitCode === 0 ? 'tests-passed' : 'tests-failed', detail }, 200, origin);
+		}
+		// POST /import-curriculum {files: Record<string,string>} writes curriculum JSON
+		// files under the local content root (env STEPWISE_CONTENT_ROOT, else ./content).
+		// Same origin + token gates as /run. A leading "content/" segment on each key
+		// is stripped, then the path must match an any-track layout:
+		// <track>/track.json, <track>/modules/<module>/module.json, or
+		// <track>/README.md (install notes, ignored by the app), or <track>/modules/<module>/lessons/<lesson>.json, where track/module/lesson
+		// ids are lowercase kebab ([a-z0-9-], starting with a letter or digit).
+		// Any language track id is accepted here; a track whose profile has no runner
+		// yet still imports, and its code steps report no-runner until a profile exists.
+		// Existing files at the same path are overwritten. One bad path rejects only
+		// that file; the rest of the batch still writes. Limits: 200 files, 100 KB each.
+		if (url.pathname === '/import-curriculum' && req.method === 'POST') {
+			const originProblem = originRejected(req);
+			if (originProblem) return originProblem;
+			const tokenProblem = tokenRejected(req);
+			if (tokenProblem) return tokenProblem;
+			let body: { files?: unknown };
+			try {
+				body = (await req.json()) as typeof body;
+			} catch {
+				return jsonResponse({ error: 'invalid-json', message: 'Request body must be JSON.' }, 400, origin);
+			}
+			if (typeof body.files !== 'object' || body.files === null || Array.isArray(body.files)) {
+				return jsonResponse({ error: 'invalid-request', message: 'Body needs {files: Record<string,string>}.' }, 400, origin);
+			}
+			const contentRoot = resolve(process.env.STEPWISE_CONTENT_ROOT ?? join(process.cwd(), 'content'));
+			const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
+			const written: string[] = [];
+			const rejected: Array<{ path: string; reason: string }> = [];
+			let count = 0;
+			for (const [rawPath, value] of Object.entries(body.files as Record<string, unknown>)) {
+				count++;
+				if (count > 200) { rejected.push({ path: rawPath, reason: 'Batch limit is 200 files; this file was not sent.' }); continue; }
+				if (typeof value !== 'string') { rejected.push({ path: rawPath, reason: 'File content must be text.' }); continue; }
+				if (value.length > 100 * 1024) { rejected.push({ path: rawPath, reason: 'File is over 100 KB.' }); continue; }
+				const normalized = rawPath.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^content\//, '');
+				if (!pathPattern.test(normalized)) { rejected.push({ path: rawPath, reason: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app.' }); continue; }
+				const target = resolve(contentRoot, normalized);
+				if (!target.startsWith(contentRoot + '/')) { rejected.push({ path: rawPath, reason: 'Path escapes the content folder.' }); continue; }
+				try {
+					await mkdir(dirname(target), { recursive: true });
+					await writeFile(target, value, 'utf8');
+					written.push(normalized);
+				} catch (err) {
+					rejected.push({ path: rawPath, reason: 'Write failed: ' + (err instanceof Error ? err.message : String(err)) });
+				}
+			}
+			return jsonResponse({ written, rejected }, 200, origin);
 		}
 		return jsonResponse({ error: 'not-found', message: 'Unknown route: ' + req.method + ' ' + url.pathname }, 404, origin);
 	},

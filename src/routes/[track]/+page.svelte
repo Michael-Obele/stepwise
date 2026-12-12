@@ -47,7 +47,7 @@
 		{#each data.modules as mod}
 			{@const moduleLessons = data.lessons.filter((l) => l.moduleId === mod.id)}
 			{@const doneCount = moduleLessons.filter((l) => isFinished(l.lessonId)).length}
-			<section class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm">
+			<section class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 				<a href={'/' + data.track.id + '/' + mod.id} class="hover:border-emerald-500">
 					<h2 class="text-lg font-semibold">{mod.title}</h2>
 				</a>

@@ -11,7 +11,7 @@ export type RunResult =
 	| { kind: 'tests-passed'; detail: string; ms: number }
 	| { kind: 'tests-failed'; detail: string; ms: number }
 	| { kind: 'timeout'; limitSeconds: number }
-	| { kind: 'tool-missing'; profile: ProfileName; installUrl: string }
+	| { kind: 'tool-missing'; profile: string; installUrl: string }
 	| { kind: 'skipped'; reason: string };
 
 const INSTALL_URLS: Record<ProfileName, string> = {
@@ -196,10 +196,19 @@ async function runProfileInner(
 	}
 }
 
+export const KNOWN_PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test'];
+
+export function isKnownProfile(name: string): name is ProfileName {
+	return (KNOWN_PROFILES as string[]).includes(name);
+}
+
 export async function runProfile(
-	profile: ProfileName,
+	profile: string,
 	input: { code: string; testFiles?: Record<string, string> },
 ): Promise<RunResult> {
+	if (!isKnownProfile(profile)) {
+		return { kind: 'tool-missing', profile, installUrl: '' };
+	}
 	if (!(await binaryExists(BINARIES[profile]))) {
 		return { kind: 'tool-missing', profile, installUrl: INSTALL_URLS[profile] };
 	}
@@ -253,12 +262,13 @@ export async function statusProfiles(): Promise<RunnerStatusEntry[]> {
 	return out;
 }
 
-export function profileForRun(trackProfile: string): ProfileName {
-	return trackProfile as ProfileName;
+export function profileForRun(trackProfile: string): ProfileName | null {
+	return isKnownProfile(trackProfile) && trackProfile.endsWith('-run') ? trackProfile : null;
 }
 
-export function profileForTest(trackProfile: string): ProfileName {
+export function profileForTest(trackProfile: string): ProfileName | null {
 	if (trackProfile === 'dart-run') return 'dart-test';
 	if (trackProfile === 'go-run') return 'go-test';
-	return 'rust-test';
+	if (trackProfile === 'rust-run') return 'rust-test';
+	return null;
 }

@@ -6,16 +6,19 @@ const DEFAULT_COMPANION_PORT = '18923';
 
 export type RunnerVia = 'companion' | 'server';
 
-export function runProfileForLang(lang: string): ProfileName {
-	if (lang.startsWith('go')) return 'go-run';
-	if (lang.startsWith('rust')) return 'rust-run';
-	return 'dart-run';
+export function runProfileForLang(lang: string): ProfileName | null {
+	const lower = lang.toLowerCase();
+	if (lower.startsWith('go')) return 'go-run';
+	if (lower.startsWith('rust')) return 'rust-run';
+	if (lower.startsWith('dart')) return 'dart-run';
+	return null;
 }
 
-export function testProfileFor(runProfile: ProfileName): ProfileName {
+export function testProfileFor(runProfile: ProfileName | null): ProfileName | null {
 	if (runProfile === 'dart-run') return 'dart-test';
 	if (runProfile === 'go-run') return 'go-test';
-	return 'rust-test';
+	if (runProfile === 'rust-run') return 'rust-test';
+	return null;
 }
 
 export function encodeRunnerCode(code: string): string {
@@ -79,10 +82,11 @@ export async function companionHealth(): Promise<{ ok: boolean; profiles: string
  * server remote form in the caller).
  */
 export async function tryCompanionRun(
-	profile: ProfileName,
+	profile: ProfileName | null,
 	code: string,
 	testFiles?: Record<string, string>,
 ): Promise<RunResult | null> {
+	if (!profile) return null;
 	const token = getCompanionToken();
 	if (!token) return null;
 	try {

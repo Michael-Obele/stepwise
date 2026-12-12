@@ -32,7 +32,7 @@
 				? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-red-950'
 				: tone === 'warning'
 					? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950'
-					: 'border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-800'
+					: 'border-neutral-200 dark:border-pine-800 bg-neutral-100 dark:bg-pine-800'
 	);
 	const stderrFirstLine = $derived.by(() => {
 		if (result?.kind !== 'ran') return '';
@@ -72,8 +72,12 @@
 				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Timed out after {result.limitSeconds} seconds. No partial output is shown.</p>
 				{@render retryButton()}
 			{:else if result.kind === 'tool-missing'}
-				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Tool missing for profile {result.profile}.</span> Install it, then run again. Predict, fill, and quiz steps still work.</p>
-				<p class="mt-1 text-sm"><a class="underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" href={result.installUrl} target="_blank" rel="noreferrer">Install instructions</a></p>
+				{#if result.installUrl}
+					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Tool missing for profile {result.profile}.</span> Install it, then run again. Predict, fill, and quiz steps still work.</p>
+					<p class="mt-1 text-sm"><a class="underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" href={result.installUrl} target="_blank" rel="noreferrer">Install instructions</a></p>
+				{:else}
+					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">No runner for this language yet.</span> Profile {result.profile} has no runner in this app, so this code step cannot run here. Reading, predict, fill, and quiz steps still work.</p>
+				{/if}
 				{@render retryButton()}
 			{:else}
 				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Not run.</span> {result.reason}</p>

@@ -54,7 +54,7 @@
 					value={answers[blankId] ?? ''}
 					onchange={(e) => blank && handleSelect(blankId, e)}
 					style="width: {blank ? selectWidth(blankId) : 12}ch"
-					class="mx-1 inline-block max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-neutral-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="mx-1 inline-block max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<option value="" disabled>choose</option>
 					{#if blank}
@@ -68,7 +68,7 @@
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if checked}
-		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			{#each step.blanks as blank, bi}
 				{#if answers[blank.id] === blank.answerIndex}
 					<li>✓ Blank {bi + 1}: correct.</li>
@@ -81,7 +81,7 @@
 			{/if}
 		</ul>
 	{:else if skipped}
-		<p class="rounded-lg bg-neutral-100 dark:bg-neutral-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue; expected output was: {step.expectedOutput}</p>
+		<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue; expected output was: {step.expectedOutput}</p>
 	{/if}
 </div>
 
@@ -96,7 +96,7 @@
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 	{/if}
 </div>

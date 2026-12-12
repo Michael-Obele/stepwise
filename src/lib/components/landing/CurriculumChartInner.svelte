@@ -31,7 +31,7 @@
 		props={{
 			yAxis: { classes: { tickLabel: 'fill-neutral-600 dark:fill-neutral-400' } },
 			xAxis: { classes: { tickLabel: 'fill-neutral-600 dark:fill-neutral-400' } },
-			grid: { class: 'stroke-neutral-200 dark:stroke-neutral-800' }
+			grid: { class: 'stroke-neutral-200 dark:stroke-pine-800' }
 		}}
 	>
 		{#snippet tooltip({ context })}

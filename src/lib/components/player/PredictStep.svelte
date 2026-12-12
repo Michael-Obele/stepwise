@@ -19,7 +19,9 @@
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
+	const noRunner = $derived(profile === null);
 	async function execute() {
+		if (!profile) return;
 		busy = true;
 		result = undefined;
 		via = undefined;
@@ -59,7 +61,9 @@
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
-{#if picked !== undefined}
+{#if picked !== undefined && noRunner}
+	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} /></div>
+{:else if picked !== undefined}
 	<div class="mt-4">
 		<button
 			type="button"

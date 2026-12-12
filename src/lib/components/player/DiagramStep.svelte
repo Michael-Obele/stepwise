@@ -132,7 +132,7 @@
 
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
-<div class="min-w-0 overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-2">
+<div class="min-w-0 overflow-x-auto rounded-lg border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
 	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class={isTimeline ? 'h-auto w-full min-w-[560px]' : 'h-auto max-w-none'}>
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">

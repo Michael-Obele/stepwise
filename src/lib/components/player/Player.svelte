@@ -300,12 +300,12 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-hidden px-4 pb-6">
-	<header class="sticky top-0 z-20 -mx-4 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 px-4 py-3 backdrop-blur">
+	<header class="sticky top-0 z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
 		<div class="flex items-center gap-3">
 			<a
 				href={moduleHref}
 				aria-label="Exit lesson"
-				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			><span aria-hidden="true">←</span><span class="hidden sm:inline">&nbsp;Exit</span></a>
 			<div class="min-w-0 flex-1">
 				<h1 class="truncate text-base font-semibold sm:text-lg">{lesson.title}</h1>
@@ -317,7 +317,7 @@
 			</div>
 		</div>
 		<div
-			class="mt-2 h-1.5 overflow-hidden rounded bg-neutral-200 dark:bg-neutral-800"
+			class="mt-2 h-1.5 overflow-hidden rounded bg-neutral-200 dark:bg-pine-800"
 			role="progressbar"
 			aria-valuenow={Math.round(progressPercent)}
 			aria-valuemin={0}
@@ -328,7 +328,7 @@
 		</div>
 	</header>
 
-	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-sm outline-none sm:p-5">
+	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5">
 		{#if step}
 			{#key index}
 				{#if step.type === 'say'}
@@ -409,14 +409,14 @@
 	{#if finished}
 	<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
 		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Next lesson: {nextLesson.title}</a>{/if}
-		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
-		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
+		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
+		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
 	</footer>
 	{:else}
 		<footer class="mt-6 flex min-w-0 items-center justify-between gap-3">
 			<button
 				type="button"
-				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 				disabled={index === 0 && focusIndex === 0 && diagramStage === 0}
 				onclick={back}
 			>Back</button>

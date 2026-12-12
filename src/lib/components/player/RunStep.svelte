@@ -12,7 +12,9 @@
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
+	const noRunner = $derived(profile === null);
 	async function execute() {
+		if (!profile) return;
 		busy = true;
 		result = undefined;
 		via = undefined;
@@ -50,6 +52,9 @@
 
 <p class="mb-4 leading-relaxed">{step.say}</p>
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
+{#if noRunner}
+	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} /></div>
+{:else}
 <form {...runCode} class="hidden" aria-hidden="true">
 	<input {...runCode.fields.profile.as('text', 'go-run')} />
 	<input {...runCode.fields.code.as('text', '')} />
@@ -64,5 +69,6 @@
 		class="rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{busy ? 'Running…' : 'Run'}</button>
 </div>
+{/if}
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} onRetry={() => void execute()} />
-<CompanionPairing />
+{#if !noRunner}<CompanionPairing />{/if}

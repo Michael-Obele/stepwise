@@ -22,7 +22,7 @@
 	{:else}
 		<ul class="mt-8 flex flex-col gap-4">
 			{#each data.lessons as lesson}
-				<li class="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-sm">
+				<li class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 					<a
 						href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
 						class="text-lg font-semibold text-emerald-800 hover:underline dark:text-emerald-300">{lesson.title}</a
