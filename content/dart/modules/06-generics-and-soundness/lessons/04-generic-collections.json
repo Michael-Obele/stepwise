@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "04-generic-collections",
+  "title": "Generic collections",
+  "concept": "generic-collections",
+  "prerequisites": [
+    "bounded-parameters"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/generics"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Core collections carry their element type: List<String>, Map<String, int>. The type travels with the collection and checks every element."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the annotated list. List<String> promises string elements, and the empty literal <String>[] matches that promise.",
+      "lang": "dart",
+      "code": "void main() {\n  var names = <String>['Ada', 'Grace'];\n  names.add('Lin');\n  print(names.length);\n  print(names[0]);\n}",
+      "expectedOutput": "3\nAda",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "<String>[] builds a List<String>, then Lin is added."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "Length is 3 and the first name is Ada."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A custom cache keeps its type parameter in a List<T> field, so every stored item is checked as T.",
+      "lang": "dart",
+      "code": "class Cache<T> {\n  final List<T> items = <T>[];\n  void add(T item) => items.add(item);\n  int get length => items.length;\n}\n\nvoid main() {\n  var numbers = Cache<int>();\n  numbers.add(1);\n  numbers.add(2);\n  print(numbers.length);\n}",
+      "expectedOutput": "2",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "List<T> inside Cache<T> means items must be T values."
+        },
+        {
+          "lines": [
+            8,
+            11
+          ],
+          "note": "Cache<int> accepts two ints and reports length 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the looked-up value. The map type Map<String, int> stores 12 under Grace.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = <String, int>{'Ada': 10, 'Grace': 12};\n  print(scores['Grace']);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "12",
+        "Grace",
+        "null"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The key Grace retrieves its stored int value 12.",
+      "whyOthers": [
+        "Grace is the key used for the lookup, not the returned value.",
+        "The key exists, so the lookup is not null."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on element checking before you pick a collection type yourself.",
+      "question": "What does List<String> promise?",
+      "choices": [
+        "Every element is a String",
+        "The first element is a String",
+        "Length is a String"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The type argument promises every element of the list is a String.",
+      "whyOthers": [
+        "The promise covers all elements, not only the first.",
+        "Length is an int; it is not the thing being promised."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the type argument yourself. This list will hold names, which are strings.",
+      "code": "void main() {\n  var names = <{{blank1}}>['Ada', 'Grace'];\n  print(names.length);\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "String",
+            "int",
+            "bool"
+          ],
+          "answerIndex": 0,
+          "why": "String matches the name elements. int and bool would mismatch the string entries."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A typed map returns its int value for the key.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = <String, int>{'Ada': 10};\n  print(scores['Ada'] ?? 0);\n}",
+      "expectedOutput": "10",
+      "note": "Press Run. The Ada entry holds 10, so the fallback is not needed."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming collection type arguments and their checking.",
+      "bullets": [
+        "Collections carry their element type with them.",
+        "Adding a wrong-typed element is rejected at compile time.",
+        "Type arguments can be explicit or inferred."
+      ],
+      "nextConcept": "soundness-pitfalls"
+    }
+  ]
+}

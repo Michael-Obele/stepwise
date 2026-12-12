@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "01-control-flow-basics",
+  "title": "if and loops",
+  "concept": "control-flow-basics",
+  "prerequisites": [
+    "soundness-pitfalls"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/loops",
+    "https://dart.dev/language/patterns"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "if and else choose a branch by a condition. for repeats a counted number of times, for-in visits each element, and while checks each round."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the loop, then the check. total accumulates 1 + 2 + 3, and the if prints the big branch.",
+      "lang": "dart",
+      "code": "void main() {\n  var total = 0;\n  for (var i = 1; i <= 3; i++) {\n    total = total + i;\n  }\n  if (total > 5) {\n    print('big $total');\n  } else {\n    print('small $total');\n  }\n}",
+      "expectedOutput": "big 6",
+      "focus": [
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "note": "The counted for adds i while i <= 3, reaching 6."
+        },
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "total > 5 is true, so the big branch prints."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Read for-in. Each name in the list is visited in order and printed.",
+      "lang": "dart",
+      "code": "void main() {\n  var names = ['Ada', 'Grace'];\n  for (var name in names) {\n    print(name);\n  }\n}",
+      "expectedOutput": "Ada\nGrace",
+      "focus": [
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "note": "for-in binds name to each element in turn."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the branch. total is 3, which is not greater than 5, so the else branch runs.",
+      "lang": "dart",
+      "code": "void main() {\n  var total = 3;\n  if (total > 5) {\n    print('big $total');\n  } else {\n    print('small $total');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "big 3",
+        "small 3",
+        "3"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The condition is false, so else runs and prints small 3.",
+      "whyOthers": [
+        "big requires total > 5, which 3 does not satisfy.",
+        "The printed line includes the word small before the value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on loop kinds before you complete a counted loop yourself.",
+      "question": "Which loop is built for a counted repetition?",
+      "choices": [
+        "for with a counter",
+        "for-in over a list",
+        "A single if statement"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A counted for declares a counter and a stop condition for a known number of rounds.",
+      "whyOthers": [
+        "for-in visits elements without a counter; use it when iterating a collection.",
+        "An if runs once; it does not repeat."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the loop condition yourself. The loop should count i = 0, 1, 2 and stop before 3.",
+      "code": "void main() {\n  var total = 0;\n  for (var i = 0; i < {{blank1}}; i++) {\n    total = total + i;\n  }\n  print(total);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "3",
+            "2",
+            "4"
+          ],
+          "answerIndex": 0,
+          "why": "i < 3 visits 0, 1, and 2, summing to 3. Stopping at 2 sums to 1, and at 4 sums to 6."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The while loop counts down while its condition stays true.",
+      "lang": "dart",
+      "code": "void main() {\n  var n = 2;\n  while (n > 0) {\n    print(n);\n    n = n - 1;\n  }\n}",
+      "expectedOutput": "2\n1",
+      "note": "Press Run. n prints 2 then 1, then the condition fails."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming branch choice and the three loop shapes.",
+      "bullets": [
+        "if and else choose by a condition.",
+        "for repeats a known count of rounds.",
+        "for-in visits elements; while checks each round."
+      ],
+      "nextConcept": "switch-expressions"
+    }
+  ]
+}

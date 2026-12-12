@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "03-getters-setters",
+  "title": "Getters and setters",
+  "concept": "getters-and-setters",
+  "prerequisites": [
+    "named-constructors"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/classes"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A getter computes a value each time it is read, like a field. A setter runs when a field is assigned, so it can guard the value."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the getter. fahrenheit is computed from celsius every time it is read, with no stored field of its own.",
+      "lang": "dart",
+      "code": "class Temperature {\n  final double celsius;\n  Temperature(this.celsius);\n  double get fahrenheit => celsius * 9 / 5 + 32;\n}\n\nvoid main() {\n  print(Temperature(100).fahrenheit);\n}",
+      "expectedOutput": "212.0",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "get fahrenheit reads like a field but computes celsius * 9 / 5 + 32."
+        },
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "note": "Reading fahrenheit on 100 degrees prints 212.0."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Read the setter. It stores only non-negative scores; a negative assignment is ignored.",
+      "lang": "dart",
+      "code": "class Score {\n  int _points = 0;\n  int get points => _points;\n  set points(int value) {\n    if (value >= 0) {\n      _points = value;\n    }\n  }\n}\n\nvoid main() {\n  var score = Score();\n  score.points = 7;\n  score.points = -1;\n  print(score.points);\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            2,
+            8
+          ],
+          "note": "_points is private; writes go through the guarding setter."
+        },
+        {
+          "lines": [
+            11,
+            14
+          ],
+          "note": "7 is stored; -1 is ignored, so 7 prints."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the stored score. The setter rejects -5, so the earlier 4 remains.",
+      "lang": "dart",
+      "code": "class Score {\n  int _points = 0;\n  int get points => _points;\n  set points(int value) {\n    if (value >= 0) {\n      _points = value;\n    }\n  }\n}\n\nvoid main() {\n  var score = Score();\n  score.points = 4;\n  score.points = -5;\n  print(score.points);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-5",
+        "4",
+        "0"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The setter ignores negative values, so points stays at the previously stored 4.",
+      "whyOthers": [
+        "-5 never reaches _points because the guard rejects it.",
+        "0 was only the starting value before 4 was stored."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on reads and writes before you complete a getter yourself.",
+      "question": "When does a getter body run?",
+      "choices": [
+        "Once, when the class is declared",
+        "Each time the property is read",
+        "Only when main starts"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A getter computes on every read, using the current field values.",
+      "whyOthers": [
+        "The body is declared once but runs on each read.",
+        "Main starting is unrelated; reads trigger the getter."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the getter yourself. Reading it should compute the doubled value.",
+      "code": "class Counter {\n  final int base;\n  Counter(this.base);\n  int {{blank1}} doubled => base * 2;\n}\n\nvoid main() {\n  print(Counter(3).doubled);\n}",
+      "expectedOutput": "6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "get",
+            "set",
+            ""
+          ],
+          "answerIndex": 0,
+          "why": "get declares a read like a field. set is for writes, and a bare declaration would be a field needing a value."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The setter accepts this positive score and the getter reads it back.",
+      "lang": "dart",
+      "code": "class Score {\n  int _points = 0;\n  int get points => _points;\n  set points(int value) {\n    if (value >= 0) {\n      _points = value;\n    }\n  }\n}\n\nvoid main() {\n  var score = Score();\n  score.points = 9;\n  print(score.points);\n}",
+      "expectedOutput": "9",
+      "note": "Press Run. 9 passes the guard, is stored, and reads back as 9."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating computed reads from guarded writes.",
+      "bullets": [
+        "Getters compute a value on each read.",
+        "Setters run on assignment and can validate.",
+        "A leading underscore makes a member private."
+      ],
+      "nextConcept": "inheritance"
+    }
+  ]
+}

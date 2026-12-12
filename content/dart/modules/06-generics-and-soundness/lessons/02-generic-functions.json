@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "02-generic-functions",
+  "title": "Generic functions",
+  "concept": "generic-functions",
+  "prerequisites": [
+    "generic-classes"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/generics"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A generic function declares its own type parameter, like T first<T>(...). T is usually inferred from the arguments."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the function declaration. T appears in the return type and the list type, so both agree on one type.",
+      "lang": "dart",
+      "code": "T first<T>(List<T> items) => items.first;\n\nvoid main() {\n  print(first([1, 2]));\n  print(first(['a', 'b']));\n}",
+      "expectedOutput": "1\na",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "first<T> returns a T taken from a List<T>."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "T infers as int for the first call and String for the second."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the fallback. The list is empty, so firstOr returns the fallback 9.",
+      "lang": "dart",
+      "code": "T firstOr<T>(List<T> items, T fallback) {\n  if (items.isEmpty) {\n    return fallback;\n  }\n  return items.first;\n}\n\nvoid main() {\n  print(firstOr(<int>[], 9));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "9",
+        "null"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "An empty list has no first element, so the fallback 9 is returned.",
+      "whyOthers": [
+        "1 is absent; the empty list has no elements at all.",
+        "The fallback exists exactly to avoid a null or an error here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on inference before you write a generic function yourself.",
+      "question": "When you call first([1, 2]), where does T come from?",
+      "choices": [
+        "It must always be written first<int>(...)",
+        "It is inferred from the argument list",
+        "It defaults to Object"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Dart infers T from the argument types when the type argument is omitted.",
+      "whyOthers": [
+        "Writing it is allowed but not required in this call.",
+        "T is inferred as int here, not defaulted to Object."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The type parameter goes in angle brackets after the function name.",
+      "code": "T first{{blank1}}List<T> items) => items.first;\n\nvoid main() {\n  print(first(['x', 'y']));\n}",
+      "expectedOutput": "x",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "<T>(",
+            "T ",
+            "[T]"
+          ],
+          "answerIndex": 0,
+          "why": "<T>( declares the type parameter before the parameter list. The others do not declare it."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The same generic function works for a list of strings here.",
+      "lang": "dart",
+      "code": "T pick<T>(T a, T b) => a;\n\nvoid main() {\n  print(pick('first', 'second'));\n}",
+      "expectedOutput": "first",
+      "note": "Press Run. pick returns its first argument, whatever T is."
+    },
+    {
+      "type": "edit",
+      "say": "Now the fallback is yours. Return the first element, or the fallback for an empty list.",
+      "lang": "dart",
+      "starter": "T firstOr<T>(List<T> items, T fallback) {\n  return fallback;\n}\n\nvoid main() {}\n",
+      "task": "Return the first element of items, or fallback when items is empty.",
+      "solution": "T firstOr<T>(List<T> items, T fallback) {\n  if (items.isEmpty) {\n    return fallback;\n  }\n  return items.first;\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('the first element wins when present', () {\n    expect(firstOr([1, 2], 9), 1);\n    expect(firstOr(['a'], 'z'), 'a');\n  });\n  test('the fallback is used for an empty list', () {\n    expect(firstOr(<int>[], 9), 9);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming generic function declarations and inferred type arguments.",
+      "bullets": [
+        "A generic function declares <T> itself.",
+        "T is inferred from the arguments when omitted.",
+        "One function then serves many element types."
+      ],
+      "nextConcept": "bounded-parameters"
+    }
+  ]
+}

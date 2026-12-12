@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "01-throwing",
+  "title": "Throwing exceptions",
+  "concept": "throwing-exceptions",
+  "prerequisites": [
+    "destructuring"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/error-handling"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "throw creates an exception object and stops the current path at once. The caller decides whether to catch it or let it go further."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the guard. parsePositive(3) returns normally; parsePositive(-1) throws, and the catch in main prints caught.",
+      "lang": "dart",
+      "code": "int parsePositive(int n) {\n  if (n < 0) {\n    throw ArgumentError('negative');\n  }\n  return n;\n}\n\nvoid main() {\n  print(parsePositive(3));\n  try {\n    print(parsePositive(-1));\n  } catch (_) {\n    print('caught');\n  }\n}",
+      "expectedOutput": "3\ncaught",
+      "focus": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "note": "A negative input throws instead of returning a value."
+        },
+        {
+          "lines": [
+            8,
+            14
+          ],
+          "note": "3 prints normally; the thrown error is caught and prints caught."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the caught path. -1 is negative, so the function throws and catch prints caught.",
+      "lang": "dart",
+      "code": "int parsePositive(int n) {\n  if (n < 0) {\n    throw ArgumentError('negative');\n  }\n  return n;\n}\n\nvoid main() {\n  try {\n    print(parsePositive(-1));\n  } catch (_) {\n    print('caught');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-1",
+        "caught",
+        "negative"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The guard throws for -1, execution jumps to catch, and caught is printed.",
+      "whyOthers": [
+        "-1 is never returned, so it is never printed by this code.",
+        "negative is the error message inside the object, not the printed line."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the throw point before you complete a throwing guard.",
+      "question": "What happens when throw executes?",
+      "choices": [
+        "The function keeps running to its return",
+        "Execution stops on that path and control passes to a catcher",
+        "The program prints the thrown object automatically"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "throw abandons the current path immediately; a catcher, or the caller, receives the exception.",
+      "whyOthers": [
+        "Statements after the throw on that path do not run.",
+        "Throwing does not print anything by itself in this code."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the guard yourself. A negative input must throw, not return or merely print.",
+      "code": "int parsePositive(int n) {\n  if (n < 0) {\n    {{blank1}} ArgumentError('negative');\n  }\n  return n;\n}\n\nvoid main() {\n  try {\n    print(parsePositive(-1));\n  } catch (_) {\n    print('caught');\n  }\n}",
+      "expectedOutput": "caught",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "throw",
+            "return",
+            "print"
+          ],
+          "answerIndex": 0,
+          "why": "throw raises the ArgumentError for the caller to catch. return would hand back the error object as an int, and print would just display it."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A positive input returns normally and prints its value.",
+      "lang": "dart",
+      "code": "int parsePositive(int n) {\n  if (n < 0) {\n    throw ArgumentError('negative');\n  }\n  return n;\n}\n\nvoid main() {\n  print(parsePositive(5));\n}",
+      "expectedOutput": "5",
+      "note": "Press Run. 5 passes the guard and is returned."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming throw, the stopped path, and the catching caller.",
+      "bullets": [
+        "throw raises an exception object.",
+        "The current path stops at the throw.",
+        "A caller can catch and handle it."
+      ],
+      "nextConcept": "try-and-catch"
+    }
+  ]
+}

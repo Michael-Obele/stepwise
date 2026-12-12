@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "05-classes",
+  "title": "Classes",
+  "outcome": "You can define classes with constructors, getters and setters, inheritance, and abstract contracts.",
+  "concepts": [
+    {
+      "id": "constructors",
+      "title": "Constructors",
+      "prerequisites": [
+        "closures"
+      ]
+    },
+    {
+      "id": "named-constructors",
+      "title": "Named constructors and initializers",
+      "prerequisites": [
+        "constructors"
+      ]
+    },
+    {
+      "id": "getters-and-setters",
+      "title": "Getters and setters",
+      "prerequisites": [
+        "named-constructors"
+      ]
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance",
+      "prerequisites": [
+        "getters-and-setters"
+      ]
+    },
+    {
+      "id": "abstract-and-interfaces",
+      "title": "Abstract classes and implements",
+      "prerequisites": [
+        "inheritance"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-constructors",
+    "02-named-constructors",
+    "03-getters-setters",
+    "04-inheritance",
+    "05-abstract-and-interfaces"
+  ]
+}

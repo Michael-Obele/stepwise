@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "06-generics-and-soundness",
+  "title": "Generics and soundness",
+  "outcome": "You can write generic classes and functions, bound type parameters, and explain reified type checks.",
+  "concepts": [
+    {
+      "id": "generic-classes",
+      "title": "Generic classes",
+      "prerequisites": [
+        "abstract-and-interfaces"
+      ]
+    },
+    {
+      "id": "generic-functions",
+      "title": "Generic functions",
+      "prerequisites": [
+        "generic-classes"
+      ]
+    },
+    {
+      "id": "bounded-parameters",
+      "title": "Bounded type parameters",
+      "prerequisites": [
+        "generic-functions"
+      ]
+    },
+    {
+      "id": "generic-collections",
+      "title": "Generic collections",
+      "prerequisites": [
+        "bounded-parameters"
+      ]
+    },
+    {
+      "id": "soundness-pitfalls",
+      "title": "Soundness pitfalls",
+      "prerequisites": [
+        "generic-collections"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-generic-classes",
+    "02-generic-functions",
+    "03-bounded-parameters",
+    "04-generic-collections",
+    "05-soundness-pitfalls"
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "03-dartdoc-comments",
+  "title": "dartdoc comments",
+  "concept": "dartdoc-comments",
+  "prerequisites": [
+    "effective-style"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/tools/dart-doc"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A dartdoc comment starts with /// and sits above the declaration it documents. Bracketed names like [doubled] link to that declaration."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the comment above the function. The /// line documents doubled, and [doubled] would link readers to it.",
+      "lang": "dart",
+      "code": "/// Returns the doubled value of [n].\nint doubled(int n) {\n  return n * 2;\n}\n\nvoid main() {\n  print(doubled(3));\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "The /// comment documents the function below it."
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "doubled(3) returns 6."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Classes get dartdoc too. The comment above Point explains x before any code uses it.",
+      "lang": "dart",
+      "code": "/// A point with coordinates [x] and [y].\nclass Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n}\n\nvoid main() {\n  print(Point(1, 2).x);\n}",
+      "expectedOutput": "1",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "The class comment links the [x] and [y] fields."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "Point(1, 2).x reads 1."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the result. doubled is called with 3, so it returns 6 regardless of its comment.",
+      "lang": "dart",
+      "code": "/// Returns the doubled value of [n].\nint doubled(int n) {\n  return n * 2;\n}\n\nvoid main() {\n  print(doubled(3));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "6",
+        "Returns the doubled value of n."
+      ],
+      "answerIndex": 1,
+      "whyChosen": "doubled(3) computes 6; the comment documents the function but never prints.",
+      "whyOthers": [
+        "3 is only the input; the function doubles it before returning.",
+        "Doc comments are read by documentation tools, not printed by main."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the comment form before you read a documented function.",
+      "question": "Which prefix starts a dartdoc comment?",
+      "choices": [
+        "//",
+        "///",
+        "#"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Three slashes mark a documentation comment for the declaration below.",
+      "whyOthers": [
+        "// is an ordinary comment that dartdoc ignores as documentation.",
+        "# is not a Dart comment prefix."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the function yourself. The doc comment is already written; the body must return the double.",
+      "code": "/// Returns the doubled value of [n].\nint doubled(int n) {\n  {{blank1}} n * 2;\n}\n\nvoid main() {\n  print(doubled(4));\n}",
+      "expectedOutput": "8",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "return",
+            "=>",
+            "print"
+          ],
+          "answerIndex": 0,
+          "why": "return hands n * 2 back from the braced body. An arrow cannot start a statement there, and print would not return an int."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. This documented class is used exactly as its comment describes.",
+      "lang": "dart",
+      "code": "/// A box holding one [value].\nclass Box {\n  final int value;\n  Box(this.value);\n}\n\nvoid main() {\n  print(Box(5).value);\n}",
+      "expectedOutput": "5",
+      "note": "Press Run. Box stores 5 and the print reads it."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming where dartdoc comments go and how they link.",
+      "bullets": [
+        "/// comments document the declaration below.",
+        "Bracketed [names] link to declarations.",
+        "Documentation tools render these comments."
+      ],
+      "nextConcept": "dart-analyze"
+    }
+  ]
+}

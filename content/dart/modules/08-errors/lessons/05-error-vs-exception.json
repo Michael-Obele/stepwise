@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "05-error-vs-exception",
+  "title": "Error versus Exception",
+  "concept": "error-vs-exception",
+  "prerequisites": [
+    "specific-catches"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/error-handling"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Exception covers expected, recoverable failures like bad input. Error covers programming mistakes, and a general catch receives both kinds."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two handlers. A list index failure is a RangeError, an Error, so on Exception skips it and catch handles it.",
+      "lang": "dart",
+      "code": "void main() {\n  var values = [1];\n  try {\n    print(values[5]);\n  } on Exception {\n    print('exception');\n  } catch (_) {\n    print('error caught');\n  }\n}",
+      "expectedOutput": "error caught",
+      "focus": [
+        {
+          "lines": [
+            4,
+            9
+          ],
+          "note": "Index 5 is out of range; the thrown RangeError is an Error, not an Exception."
+        },
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "on Exception does not match, so the general catch prints error caught."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A custom exception implements Exception. Throwing BadInput is caught specifically and prints through toString.",
+      "lang": "dart",
+      "code": "class BadInput implements Exception {\n  final String message;\n  BadInput(this.message);\n  @override\n  String toString() => 'BadInput: $message';\n}\n\nvoid main() {\n  try {\n    throw BadInput('empty');\n  } on BadInput catch (e) {\n    print(e);\n  }\n}",
+      "expectedOutput": "BadInput: empty",
+      "focus": [
+        {
+          "lines": [
+            1,
+            7
+          ],
+          "note": "BadInput implements Exception and formats itself with toString."
+        },
+        {
+          "lines": [
+            9,
+            15
+          ],
+          "note": "The specific catch prints the BadInput object."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the handler. Parsing nope fails with FormatException, which is an Exception.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    int.parse('nope');\n  } on Exception {\n    print('exception');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "other",
+        "exception",
+        "nope"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "FormatException implements Exception, so the on Exception clause catches it.",
+      "whyOthers": [
+        "other is only for errors that match no earlier clause.",
+        "nope is the failing input, not the printed handler label."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on kinds before you choose a handler type yourself.",
+      "question": "Which kind signals a programming mistake such as an out-of-range index?",
+      "choices": [
+        "Exception",
+        "Error",
+        "A string thrown with throw"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "RangeError and similar invariant failures are Errors, signalling bugs to fix in the program.",
+      "whyOthers": [
+        "Exception is for expected conditions like malformed user input.",
+        "Throwing a string is possible but is not the Error versus Exception distinction."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the handler yourself. The index failure is an Error, so the clause must name that kind.",
+      "code": "void main() {\n  var values = [1];\n  try {\n    print(values[5]);\n  } on {{blank1}} {\n    print('error caught');\n  }\n}",
+      "expectedOutput": "error caught",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Error",
+            "Exception",
+            "FormatException"
+          ],
+          "answerIndex": 0,
+          "why": "Error catches the RangeError from the bad index. Exception and FormatException do not match that Error kind."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A format failure is an Exception and is caught by its specific clause.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    int.parse('x');\n  } on FormatException {\n    print('bad format');\n  }\n}",
+      "expectedOutput": "bad format",
+      "note": "Press Run. FormatException is caught and bad format prints."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating expected failures from programming mistakes.",
+      "bullets": [
+        "Exception covers expected recoverable failures.",
+        "Error covers programming mistakes and invariants.",
+        "A general catch receives both kinds."
+      ],
+      "nextConcept": "futures"
+    }
+  ]
+}

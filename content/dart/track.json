@@ -8,6 +8,12 @@
     "01-basics",
     "02-types-and-null-safety",
     "03-collections",
-    "04-functions"
+    "04-functions",
+    "05-classes",
+    "06-generics-and-soundness",
+    "07-control-flow-and-patterns",
+    "08-errors",
+    "09-async",
+    "10-working-dart"
   ]
 }

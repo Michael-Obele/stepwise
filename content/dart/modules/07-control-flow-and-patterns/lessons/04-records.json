@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "04-records",
+  "title": "Records",
+  "concept": "records",
+  "prerequisites": [
+    "switch-patterns"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/records",
+    "https://dart.dev/language/patterns"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A record groups several values into one immutable value. Positional fields are read as $1, $2; named fields use their names."
+    },
+    {
+      "type": "showCode",
+      "say": "Read both records. The first uses positions; the second uses named fields name and score.",
+      "lang": "dart",
+      "code": "void main() {\n  var point = (3, 4);\n  print(point.$1);\n  print(point.$2);\n  var user = (name: 'Ada', score: 10);\n  print(user.name);\n  print(user.score);\n}",
+      "expectedOutput": "3\n4\nAda\n10",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "Positional fields are read as $1 and $2."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "Named fields are read by their names."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A record type can annotate a return. origin declares an (int, int) record result.",
+      "lang": "dart",
+      "code": "(int, int) origin() => (0, 0);\n\nvoid main() {\n  var p = origin();\n  print(p.$1);\n}",
+      "expectedOutput": "0",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The return type (int, int) declares a two-int record."
+        },
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "note": "origin returns (0, 0), so $1 reads 0."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the named field. The user record stores Ada under the name field.",
+      "lang": "dart",
+      "code": "void main() {\n  var user = (name: 'Ada', score: 10);\n  print(user.name);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "score",
+        "Ada",
+        "10"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "user.name reads the named field holding Ada.",
+      "whyOthers": [
+        "score is the other field name; it holds 10, not Ada.",
+        "10 is the value of the score field, not the name field."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on field access before you read a record field yourself.",
+      "question": "How do you read the first positional field of a record?",
+      "choices": [
+        "point.first",
+        "point.$1",
+        "point[0]"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Positional record fields use the $1, $2 syntax.",
+      "whyOthers": [
+        "Records do not use a first getter for positions.",
+        "Bracket indexing is for lists and maps, not record fields."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the field access yourself. The first positional field of (3, 4) is 3.",
+      "code": "void main() {\n  var point = (3, 4);\n  print(point.{{blank1}});\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "$1",
+            "$2",
+            "first"
+          ],
+          "answerIndex": 0,
+          "why": "$1 reads the first positional field. $2 would read 4, and first is not a record field."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. swap returns a new record with the two values exchanged.",
+      "lang": "dart",
+      "code": "(int, int) swap((int, int) p) => (p.$2, p.$1);\n\nvoid main() {\n  print(swap((1, 2)).$1);\n}",
+      "expectedOutput": "2",
+      "note": "Press Run. Swapping (1, 2) gives (2, 1), so $1 is 2."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming positional and named record fields.",
+      "bullets": [
+        "Records group values into one immutable value.",
+        "Positional fields are read as $1, $2, and so on.",
+        "Named fields are read by name."
+      ],
+      "nextConcept": "destructuring"
+    }
+  ]
+}

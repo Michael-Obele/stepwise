@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "02-named-constructors",
+  "title": "Named constructors and initializers",
+  "concept": "named-constructors",
+  "prerequisites": [
+    "constructors"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/classes"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A named constructor adds a second way to create an object, like Point.origin(). An initializer list after a colon sets final fields."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two constructors. Point.origin uses an initializer list to set both final fields to 0.",
+      "lang": "dart",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.origin() : x = 0, y = 0;\n}\n\nvoid main() {\n  var p = Point.origin();\n  print('${p.x}, ${p.y}');\n}",
+      "expectedOutput": "0, 0",
+      "focus": [
+        {
+          "lines": [
+            2,
+            6
+          ],
+          "note": "The unnamed constructor takes arguments; Point.origin sets fields itself."
+        },
+        {
+          "lines": [
+            8,
+            11
+          ],
+          "note": "Point.origin() creates a point at 0, 0."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "An initializer can compute from a parameter. Point.doubled stores v * 2 in both fields.",
+      "lang": "dart",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.doubled(int v) : x = v * 2, y = v * 2;\n}\n\nvoid main() {\n  var p = Point.doubled(3);\n  print('${p.x}, ${p.y}');\n}",
+      "expectedOutput": "6, 6",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "The initializer list runs before the constructor body."
+        },
+        {
+          "lines": [
+            8,
+            11
+          ],
+          "note": "Doubling 3 gives a point at 6, 6."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the point. origin sets both fields to 0 in its initializer list.",
+      "lang": "dart",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.origin() : x = 0, y = 0;\n}\n\nvoid main() {\n  var p = Point.origin();\n  print(p.x);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "0",
+        "null",
+        "1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The initializer list sets x to 0, so p.x prints 0.",
+      "whyOthers": [
+        "x is a non-nullable int that the initializer sets to 0.",
+        "1 would come from a different initializer; origin uses 0."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the colon syntax before you fix an origin constructor.",
+      "question": "Where does an initializer list go?",
+      "choices": [
+        "After the constructor parameter list, before the body",
+        "Inside main, after the object is used",
+        "Only in the class declaration line"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Initializers follow the constructor parameters after a colon, before the body runs.",
+      "whyOthers": [
+        "Initializers belong to the constructor, not to code that uses the object.",
+        "They are part of the constructor declaration, not the field declarations."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the initializer list yourself. Both fields of the origin point are 0.",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.origin() {{blank1}} x = 0, y = 0;\n}\n\nvoid main() {\n  print(Point.origin().x);\n}",
+      "expectedOutput": "0",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            ":",
+            "=",
+            "{"
+          ],
+          "answerIndex": 0,
+          "why": "A colon introduces the initializer list. An equals sign or an opening brace would not start one."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Rectangle.square computes both sides from one argument.",
+      "lang": "dart",
+      "code": "class Rectangle {\n  final int width;\n  final int height;\n  Rectangle(this.width, this.height);\n  Rectangle.square(int side) : width = side, height = side;\n}\n\nvoid main() {\n  print(Rectangle.square(5).width);\n}",
+      "expectedOutput": "5",
+      "note": "Press Run. The square constructor stores side 5 in width."
+    },
+    {
+      "type": "edit",
+      "say": "Now the origin is yours. Make Point.origin create a point at 0, 0.",
+      "lang": "dart",
+      "starter": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.origin() : x = 1, y = 1;\n}\n\nvoid main() {}\n",
+      "task": "Make Point.origin create a point whose x and y are both 0.",
+      "solution": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n  Point.origin() : x = 0, y = 0;\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('origin is at 0, 0 and the main constructor still works', () {\n    expect(Point.origin().x, 0);\n    expect(Point.origin().y, 0);\n    expect(Point(2, 3).y, 3);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming named constructors and initializer lists.",
+      "bullets": [
+        "Named constructors add alternative creation ways.",
+        "A colon starts an initializer list.",
+        "Initializers set final fields before the body."
+      ],
+      "nextConcept": "getters-and-setters"
+    }
+  ]
+}

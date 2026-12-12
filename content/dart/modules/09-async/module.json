@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "09-async",
+  "title": "Async",
+  "outcome": "You can use futures, async and await, streams, async generators, and explain event loop ordering.",
+  "concepts": [
+    {
+      "id": "futures",
+      "title": "Futures",
+      "prerequisites": [
+        "error-vs-exception"
+      ]
+    },
+    {
+      "id": "async-await",
+      "title": "async and await",
+      "prerequisites": [
+        "futures"
+      ]
+    },
+    {
+      "id": "streams",
+      "title": "Streams",
+      "prerequisites": [
+        "async-await"
+      ]
+    },
+    {
+      "id": "async-generators",
+      "title": "Async generators",
+      "prerequisites": [
+        "streams"
+      ]
+    },
+    {
+      "id": "event-loop",
+      "title": "The event loop",
+      "prerequisites": [
+        "async-generators"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-futures",
+    "02-async-await",
+    "03-streams",
+    "04-async-generators",
+    "05-event-loop"
+  ]
+}

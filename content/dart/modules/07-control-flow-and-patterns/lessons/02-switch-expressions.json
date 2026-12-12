@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "02-switch-expressions",
+  "title": "Switch expressions",
+  "concept": "switch-expressions",
+  "prerequisites": [
+    "control-flow-basics"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/patterns",
+    "https://dart.dev/language/enums"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A switch expression picks one of several values by matching patterns. The chosen value is the expression result, ready to store or print."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the cases. label(2) matches the 2 case, label(9) falls to the wildcard case.",
+      "lang": "dart",
+      "code": "String label(int day) => switch (day) {\n      1 => 'Mon',\n      2 => 'Tue',\n      _ => 'Other',\n    };\n\nvoid main() {\n  print(label(2));\n  print(label(9));\n}",
+      "expectedOutput": "Tue\nOther",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "Each case pattern yields its string value."
+        },
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "note": "2 gives Tue; 9 reaches the wildcard Other."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the stored label. Day 1 matches the first case, giving Mon.",
+      "lang": "dart",
+      "code": "String label(int day) => switch (day) {\n      1 => 'Mon',\n      2 => 'Tue',\n      _ => 'Other',\n    };\n\nvoid main() {\n  var text = label(1);\n  print(text);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "Tue",
+        "Mon",
+        "Other"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "label(1) matches the 1 case, so text holds Mon.",
+      "whyOthers": [
+        "Tue belongs to day 2, not day 1.",
+        "Other is the wildcard case for unmatched days."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on exhaustiveness before you complete a switch case.",
+      "question": "Why does switch (day) over an int need the _ case?",
+      "choices": [
+        "To make the code longer",
+        "To cover every other day value",
+        "Because 9 is invalid input"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The wildcard pattern matches whatever the earlier cases did not, making the switch exhaustive.",
+      "whyOthers": [
+        "Length is not the point; coverage of all values is.",
+        "9 is a perfectly valid int that needs a matching case."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the case yourself. Day 2 must return a string naming the label shown earlier.",
+      "code": "String label(int day) => switch (day) {\n      1 => 'Mon',\n      2 => {{blank1}},\n      _ => 'Other',\n    };\n\nvoid main() {\n  print(label(2));\n}",
+      "expectedOutput": "Tue",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'Tue'",
+            "Tue",
+            "'Mon'"
+          ],
+          "answerIndex": 0,
+          "why": "'Tue' is the string value for day 2. Bare Tue is not that string, and Mon belongs to day 1."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A switch expression over a string command returns its response.",
+      "lang": "dart",
+      "code": "String respond(String command) => switch (command) {\n      'start' => 'go',\n      'stop' => 'halt',\n      _ => 'idle',\n    };\n\nvoid main() {\n  print(respond('stop'));\n}",
+      "expectedOutput": "halt",
+      "note": "Press Run. The stop case yields halt as the returned value."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming matched values and the wildcard case.",
+      "bullets": [
+        "A switch expression returns the matched case value.",
+        "Patterns choose the case, like equality or wildcard.",
+        "The wildcard case covers everything else."
+      ],
+      "nextConcept": "switch-patterns"
+    }
+  ]
+}

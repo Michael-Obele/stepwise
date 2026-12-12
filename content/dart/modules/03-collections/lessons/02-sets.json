@@ -107,10 +107,10 @@
           "choices": [
             "'dart'",
             "'java'",
-            "'code'"
+            "'json'"
           ],
           "answerIndex": 0,
-          "why": "dart is already a member, so the set keeps length 2. java would grow it to 3."
+          "why": "dart is already a member, so the set keeps length 2. java or json would grow it to 3."
         }
       ]
     },

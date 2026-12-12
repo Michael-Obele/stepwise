@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "01-generic-classes",
+  "title": "Generic classes",
+  "concept": "generic-classes",
+  "prerequisites": [
+    "abstract-and-interfaces"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/generics"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A generic class takes a type parameter, written <T>. Each use supplies a real type in place of T, like Box<int>."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the class parameter. Box<T> stores a value whose type is whatever the caller chooses.",
+      "lang": "dart",
+      "code": "class Box<T> {\n  final T value;\n  Box(this.value);\n}\n\nvoid main() {\n  print(Box<int>(3).value);\n  print(Box<String>('dart').value);\n}",
+      "expectedOutput": "3\ndart",
+      "focus": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "note": "<T> declares the type parameter used for the value field."
+        },
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "note": "Box<int> holds 3; Box<String> holds dart."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the stored value. The type argument is omitted, but 7 still infers int for T.",
+      "lang": "dart",
+      "code": "class Box<T> {\n  final T value;\n  Box(this.value);\n}\n\nvoid main() {\n  var box = Box(7);\n  print(box.value);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "7",
+        "T",
+        "Box"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Box(7) stores 7, and T is inferred from the argument as int.",
+      "whyOthers": [
+        "T is a placeholder name, never a printed value.",
+        "Box names the class; the print reads the stored value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the placeholder before you supply a type argument yourself.",
+      "question": "What does T mean in class Box<T>?",
+      "choices": [
+        "A type chosen by each user of Box",
+        "The only type Box can ever hold",
+        "A variable named T inside main"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "T is a type parameter placeholder; Box<int> and Box<String> each pick a real type.",
+      "whyOthers": [
+        "One generic class serves many element types through T.",
+        "T belongs to the class declaration, not to main."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the type argument yourself. The stored value 3 is an int.",
+      "code": "class Box<T> {\n  final T value;\n  Box(this.value);\n}\n\nvoid main() {\n  var box = Box<{{blank1}}>(3);\n  print(box.value);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int",
+            "String",
+            "bool"
+          ],
+          "answerIndex": 0,
+          "why": "int matches the stored 3. String and bool would mismatch the constructor argument."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A pair class uses two type parameters with two different types.",
+      "lang": "dart",
+      "code": "class Pair<A, B> {\n  final A first;\n  final B second;\n  Pair(this.first, this.second);\n}\n\nvoid main() {\n  var pair = Pair<String, int>('score', 10);\n  print('${pair.first}: ${pair.second}');\n}",
+      "expectedOutput": "score: 10",
+      "note": "Press Run. A is String and B is int for this pair."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the placeholder and its per-use type.",
+      "bullets": [
+        "<T> declares a type parameter on a class.",
+        "Each use supplies a real type for T.",
+        "One class then works for many types."
+      ],
+      "nextConcept": "generic-functions"
+    }
+  ]
+}

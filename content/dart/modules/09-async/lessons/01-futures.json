@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "01-futures",
+  "title": "Futures",
+  "concept": "futures",
+  "prerequisites": [
+    "error-vs-exception"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A Future<T> is a placeholder for a T value that arrives later. await retrieves the value once the future completes."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the awaits. Future.value completes with 7, and awaiting it gives main that value to print.",
+      "lang": "dart",
+      "code": "void main() async {\n  var future = Future<int>.value(7);\n  print(await future);\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "Future<int>.value(7) is already complete with 7."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "await yields 7, which prints."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A delayed future completes after a pause. Awaiting it prints start first, then the delayed value 3.",
+      "lang": "dart",
+      "code": "void main() async {\n  print('start');\n  var value = await Future<int>.delayed(\n    Duration(milliseconds: 1),\n    () => 3,\n  );\n  print(value);\n}",
+      "expectedOutput": "start\n3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            6
+          ],
+          "note": "The delayed future is awaited before its value is used."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "start prints first; the delayed 3 prints after."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the doubled value. Awaiting Future.value(3) gives 3, and printing v * 2 gives 6.",
+      "lang": "dart",
+      "code": "void main() async {\n  Future<int>.value(3).then((v) {\n    print(v * 2);\n  });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "6",
+        "v * 2"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The then callback receives 3 and prints 3 * 2, which is 6.",
+      "whyOthers": [
+        "3 alone ignores the multiplication in the callback.",
+        "Dart runs the callback; it does not print its body text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the placeholder idea before you await a future yourself.",
+      "question": "What does a Future<int> represent?",
+      "choices": [
+        "An int that is guaranteed to exist already",
+        "A value of type int arriving later, or an error",
+        "A list of ints"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A future stands in for a value that will complete later, and it can also complete with an error.",
+      "whyOthers": [
+        "The int may not exist yet when the future is created.",
+        "A list is a different type; a future completes with one value."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the await yourself. The variable must receive the future value 7, not the future itself.",
+      "code": "void main() async {\n  var value = {{blank1}} Future<int>.value(7);\n  print(value);\n}",
+      "expectedOutput": "7",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "await",
+            "Future",
+            "7"
+          ],
+          "answerIndex": 0,
+          "why": "await unwraps the future to its int value. Without it, value would hold the Future object itself."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Awaiting the delayed future gives its computed value 4.",
+      "lang": "dart",
+      "code": "void main() async {\n  var value = await Future<int>.delayed(\n    Duration(milliseconds: 1),\n    () => 4,\n  );\n  print(value);\n}",
+      "expectedOutput": "4",
+      "note": "Press Run. The delayed future completes with 4 and prints it."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming futures, completion, and await.",
+      "bullets": [
+        "Future<T> stands for a later T value.",
+        "await retrieves the completed value.",
+        "A future can also complete with an error."
+      ],
+      "nextConcept": "async-await"
+    }
+  ]
+}

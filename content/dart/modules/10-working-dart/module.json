@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "10-working-dart",
+  "title": "Working Dart",
+  "outcome": "You can import libraries, follow style rules that shape code, document APIs, and read analyze and format commands.",
+  "concepts": [
+    {
+      "id": "imports-and-libraries",
+      "title": "Imports and libraries",
+      "prerequisites": [
+        "event-loop"
+      ]
+    },
+    {
+      "id": "effective-style",
+      "title": "Effective Dart style",
+      "prerequisites": [
+        "imports-and-libraries"
+      ]
+    },
+    {
+      "id": "dartdoc-comments",
+      "title": "dartdoc comments",
+      "prerequisites": [
+        "effective-style"
+      ]
+    },
+    {
+      "id": "dart-analyze",
+      "title": "dart analyze, in reading form",
+      "prerequisites": [
+        "dartdoc-comments"
+      ]
+    },
+    {
+      "id": "dart-format",
+      "title": "dart format, in reading form",
+      "prerequisites": [
+        "dart-analyze"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-imports-and-libraries",
+    "02-effective-style",
+    "03-dartdoc-comments",
+    "04-dart-analyze",
+    "05-dart-format"
+  ]
+}

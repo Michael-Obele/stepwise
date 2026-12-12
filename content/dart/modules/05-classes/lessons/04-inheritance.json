@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "04-inheritance",
+  "title": "Inheritance",
+  "concept": "inheritance",
+  "prerequisites": [
+    "getters-and-setters"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/classes"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "extends makes a subclass that inherits fields and methods. @override replaces an inherited method for the subclass."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the inheritance. Dog extends Animal, inherits name, and overrides sound with its own version.",
+      "caption": "Inheritance flow",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "animal",
+            "label": "class Animal",
+            "sub": "name and sound"
+          },
+          {
+            "id": "dog",
+            "label": "class Dog",
+            "sub": "extends Animal"
+          },
+          {
+            "id": "obj",
+            "label": "Dog object",
+            "sub": "name: Rex"
+          }
+        ],
+        "edges": [
+          {
+            "from": "animal",
+            "to": "dog",
+            "label": "extends"
+          },
+          {
+            "from": "dog",
+            "to": "obj",
+            "label": "creates"
+          }
+        ],
+        "start": [
+          "animal"
+        ],
+        "highlights": [
+          [
+            "animal",
+            "dog"
+          ],
+          [
+            "obj"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the subclass. Dog passes name up with super.name and overrides sound to woof.",
+      "lang": "dart",
+      "code": "class Animal {\n  final String name;\n  Animal(this.name);\n  String sound() => '...';\n}\n\nclass Dog extends Animal {\n  Dog(super.name);\n  @override\n  String sound() => 'woof';\n}\n\nvoid main() {\n  var dog = Dog('Rex');\n  print('${dog.name}: ${dog.sound()}');\n}",
+      "expectedOutput": "Rex: woof",
+      "focus": [
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "Dog extends Animal; super.name forwards the name to Animal."
+        },
+        {
+          "lines": [
+            14,
+            16
+          ],
+          "note": "dog.name is inherited; dog.sound() uses the override."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict through the supertype. The variable is typed Animal, but the Dog override runs.",
+      "lang": "dart",
+      "code": "class Animal {\n  String sound() => '...';\n}\n\nclass Dog extends Animal {\n  @override\n  String sound() => 'woof';\n}\n\nvoid main() {\n  Animal pet = Dog();\n  print(pet.sound());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "...",
+        "woof",
+        "Dog"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The actual object is a Dog, so its sound() override runs even through an Animal variable.",
+      "whyOthers": [
+        "The dots are the Animal version, which the override replaces.",
+        "The object prints its sound, not its class name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on overriding before you complete an extends clause.",
+      "question": "What does @override on Dog.sound() declare?",
+      "choices": [
+        "A brand-new unrelated method",
+        "This method replaces the inherited sound",
+        "A method that cannot be called"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "@override says this sound replaces the sound inherited from Animal.",
+      "whyOthers": [
+        "An override is connected to the inherited method it replaces.",
+        "Overridden methods are called normally on subclass objects."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the class header yourself. Dog should inherit everything from Animal.",
+      "code": "class Animal {\n  final String name;\n  Animal(this.name);\n}\n\nclass Dog {{blank1}} Animal {\n  Dog(super.name);\n}\n\nvoid main() {\n  print(Dog('Rex').name);\n}",
+      "expectedOutput": "Rex",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "extends",
+            "implements",
+            "contains"
+          ],
+          "answerIndex": 0,
+          "why": "extends inherits members from Animal. implements is a contract without inheritance, and contains is not a class keyword here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The subclass adds its own method while keeping the inherited name.",
+      "lang": "dart",
+      "code": "class Animal {\n  final String name;\n  Animal(this.name);\n}\n\nclass Dog extends Animal {\n  Dog(super.name);\n  String bark() => 'woof woof';\n}\n\nvoid main() {\n  var dog = Dog('Rex');\n  print('${dog.name} says ${dog.bark()}');\n}",
+      "expectedOutput": "Rex says woof woof",
+      "note": "Press Run. name comes from Animal; bark is Dog-only."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming inheritance, super, and override.",
+      "bullets": [
+        "extends inherits fields and methods.",
+        "super.name forwards a value to the superclass.",
+        "@override replaces an inherited method."
+      ],
+      "nextConcept": "abstract-and-interfaces"
+    }
+  ]
+}

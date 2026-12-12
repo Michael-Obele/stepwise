@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "03-streams",
+  "title": "Streams",
+  "concept": "streams",
+  "prerequisites": [
+    "async-await"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A stream emits many values over time, unlike a future with one. await for reads a stream value by value, in order."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the loop. Each number from the stream is printed as it arrives: 1, then 2, then 3.",
+      "lang": "dart",
+      "code": "void main() async {\n  await for (var n in Stream.fromIterable([1, 2, 3])) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n2\n3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "await for pulls each emitted value in turn."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the first two values. The stream emits 10 then 20, in iterable order.",
+      "lang": "dart",
+      "code": "void main() async {\n  await for (var n in Stream.fromIterable([10, 20])) {\n    print(n);\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "20\n10",
+        "10\n20",
+        "30"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Values arrive in source order, so 10 prints before 20.",
+      "whyOthers": [
+        "Streams preserve emission order here; 20 does not jump ahead.",
+        "30 would be a sum, which this loop never computes."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the difference to futures before you transform a stream.",
+      "question": "How is a stream different from a future?",
+      "choices": [
+        "A stream cannot emit ints",
+        "A future completes once; a stream can emit many values",
+        "A stream finishes before a future can start"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A future yields a single completion, while a stream can yield a sequence of values over time.",
+      "whyOthers": [
+        "Streams routinely emit ints, such as the 1, 2, 3 above.",
+        "Streams emit over time after creation, not strictly before futures."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the loop yourself. The stream must be awaited element by element inside async main.",
+      "code": "void main() async {\n  {{blank1}} for (var n in Stream.fromIterable([1, 2])) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "await",
+            "yield",
+            "for each"
+          ],
+          "answerIndex": 0,
+          "why": "await for reads stream elements one at a time. yield builds a stream, and for each is not Dart syntax."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. map transforms each emitted number before it prints.",
+      "lang": "dart",
+      "code": "void main() async {\n  var stream = Stream.fromIterable([1, 2]).map((n) => n * 10);\n  await for (var n in stream) {\n    print(n);\n  }\n}",
+      "expectedOutput": "10\n20",
+      "note": "Press Run. Each value is multiplied by 10 as it arrives."
+    },
+    {
+      "type": "recap",
+      "say": "Close by contrasting streams with futures and naming await for.",
+      "bullets": [
+        "Streams emit many values over time.",
+        "await for reads them in emission order.",
+        "map transforms each value on the way."
+      ],
+      "nextConcept": "async-generators"
+    }
+  ]
+}

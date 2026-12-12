@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "02-effective-style",
+  "title": "Effective Dart style",
+  "concept": "effective-style",
+  "prerequisites": [
+    "imports-and-libraries"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/effective-dart/style"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Style rules are code rules: camelCase names, final for values that never change, grouped imports, and braces on every branch."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the names and declarations. userName and scoreCount use camelCase, and final marks the fixed name.",
+      "lang": "dart",
+      "code": "void main() {\n  final userName = 'Ada';\n  var scoreCount = 3;\n  print('$userName $scoreCount');\n}",
+      "expectedOutput": "Ada 3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "lowerCamelCase names; final for the name that never changes."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Both values interpolate into one line."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Imports are grouped and sorted: dart: libraries come first, in alphabetical order within the group.",
+      "lang": "dart",
+      "code": "import 'dart:convert';\nimport 'dart:math';\n\nvoid main() {\n  print(jsonEncode({'max': max(1, 2)}));\n}",
+      "expectedOutput": "{\"max\":2}",
+      "focus": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "note": "dart:convert sorts before dart:math in the dart group."
+        },
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "note": "Both imported names work in the same expression."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the stored total. computeTotal is just a name; the function adds 2 and 3.",
+      "lang": "dart",
+      "code": "int computeTotal(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(computeTotal(2, 3));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "computeTotal",
+        "a + b"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "computeTotal(2, 3) returns 5, and print shows 5.",
+      "whyOthers": [
+        "The function name is how the call is written, not what prints.",
+        "The body expression evaluates to 5 before printing."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on naming before you declare a styled variable yourself.",
+      "question": "Which variable name follows Dart style?",
+      "choices": [
+        "user_name",
+        "UserName",
+        "userName"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "Variables use lowerCamelCase, like userName.",
+      "whyOthers": [
+        "snake_case is not the Dart variable convention.",
+        "UpperCamelCase is for type names, not variables."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the declaration yourself. topLabel() runs at run time, so the fixed result is final, not const.",
+      "code": "String topLabel() {\n  return 'Ada';\n}\n\nvoid main() {\n  {{blank1}} label = topLabel();\n  print(label);\n}",
+      "expectedOutput": "Ada",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "final",
+            "const",
+            "var label ="
+          ],
+          "answerIndex": 0,
+          "why": "final stores the run-time result once. const cannot hold a function call, and the third choice repeats the name."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Braces make the branch body explicit, and final keeps the label fixed.",
+      "lang": "dart",
+      "code": "void main() {\n  final label = 'score';\n  var total = 4;\n  if (total > 0) {\n    print('$label $total');\n  }\n}",
+      "expectedOutput": "score 4",
+      "note": "Press Run. The braced branch prints the label and total."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the style rules that change real code.",
+      "bullets": [
+        "Variables and functions use lowerCamelCase.",
+        "Prefer final for values set once.",
+        "Group imports; use braces on branches."
+      ],
+      "nextConcept": "dartdoc-comments"
+    }
+  ]
+}

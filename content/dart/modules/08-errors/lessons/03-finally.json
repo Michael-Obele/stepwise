@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "03-finally",
+  "title": "finally",
+  "concept": "finally",
+  "prerequisites": [
+    "try-and-catch"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/error-handling"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "finally runs whether the try block throws or not. It is the place for cleanup that must always happen."
+    },
+    {
+      "type": "showCode",
+      "say": "Read all four lines in order. The throw runs catch, then finally, then execution continues after the whole statement.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print('try');\n    throw StateError('boom');\n  } catch (_) {\n    print('catch');\n  } finally {\n    print('finally');\n  }\n  print('after');\n}",
+      "expectedOutput": "try\ncatch\nfinally\nafter",
+      "focus": [
+        {
+          "lines": [
+            2,
+            7
+          ],
+          "note": "The throw jumps from try to catch."
+        },
+        {
+          "lines": [
+            8,
+            12
+          ],
+          "note": "finally prints next, then after prints normally."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "finally also runs before a throw travels outward. cleanup prints before the outer catch receives the error.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    try {\n      throw StateError('boom');\n    } finally {\n      print('cleanup');\n    }\n  } catch (_) {\n    print('caught');\n  }\n}",
+      "expectedOutput": "cleanup\ncaught",
+      "focus": [
+        {
+          "lines": [
+            3,
+            7
+          ],
+          "note": "The inner finally runs even though there is no inner catch."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "Only then does the outer catch print caught."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the order with no throw. finally still runs, so cleanup follows ok.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print('ok');\n  } finally {\n    print('cleanup');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "ok",
+        "cleanup\nok",
+        "ok\ncleanup"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "try prints ok, no error occurs, and finally still prints cleanup.",
+      "whyOthers": [
+        "cleanup cannot print before the try block that precedes it.",
+        "finally is not skipped on the success path."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on both paths before you add a cleanup block yourself.",
+      "question": "When does a finally block run?",
+      "choices": [
+        "Only after an error",
+        "Always, on success and on failure",
+        "Only when catch prints"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "finally runs on every path out of the try statement, including normal completion.",
+      "whyOthers": [
+        "The success path runs finally too, as the last example showed.",
+        "A finally block needs no catch printing anything."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the block yourself. cleanup must print even though nothing throws here.",
+      "code": "void main() {\n  try {\n    print('try');\n  } {{blank1}} {\n    print('cleanup');\n  }\n}",
+      "expectedOutput": "try\ncleanup",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "finally",
+            "catch",
+            "throw"
+          ],
+          "answerIndex": 0,
+          "why": "finally runs on the success path as well. catch needs a parameter and an error, and throw is not a block keyword here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The finally line prints after the normal try line.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print('work');\n  } finally {\n    print('done');\n  }\n}",
+      "expectedOutput": "work\ndone",
+      "note": "Press Run. work prints from try, then done from finally."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the always-run block and its place in propagation.",
+      "bullets": [
+        "finally runs after try, success or failure.",
+        "finally runs before a throw reaches an outer catch.",
+        "Use finally for cleanup that must always happen."
+      ],
+      "nextConcept": "specific-catches"
+    }
+  ]
+}

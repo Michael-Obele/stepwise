@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "04-dart-analyze",
+  "title": "dart analyze, in reading form",
+  "concept": "dart-analyze",
+  "prerequisites": [
+    "dartdoc-comments"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/tools/dart-analyze",
+    "https://dart.dev/language/type-system"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "In a terminal, dart analyze checks a file or package without running it. It reports type errors and warnings with file and line numbers."
+    },
+    {
+      "type": "showCode",
+      "say": "Read this typed program. The analyzer can approve it statically: count is an int, and print accepts it.",
+      "lang": "dart",
+      "code": "void main() {\n  int count = 3;\n  print(count);\n}",
+      "expectedOutput": "3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "The declared int type is exactly what the analyzer checks."
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "say": "Run dart analyze in your terminal before dart run: fixing reported lines first saves a failed run later."
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed value. A clean analysis still runs the same program, so 4 prints.",
+      "lang": "dart",
+      "code": "void main() {\n  int score = 4;\n  print(score);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "score",
+        "4",
+        "Nothing; analyze blocks running"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The program itself is unchanged, so running it prints 4.",
+      "whyOthers": [
+        "score is the variable name; print shows its value.",
+        "analyze reports problems; it does not replace or block a clean run in this lesson."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on reading commands before you declare a typed variable.",
+      "question": "Which command checks types without running the program?",
+      "choices": [
+        "dart analyze",
+        "dart run",
+        "dart format"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "dart analyze statically checks code and reports issues without executing it.",
+      "whyOthers": [
+        "dart run executes the program.",
+        "dart format reformats code; it does not type-check it."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The analyzer-friendly form states the int type explicitly.",
+      "code": "void main() {\n  {{blank1}} count = 3;\n  print(count);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int",
+            "any",
+            "number"
+          ],
+          "answerIndex": 0,
+          "why": "int is a Dart type the analyzer recognizes. any and number are not Dart builtin types."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. This program passes analysis and then prints its typed total.",
+      "lang": "dart",
+      "code": "void main() {\n  int total = 2 + 3;\n  print(total);\n}",
+      "expectedOutput": "5",
+      "note": "Press Run. total is an int holding 5."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the analyze step in a reading workflow.",
+      "bullets": [
+        "dart analyze checks code without running it.",
+        "Reports name the file and line to fix.",
+        "Analyze first, then run the fixed program."
+      ],
+      "nextConcept": "dart-format"
+    }
+  ]
+}

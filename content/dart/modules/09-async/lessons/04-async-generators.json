@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "04-async-generators",
+  "title": "Async generators",
+  "concept": "async-generators",
+  "prerequisites": [
+    "streams"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An async* function is an async generator: yield emits values into its stream one by one, and yield* delegates to another stream."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the yields. countTo emits 1, 2, 3 as the loop runs, and await for prints each arriving value.",
+      "lang": "dart",
+      "code": "Stream<int> countTo(int max) async* {\n  for (var i = 1; i <= max; i++) {\n    yield i;\n  }\n}\n\nvoid main() async {\n  await for (var n in countTo(3)) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n2\n3",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "async* makes countTo return a Stream<int>; yield emits each i."
+        },
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "await for prints the emitted values in order."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "yield* forwards another stream element by element. The delegated 3 and 4 follow the first yield.",
+      "lang": "dart",
+      "code": "Stream<int> both() async* {\n  yield 1;\n  yield* Stream.fromIterable([3, 4]);\n}\n\nvoid main() async {\n  await for (var n in both()) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n3\n4",
+      "focus": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "note": "yield* emits every value of the inner stream in place."
+        },
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "The prints are 1, then the delegated 3 and 4."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the emitted values. The loop yields 1 then 2 when max is 2.",
+      "lang": "dart",
+      "code": "Stream<int> countTo(int max) async* {\n  for (var i = 1; i <= max; i++) {\n    yield i;\n  }\n}\n\nvoid main() async {\n  await for (var n in countTo(2)) {\n    print(n);\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1\n2",
+        "2\n1",
+        "0\n1\n2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "countTo(2) yields i = 1 then i = 2, and both print in order.",
+      "whyOthers": [
+        "The counter starts at 1 and counts up, so order is not reversed.",
+        "0 is never yielded; the loop starts at i = 1."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the marker before you delegate to another stream.",
+      "question": "What does the * in async* add?",
+      "choices": [
+        "Multiplication of the values",
+        "It makes the function an async generator returning a Stream",
+        "It marks every parameter as required"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "async* turns the function into a generator whose yields form a Stream.",
+      "whyOthers": [
+        "Values are yielded, not multiplied.",
+        "Parameters are declared normally inside the parentheses."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the delegation yourself. Every element of rest must be emitted in place.",
+      "code": "Stream<int> withRest() async* {\n  yield 1;\n  {{blank1}} Stream.fromIterable([3, 4]);\n}\n\nvoid main() async {\n  await for (var n in withRest()) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n3\n4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "yield*",
+            "yield",
+            "await"
+          ],
+          "answerIndex": 0,
+          "why": "yield* delegates to the inner stream, emitting 3 and 4. yield alone would try to emit the whole stream as one value."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The generator awaits a pause between yields, and order is preserved.",
+      "lang": "dart",
+      "code": "Stream<int> countTo(int max) async* {\n  for (var i = 1; i <= max; i++) {\n    await Future.delayed(Duration(milliseconds: 1));\n    yield i;\n  }\n}\n\nvoid main() async {\n  await for (var n in countTo(2)) {\n    print(n);\n  }\n}",
+      "expectedOutput": "1\n2",
+      "note": "Press Run. The pause happens inside the generator; values still arrive 1 then 2."
+    },
+    {
+      "type": "edit",
+      "say": "Now the generator is yours. Yield the integers from 1 up to max, inclusive.",
+      "lang": "dart",
+      "starter": "Stream<int> countUpTo(int max) async* {\n  yield 0;\n}\n\nvoid main() {}\n",
+      "task": "Yield every integer from 1 up to max, inclusive.",
+      "solution": "Stream<int> countUpTo(int max) async* {\n  for (var i = 1; i <= max; i++) {\n    yield i;\n  }\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('countUpTo yields 1 through max', () async {\n    var values = await countUpTo(3).toList();\n    expect(values, [1, 2, 3]);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming async* generators, yield, and yield*.",
+      "bullets": [
+        "async* functions return Streams.",
+        "yield emits one value at a time.",
+        "yield* delegates to another stream."
+      ],
+      "nextConcept": "event-loop"
+    }
+  ]
+}

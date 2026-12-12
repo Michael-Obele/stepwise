@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "04-specific-catches",
+  "title": "Specific catches with on",
+  "concept": "specific-catches",
+  "prerequisites": [
+    "finally"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/error-handling"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "on clauses catch only matching types. Put specific on clauses before a general catch so each failure gets its own handling."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the clause order. int.parse throws FormatException, so the first on clause matches and prints format.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    int.parse('nope');\n  } on FormatException {\n    print('format');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "expectedOutput": "format",
+      "focus": [
+        {
+          "lines": [
+            2,
+            7
+          ],
+          "note": "FormatException matches the first on clause."
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "The general catch is not reached."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Now a StateError is thrown. It does not match on FormatException, so the general catch handles it.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    throw StateError('boom');\n  } on FormatException {\n    print('format');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "expectedOutput": "other",
+      "focus": [
+        {
+          "lines": [
+            3,
+            8
+          ],
+          "note": "StateError is not a FormatException, so that clause is skipped."
+        },
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "The general catch prints other."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the handler. bad throws FormatException, which the on clause catches specifically.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    int.parse('bad');\n  } on FormatException {\n    print('format');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "other",
+        "format",
+        "bad"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "FormatException matches the specific on clause, so format prints.",
+      "whyOthers": [
+        "other is the general catch, used only when no on clause matches.",
+        "bad is the input text; the handler prints its own label."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on clause order before you write a specific handler.",
+      "question": "Why put on FormatException before a general catch?",
+      "choices": [
+        "Because catch cannot come first syntactically",
+        "So matching errors get specific handling first",
+        "Because on clauses run faster"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Clauses are tried in order, so the specific match wins over the general fallback.",
+      "whyOthers": [
+        "Order also matters for which handler runs, so put specifics first.",
+        "Speed is not the reason; matching order is."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the clause yourself. Only a FormatException should print format here.",
+      "code": "void main() {\n  try {\n    int.parse('nope');\n  } {{blank1}} FormatException {\n    print('format');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "expectedOutput": "format",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "on",
+            "catch",
+            "try"
+          ],
+          "answerIndex": 0,
+          "why": "on FormatException filters by type. catch takes a parenthesized variable, and try already opened the block above."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A thrown ArgumentError matches its own on clause here.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    throw ArgumentError('bad arg');\n  } on ArgumentError {\n    print('argument');\n  } catch (_) {\n    print('other');\n  }\n}",
+      "expectedOutput": "argument",
+      "note": "Press Run. ArgumentError matches its specific on clause."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming typed clauses, ordering, and the general fallback.",
+      "bullets": [
+        "on catches only the named type.",
+        "Specific clauses go before a general catch.",
+        "A general catch handles everything else."
+      ],
+      "nextConcept": "error-vs-exception"
+    }
+  ]
+}

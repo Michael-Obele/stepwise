@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "02-async-await",
+  "title": "async and await",
+  "concept": "async-await",
+  "prerequisites": [
+    "futures"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "async marks a function that returns a Future. Inside it, await pauses that function until a future completes, then resumes it."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the order around the await. load waits a moment, returns 42, and main prints before, 42, after in that sequence.",
+      "lang": "dart",
+      "code": "Future<int> load() async {\n  await Future.delayed(Duration(milliseconds: 1));\n  return 42;\n}\n\nvoid main() async {\n  print('before');\n  print(await load());\n  print('after');\n}",
+      "expectedOutput": "before\n42\nafter",
+      "focus": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "note": "async makes load return a Future<int>."
+        },
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "main awaits load between the before and after prints."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "An async throw becomes a future error. Awaiting it inside try sends the error to catch.",
+      "lang": "dart",
+      "code": "Future<int> fail() async {\n  throw FormatException('no');\n}\n\nvoid main() async {\n  try {\n    await fail();\n  } catch (_) {\n    print('caught');\n  }\n}",
+      "expectedOutput": "caught",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "throw inside async completes the future with an error."
+        },
+        {
+          "lines": [
+            6,
+            12
+          ],
+          "note": "await rethrows that error into the try, and catch prints caught."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the sequence. before prints, then the awaited load value 42 prints.",
+      "lang": "dart",
+      "code": "Future<int> load() async {\n  await Future.delayed(Duration(milliseconds: 1));\n  return 42;\n}\n\nvoid main() async {\n  print('before');\n  print(await load());\n  print('after');\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "42\nbefore\nafter",
+        "before\n42\nafter",
+        "before\nafter\n42"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "before prints first, then await load() yields 42, then after prints.",
+      "whyOthers": [
+        "await holds the 42 print until load completes, after before.",
+        "after runs only once the awaited value has printed."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the async return wrapper before you complete an async function.",
+      "question": "A function marked async that returns 7 actually returns what?",
+      "choices": [
+        "The int 7 directly",
+        "A Future<int> completing with 7",
+        "Nothing; async functions return void"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "async wraps the return value in a Future, so callers receive Future<int>.",
+      "whyOthers": [
+        "Callers must await the future to get the int 7.",
+        "Only a void async function returns a Future<void>."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The function must be marked so its 7 arrives wrapped in a Future.",
+      "code": "Future<int> load() {{blank1}} {\n  return 7;\n}\n\nvoid main() async {\n  print(await load());\n}",
+      "expectedOutput": "7",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "async",
+            "await",
+            "static"
+          ],
+          "answerIndex": 0,
+          "why": "async marks the function so returning 7 completes a Future<int>. await belongs inside a body, and static is for class members."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Two awaited values are summed after both loads complete.",
+      "lang": "dart",
+      "code": "Future<int> load(int n) async {\n  await Future.delayed(Duration(milliseconds: 1));\n  return n;\n}\n\nvoid main() async {\n  var a = await load(2);\n  var b = await load(3);\n  print(a + b);\n}",
+      "expectedOutput": "5",
+      "note": "Press Run. The awaited values 2 and 3 sum to 5."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming async functions, await pauses, and future errors.",
+      "bullets": [
+        "async functions return Futures.",
+        "await pauses that function until completion.",
+        "Errors from awaited futures reach try and catch."
+      ],
+      "nextConcept": "streams"
+    }
+  ]
+}

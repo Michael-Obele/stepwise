@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "02-try-and-catch",
+  "title": "try and catch",
+  "concept": "try-and-catch",
+  "prerequisites": [
+    "throwing-exceptions"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/error-handling"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "try wraps code that may throw. catch receives the thrown object, and the rest of the try block is skipped after a throw."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the block in order. 42 prints, then parsing nope throws, so unreached never prints and catch prints failed.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print(int.parse('42'));\n    print(int.parse('nope'));\n    print('unreached');\n  } catch (e) {\n    print('failed');\n  }\n}",
+      "expectedOutput": "42\nfailed",
+      "focus": [
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "note": "The first parse succeeds; the second throws FormatException."
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "After the throw, catch runs and prints failed."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the lines. The throw on nope skips unreached and lands in catch.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print(int.parse('nope'));\n    print('unreached');\n  } catch (_) {\n    print('failed');\n  }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "nope",
+        "failed",
+        "unreached\nfailed"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Only failed prints: the throw jumps straight to catch, skipping unreached.",
+      "whyOthers": [
+        "nope is the bad input; nothing prints it.",
+        "unreached is skipped because the throw happens before it."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on skipping before you write a catching fallback.",
+      "question": "After a throw inside try, what happens to the remaining try statements?",
+      "choices": [
+        "They run after the catch",
+        "They are skipped",
+        "They run only once more"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A throw abandons the rest of the try block and transfers control to catch.",
+      "whyOthers": [
+        "Execution does not return to the skipped statements afterward.",
+        "No extra run happens; the block is left behind."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the handler yourself. The keyword after the try block is what catches the error.",
+      "code": "void main() {\n  try {\n    print(int.parse('nope'));\n  } {{blank1}} (e) {\n    print('failed');\n  }\n}",
+      "expectedOutput": "failed",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "catch",
+            "finally",
+            "on"
+          ],
+          "answerIndex": 0,
+          "why": "catch (e) receives the thrown object. finally takes no parameter here, and on needs a type name instead of a variable."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A valid parse inside try prints normally and catch stays silent.",
+      "lang": "dart",
+      "code": "void main() {\n  try {\n    print(int.parse('7'));\n  } catch (_) {\n    print('failed');\n  }\n}",
+      "expectedOutput": "7",
+      "note": "Press Run. 7 parses cleanly, so only 7 prints."
+    },
+    {
+      "type": "edit",
+      "say": "Now the fallback is yours. Return the parsed int, or -1 when parsing fails.",
+      "lang": "dart",
+      "starter": "int parseOrDefault(String input) {\n  return 0;\n}\n\nvoid main() {}\n",
+      "task": "Return the parsed integer, or -1 when the input cannot be parsed.",
+      "solution": "int parseOrDefault(String input) {\n  try {\n    return int.parse(input);\n  } catch (_) {\n    return -1;\n  }\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('valid input parses to its value', () {\n    expect(parseOrDefault('42'), 42);\n  });\n  test('invalid input falls back to -1', () {\n    expect(parseOrDefault('nope'), -1);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the try block, the catch handler, and skipping.",
+      "bullets": [
+        "try wraps code that may throw.",
+        "catch receives the thrown object and handles it.",
+        "A throw skips the rest of the try block."
+      ],
+      "nextConcept": "finally"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "07-control-flow-and-patterns",
+  "title": "Control flow and patterns",
+  "outcome": "You can branch and loop, match patterns in switches, and work with records and destructuring.",
+  "concepts": [
+    {
+      "id": "control-flow-basics",
+      "title": "if and loops",
+      "prerequisites": [
+        "soundness-pitfalls"
+      ]
+    },
+    {
+      "id": "switch-expressions",
+      "title": "Switch expressions",
+      "prerequisites": [
+        "control-flow-basics"
+      ]
+    },
+    {
+      "id": "switch-patterns",
+      "title": "Switch statements and pattern matching",
+      "prerequisites": [
+        "switch-expressions"
+      ]
+    },
+    {
+      "id": "records",
+      "title": "Records",
+      "prerequisites": [
+        "switch-patterns"
+      ]
+    },
+    {
+      "id": "destructuring",
+      "title": "Destructuring",
+      "prerequisites": [
+        "records"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-control-flow-basics",
+    "02-switch-expressions",
+    "03-switch-patterns",
+    "04-records",
+    "05-destructuring"
+  ]
+}

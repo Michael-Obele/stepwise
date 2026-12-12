@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "05-soundness-pitfalls",
+  "title": "Soundness pitfalls",
+  "concept": "soundness-pitfalls",
+  "prerequisites": [
+    "generic-collections"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/generics"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Dart generics are reified: a list remembers its real element type at run time. That memory blocks wrong-typed adds through a wider view."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the wider view. ints is seen as List<Object>, but adding a string is still blocked at run time and caught here.",
+      "lang": "dart",
+      "code": "void main() {\n  var ints = <int>[1, 2];\n  List<Object> objects = ints;\n  try {\n    objects.add('three');\n  } catch (_) {\n    print('blocked');\n  }\n  print(ints.length);\n}",
+      "expectedOutput": "blocked\n2",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "List<int> viewed as List<Object> still remembers int at run time."
+        },
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "note": "The string add throws, catch prints blocked, and length stays 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the outcome. Wrong-typed bool add is blocked the same way, so length stays 2.",
+      "lang": "dart",
+      "code": "void main() {\n  var ints = <int>[1, 2];\n  List<Object> objects = ints;\n  try {\n    objects.add(true);\n  } catch (_) {\n    print('blocked');\n  }\n  print(ints.length);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "blocked\n2",
+        "blocked\n3"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The run-time int check blocks the bool, catch prints blocked, and the length is still 2.",
+      "whyOthers": [
+        "3 would mean the bool was stored, but the reified type blocks it.",
+        "Length 3 requires a successful add, which never happens."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on reified types before you complete a guarded add.",
+      "question": "Why is the wrong-typed add blocked instead of corrupting the list?",
+      "choices": [
+        "The list remembers its real element type at run time",
+        "try blocks always reject additions",
+        "Lists viewed as Object cannot change length"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Reified generics keep the true List<int> type at run time, so the check fires on add.",
+      "whyOthers": [
+        "try does not reject adds; it only catches the thrown error.",
+        "The length could change with a correct int add through the same view."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the guard yourself. The keyword that catches the blocked add is needed here.",
+      "code": "void main() {\n  var ints = <int>[1, 2];\n  List<Object> objects = ints;\n  try {\n    objects.add('three');\n  } {{blank1}} (_) {\n    print('blocked');\n  }\n  print(ints.length);\n}",
+      "expectedOutput": "blocked\n2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "catch",
+            "finally",
+            "on"
+          ],
+          "answerIndex": 0,
+          "why": "catch handles the thrown type error. finally would also run but would not catch it, and on needs a type name."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Adding a correct int through the wider view is allowed and grows the list.",
+      "lang": "dart",
+      "code": "void main() {\n  var ints = <int>[1, 2];\n  List<Object> objects = ints;\n  objects.add(3);\n  print(ints.join('-'));\n}",
+      "expectedOutput": "1-2-3",
+      "note": "Press Run. An int fits the remembered element type, so the list grows."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming reified types and the blocked-add pitfall.",
+      "bullets": [
+        "Generic types are remembered at run time.",
+        "A wider view cannot smuggle in wrong element types.",
+        "Correct-typed adds through the view still work."
+      ],
+      "nextConcept": "control-flow-basics"
+    }
+  ]
+}

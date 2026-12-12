@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "05-dart-format",
+  "title": "dart format, in reading form",
+  "concept": "dart-format",
+  "prerequisites": [
+    "dart-analyze"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/tools/dart-format",
+    "https://dart.dev/effective-dart/style"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "In a terminal, dart format rewrites files in the standard Dart style. dart format . formats a whole package before you commit."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the formatted shape. Arguments sit one per line with a trailing comma, the standard formatter layout.",
+      "lang": "dart",
+      "code": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(add(\n    1,\n    2,\n  ));\n}",
+      "expectedOutput": "3",
+      "focus": [
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "note": "The call is laid out over lines, with a trailing comma after 2."
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "say": "A common check is dart format --set-exit-if-changed . in continuous integration, failing when files are not yet formatted."
+    },
+    {
+      "type": "predict",
+      "say": "Predict the formatted call result. add(10, 20) still returns 30 however it is laid out.",
+      "lang": "dart",
+      "code": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(add(\n    10,\n    20,\n  ));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "30",
+        "add(10, 20)",
+        "1020"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Formatting changes layout only, so the sum is still 30.",
+      "whyOthers": [
+        "The call text is not printed; its result is.",
+        "The arguments are added as numbers, not joined as text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on reading the format command before you complete a formatted call.",
+      "question": "Which command rewrites code into standard Dart style?",
+      "choices": [
+        "dart analyze",
+        "dart format",
+        "dart run"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "dart format applies the standard layout to your files.",
+      "whyOthers": [
+        "dart analyze reports issues but does not reformat.",
+        "dart run executes code without changing its layout."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the formatted call yourself. The trailing comma after the last argument is the formatter style.",
+      "code": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(add(1, 2{{blank1}}));\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            ",",
+            ";",
+            "."
+          ],
+          "answerIndex": 0,
+          "why": "A trailing comma after 2 is the formatted style. A semicolon would end the statement early, and a dot starts no argument."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. This multi-line call is already in formatter layout and prints the sum.",
+      "lang": "dart",
+      "code": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(add(\n    4,\n    5,\n  ));\n}",
+      "expectedOutput": "9",
+      "note": "Press Run. add(4, 5) returns 9 in formatted layout."
+    },
+    {
+      "type": "recap",
+      "say": "Close by pairing analyze and format in daily Dart work.",
+      "bullets": [
+        "dart format applies the standard style.",
+        "Formatting changes layout, never meaning.",
+        "Run analyze and format before committing."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

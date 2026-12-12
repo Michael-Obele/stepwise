@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "03-switch-patterns",
+  "title": "Switch statements and pattern matching",
+  "concept": "switch-patterns",
+  "prerequisites": [
+    "switch-expressions"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://dart.dev/language/patterns",
+    "https://dart.dev/language/enums"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A switch statement runs the matching branch instead of returning a value. Patterns in either form can match ranges, types, and shapes."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the statement form. The start case prints go and breaks, so no later case runs.",
+      "lang": "dart",
+      "code": "void main() {\n  var command = 'start';\n  switch (command) {\n    case 'start':\n      print('go');\n      break;\n    case 'stop':\n      print('halt');\n      break;\n    default:\n      print('idle');\n  }\n}",
+      "expectedOutput": "go",
+      "focus": [
+        {
+          "lines": [
+            3,
+            12
+          ],
+          "note": "The matching case runs its statements, then break leaves the switch."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Relational patterns match ranges. describe picks negative, zero, or positive by comparing n.",
+      "lang": "dart",
+      "code": "String describe(int n) => switch (n) {\n      < 0 => 'negative',\n      0 => 'zero',\n      _ => 'positive',\n    };\n\nvoid main() {\n  print(describe(-2));\n  print(describe(0));\n  print(describe(5));\n}",
+      "expectedOutput": "negative\nzero\npositive",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "< 0, 0, and the wildcard partition the integers."
+        },
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "Each call returns its matching label."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the classification. -2 matches the < 0 pattern first.",
+      "lang": "dart",
+      "code": "String describe(int n) => switch (n) {\n      < 0 => 'negative',\n      0 => 'zero',\n      _ => 'positive',\n    };\n\nvoid main() {\n  print(describe(-2));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "zero",
+        "negative",
+        "positive"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "-2 satisfies < 0, so the negative case value is returned.",
+      "whyOthers": [
+        "zero matches only the exact value 0.",
+        "positive requires a value greater than 0."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on statement switches before you complete a ranged pattern.",
+      "question": "What does break do in a classic Dart switch statement case?",
+      "choices": [
+        "Deletes the case",
+        "Ends the switch so later cases do not run",
+        "Restarts the switch from the top"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "break exits the switch statement after the case body runs.",
+      "whyOthers": [
+        "break does not delete anything; it leaves the switch.",
+        "Restarting would loop forever; break simply exits."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the pattern yourself. Only values greater than 10 should get the big label.",
+      "code": "String size(int n) => switch (n) {\n      {{blank1}} => 'big',\n      1 => 'one',\n      _ => 'small',\n    };\n\nvoid main() {\n  print(size(20));\n}",
+      "expectedOutput": "big",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "> 10",
+            "10",
+            "big"
+          ],
+          "answerIndex": 0,
+          "why": "> 10 is a relational pattern matching values above 10. Bare 10 matches only exactly 10, and big is a value, not a pattern."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Type patterns classify the stored value by its real type.",
+      "lang": "dart",
+      "code": "String kind(Object value) => switch (value) {\n      int _ => 'number',\n      String _ => 'text',\n      _ => 'other',\n    };\n\nvoid main() {\n  print(kind('x'));\n}",
+      "expectedOutput": "text",
+      "note": "Press Run. The value is a String, so the text case is chosen."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating statement switches from pattern matching.",
+      "bullets": [
+        "A switch statement executes the matching branch.",
+        "Patterns match ranges, types, and exact values.",
+        "break ends a statement case."
+      ],
+      "nextConcept": "records"
+    }
+  ]
+}

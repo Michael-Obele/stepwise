@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "01-imports-and-libraries",
+  "title": "Imports and libraries",
+  "concept": "imports-and-libraries",
+  "prerequisites": [
+    "event-loop"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/libraries"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "import loads a library so its names can be used. dart:core is imported automatically; other dart: libraries need an import line."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the import and the call. dart:math supplies max, which is unavailable until the library is imported.",
+      "lang": "dart",
+      "code": "import 'dart:math';\n\nvoid main() {\n  print(max(3, 7));\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The import makes dart:math names available to this file."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "max(3, 7) returns 7."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A prefix renames the library locally. math.max reaches the same function through the math prefix.",
+      "lang": "dart",
+      "code": "import 'dart:math' as math;\n\nvoid main() {\n  print(math.max(2, 9));\n}",
+      "expectedOutput": "9",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "as math prefixes every name from dart:math."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "math.max(2, 9) returns 9."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the smaller value. min from dart:math returns the lesser of 4 and 6.",
+      "lang": "dart",
+      "code": "import 'dart:math';\n\nvoid main() {\n  print(min(4, 6));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "4",
+        "min(4, 6)"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "min returns 4, the smaller argument, and print shows it.",
+      "whyOthers": [
+        "6 is the larger argument, which max would return.",
+        "Dart evaluates the call; it does not print the call text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on automatic imports before you write an import yourself.",
+      "question": "Which library needs no import line in a Dart program?",
+      "choices": [
+        "dart:math",
+        "dart:convert",
+        "dart:core, home of print"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "dart:core is imported automatically, so print, int, and String just work.",
+      "whyOthers": [
+        "dart:math must be imported to use max or min.",
+        "dart:convert must be imported to use jsonEncode or jsonDecode."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the import yourself. max lives in dart:math, and the URI must be quoted.",
+      "code": "import {{blank1}};\n\nvoid main() {\n  print(max(2, 9));\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'dart:math'",
+            "math",
+            "'math'"
+          ],
+          "answerIndex": 0,
+          "why": "The quoted URI dart:math names the library. A bare word or the wrong URI would not import it."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. jsonEncode from dart:convert writes the map as JSON text.",
+      "lang": "dart",
+      "code": "import 'dart:convert';\n\nvoid main() {\n  print(jsonEncode({'dart': true}));\n}",
+      "expectedOutput": "{\"dart\":true}",
+      "note": "Press Run. The JSON text prints with the key in quotes."
+    },
+    {
+      "type": "edit",
+      "say": "Now the import is yours. Use max from dart:math to return the larger argument.",
+      "lang": "dart",
+      "starter": "int bigger(int a, int b) {\n  return a;\n}\n\nvoid main() {}\n",
+      "task": "Import dart:math and return the larger of a and b with max.",
+      "solution": "import 'dart:math';\n\nint bigger(int a, int b) {\n  return max(a, b);\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('bigger returns the larger argument', () {\n    expect(bigger(3, 7), 7);\n    expect(bigger(9, 2), 9);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming imports, automatic dart:core, and prefixes.",
+      "bullets": [
+        "import makes library names available.",
+        "dart:core is imported automatically.",
+        "as prefixes library names locally."
+      ],
+      "nextConcept": "effective-style"
+    }
+  ]
+}

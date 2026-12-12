@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "08-errors",
+  "title": "Errors",
+  "outcome": "You can throw, catch selectively, guarantee cleanup with finally, and tell Error from Exception.",
+  "concepts": [
+    {
+      "id": "throwing-exceptions",
+      "title": "Throwing exceptions",
+      "prerequisites": [
+        "destructuring"
+      ]
+    },
+    {
+      "id": "try-and-catch",
+      "title": "try and catch",
+      "prerequisites": [
+        "throwing-exceptions"
+      ]
+    },
+    {
+      "id": "finally",
+      "title": "finally",
+      "prerequisites": [
+        "try-and-catch"
+      ]
+    },
+    {
+      "id": "specific-catches",
+      "title": "Specific catches with on",
+      "prerequisites": [
+        "finally"
+      ]
+    },
+    {
+      "id": "error-vs-exception",
+      "title": "Error versus Exception",
+      "prerequisites": [
+        "specific-catches"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-throwing",
+    "02-try-and-catch",
+    "03-finally",
+    "04-specific-catches",
+    "05-error-vs-exception"
+  ]
+}

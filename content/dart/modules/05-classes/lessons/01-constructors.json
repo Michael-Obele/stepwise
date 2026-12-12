@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "01-constructors",
+  "title": "Constructors",
+  "concept": "constructors",
+  "prerequisites": [
+    "closures"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/classes"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A class describes an object shape: its fields and what it can do. A constructor runs when an object is created and fills the fields."
+    },
+    {
+      "type": "diagram",
+      "say": "See how a class becomes an object. Point declares fields; the constructor call creates one object holding 2 and 3.",
+      "caption": "Class and object",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "cls",
+            "label": "class Point",
+            "sub": "declares x and y"
+          },
+          {
+            "id": "ctor",
+            "label": "Point(2, 3)",
+            "sub": "constructor call"
+          },
+          {
+            "id": "obj",
+            "label": "p holds 2, 3",
+            "sub": "an object"
+          }
+        ],
+        "edges": [
+          {
+            "from": "cls",
+            "to": "ctor",
+            "label": "creates"
+          },
+          {
+            "from": "ctor",
+            "to": "obj",
+            "label": "fills fields"
+          }
+        ],
+        "start": [
+          "cls"
+        ],
+        "highlights": [
+          [
+            "cls",
+            "ctor"
+          ],
+          [
+            "obj"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the class first, then the call. this.x in the constructor stores the argument into the field x.",
+      "lang": "dart",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n}\n\nvoid main() {\n  var p = Point(2, 3);\n  print('${p.x}, ${p.y}');\n}",
+      "expectedOutput": "2, 3",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "Fields x and y, plus a constructor named Point like the class."
+        },
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "note": "Point(2, 3) creates p; its fields print 2 and 3."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed field. p was built from Point(4, 9), so y is 9.",
+      "lang": "dart",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, this.y);\n}\n\nvoid main() {\n  var p = Point(4, 9);\n  print(p.y);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "9",
+        "p.y"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The second constructor argument 9 is stored in field y, and p.y reads it.",
+      "whyOthers": [
+        "4 is stored in x, not y.",
+        "Dart reads the field value; it does not print the access text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on this. shorthand before you complete a constructor yourself.",
+      "question": "What does Point(this.x, this.y) do with its arguments?",
+      "choices": [
+        "Stores each argument into the matching field",
+        "Prints both arguments",
+        "Creates two separate objects"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "this.x and this.y are initializing formals: each argument is stored in its field.",
+      "whyOthers": [
+        "Printing happens only in main, not in the constructor.",
+        "One call creates one object with both fields filled."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the constructor yourself. The second parameter must store its argument into field y.",
+      "code": "class Point {\n  final int x;\n  final int y;\n  Point(this.x, {{blank1}});\n}\n\nvoid main() {\n  var p = Point(2, 3);\n  print(p.y);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "this.y",
+            "y",
+            "x"
+          ],
+          "answerIndex": 0,
+          "why": "this.y stores the argument into field y. Bare y names nothing yet, and x would store into the wrong field."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A method on the class reads the fields the constructor filled.",
+      "lang": "dart",
+      "code": "class Rectangle {\n  final int width;\n  final int height;\n  Rectangle(this.width, this.height);\n  int area() => width * height;\n}\n\nvoid main() {\n  print(Rectangle(3, 4).area());\n}",
+      "expectedOutput": "12",
+      "note": "Press Run. The constructor stores 3 and 4, and area() multiplies them."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the class, its fields, and its constructor.",
+      "bullets": [
+        "A class declares fields and methods.",
+        "A constructor runs when an object is created.",
+        "this.field stores an argument into that field."
+      ],
+      "nextConcept": "named-constructors"
+    }
+  ]
+}

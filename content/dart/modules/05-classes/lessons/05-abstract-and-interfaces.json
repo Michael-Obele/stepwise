@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "05-abstract-and-interfaces",
+  "title": "Abstract classes and implements",
+  "concept": "abstract-and-interfaces",
+  "prerequisites": [
+    "inheritance"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/classes"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An abstract class declares a contract and cannot be created directly. implements adopts a contract without inheriting any implementation."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the abstract class and its subclass. Shape declares area(); Square extends it and supplies the body.",
+      "lang": "dart",
+      "code": "abstract class Shape {\n  int area();\n}\n\nclass Square extends Shape {\n  final int side;\n  Square(this.side);\n\n  @override\n  int area() => side * side;\n}\n\nvoid main() {\n  print(Square(3).area());\n}",
+      "expectedOutput": "9",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "abstract Shape declares area() with no body and cannot be instantiated."
+        },
+        {
+          "lines": [
+            5,
+            12
+          ],
+          "note": "Square extends Shape and implements area as side * side."
+        },
+        {
+          "lines": [
+            15,
+            15
+          ],
+          "note": "Square(3).area() is 9."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Now read implements. Friendly promises greet() but inherits nothing; it must write its own body.",
+      "lang": "dart",
+      "code": "abstract class Greeter {\n  String greet();\n}\n\nclass Friendly implements Greeter {\n  @override\n  String greet() => 'hi';\n}\n\nvoid main() {\n  print(Friendly().greet());\n}",
+      "expectedOutput": "hi",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "Greeter is an interface-like contract with one method."
+        },
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "note": "Friendly implements Greeter and supplies greet itself."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the area. Square(4) passes the guard of side 4 squared.",
+      "lang": "dart",
+      "code": "abstract class Shape {\n  int area();\n}\n\nclass Square extends Shape {\n  final int side;\n  Square(this.side);\n\n  @override\n  int area() => side * side;\n}\n\nvoid main() {\n  print(Square(4).area());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "16",
+        "4"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "side is 4, and area computes side * side, which is 16.",
+      "whyOthers": [
+        "8 would be doubling; area multiplies the side by itself.",
+        "4 is just the side length stored in the object."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the extends and implements difference before you choose one yourself.",
+      "question": "What is the difference between extends and implements?",
+      "choices": [
+        "None; they are interchangeable",
+        "extends inherits code; implements only promises members",
+        "implements inherits code; extends only promises members"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "extends reuses the superclass members, while implements requires writing every member yourself.",
+      "whyOthers": [
+        "They differ in exactly that inheritance point.",
+        "The promise-only side is implements, not extends."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the class header yourself. Friendly already extends Person, so it must take the Greeter contract with implements.",
+      "code": "class Person {\n  final String name;\n  Person(this.name);\n}\n\nabstract class Greeter {\n  String greet();\n}\n\nclass Friendly extends Person {{blank1}} Greeter {\n  Friendly(super.name);\n  @override\n  String greet() => 'hi';\n}\n\nvoid main() {\n  print(Friendly('Ada').greet());\n}",
+      "expectedOutput": "hi",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "implements",
+            "extends",
+            "with"
+          ],
+          "answerIndex": 0,
+          "why": "implements adds the Greeter contract alongside extends. A second extends is a syntax error, and Greeter is not a mixin here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Both shapes answer through the same abstract area contract.",
+      "lang": "dart",
+      "code": "abstract class Shape {\n  int area();\n}\n\nclass Square extends Shape {\n  final int side;\n  Square(this.side);\n  @override\n  int area() => side * side;\n}\n\nclass Rectangle extends Shape {\n  final int width;\n  final int height;\n  Rectangle(this.width, this.height);\n  @override\n  int area() => width * height;\n}\n\nvoid main() {\n  print(Square(2).area() + Rectangle(3, 4).area());\n}",
+      "expectedOutput": "16",
+      "note": "Press Run. Square gives 4 and Rectangle gives 12, for a total of 16."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating the abstract contract from inheritance and implementation.",
+      "bullets": [
+        "Abstract classes cannot be instantiated.",
+        "extends inherits implementations.",
+        "implements requires supplying every member."
+      ],
+      "nextConcept": "generic-classes"
+    }
+  ]
+}

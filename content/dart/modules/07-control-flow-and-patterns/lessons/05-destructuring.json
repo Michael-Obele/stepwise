@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "05-destructuring",
+  "title": "Destructuring",
+  "concept": "destructuring",
+  "prerequisites": [
+    "records"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/patterns",
+    "https://dart.dev/language/records"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Destructuring unpacks a record or list pattern into variables in one declaration. The pattern names each piece as it binds."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the unpacking. var (x, y) binds the record fields to x and y, which then sum to 7.",
+      "lang": "dart",
+      "code": "void main() {\n  var point = (3, 4);\n  var (x, y) = point;\n  print(x + y);\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            3,
+            4
+          ],
+          "note": "The (x, y) pattern binds each positional field to a variable."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Patterns can guard a branch. if-case binds a and b only when the value really is a two-int record.",
+      "lang": "dart",
+      "code": "void main() {\n  Object value = (1, 2);\n  if (value case (int a, int b)) {\n    print(a + b);\n  }\n}",
+      "expectedOutput": "3",
+      "focus": [
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "note": "The record pattern matches, binding a and b for the sum."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the sum. Destructuring (10, 2) binds x to 10 and y to 2.",
+      "lang": "dart",
+      "code": "void main() {\n  var point = (10, 2);\n  var (x, y) = point;\n  print(x + y);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "12",
+        "10",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "x is 10 and y is 2, so their sum prints 12.",
+      "whyOthers": [
+        "10 is only x; the expression also adds y.",
+        "2 is only y; the expression also adds x."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on binding before you unpack a record yourself.",
+      "question": "What does var (x, y) = point do?",
+      "choices": [
+        "Deletes the point record",
+        "Binds x and y from the record fields",
+        "Copies point into a list"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The pattern unpacks the positional fields into the new variables x and y.",
+      "whyOthers": [
+        "Destructuring reads the record; it does not delete it.",
+        "The result is two variables, not a list copy."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the pattern yourself. The first bound variable should hold the first field, 3.",
+      "code": "void main() {\n  var point = (3, 4);\n  var ({{blank1}}, y) = point;\n  print(x);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "x",
+            "$1",
+            "point"
+          ],
+          "answerIndex": 0,
+          "why": "x names the variable receiving the first field. $1 is a field access, not a new variable name."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A list pattern unpacks a two-element list the same way.",
+      "lang": "dart",
+      "code": "void main() {\n  var [first, second] = [10, 20];\n  print(first + second);\n}",
+      "expectedOutput": "30",
+      "note": "Press Run. first is 10 and second is 20, summing to 30."
+    },
+    {
+      "type": "edit",
+      "say": "Now the unpacking is yours. Unpack the point record and return the sum of its values.",
+      "lang": "dart",
+      "starter": "int sumPoint((int, int) point) {\n  return 0;\n}\n\nvoid main() {}\n",
+      "task": "Unpack the point record and return the sum of its two values.",
+      "solution": "int sumPoint((int, int) point) {\n  var (x, y) = point;\n  return x + y;\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('the two record values are summed', () {\n    expect(sumPoint((3, 4)), 7);\n    expect(sumPoint((10, 2)), 12);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming pattern declarations and if-case binding.",
+      "bullets": [
+        "Destructuring binds pattern variables in one declaration.",
+        "Record and list patterns unpack their pieces.",
+        "if-case binds only when the shape matches."
+      ],
+      "nextConcept": "throwing-exceptions"
+    }
+  ]
+}
