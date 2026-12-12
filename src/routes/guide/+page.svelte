@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { cn } from '#lib/utils.js';
 	import { onMount } from 'svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	// Single source of truth: static/prompts/build-stepwise-pack.md, served at
 	// /prompts/build-stepwise-pack.md. The preview box and the copy button both
@@ -354,11 +357,23 @@ bun install</code></pre>
 			Everything stays on your machine; the import writes only into a local content folder.
 		</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			<li>Copy or download the prompt below (or download the skill file) and paste it into any web chat or coding agent. The prompt asks before it builds: it puts its questions in one message (mode, language, scope, level, amount, new-language setup, anything not to assume, and, for existing tracks, a request to paste the current track and module files so replacements match), each with a recommendation, then proposes a plan for your approval. Only then does it generate files.</li>
+			<li>Copy or download the prompt below (or download the skill file) and paste it into any web chat or coding agent. The prompt asks before it builds: it puts its questions in one message (mode, language, scope, level, amount, new-language setup, anything not to assume, and, for existing tracks, a request to paste the current track and module files (download links below) so replacements match), each with a recommendation, then proposes a plan for your approval. Only then does it generate files.</li>
 			<li>The AI returns each file in its own labelled block, headed by its full path. Save each block at that path under a local <code class="font-mono">content/</code> folder, complete and unshortened.</li>
 			<li>Import the files on the <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard import section</a>, or copy them into <code class="font-mono">./content</code> by hand and run <code class="font-mono">bun run content:check</code>.</li>
 			<li>Paste any FAIL or WARN lines back to the AI; it reissues only the named files, complete. When the full check passes, reload the app and the new lessons appear.</li>
 		</ol>
+
+		<h3 class="mt-6 font-medium">Your current pack files</h3>
+		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The chat AI may ask you to paste your current track.json and the latest module.json (existing-track modes). Download them here and paste the contents into the chat.</p>
+		{#each data.packTracks as packTrack (packTrack.id)}
+			<p class="mt-4 font-medium">{packTrack.title}</p>
+			<ul class="mt-1 list-none space-y-1 pl-0">
+				<li><a href="/content-files/{packTrack.id}/track.json" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">track.json</a></li>
+				{#each packTrack.modules as packModule (packModule.id)}
+					<li><a href="/content-files/{packTrack.id}/modules/{packModule.id}/module.json" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">module.json ({packModule.id} · {packModule.title})</a></li>
+				{/each}
+			</ul>
+		{/each}
 		<ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Stepwise ships complete Dart, Go, and Rust tracks today. The home page counts lessons from the content files, so the number there never goes stale.</li>
 			<li>Five modes: (A) a new language track, (B) new modules in an existing track, (C) a deep-dive lesson that goes deep on one part of a language inside an existing module, (D) an exam lesson, and (E) a mini-game lesson.</li>
