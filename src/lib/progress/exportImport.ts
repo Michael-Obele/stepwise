@@ -108,7 +108,7 @@ const runStdinSchema = v.optional(v.pipe(v.string(), v.maxLength(10 * 1024)));
 const answerValueSchema = v.object({
 	picked: v.optional(stepIndex),
 	fill: v.optional(v.record(v.string(), stepIndex)),
-	editorText: v.optional(v.string()),
+	editorText: v.optional(v.pipe(v.string(), v.maxLength(1024 * 1024))),
 	runArgv: runArgvSchema,
 	runStdin: runStdinSchema,
 	files: projectFilesSchema,
@@ -122,8 +122,8 @@ const answerValueSchema = v.object({
 	checked: v.optional(v.boolean()),
 	attested: v.optional(v.boolean()),
 	verified: v.optional(v.boolean()),
-	attestedText: v.optional(v.string()),
-	verifiedText: v.optional(v.string()),
+	attestedText: v.optional(v.pipe(v.string(), v.maxLength(1024 * 1024))),
+	verifiedText: v.optional(v.pipe(v.string(), v.maxLength(1024 * 1024))),
 	examFirstAttempt: v.optional(v.boolean()),
 	examDeadlineEpochMs: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
 	updatedAt: isoString,
@@ -132,22 +132,28 @@ const answerValueSchema = v.object({
 const progressExportSchema = v.object({
 	schema: v.literal(1),
 	exportedAt: isoString,
-	finished: v.record(
-		v.pipe(
-			v.string(),
-			v.regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/, 'expected a lesson key like go/01-hello'),
-		),
-		finishedValueSchema,
-	),
-	answers: v.record(
-		v.pipe(
-			v.string(),
-			v.regex(
-				/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*#\d+$/,
-				'expected an answer key like go/01-hello#2',
+	finished: v.pipe(
+		v.record(
+			v.pipe(
+				v.string(),
+				v.regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/, 'expected a lesson key like go/01-hello'),
 			),
+			finishedValueSchema,
 		),
-		answerValueSchema,
+		v.check((rec) => Object.keys(rec).length <= 5000, 'at most 5000 finished lessons'),
+	),
+	answers: v.pipe(
+		v.record(
+			v.pipe(
+				v.string(),
+				v.regex(
+					/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*#\d+$/,
+					'expected an answer key like go/01-hello#2',
+				),
+			),
+			answerValueSchema,
+		),
+		v.check((rec) => Object.keys(rec).length <= 10000, 'at most 10000 answers'),
 	),
 	settings: v.object({
 		reducedMotion: v.optional(v.picklist(['system', 'reduce', 'full'])),

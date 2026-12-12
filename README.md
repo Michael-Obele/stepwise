@@ -22,6 +22,13 @@ Count method used: one `find` per track over `content/<track>` for paths under `
 
 You need Bun and at least one language toolchain on your machine. Install only the language you want to learn first. Lessons that do not run code work with no toolchain at all.
 
+| Runtime | Requirement |
+| --- | --- |
+| App server | Bun >=1.4.0 or Node >=20 |
+| Companion | Bun only |
+
+No logs or telemetry are collected anywhere by design.
+
 Toolchain versions recorded in each track file, measured when those tracks passed the checker: Dart SDK 3.14.3 in `content/dart/track.json`, Go 1.25.4 in `content/go/track.json`, Cargo 1.97.1 in `content/rust/track.json`, and Python 3.12.3 in `content/python/track.json`. Your installed version can differ. The checker reports a skip, not a failure, when a tool is missing.
 
 ### Install and typecheck
@@ -106,6 +113,8 @@ From a deployed copy, download the single file served from `static/downloads/ste
 bun stepwise-companion.mjs
 ```
 
+Rebuild that bundle from current companion source with `bun run companion:bundle`.
+
 First run creates `~/.config/stepwise/companion.json` and prints a pairing token, the port, and the config path. Default port is 18923. Later runs reuse the token and port stored in that config file. You can change the port in the config file, or set the `STEPWISE_COMPANION_PORT` environment variable before starting. Set `STEPWISE_COMPANION_CONFIG` to use a different config file path.
 
 Paste the token into the Companion section on a Run or edit step in the lesson player. Save it there, set the port if your config uses a port other than 18923, and check the connection. With a token saved, Run and Check try the companion first, then fall back to the app server.
@@ -119,7 +128,7 @@ Companion: re-run the installer for your system to update the bundle and launche
 
 ## Progress: export, import, and reset
 
-Progress has no account and no server file. Finished lessons, answers, and settings save in this browser only, in IndexedDB database `stepwise`, version 1, stores `finished`, `answers`, and `settings`. That storage is in `src/lib/progress/store.ts`. Clearing browser data for the site deletes it.
+Progress has no account and no server file. Finished lessons, answers, and settings save in this browser only, in IndexedDB database `stepwise`, version 2, stores `finished`, `answers`, and `settings`. That storage is in `src/lib/progress/store.ts`. Clearing browser data for the site deletes it.
 
 All three controls are on the home page, in the Settings section at the bottom of `/`.
 

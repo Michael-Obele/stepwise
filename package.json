@@ -3,6 +3,10 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"engines": {
+		"bun": ">=1.4.0",
+		"node": ">=20"
+	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
@@ -15,7 +19,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"content:check": "bun scripts/content-check.ts",
-		"companion": "bun companion/index.ts"
+		"companion": "bun companion/index.ts",
+		"companion:bundle": "bun build companion/index.ts --target=bun --outfile static/downloads/stepwise-companion.mjs"
 	},
 	"devDependencies": {
 		"@fontsource-variable/inter": "^5.3.1",

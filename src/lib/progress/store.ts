@@ -41,11 +41,20 @@ function getDb(): ProgressDatabase | null {
 	if (!dbInstance) {
 		dbInstance = createDB({
 			name: 'stepwise',
-			version: 1,
+			version: 2,
 			stores: {
 				finished: { keyPath: 'id' },
 				answers: { keyPath: 'id' },
 				settings: { keyPath: 'id' },
+			},
+			// svelte-idb calls onUpgrade after applySchema in the upgrade
+			// transaction. Delete any store outside the current schema and
+			// leave the three current stores (names and keyPaths above) intact.
+			onUpgrade: (db) => {
+				const keep = new Set(['finished', 'answers', 'settings']);
+				for (const name of Array.from(db.objectStoreNames)) {
+					if (!keep.has(name)) db.deleteObjectStore(name);
+				}
 			},
 		}) as ProgressDatabase;
 	}
@@ -162,38 +171,47 @@ async function writeProgressData(data: ProgressExport): Promise<void> {
 	}
 }
 
-function loadedToExport(loaded: LoadedProgress): ProgressExport {
-	const finished: ProgressExport['finished'] = {};
-	for (const r of loaded.finished) {
-		const { id, ...value } = r;
-		finished[id] = value;
+// Raw settings write for rollback: puts the snapshot record unchanged, so
+// generic settings (demo pick, position records) and reducedMotion survive
+// a failed import. putSettingValue cannot be used here because it rebuilds
+// the record as { id, value } and would drop the reducedMotion field.
+async function putSettingsRecord(record: SettingsRecord): Promise<void> {
+	const db = getDb();
+	if (!db) return;
+	await db.settings.put(asRecord<Record<string, unknown>>(record));
+}
+
+async function writeSnapshot(snapshot: LoadedProgress): Promise<void> {
+	for (const record of snapshot.finished) {
+		await putFinishedRecord(record);
 	}
-	const answers: ProgressExport['answers'] = {};
-	for (const r of loaded.answers) {
-		const { id, ...value } = r;
-		answers[id] = value;
+	for (const record of snapshot.answers) {
+		await putAnswerRecord(record);
 	}
-	const settings: ProgressExport['settings'] = {};
-	const motion = loaded.settings.find((s) => s.id === REDUCED_MOTION_KEY)?.reducedMotion;
-	if (motion !== undefined) settings.reducedMotion = motion;
-	return { schema: 1, exportedAt: new Date().toISOString(), finished, answers, settings };
+	for (const record of snapshot.settings) {
+		await putSettingsRecord(record);
+	}
 }
 
 export async function replaceProgress(data: ProgressExport): Promise<void> {
 	const db = getDb();
 	if (!db) return;
-	// L13: snapshot current stores in memory first. On any write failure,
-	// attempt a best-effort rollback to the snapshot, then throw a named error.
-	// IndexedDB has no cross-store transaction here, so rollback is best effort
-	// and documented as such; the thrown error names replaceProgress.
-	const snapshot = loadedToExport(await loadProgress());
+	// Snapshot the raw records from all three stores first, generic settings
+	// included. On any write failure, attempt a best-effort rollback that
+	// rewrites those raw records, then throw a named error. IndexedDB has no
+	// cross-store transaction here, so rollback is best effort and documented
+	// as such; the thrown error names replaceProgress. On success the import
+	// replaces current progress and generic settings are reset, because
+	// clearProgress clears all stores and only the imported reducedMotion is
+	// written back (see the import confirm copy on the home page).
+	const snapshot = await loadProgress();
 	try {
 		await clearProgress();
 		await writeProgressData(data);
 	} catch (err) {
 		try {
 			await clearProgress();
-			await writeProgressData(snapshot);
+			await writeSnapshot(snapshot);
 		} catch { /* best-effort rollback failed too; original error still reported */ }
 		throw new Error('replaceProgress failed; attempted rollback to previous progress: ' + (err instanceof Error ? err.message : String(err)));
 	}

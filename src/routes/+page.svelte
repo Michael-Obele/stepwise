@@ -596,6 +596,7 @@
 						<p class="text-sm text-amber-950 dark:text-amber-100">
 							Import {counts.finished} finished lessons, {counts.answers} answers? This replaces your current progress.
 						</p>
+						<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Import also resets your demo pick and lesson positions. They are not part of the progress file.</p>
 						<div class="mt-2 flex flex-wrap gap-2">
 							<button
 								type="button"

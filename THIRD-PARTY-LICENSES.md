@@ -55,13 +55,15 @@ Notes on specific packages asked for by name:
 - bits-ui: installed 2.24.1, MIT. The range in `package.json` is `^2.20.0`. Bits UI primitives sit under the shadcn-svelte components in `src/lib/components/ui/`.
 - motion-sv: 0.2.2, MIT. Used by the fancy components and by landing motion code.
 - lucide: package name is `@lucide/svelte`, 1.91.0, ISC. Icons are imported in app code as `@lucide/svelte/icons/<name>`, for example in `src/lib/components/ui/accordion/accordion-trigger.svelte` and `src/lib/components/ui/sheet/sheet-content.svelte`.
-- @fontsource-variable/inter: 5.3.1, OFL-1.1. This is the Inter variable font package. OFL-1.1 is the SIL Open Font License 1.1.
+- @fontsource-variable/inter: 5.3.1, OFL-1.1. This is the Inter variable font package. OFL-1.1 is the SIL Open Font License 1.1. The full licence text ships in this repo at `static/fonts/OFL-1.1.txt`, a byte identical copy of the `LICENSE` file in `node_modules/@fontsource-variable/inter/`.
 
 ## Notable bundled code
 
 ### SvelteKit scaffold output
 
 This repo was scaffolded with the SvelteKit create flow, then built up in place. Scaffold shaped files that remain include `src/app.html` and `vite.config.ts`. There is no `LICENSE` file in the repo root at measurement time. No separate upstream licence file for the scaffold output was found copied into the repo root.
+
+- `src/lib/assets/favicon.svg`, used as the site icon in `src/routes/+layout.svelte`, is the Svelte logo from the SvelteKit scaffold.
 
 Licence basis stated from installed packages: `@sveltejs/kit` 3.5.2 is MIT, `@sveltejs/adapter-auto` 8.0.1 is MIT, and `@sveltejs/vite-plugin-svelte` 7.3.3 is MIT, each from its `node_modules/<pkg>/package.json` licence field as listed in the direct table above. Treat scaffold output in this repo as project code built on those MIT packages. State any wider redistribution question to the owner.
 
@@ -76,11 +78,17 @@ Components copied into this repo by the shadcn-svelte CLI, under `src/lib/compon
 | `ui/navigation-menu` | `navigation-menu.svelte`, `navigation-menu-content.svelte`, `navigation-menu-indicator.svelte`, `navigation-menu-item.svelte`, `navigation-menu-link.svelte`, `navigation-menu-list.svelte`, `navigation-menu-trigger.svelte`, `navigation-menu-viewport.svelte`, `index.ts` |
 | `ui/sheet` | `sheet.svelte`, `sheet-close.svelte`, `sheet-content.svelte`, `sheet-description.svelte`, `sheet-footer.svelte`, `sheet-header.svelte`, `sheet-overlay.svelte`, `sheet-portal.svelte`, `sheet-title.svelte`, `sheet-trigger.svelte`, `index.ts` |
 
-Source and licence basis: `components.json` in the repo root names registry `https://shadcn-svelte.com/registry` and style `vega`. The installed upstream package `shadcn-svelte` 1.8.2 records licence MIT in `node_modules/shadcn-svelte/package.json`. A search of the installed component files under `src/lib/components/ui/` found no SPDX header, no copyright line, and no licence line in those files. So the MIT statement for these copied components rests on the upstream package licence field and the registry named in `components.json`, not on a header in the copied files. The primitive behaviour under accordion, navigation-menu, and sheet comes from `bits-ui`, MIT, listed above.
+Source and licence basis: `components.json` in the repo root names registry `https://shadcn-svelte.com/registry` and style `vega`. The installed upstream package `shadcn-svelte` 1.8.2 records licence MIT in `node_modules/shadcn-svelte/package.json`. A search of the installed component files under `src/lib/components/ui/` found no SPDX header, no copyright line, and no licence line in those files. So the MIT statement for these copied components rests on the upstream package licence field and the registry named in `components.json`, not on a header in the copied files. The primitive behaviour under accordion, navigation-menu, and sheet comes from `bits-ui`, MIT, listed above. Upstream copyright lines from https://raw.githubusercontent.com/huntabyte/shadcn-svelte/main/LICENSE.md, accessed 2026-12-12:
+
+`Copyright (c) 2023 Hunter Johnston <https://github.com/huntabyte>`
+
+`Copyright (c) 2023 CokaKoala <https://github.com/adriangonz97>`
+
+`Copyright (c) 2023 shadcn`
 
 ### Fancy components under `src/lib/components/fancy/`
 
-These five component groups were copied into the repo as project source. Task brief names their origin as sv-animations fancy components. Honest finding from the installed files in this repo: no licence header found in installed files.
+These five component groups were copied into the repo as project source from the sv-animations fancy components. No licence header is present in the installed files in this repo; the licence basis below is the upstream licence for the source they were copied from.
 
 | Folder | Files |
 | --- | --- |
@@ -90,9 +98,15 @@ These five component groups were copied into the repo as project source. Task br
 | `fancy/text-highlighter` | `text-highlighter.svelte`, `index.ts` |
 | `fancy/underline-animation` | `center-underline.svelte`, `comes-in-goes-out-underline.svelte`, `goes-out-comes-in-underline.svelte`, `index.ts` |
 
-Search method: first lines of every file in these folders were read, and the folder tree was searched for the words licence, copyright, and SPDX, and for source URLs. Result: no licence header, no copyright line, no SPDX line, and no source URL was found in the installed files under `src/lib/components/fancy/`. Licence for this copied component code is therefore unstated in the files in this repo. Do not list it as MIT on the basis of this repo alone.
+Licence: MIT. Copyright (c) 2026 Sikandar Bhide, per upstream LICENSE at https://raw.githubusercontent.com/SikandarJODD/animations/master/LICENSE accessed 2026-12-12. Source repo: https://github.com/SikandarJODD/animations. Site: https://sv-animations.vercel.app/fancy. The upstream site credits Daniel Petho as the original creator of the Fancy Components.
 
-The runtime packages these files import are listed in the direct table and carry their own licences from `node_modules`: `motion-sv` 0.2.2 MIT, `runed` 0.38.0 MIT, and `clsx` 2.1.1 MIT. Those licences cover those packages. They do not by themselves licence the fancy component source copied into this repo. This gap needs an owner decision: confirm the upstream licence and source for these five groups, or replace them, before any wider redistribution.
+MIT permission notice, short form quoted from the upstream licence file:
+
+> Copyright (c) 2026 Sikandar Bhide
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The runtime packages these files import are listed in the direct table and carry their own licences from `node_modules`: `motion-sv` 0.2.2 MIT, `runed` 0.38.0 MIT, and `clsx` 2.1.1 MIT. Those licences cover those packages. They do not by themselves licence the fancy component source copied into this repo; the MIT licence and notice above, from the upstream source, govern that copied code as received.
 
 ## What this file does not cover
 
