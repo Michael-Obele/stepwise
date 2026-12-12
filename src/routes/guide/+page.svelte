@@ -393,7 +393,7 @@ bun install</code></pre>
 			<li>Fix anything the checker reports, reload the app, and the new lessons appear.</li>
 		</ol>
 		<ul class="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			<li>Stepwise ships complete Dart, Go, and Rust tracks today (162 lessons).</li>
+			<li>Stepwise ships complete Dart, Go, and Rust tracks today. The home page counts lessons from the content files, so the number there never goes stale.</li>
 			<li>Five modes: (A) a new language track, (B) new modules in an existing track, (C) a deep-dive lesson that goes deep on one part of a language inside an existing module, (D) an exam lesson, and (E) a mini-game lesson.</li>
 			<li>A deep-dive lesson imports with its updated module file, so it lands inside the module and concept chain you named.</li>
 			<li>An exam lesson is timed and hides feedback until you submit; the score counts your first attempt on each graded step, and passing finishes the lesson. Mini-games are exam lessons built from trace steps (trace race), ordering steps (reorder race), or bug-spotting steps (bug hunt).</li>

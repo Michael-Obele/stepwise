@@ -212,10 +212,10 @@
 </script>
 
 <svelte:head>
-	<title>Stepwise: learn Dart, Go, and Rust by running code</title>
+	<title>Stepwise: learn any language by running code</title>
 	<meta
 		name="description"
-		content="156 short lessons in Dart, Go, and Rust. You predict what code does, then run it on your own machine. No accounts."
+		content="Complete Dart, Go, and Rust tracks today, plus generated packs for the next language. You predict what code does, then run it on your machine. No accounts."
 	/>
 </svelte:head>
 
@@ -228,6 +228,7 @@
 		<nav aria-label="Page sections" class="ml-2 flex gap-1 overflow-x-auto whitespace-nowrap">
 			<a href="#how" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">How it works</a>
 			<a href="#curriculum" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Curriculum</a>
+			<a href="#any-language" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Any language</a>
 			<a href="#install" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Install</a>
 			<a href="/guide" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Guide</a>
 			<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Dashboard</a>
@@ -254,7 +255,7 @@
 					Learn Dart, Go, and Rust by clicking through working code.
 				</h1>
 				<p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
-					{totalLessons} lessons in complete Dart, Go, and Rust tracks today. Stepwise is built to learn any language: a generated curriculum pack adds a track, and the app runs its code once a runner profile for that toolchain exists in the app. Your machine runs the code; we never see it.
+					{totalLessons} lessons in complete Dart, Go, and Rust tracks today. Stepwise can learn any language next. Your machine runs the code; we never see it.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
@@ -286,6 +287,46 @@
 		</Reveal>
 		<Reveal delay={120} class="relative mt-12 max-w-3xl">
 			<DemoCard />
+		</Reveal>
+	</section>
+
+	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Generated curriculum packs</p>
+			<h2 id="any-language-heading" class="mt-4 text-2xl font-semibold sm:text-3xl">Any language, not just these three</h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">You do not have to stop at the three tracks that ship today.</p>
+		</Reveal>
+		<div class="mt-8 grid gap-4 md:grid-cols-3">
+			<Reveal>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
+						<h3 class="mt-2 text-lg font-semibold">Pick a language</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Stepwise ships Dart, Go, and Rust complete today. A generated pack adds the next language as its own track, with its own route.</p>
+					</div>
+				</div>
+			</Reveal>
+			<Reveal delay={80}>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
+						<h3 class="mt-2 text-lg font-semibold">Hand an AI the skill</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Copy the prompt or <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">download the skill file</a> from the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>. Any AI, web chat or coding agent, can build lessons from it. It asks for language, scope, level, and count first.</p>
+					</div>
+				</div>
+			</Reveal>
+			<Reveal delay={160}>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
+						<h3 class="mt-2 text-lg font-semibold">Import and learn</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Upload the pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. The companion writes it to your content folder. Reload your local copy and the lessons appear.</p>
+					</div>
+				</div>
+			</Reveal>
+		</div>
+		<Reveal>
+			<p class="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Code steps need a runner profile for that toolchain, added once in the app; until then the pack imports and its reading steps work. See the <a href="/guide#import" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>.</p>
 		</Reveal>
 	</section>
 
@@ -325,39 +366,6 @@
 		</div>
 	</section>
 
-	
-	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
-		<Reveal>
-			<h2 id="any-language-heading" class="text-2xl font-semibold sm:text-3xl">Any language, one at a time</h2>
-			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Stepwise ships complete Dart, Go, and Rust tracks today. It is built to learn any language next.</p>
-		</Reveal>
-		<div class="mt-8 grid gap-4 md:grid-cols-3">
-			<Reveal>
-				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-						<h3 class="text-lg font-semibold">Complete today</h3>
-						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{totalLessons} lessons across Dart, Go, and Rust. Every code sample is checked by compiling and running it before it ships.</p>
-					</div>
-				</div>
-			</Reveal>
-			<Reveal delay={80}>
-				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-						<h3 class="text-lg font-semibold">Add a track with any AI</h3>
-						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Copy the prompt or skill from the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a> into any AI chat or coding agent. It returns a curriculum pack you import on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Importing works for any track today.</p>
-					</div>
-				</div>
-			</Reveal>
-			<Reveal delay={160}>
-				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-						<h3 class="text-lg font-semibold">Running code needs a profile</h3>
-						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">A new language runs code once a runner profile for that toolchain exists in the app. Until then, reading, predict, fill, and quiz steps work, and run steps say no runner yet. No track pretends to run code it cannot.</p>
-					</div>
-				</div>
-			</Reveal>
-		</div>
-	</section>
 
 	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
