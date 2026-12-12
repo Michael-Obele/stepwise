@@ -1,0 +1,7 @@
+<script lang="ts">
+	import Player from '../../../../lib/components/player/Player.svelte';
+	import type { PageProps } from './$types';
+	let { data }: PageProps = $props();
+</script>
+
+<Player lesson={data.lesson} trackId={data.trackId} />

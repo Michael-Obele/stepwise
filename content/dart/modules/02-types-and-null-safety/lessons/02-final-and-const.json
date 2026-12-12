@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "02-final-and-const",
+  "title": "final and const",
+  "concept": "final-and-const",
+  "prerequisites": [
+    "type-inference"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/type-system",
+    "https://dart.dev/language/variables",
+    "https://dart.dev/null-safety"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "final means set once at run time. const means the value must be known at compile time, before the program runs."
+    },
+    {
+      "type": "showCode",
+      "say": "Read both declarations. final name gets its value when main runs; const limit must be known before compilation.",
+      "lang": "dart",
+      "code": "void main() {\n  final name = 'Ada';\n  const limit = 3;\n  const cities = ['Paris', 'Rome'];\n  print('$name $limit ${cities.length}');\n}",
+      "expectedOutput": "Ada 3 2",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "final name is set once here; const limit is a compile-time value."
+        },
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "note": "A const list is fixed at compile time, and its length is 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the result. limit is a compile-time constant 3, so adding 1 gives 4.",
+      "lang": "dart",
+      "code": "void main() {\n  const limit = 3;\n  print(limit + 1);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "4",
+        "limit + 1"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "limit is 3, and 3 + 1 evaluates to 4 before printing.",
+      "whyOthers": [
+        "The stored constant is 3, but the print statement adds 1 to it.",
+        "Dart evaluates the expression; it does not print the expression text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the compile-time rule before you choose a declaration yourself.",
+      "question": "Which value can be const?",
+      "choices": [
+        "A value computed by a function call at run time",
+        "A literal known at compile time",
+        "A value read from print output"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "const values must be known at compile time, like the literal 3 or a fixed list.",
+      "whyOthers": [
+        "A function call result is only known when the program runs, so it can be final, not const.",
+        "Print output happens at run time, after compilation, so it cannot be const."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the keyword that works here. readName() runs at run time, so the declaration cannot be const.",
+      "code": "String readName() {\n  return 'Ada';\n}\n\nvoid main() {\n  {{blank1}} name = readName();\n  print(name);\n}",
+      "expectedOutput": "Ada",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "final",
+            "const",
+            "var name ="
+          ],
+          "answerIndex": 0,
+          "why": "final sets the run-time result once. const cannot hold a function call result. The third choice repeats the variable name."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. final keeps the name fixed while const limit stays a compile-time value.",
+      "lang": "dart",
+      "code": "void main() {\n  final name = 'Grace';\n  const limit = 5;\n  print('$name $limit');\n}",
+      "expectedOutput": "Grace 5",
+      "note": "Press Run. The final name and the const limit print together."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating run-time single assignment from compile-time constants.",
+      "bullets": [
+        "final is set once, when the program runs.",
+        "const values must be known at compile time.",
+        "A const list cannot change its elements."
+      ],
+      "nextConcept": "nullable-types"
+    }
+  ]
+}

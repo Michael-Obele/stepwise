@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "id": "05-ifs",
+  "title": "If, else, and comparisons",
+  "concept": "conditionals",
+  "prerequisites": [
+    "numbers"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/1",
+    "https://go.dev/tour/flowcontrol/2",
+    "https://go.dev/tour/flowcontrol/3"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An if statement tests a boolean condition and runs one block when it is true. The else block runs when the condition is false."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Read the test first, then each branch. Only the matching branch runs, as the expected output shows.",
+      "expectedOutput": "pass",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tscore := 72\n\tif score >= 60 {\n\t\tfmt.Println(\"pass\")\n\t} else {\n\t\tfmt.Println(\"retry\")\n\t}\n}",
+      "focus": [
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "note": "The condition score >= 60 is true, so the if block runs and prints pass."
+        },
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "The else block is skipped here. It would run only when the condition is false."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the decision flow. The condition picks one branch, and only that branch's print runs.",
+      "caption": "Decision flow for the score test",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "test",
+            "label": "score >= 60 ?",
+            "sub": "condition tested"
+          },
+          {
+            "id": "ifblock",
+            "label": "if branch runs",
+            "sub": "condition true"
+          },
+          {
+            "id": "pass",
+            "label": "prints pass",
+            "sub": "true outcome"
+          },
+          {
+            "id": "elseblock",
+            "label": "else branch runs",
+            "sub": "condition false"
+          },
+          {
+            "id": "retry",
+            "label": "prints retry",
+            "sub": "false outcome"
+          }
+        ],
+        "edges": [
+          {
+            "from": "test",
+            "to": "ifblock",
+            "label": "true"
+          },
+          {
+            "from": "ifblock",
+            "to": "pass"
+          },
+          {
+            "from": "test",
+            "to": "elseblock",
+            "label": "false"
+          },
+          {
+            "from": "elseblock",
+            "to": "retry"
+          }
+        ],
+        "start": [
+          "test"
+        ],
+        "highlights": [
+          [
+            "test"
+          ],
+          [
+            "test",
+            "ifblock",
+            "pass"
+          ],
+          [
+            "test",
+            "elseblock",
+            "retry"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Predict which branch runs. The test 5 > 10 decides between big and small before anything prints.",
+      "question": "What does this program print?",
+      "choices": [
+        "big",
+        "small",
+        "error"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "5 > 10 is false, so the else branch runs and prints small.",
+      "whyOthers": [
+        "The if branch runs only when the condition is true; 5 > 10 is false.",
+        "The comparison is valid Go; there is no compile error."
+      ],
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 5\n\tif x > 10 {\n\t\tfmt.Println(\"big\")\n\t} else {\n\t\tfmt.Println(\"small\")\n\t}\n}"
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Two conditions can join with &&, which means both must be true. This gate admits only when age and ticket both pass.",
+      "expectedOutput": "admitted",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tage := 20\n\thasTicket := true\n\tif age >= 18 && hasTicket {\n\t\tfmt.Println(\"admitted\")\n\t} else {\n\t\tfmt.Println(\"denied\")\n\t}\n}",
+      "focus": [
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "&& joins the tests: age >= 18 and hasTicket must both be true to enter."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the joined condition before you write your own branch.",
+      "question": "When does age >= 18 && hasTicket let someone in?",
+      "choices": [
+        "Only when both sides are true",
+        "When either side is true",
+        "Whenever hasTicket is true"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "&& requires both operands to be true, so the age test and the ticket test must both pass.",
+      "whyOthers": [
+        "Either-side logic is the || operator, not &&.",
+        "The ticket alone is not enough; the age side must also be true."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the comparison yourself. Pick the operator that is true for a score of 72 against 60.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tscore := 72\n\tif score {{blank1}} 60 {\n\t\tfmt.Println(\"pass\")\n\t} else {\n\t\tfmt.Println(\"retry\")\n\t}\n}",
+      "expectedOutput": "pass",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            ">=",
+            "=",
+            "=>"
+          ],
+          "answerIndex": 0,
+          "why": ">= compares the values and is true here. = assigns, and => is not a Go comparison operator."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run this branch yourself. A temperature of 20 does not pass the greater-than-30 test.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttemp := 20\n\tif temp > 30 {\n\t\tfmt.Println(\"hot\")\n\t} else {\n\t\tfmt.Println(\"mild\")\n\t}\n}",
+      "expectedOutput": "mild",
+      "note": "Press Run to execute. The condition was false, so the else branch printed mild."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Now fix the branches yourself. The starter returns the wrong label in each branch; make label return pass for 60 or more.",
+      "task": "Make label return \"pass\" when score is at least 60, and \"retry\" otherwise.",
+      "starter": "package main\n\nfunc label(score int) string {\n\tif score >= 60 {\n\t\treturn \"retry\"\n\t}\n\treturn \"pass\"\n}\n\nfunc main() {}\n",
+      "solution": "package main\n\nfunc label(score int) string {\n\tif score >= 60 {\n\t\treturn \"pass\"\n\t}\n\treturn \"retry\"\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestLabel(t *testing.T) {\n\tif got := label(72); got != \"pass\" {\n\t\tt.Errorf(\"label(72) = %q, want pass\", got)\n\t}\n\tif got := label(10); got != \"retry\" {\n\t\tt.Errorf(\"label(10) = %q, want retry\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the branch rule, the comparison operators, and the both-must-hold joining operator.",
+      "bullets": [
+        "If the condition is true the if block runs; otherwise else runs.",
+        "== compares for equality; = assigns and is not a comparison.",
+        "&& joins conditions and requires both sides true."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

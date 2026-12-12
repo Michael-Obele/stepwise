@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "05-types-in-practice",
+  "title": "Types in practice",
+  "concept": "type-conversion",
+  "prerequisites": [
+    "type-conversion"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://pkg.go.dev/fmt",
+    "https://go.dev/tour/basics/11"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Printing the type itself, %T, helps you see what a variable really is when values look alike."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Three literals, three types. The %T verb prints each value's type instead of the value.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%T %T %T\\n\", 1, 1.5, \"x\")\n}",
+      "expectedOutput": "int float64 string",
+      "focus": [
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "note": "1 is an int, 1.5 is a float64, and \"x\" is a string, as %T reports."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The declaration fixes age as an int. Predict what %T prints for it.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar age int = 30\n\tfmt.Printf(\"%T\", age)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "int",
+        "float64",
+        "string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "%T prints the declared type, int.",
+      "whyOthers": [
+        "age was declared int, so it cannot print float64.",
+        "30 is a number here, and age's type is int, not string."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on mixed-type arithmetic before your exercise.",
+      "question": "Why does 1 + 1.5 not compile in Go?",
+      "choices": [
+        "int and float64 cannot be added without conversion",
+        "Numbers cannot be added",
+        "1 is too small"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "An int plus a float64 needs one side converted first, so the compiler rejects it.",
+      "whyOthers": [
+        "Go adds numbers of the same type all the time; the types here differ.",
+        "Size is irrelevant; the type mismatch is the problem."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Declare the counter's type yourself. The multiplication tells you it must be numeric.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar count {{blank1}} = 3\n\tfmt.Println(count * 2)\n}",
+      "expectedOutput": "6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int",
+            "string",
+            "bool"
+          ],
+          "answerIndex": 0,
+          "why": "count multiplies by 2, so it must be a number: int. A string or bool cannot multiply."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Convert before dividing. 10.0 over 4 keeps the fraction that integer division would drop.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 10\n\ty := float64(x)\n\tfmt.Println(y / 4)\n}",
+      "expectedOutput": "2.5",
+      "note": "Press Run. Converting x to float64 first makes the division a float division."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix average yourself. The starter divides as ints first, which throws the fraction away.",
+      "starter": "package main\n\nfunc average(total int, count int) float64 {\n\treturn float64(total / count)\n}\n\nfunc main() {}\n",
+      "task": "Make average return the true float average by converting before dividing.",
+      "solution": "package main\n\nfunc average(total int, count int) float64 {\n\treturn float64(total) / float64(count)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestAverage(t *testing.T) {\n\tif got := average(7, 2); got != 3.5 {\n\t\tt.Errorf(\"average(7, 2) = %v, want 3.5\", got)\n\t}\n\tif got := average(10, 4); got != 2.5 {\n\t\tt.Errorf(\"average(10, 4) = %v, want 2.5\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "%T prints a value's type.",
+        "Numbers of different types need explicit conversion.",
+        "Convert before dividing to keep the fraction."
+      ],
+      "nextConcept": "if-init-and-else-if"
+    }
+  ]
+}

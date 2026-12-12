@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "05-functions",
+  "title": "Functions and returns",
+  "concept": "functions",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A function names its inputs, does work, and can return a value to its caller. In Dart the return type comes first, then the name and parameters."
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Read the signature first: int is the return type, then add with its parameters. The return line hands the sum back, and main prints the call result.",
+      "expectedOutput": "5",
+      "code": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {\n  print(add(2, 3));\n}",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "int before add is the return type. Parameters a and b are both int, and return hands a + b back."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls add(2, 3) and prints the returned value 5."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "An arrow function drops the braces and the return word when the body is one expression. The expression after the arrow is the returned value.",
+      "expectedOutput": "12",
+      "code": "int multiply(int a, int b) => a * b;\n\nvoid main() {\n  print(multiply(3, 4));\n}",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "=> replaces the braced body. The expression a * b after the arrow is returned to the caller."
+        },
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "note": "main calls multiply(3, 4) and prints the returned value 12."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "Predict the printed value. The arrow body is one expression, so it returns that expression for the caller to print.",
+      "question": "What does this program print?",
+      "choices": [
+        "9",
+        "45",
+        "add(4, 5)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The arrow body returns a + b, so add(4, 5) is 9, and print shows that returned value.",
+      "whyOthers": [
+        "The arguments are added, not multiplied.",
+        "Dart calls the function and prints its result; it does not print the call text."
+      ],
+      "code": "int add(int a, int b) => a + b;\n\nvoid main() {\n  print(add(4, 5));\n}"
+    },
+    {
+      "type": "fill",
+      "say": "Complete the arrow function yourself. Pick the token that turns the body into a single returned expression.",
+      "code": "int add(int a, int b) {{blank1}} a + b;\n\nvoid main() {\n  print(add(2, 3));\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "=>",
+            "->",
+            "return"
+          ],
+          "answerIndex": 0,
+          "why": "=> is the Dart arrow for a single-expression body. -> is not Dart arrow syntax, and return needs a braced body."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "dart",
+      "say": "Run this function yourself. The value returned by triple is stored in result first, then printed by main.",
+      "code": "int triple(int x) {\n  return x * 3;\n}\n\nvoid main() {\n  var result = triple(3);\n  print(result);\n}",
+      "expectedOutput": "9",
+      "note": "Press Run to execute. triple returned 9, main stored it in result, and print showed 9."
+    },
+    {
+      "type": "edit",
+      "lang": "dart",
+      "say": "Now the body is yours. Replace the placeholder return so add returns the sum of a and b, then run Check.",
+      "starter": "int add(int a, int b) {\n  return 0;\n}\n\nvoid main() {}\n",
+      "task": "Make add return the sum of its two arguments.",
+      "solution": "int add(int a, int b) {\n  return a + b;\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/add_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('add sums its arguments', () {\n    expect(add(2, 3), 5);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the signature parts, the return statement, and the arrow shorthand for one expression.",
+      "bullets": [
+        "A function declares a return type, a name, and typed parameters.",
+        "return hands a value back from a braced body.",
+        "=> expr returns expr as a one-expression arrow function."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

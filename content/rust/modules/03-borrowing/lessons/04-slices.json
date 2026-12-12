@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "id": "04-slices",
+  "title": "Slice references with &str",
+  "concept": "slices",
+  "prerequisites": [
+    "dangling"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-03-slices.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A slice is a view of part of a contiguous value, borrowed without ownership. String slices are called &str and keep the owner alive."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show one String and two slice views into it. Slices point into the owned data; they do not copy it.",
+      "caption": "Slices view one owned String",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "text",
+            "label": "hello stepwise",
+            "sub": "owner String"
+          },
+          {
+            "id": "head",
+            "label": "&text[..5]",
+            "sub": "first view"
+          },
+          {
+            "id": "tail",
+            "label": "&text[6..]",
+            "sub": "second view"
+          }
+        ],
+        "edges": [
+          {
+            "from": "head",
+            "to": "text",
+            "label": "views"
+          },
+          {
+            "from": "tail",
+            "to": "text",
+            "label": "views"
+          }
+        ],
+        "start": [
+          "text"
+        ],
+        "highlights": [
+          [
+            "text"
+          ],
+          [
+            "head"
+          ],
+          [
+            "tail"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the indexing first. The range bounds pick a substring view, and the tail length is measured through the owner.",
+      "lang": "rust",
+      "code": "fn main() {\n    let text = String::from(\"hello stepwise\");\n    println!(\"{} {}\", &text[..5], text[6..].len());\n}",
+      "expectedOutput": "hello 8",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The ..5 range views the first five bytes as a &str slice."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The 6.. range views the tail, whose length is 8."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the slice length. The range 1.. starts after the first element of the vector.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![10, 20, 30];\n    println!(\"{}\", &v[1..].len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "3",
+        "20"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The slice from index 1 holds 20 and 30, so its length is 2.",
+      "whyOthers": [
+        "The slice excludes index 0, so it has two elements, not three.",
+        "You print the slice length, not its first element."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check what a slice owns. The view borrows bytes from the String that created it.",
+      "question": "Does let part = &text[..5]; move those bytes out of text?",
+      "choices": [
+        "No; the slice borrows part of text while text owns the bytes",
+        "Yes; slices copy their bytes into part",
+        "Only for integer vectors, not for String"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A slice is a borrowed view, so text remains the owner and stays usable while the slice is live.",
+      "whyOthers": [
+        "&text[..5] is a reference, and references borrow rather than move.",
+        "String slices borrow the same way vector slices do."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the slice yourself. Choose the range that views the first word.",
+      "code": "fn main() {\n    let text = String::from(\"hello rust\");\n    println!(\"{}\", &text[{{blank1}}]);\n}",
+      "expectedOutput": "hello",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "..5",
+            "5..",
+            ".."
+          ],
+          "answerIndex": 0,
+          "why": "The range ..5 ends at byte 5, giving the first five bytes: hello."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Return a slice from a function. The &str parameter type accepts the borrowed view directly.",
+      "lang": "rust",
+      "code": "fn first(s: &str) -> &str {\n    &s[..4]\n}\n\nfn main() {\n    println!(\"{}\", first(\"rustacean\"));\n}",
+      "expectedOutput": "rust",
+      "note": "Press Run. first returned the leading four-byte slice rust."
+    },
+    {
+      "type": "edit",
+      "say": "Now slice a &str yourself in the library file. Return the length before the first space, or the whole length.",
+      "lang": "rust",
+      "task": "Return the length of the text up to the first space, or its full length when there is none.",
+      "starter": "pub fn head_len(s: &str) -> usize {\n    0\n}\n",
+      "solution": "pub fn head_len(s: &str) -> usize {\n    match s.find(' ') {\n        Some(i) => i,\n        None => s.len(),\n    }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/head_len.rs": "use stepwise_tmp::head_len;\n\n#[test]\nfn measures_head() {\n    assert_eq!(head_len(\"hello world\"), 5);\n    assert_eq!(head_len(\"rust\"), 4);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming slices as borrowed views and the &str type for String slices.",
+      "bullets": [
+        "A slice borrows a contiguous part of a value.",
+        "&text[..5] and &text[6..] view the same owner String.",
+        "&str is the slice type handed to functions."
+      ],
+      "nextConcept": "borrow-rules"
+    }
+  ]
+}

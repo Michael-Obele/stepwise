@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "03-collections",
+  "title": "Collections",
+  "outcome": "You can build and combine lists, sets, and maps, including with spread and collection if and for.",
+  "concepts": [
+    {
+      "id": "lists",
+      "title": "Lists",
+      "prerequisites": [
+        "late-variables"
+      ]
+    },
+    {
+      "id": "sets",
+      "title": "Sets",
+      "prerequisites": [
+        "lists"
+      ]
+    },
+    {
+      "id": "maps",
+      "title": "Maps",
+      "prerequisites": [
+        "sets"
+      ]
+    },
+    {
+      "id": "spread",
+      "title": "Spread",
+      "prerequisites": [
+        "maps"
+      ]
+    },
+    {
+      "id": "collection-if-for",
+      "title": "Collection if and for",
+      "prerequisites": [
+        "spread"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-lists",
+    "02-sets",
+    "03-maps",
+    "04-spread",
+    "05-collection-if-for"
+  ]
+}

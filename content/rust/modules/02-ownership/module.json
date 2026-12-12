@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "02-ownership",
+  "title": "Ownership",
+  "outcome": "You can explain and use Rust ownership moves without losing the value.",
+  "concepts": [
+    {
+      "id": "move",
+      "title": "Move semantics",
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "id": "borrow",
+      "title": "Borrowing",
+      "prerequisites": [
+        "move"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-move"
+  ]
+}

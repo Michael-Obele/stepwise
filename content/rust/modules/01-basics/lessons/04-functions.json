@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "04-functions",
+  "title": "Functions and return expressions",
+  "concept": "functions",
+  "prerequisites": [
+    "mutability"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A Rust function names its parameters with types and states its return type after an arrow. The final expression, without a semicolon, is the return value."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the signature first, then the body. The last line has no semicolon, so it hands the sum back to main.",
+      "expectedOutput": "5",
+      "code": "fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "Parameters a and b are i32, and the arrow declares an i32 return type."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "a + b with no semicolon is the return expression; the value goes back to the caller."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict the returned value. The call doubles 4 and main prints the returned number.",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "4",
+        "double(4)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "double returns x * 2, so double(4) is 8, and main prints that returned value.",
+      "whyOthers": [
+        "The function multiplies its argument by 2 before returning.",
+        "Rust calls the function and prints its result, not the call text."
+      ],
+      "code": "fn double(x: i32) -> i32 {\n    x * 2\n}\n\nfn main() {\n    println!(\"{}\", double(4));\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the missing semicolon before you complete a return expression yourself.",
+      "question": "What happens if the final a + b gains a semicolon?",
+      "choices": [
+        "The compiler rejects it: expected i32, found ()",
+        "Nothing changes; the sum still returns",
+        "The semicolon is required by the arrow"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "With -> i32 declared, a semicolon turns the body into a statement returning (), so the compiler reports a type mismatch instead of the sum.",
+      "whyOthers": [
+        "Adding the semicolon does change the result: the body no longer evaluates to an i32.",
+        "The arrow declares the return type; it never requires a trailing semicolon on the return expression."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the return expression yourself. Pick the expression that yields the sum for add(2, 3).",
+      "code": "fn add(a: i32, b: i32) -> i32 {\n    {{blank1}}\n}\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "a + b",
+            "a * b",
+            "a ? b"
+          ],
+          "answerIndex": 0,
+          "why": "a + b as the final expression returns 5. Multiplying would return 6, and the question-mark form is not valid here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "rust",
+      "say": "Run this helper yourself. The returned number is printed by main, with no lifetime or string type involved.",
+      "code": "fn answer() -> i32 {\n    42\n}\n\nfn main() {\n    println!(\"{}\", answer());\n}",
+      "expectedOutput": "42",
+      "note": "Press Run to execute. answer returned the expression 42, which main printed."
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Now write the sum yourself in the library file. Replace the placeholder so add returns a plus b, then run Check.",
+      "task": "Make add return the sum of its two arguments.",
+      "starter": "pub fn add(a: i32, b: i32) -> i32 {\n    0\n}\n",
+      "solution": "pub fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/add.rs": "use stepwise_tmp::add;\n\n#[test]\nfn sums_arguments() {\n    assert_eq!(add(2, 3), 5);\n    assert_eq!(add(-1, 1), 0);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the signature arrow and the semicolon-free return expression.",
+      "bullets": [
+        "Parameters carry names and types; -> i32 declares the return type.",
+        "The final semicolon-free expression is returned.",
+        "Callers receive the returned value and can print or use it."
+      ],
+      "nextConcept": "move"
+    }
+  ]
+}

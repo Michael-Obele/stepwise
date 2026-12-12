@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "02-sets",
+  "title": "Sets",
+  "concept": "sets",
+  "prerequisites": [
+    "lists"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/collections",
+    "https://dart.dev/libraries/dart-core"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A set holds each value at most once. Adding a duplicate changes nothing, and contains checks membership."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the literal and the prints. The repeated dart is stored once, so the length is 2.",
+      "lang": "dart",
+      "code": "void main() {\n  var tags = {'dart', 'code', 'dart'};\n  print(tags.length);\n  print(tags.contains('code'));\n}",
+      "expectedOutput": "2\ntrue",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The duplicate dart collapses; the set holds dart and code."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "contains reports whether code is a member."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the membership result. java was never added to the set.",
+      "lang": "dart",
+      "code": "void main() {\n  var tags = {'dart', 'code'};\n  print(tags.contains('java'));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "true",
+        "false",
+        "null"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "java is not a member, so contains returns false.",
+      "whyOthers": [
+        "true would require java to be in the set, and it is not.",
+        "contains returns a boolean, never null."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "An empty set needs a type argument, because plain braces would be a map. Read how <String>{} declares one.",
+      "lang": "dart",
+      "code": "void main() {\n  var tags = <String>{};\n  tags.add('dart');\n  print(tags.length);\n}",
+      "expectedOutput": "1",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "<String>{} is an empty set of strings, then dart is added."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The set now has length 1."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on duplicates before you add to a set yourself.",
+      "question": "What happens when you add a value that is already in a set?",
+      "choices": [
+        "The set grows by one",
+        "Nothing; the value is stored once",
+        "The program fails to run"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Sets store each distinct value once, so a duplicate add changes nothing.",
+      "whyOthers": [
+        "Lists grow on every add; sets deduplicate instead.",
+        "Adding a duplicate is legal Dart, so the program runs."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the value to add yourself. Adding it changes nothing, so the length stays 2.",
+      "code": "void main() {\n  var tags = {'dart', 'code'};\n  tags.add({{blank1}});\n  print(tags.length);\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'dart'",
+            "'java'",
+            "'code'"
+          ],
+          "answerIndex": 0,
+          "why": "dart is already a member, so the set keeps length 2. java would grow it to 3."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Removing a member shrinks the set by one.",
+      "lang": "dart",
+      "code": "void main() {\n  var tags = {'dart', 'code', 'async'};\n  tags.remove('code');\n  print(tags.length);\n}",
+      "expectedOutput": "2",
+      "note": "Press Run. Removing code leaves dart and async, length 2."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming uniqueness, membership, and the empty-set literal.",
+      "bullets": [
+        "Sets store each value at most once.",
+        "contains checks membership.",
+        "An empty set is written <T>{}."
+      ],
+      "nextConcept": "maps"
+    }
+  ]
+}

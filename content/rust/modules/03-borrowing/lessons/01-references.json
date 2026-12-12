@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "01-references",
+  "title": "Borrowing with references",
+  "concept": "references",
+  "prerequisites": [
+    "borrow"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A reference lets code read a value without taking ownership. The owner keeps the value, and readers borrow it for a while."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show three parts of a borrow: the owner binding, a reference to it, and the String data it holds.",
+      "caption": "Variables holding one borrowed String",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "word",
+            "label": "word",
+            "sub": "owner binding"
+          },
+          {
+            "id": "ref",
+            "label": "&word",
+            "sub": "immutable borrow"
+          },
+          {
+            "id": "data",
+            "label": "String data",
+            "sub": "owned by word"
+          }
+        ],
+        "edges": [
+          {
+            "from": "word",
+            "to": "data",
+            "label": "owns"
+          },
+          {
+            "from": "ref",
+            "to": "word",
+            "label": "borrows"
+          }
+        ],
+        "start": [
+          "word"
+        ],
+        "highlights": [
+          [
+            "word",
+            "data"
+          ],
+          [
+            "ref",
+            "word"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the call first. len_of takes a reference, so main keeps ownership and can still use word afterwards.",
+      "lang": "rust",
+      "code": "fn len_of(s: &String) -> usize {\n    s.len()\n}\n\nfn main() {\n    let word = String::from(\"rust\");\n    println!(\"{} {}\", len_of(&word), word);\n}",
+      "expectedOutput": "4 rust",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The parameter is a reference, so the caller keeps the String."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "Borrowing with &word passes the reference, not the owned String."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the length. The function receives a reference and returns the borrowed String length.",
+      "lang": "rust",
+      "code": "fn len_of(s: &String) -> usize { s.len() }\n\nfn main() {\n    let word = String::from(\"borrow\");\n    println!(\"{}\", len_of(&word));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "borrow",
+        "error: word moved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The borrowed string borrow has six bytes, so len_of returns 6.",
+      "whyOthers": [
+        "You print the returned length, not the borrowed text.",
+        "A reference borrow does not move the String, so the call compiles."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the ownership rule. Borrowing for a read does not move the String out of main.",
+      "question": "After len_of(&word) runs, what can main still do with word?",
+      "choices": [
+        "Use word freely; it still owns the String",
+        "Nothing; the borrow moved it",
+        "Use word only inside len_of"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A shared reference borrow leaves ownership with main, so word stays usable after the call.",
+      "whyOthers": [
+        "Nothing is taken: &word borrows, it does not move the String.",
+        "main owns word before and after the call, so it can use it in main too."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the borrow yourself. Choose the reference form that len_of expects as its argument.",
+      "code": "fn len_of(s: &String) -> usize { s.len() }\n\nfn main() {\n    let word = String::from(\"rust\");\n    println!(\"{}\", len_of({{blank1}}));\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&word",
+            "word",
+            "*&word"
+          ],
+          "answerIndex": 0,
+          "why": "&word passes an immutable reference, which is exactly the &String parameter type."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Now read through a reference with the star operator. Dereferencing gives the borrowed integer value.",
+      "lang": "rust",
+      "code": "fn main() {\n    let n = 41;\n    let r = &n;\n    println!(\"{}\", *r + 1);\n}",
+      "expectedOutput": "42",
+      "note": "Press Run. *r reads the borrowed 41, adds one, and prints 42."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating borrowing from owning, and name what the owner can still do.",
+      "bullets": [
+        "&name borrows a value without moving ownership.",
+        "*ref reads the borrowed value through the reference.",
+        "The owner keeps the value and can use it after the borrow ends."
+      ],
+      "nextConcept": "mutable-references"
+    }
+  ]
+}

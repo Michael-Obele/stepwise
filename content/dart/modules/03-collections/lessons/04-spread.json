@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "04-spread",
+  "title": "Spread",
+  "concept": "spread",
+  "prerequisites": [
+    "maps"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/collections",
+    "https://dart.dev/libraries/dart-core"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "The spread operator ... inserts the elements of a collection into a new one. ...? inserts nothing when the collection is null."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the new list. base contributes 1 and 2, then 3 is appended as its own element.",
+      "lang": "dart",
+      "code": "void main() {\n  var base = [1, 2];\n  var scores = [...base, 3];\n  print(scores.join('-'));\n}",
+      "expectedOutput": "1-2-3",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "...base inserts 1 and 2 into the new list literal."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "join prints the three elements with dashes."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the joined result. Spreading [2, 3] after 1 gives all three elements.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [1, ...[2, 3]];\n  print(scores.join('-'));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1-2-3",
+        "1-[2, 3]",
+        "2-3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The spread inserts 2 and 3 after 1, so the list is 1, 2, 3.",
+      "whyOthers": [
+        "Spread inserts elements, not the bracketed list as text.",
+        "The leading 1 is part of the result too."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Now read null-aware spread. extra is null, so ...? contributes no elements at all.",
+      "lang": "dart",
+      "code": "void main() {\n  List<int>? extra = null;\n  var scores = [...?extra, 4];\n  print(scores.join('-'));\n}",
+      "expectedOutput": "4",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "...?extra inserts nothing because extra is null."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Only the literal 4 remains, joined as 4."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on copying before you build a combined list.",
+      "question": "What does spread do with the source collection?",
+      "choices": [
+        "Inserts its elements into the new collection",
+        "Stores the source list as one nested element",
+        "Empties the source collection"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Spread copies the source elements into the new collection literal.",
+      "whyOthers": [
+        "Spread flattens elements in; it does not nest the whole list.",
+        "The source collection is left unchanged."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the literal yourself. rest contributes both of its elements after the 10.",
+      "code": "void main() {\n  var rest = [20, 30];\n  var scores = [10, {{blank1}}rest];\n  print(scores.length);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "...",
+            ".",
+            "+"
+          ],
+          "answerIndex": 0,
+          "why": "...rest spreads 20 and 30 in, giving length 3. A dot or plus cannot spread a list."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A set literal spreads the same way a list does.",
+      "lang": "dart",
+      "code": "void main() {\n  var tags = {...{'a', 'b'}, 'c'};\n  print(tags.length);\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. Two spread elements plus c give a set of length 3."
+    },
+    {
+      "type": "edit",
+      "say": "Now the combination is yours. Build one list from the elements of both arguments.",
+      "lang": "dart",
+      "starter": "List<int> combined(List<int> a, List<int> b) {\n  return [];\n}\n\nvoid main() {}\n",
+      "task": "Return one list containing every element of a followed by every element of b.",
+      "solution": "List<int> combined(List<int> a, List<int> b) {\n  return [...a, ...b];\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('elements of both lists are combined in order', () {\n    expect(combined([1, 2], [3]), [1, 2, 3]);\n    expect(combined(<int>[], [7]), [7]);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming what spread inserts and what ...? skips.",
+      "bullets": [
+        "... inserts each element of a collection.",
+        "...? inserts nothing for null.",
+        "Spread works in lists, sets, and maps."
+      ],
+      "nextConcept": "collection-if-for"
+    }
+  ]
+}

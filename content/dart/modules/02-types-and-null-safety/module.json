@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "02-types-and-null-safety",
+  "title": "Types and null safety",
+  "outcome": "You can explain inferred and nullable types and guard maybe-null values safely.",
+  "concepts": [
+    {
+      "id": "type-inference",
+      "title": "Type inference",
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "id": "final-and-const",
+      "title": "final and const",
+      "prerequisites": [
+        "type-inference"
+      ]
+    },
+    {
+      "id": "nullable-types",
+      "title": "Nullable types",
+      "prerequisites": [
+        "final-and-const"
+      ]
+    },
+    {
+      "id": "null-aware-operators",
+      "title": "Null-aware operators",
+      "prerequisites": [
+        "nullable-types"
+      ]
+    },
+    {
+      "id": "late-variables",
+      "title": "late variables",
+      "prerequisites": [
+        "null-aware-operators"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-type-inference",
+    "02-final-and-const",
+    "03-nullable-types",
+    "04-null-aware-operators",
+    "05-late-variables"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "03-maps",
+  "title": "Maps",
+  "concept": "maps",
+  "prerequisites": [
+    "sets"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/collections",
+    "https://dart.dev/libraries/dart-core"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A map links keys to values. square brackets look a key up, and a missing key reads as null."
+    },
+    {
+      "type": "diagram",
+      "say": "See entries as key and value pairs. Each name points at one score, and entries stay in insertion order.",
+      "caption": "Map entries",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "scores",
+            "label": "scores",
+            "sub": "Map<String, int>"
+          },
+          {
+            "id": "ada",
+            "label": "Ada: 10",
+            "sub": "one entry"
+          },
+          {
+            "id": "grace",
+            "label": "Grace: 12",
+            "sub": "one entry"
+          }
+        ],
+        "edges": [
+          {
+            "from": "scores",
+            "to": "ada",
+            "label": "key Ada"
+          },
+          {
+            "from": "scores",
+            "to": "grace",
+            "label": "key Grace"
+          }
+        ],
+        "start": [
+          "scores"
+        ],
+        "highlights": [
+          [
+            "scores",
+            "ada"
+          ],
+          [
+            "grace"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the lookup and its result. The key Ada retrieves the value 10, and length counts entries.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = {'Ada': 10, 'Grace': 12};\n  print(scores['Ada']);\n  print(scores.length);\n}",
+      "expectedOutput": "10\n2",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "scores[Ada] uses the key Ada to read 10."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Two entries give a length of 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict a missing lookup. Lin is not a key, so the map reads as null.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = {'Ada': 10, 'Grace': 12};\n  print(scores['Lin']);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "10",
+        "null",
+        "0"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A missing key in a map literal lookup returns null.",
+      "whyOthers": [
+        "10 belongs to the key Ada, not to Lin.",
+        "0 would be a stored value; no entry stores 0 for Lin."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on missing keys before you update a map yourself.",
+      "question": "What does a map lookup return for a key that is not present?",
+      "choices": [
+        "0",
+        "An empty string",
+        "null"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "Indexing a map with a missing key returns null.",
+      "whyOthers": [
+        "0 is not a default; the lookup simply finds nothing.",
+        "An empty string is also not a default lookup result."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the assignment yourself. Ada already has a score, so this updates its value.",
+      "code": "void main() {\n  var scores = {'Ada': 10};\n  scores['Ada'] = {{blank1}};\n  print(scores['Ada']);\n}",
+      "expectedOutput": "15",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "15",
+            "'15'",
+            "true"
+          ],
+          "answerIndex": 0,
+          "why": "15 is an int that fits the value type. The string and the boolean would be rejected."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. values lists the stored scores in entry order, ready to join.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = {'Ada': 10, 'Grace': 12};\n  print(scores.values.join('-'));\n}",
+      "expectedOutput": "10-12",
+      "note": "Press Run. The values are 10 and 12, joined into 10-12."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming keys, values, missing lookups, and updates.",
+      "bullets": [
+        "Maps store key and value pairs.",
+        "A missing-key lookup returns null.",
+        "Assigning to a key inserts or updates its value."
+      ],
+      "nextConcept": "spread"
+    }
+  ]
+}

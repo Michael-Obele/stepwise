@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "02-variables",
+  "title": "var, final, and inference",
+  "concept": "variables",
+  "prerequisites": [
+    "hello"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/variables"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A var declaration lets Dart infer the type from the starting value. A final variable keeps that first value and cannot be reassigned."
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Read the two declarations, then the reassignment. Only the var variable changes between the two prints.",
+      "expectedOutput": "steps 3\nsteps 4",
+      "code": "void main() {\n  var count = 3;\n  final label = 'steps';\n  print('$label $count');\n  count = 4;\n  print('$label $count');\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "Dart infers int for count and String for label. final marks label as set once."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "count is var, so this reassignment is allowed and the second print shows 4."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "Predict the printed number. A var variable can be assigned a new value before it prints.",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "2",
+        "Nothing; it fails to run"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "count starts at 1, is reassigned to 2, and only then prints, so the output is 2.",
+      "whyOthers": [
+        "The first value is overwritten by the reassignment before printing.",
+        "Reassigning a var variable is legal Dart, so the program runs."
+      ],
+      "code": "void main() {\n  var count = 1;\n  count = 2;\n  print(count);\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the set-once rule before you declare a variable yourself.",
+      "question": "Which declaration forbids a later reassignment?",
+      "choices": [
+        "final label = 'steps';",
+        "var count = 3;",
+        "A reassignment of var count"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "final variables can be set once; assigning again is an error.",
+      "whyOthers": [
+        "var infers the type but allows reassignment later.",
+        "Reassigning a var variable is exactly what var permits."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The variable is reassigned on the next line, so it must allow that.",
+      "code": "void main() {\n  {{blank1}} label = 'first';\n  label = 'second';\n  print(label);\n}",
+      "expectedOutput": "second",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "var",
+            "final",
+            "const count"
+          ],
+          "answerIndex": 0,
+          "why": "var allows the later reassignment to second. final would reject it, and const count is not a valid declaration here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "dart",
+      "say": "Run this program yourself. The final name stays fixed while the var count changes.",
+      "code": "void main() {\n  final name = 'Ada';\n  var count = 1;\n  count = 2;\n  print('$name $count');\n}",
+      "expectedOutput": "Ada 2",
+      "note": "Press Run to execute. final kept Ada; var count moved from 1 to 2."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming inference, the set-once rule, and which declaration allows reassignment.",
+      "bullets": [
+        "var infers the type from the starting value.",
+        "final variables are set once and cannot be reassigned.",
+        "A var variable can be reassigned after declaration."
+      ],
+      "nextConcept": "strings"
+    }
+  ]
+}

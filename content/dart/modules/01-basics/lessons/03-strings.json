@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "03-strings",
+  "title": "Joining and interpolating strings",
+  "concept": "strings",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/built-in-types",
+    "https://dart.dev/language/variables"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Join strings with plus, or interpolate values directly. Curly braces extend interpolation to expressions such as a length."
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Read both print lines. The first joins with plus; the second interpolates a name and a length expression.",
+      "expectedOutput": "Ada Lovelace\nAda 8",
+      "code": "void main() {\n  var first = 'Ada';\n  var last = 'Lovelace';\n  print(first + ' ' + last);\n  print('$first ${last.length}');\n}",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Plus joins the pieces, and the middle string supplies the space."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "$first inserts first; ${last.length} evaluates the length expression inside the braces."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "Predict the evaluated expression. Braced interpolation computes 1 + 2 before inserting the result.",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "${1 + 2}",
+        "1 + 2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Inside ${...} Dart evaluates the expression 1 + 2, giving 3, and inserts that value.",
+      "whyOthers": [
+        "Braced interpolation is evaluated, not printed literally.",
+        "The plus is arithmetic inside the braces, so the result is 3."
+      ],
+      "code": "void main() {\n  print('${1 + 2}');\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the two interpolation forms before you read a multiline string.",
+      "question": "What is the difference between $first and ${last.length}?",
+      "choices": [
+        "Both insert values; braces also allow a longer expression",
+        "$first prints literally; braces insert a value",
+        "Braces store a new variable named length"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Both forms interpolate. The braced form can hold any expression, here the length of last.",
+      "whyOthers": [
+        "$first also inserts its value; neither form prints a dollar sign literally.",
+        "Braces evaluate an expression; they do not declare a variable."
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Triple quotes make a multiline string. Read this form; the note variable holds both lines, and print writes them in order.",
+      "expectedOutput": "first line\nsecond line",
+      "code": "void main() {\n  var note = '''first line\nsecond line''';\n  print(note);\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "The triple-quoted string spans two lines and keeps the line break between them."
+        }
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the join yourself. Pick the operator that concatenates the two name pieces.",
+      "code": "void main() {\n  var first = 'Ada';\n  var last = 'Lovelace';\n  print(first{{blank1}}last);\n}",
+      "expectedOutput": "AdaLovelace",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            " + ",
+            " - ",
+            " * "
+          ],
+          "answerIndex": 0,
+          "why": "Plus concatenates strings in Dart. Minus and star do not join strings."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "dart",
+      "say": "Run this greeting yourself. Interpolation inserts both stored names into one printed line.",
+      "code": "void main() {\n  var first = 'Grace';\n  var last = 'Hopper';\n  print('Hello, $first $last');\n}",
+      "expectedOutput": "Hello, Grace Hopper",
+      "note": "Press Run to execute. Both names interpolated into the greeting."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming string joining, braced expressions, and the triple-quoted multiline form.",
+      "bullets": [
+        "Plus joins strings; spaces must be included yourself.",
+        "Braced ${...} interpolation evaluates an expression.",
+        "Triple-quoted strings can span multiple lines."
+      ],
+      "nextConcept": "numbers"
+    }
+  ]
+}

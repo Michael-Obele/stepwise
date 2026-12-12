@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "01-lists",
+  "title": "Lists",
+  "concept": "lists",
+  "prerequisites": [
+    "late-variables"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/collections",
+    "https://dart.dev/libraries/dart-core"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A list holds an ordered sequence of values. Elements are reached by position, starting at index 0."
+    },
+    {
+      "type": "diagram",
+      "say": "See the list as ordered boxes. Each position holds one score, and index 0 is the first box.",
+      "caption": "List positions",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "scores",
+            "label": "scores",
+            "sub": "List<int>"
+          },
+          {
+            "id": "i0",
+            "label": "10",
+            "sub": "index 0"
+          },
+          {
+            "id": "i1",
+            "label": "20",
+            "sub": "index 1"
+          },
+          {
+            "id": "i2",
+            "label": "30",
+            "sub": "index 2"
+          }
+        ],
+        "edges": [
+          {
+            "from": "scores",
+            "to": "i0",
+            "label": "index 0"
+          },
+          {
+            "from": "scores",
+            "to": "i1",
+            "label": "index 1"
+          },
+          {
+            "from": "scores",
+            "to": "i2",
+            "label": "index 2"
+          }
+        ],
+        "start": [
+          "scores"
+        ],
+        "highlights": [
+          [
+            "scores",
+            "i0"
+          ],
+          [
+            "i1"
+          ],
+          [
+            "i2"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two prints. length counts the elements, and scores[1] reads the element at index 1.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [10, 20, 30];\n  print(scores.length);\n  print(scores[1]);\n}",
+      "expectedOutput": "3\n20",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "length is the number of elements, here 3."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Index 1 is the second element, 20."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the sum. Index 0 gives 10 and index 2 gives 30.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [10, 20, 30];\n  print(scores[0] + scores[2]);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "30",
+        "40",
+        "20"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "scores[0] is 10 and scores[2] is 30, and 10 + 30 is 40.",
+      "whyOthers": [
+        "30 would be index 2 alone, without adding index 0.",
+        "20 is the middle element, which this expression does not read."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on indexing before you add an element yourself.",
+      "question": "Which index reads the first element of a list?",
+      "choices": [
+        "1",
+        "0",
+        "The element count"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "List indexes start at 0, so the first element is at index 0.",
+      "whyOthers": [
+        "Index 1 reads the second element.",
+        "The length counts elements; it is not the first index."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the call yourself. The list holds ints, so the added value must be an int.",
+      "code": "void main() {\n  var scores = [10, 20];\n  scores.add({{blank1}});\n  print(scores.length);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "40",
+            "'40'",
+            "40.5"
+          ],
+          "answerIndex": 0,
+          "why": "40 is an int that fits List<int>. The string and the double would be rejected."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Index 2 reads the third score, and length confirms there are three.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [10, 20, 30];\n  print(scores[2]);\n  print(scores.length);\n}",
+      "expectedOutput": "30\n3",
+      "note": "Press Run. Index 2 holds 30 in a list of length 3."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming order, indexing, length, and adding.",
+      "bullets": [
+        "Lists are ordered sequences of elements.",
+        "Indexing starts at 0.",
+        "length counts elements and add appends one."
+      ],
+      "nextConcept": "sets"
+    }
+  ]
+}

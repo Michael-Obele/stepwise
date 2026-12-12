@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "05-matching",
+  "title": "Matching patterns exhaustively",
+  "concept": "matching",
+  "prerequisites": [
+    "option"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch06-02-match.html",
+    "https://doc.rust-lang.org/book/ch06-03-if-let.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Match tries patterns in order and must cover every case. if let is the concise form when only one pattern needs handling."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow shows patterns tested top to bottom until one matches. Uncovered cases are a compile error, not a runtime surprise.",
+      "caption": "Patterns tried in order",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "val",
+            "label": "value arrives",
+            "sub": "enum or Option"
+          },
+          {
+            "id": "p1",
+            "label": "first pattern",
+            "sub": "tried first"
+          },
+          {
+            "id": "p2",
+            "label": "second pattern",
+            "sub": "tried next"
+          },
+          {
+            "id": "arm",
+            "label": "arm runs",
+            "sub": "binding available"
+          }
+        ],
+        "edges": [
+          {
+            "from": "val",
+            "to": "p1",
+            "label": "test"
+          },
+          {
+            "from": "p1",
+            "to": "p2",
+            "label": "no match"
+          },
+          {
+            "from": "p2",
+            "to": "arm",
+            "label": "match"
+          }
+        ],
+        "start": [
+          "val"
+        ],
+        "highlights": [
+          [
+            "val",
+            "p1"
+          ],
+          [
+            "p2"
+          ],
+          [
+            "arm"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the arms in order. Each Light variant maps to the wait time its handler returns.",
+      "lang": "rust",
+      "code": "#[derive(Clone, Copy)]\nenum Light { Red, Yellow, Green }\n\nfn wait(l: Light) -> i32 {\n    match l {\n        Light::Red => 5,\n        Light::Yellow => 2,\n        Light::Green => 0,\n    }\n}\n\nfn main() {\n    println!(\"{}\", wait(Light::Red));\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "Matching tries each Light pattern against the value."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "note": "The Red arm returns its wait value 5."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict through the binding arm. Some(n) captures 3, and the arm doubles it.",
+      "lang": "rust",
+      "code": "fn main() {\n    let opt = Some(3);\n    println!(\"{}\", match opt { Some(n) => n * 2, None => 0 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "3",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Some(3) binds n to 3, and the arm returns n * 2, which is 6.",
+      "whyOthers": [
+        "The arm computes n * 2; it does not return n unchanged.",
+        "0 is the None arm's value, taken only when opt is None."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check exhaustiveness. Missing a variant is caught while compiling, before running.",
+      "question": "What happens when a match on Light forgets the Green arm?",
+      "choices": [
+        "The compiler rejects it as non-exhaustive",
+        "Green falls through to the Red arm",
+        "Green yields None at runtime"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Match must cover every variant, so the missing Green pattern is a compile error.",
+      "whyOthers": [
+        "Arms do not fall through; each value takes exactly one arm.",
+        "None belongs to Option, and the failure here happens at compile time, not runtime."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the if let yourself. Choose the pattern matching only a present value.",
+      "code": "fn main() {\n    let opt = Some(4);\n    let mut t = 0;\n    if let {{blank1}}(n) = opt { t = n * 2; }\n    println!(\"{}\", t);\n}",
+      "expectedOutput": "8",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Some",
+            "Option",
+            "option"
+          ],
+          "answerIndex": 0,
+          "why": "if let Some(n) handles the present case and binds n, doubling 4 to 8."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Let the None case pass quietly. if let Some skips its body, leaving the default in place.",
+      "lang": "rust",
+      "code": "fn main() {\n    let opt: Option<i32> = None;\n    let mut t = 7;\n    if let Some(n) = opt { t = n; }\n    println!(\"{}\", t);\n}",
+      "expectedOutput": "7",
+      "note": "Press Run. None did not match, so t kept its starting value 7."
+    },
+    {
+      "type": "edit",
+      "say": "Finish with a matching spec. Score each event variant and return its points.",
+      "lang": "rust",
+      "task": "Return 0 for Start and the carried number for Score.",
+      "starter": "pub enum Event {\n    Start,\n    Score(u32),\n}\n\npub fn points(e: &Event) -> u32 {\n    match e {\n        Event::Start => 1,\n        Event::Score(_) => 2,\n    }\n}\n",
+      "solution": "pub enum Event {\n    Start,\n    Score(u32),\n}\n\npub fn points(e: &Event) -> u32 {\n    match e {\n        Event::Start => 0,\n        Event::Score(n) => *n,\n    }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/points.rs": "use stepwise_tmp::{points, Event};\n\n#[test]\nfn scores_events() {\n    assert_eq!(points(&Event::Start), 0);\n    assert_eq!(points(&Event::Score(7)), 7);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by contrasting exhaustive match with the one-pattern if let form.",
+      "bullets": [
+        "Match tries patterns in order and binds payloads.",
+        "Exhaustiveness is checked at compile time.",
+        "if let handles one pattern concisely, ignoring the rest."
+      ],
+      "nextConcept": "vec-basics"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "03-nullable-types",
+  "title": "Nullable types",
+  "concept": "nullable-types",
+  "prerequisites": [
+    "final-and-const"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/null-safety",
+    "https://dart.dev/language/type-system"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A question mark after a type says the variable may hold null. Without the question mark, the type promises a real value."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the first print before any assignment. nickname starts as null, then the second print shows the stored name.",
+      "lang": "dart",
+      "code": "void main() {\n  String? nickname = null;\n  print(nickname);\n  nickname = 'Ada';\n  print(nickname);\n}",
+      "expectedOutput": "null\nAda",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "String? allows null, so the first print shows null."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "The same variable later holds a String value."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed value. An unassigned nullable local variable defaults to null.",
+      "lang": "dart",
+      "code": "void main() {\n  int? score;\n  print(score);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "null",
+        "0",
+        "It fails to run"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A nullable variable with no initializer holds null until it is assigned.",
+      "whyOthers": [
+        "0 is the implicit value of a non-nullable int field, not of a nullable local.",
+        "Declaring int? without a value is legal and defaults to null."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the question mark before you write a nullable declaration.",
+      "question": "What does the type String? allow?",
+      "choices": [
+        "Only the value null",
+        "A String value or null",
+        "Any type at all"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The ? makes the type nullable: it can hold a String, or not hold a value yet.",
+      "whyOthers": [
+        "It can hold a real name such as Ada, not only null.",
+        "It is still limited to String values plus null."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The variable starts as null, so the type must allow that.",
+      "code": "void main() {\n  String{{blank1}} city = null;\n  print(city);\n}",
+      "expectedOutput": "null",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "?",
+            "!",
+            " "
+          ],
+          "answerIndex": 0,
+          "why": "The ? makes String nullable, so assigning null is allowed. ! would force a non-null type, and a plain String cannot be null."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. A nullable int can hold a real score after starting from its declaration.",
+      "lang": "dart",
+      "code": "void main() {\n  int? score = 12;\n  print(score);\n}",
+      "expectedOutput": "12",
+      "note": "Press Run. The nullable variable holds 12 and prints 12."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming what the question mark permits and what it does not.",
+      "bullets": [
+        "A ? after a type allows the value null.",
+        "A non-nullable type cannot hold null.",
+        "An unassigned nullable local defaults to null."
+      ],
+      "nextConcept": "null-aware-operators"
+    }
+  ]
+}

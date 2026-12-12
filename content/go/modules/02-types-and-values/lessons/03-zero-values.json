@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "03-zero-values",
+  "title": "Zero values",
+  "concept": "zero-values",
+  "prerequisites": [
+    "constants-and-iota"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://go.dev/tour/basics/11",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Every variable starts at its zero value until you assign something else. The zero is chosen by the type."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "No assignments yet. Read the four declarations, then check what each zero value prints. %q shows the quotes around empty text.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar i int\n\tvar f float64\n\tvar b bool\n\tvar s string\n\tfmt.Printf(\"%d|%v|%v|%q\\n\", i, f, b, s)\n}",
+      "expectedOutput": "0|0|false|\"\"",
+      "focus": [
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "note": "Each variable is declared with no initializer, so it holds its type's zero value."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "The zeros are 0, 0, false, and the empty string."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "n starts at its zero value. Predict n plus 5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tfmt.Println(n + 5)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "0",
+        "error"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "An int zero value is 0, so n + 5 is 5.",
+      "whyOthers": [
+        "The zero value already exists before any assignment, so no error occurs.",
+        "That would be true if n were undeclared; declared ints start at 0."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on zero values before you fill a blank yourself.",
+      "question": "What is the zero value of a bool?",
+      "choices": [
+        "false",
+        "true",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "bool zero value is false.",
+      "whyOthers": [
+        "true is the other bool value, but the zero value is false.",
+        "0 is the int zero value; a bool zero is false."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the expression. count starts at zero, so pick the operator that prints 5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar count int\n\tfmt.Println(count {{blank1}} 5)\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "+",
+            "!=",
+            "&&"
+          ],
+          "answerIndex": 0,
+          "why": "count is 0, and 0 + 5 is 5. != compares and prints true, and && works on bools, not ints."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run an empty string zero value between brackets. The output shows nothing inside.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar name string\n\tfmt.Println(\"[\" + name + \"]\")\n}",
+      "expectedOutput": "[]",
+      "note": "Press Run. The string zero is empty, so the brackets print with nothing between them."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A declared variable starts at its type's zero value.",
+        "int and float64 zero is 0; bool zero is false.",
+        "string zero is the empty string."
+      ],
+      "nextConcept": "type-conversion"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+import * as v from 'valibot';
+
+export type ReducedMotion = 'system' | 'reduce' | 'full';
+
+export interface FinishedValue {
+	finishedAt: string;
+	skipped: number[];
+	attested: number[];
+	verified: number[];
+}
+
+export interface AnswerValue {
+	picked?: number;
+	fill?: Record<string, number>;
+	editorText?: string;
+	updatedAt: string;
+}
+
+export interface FinishedRecord extends FinishedValue {
+	id: string;
+}
+
+export interface AnswerRecord extends AnswerValue {
+	id: string;
+}
+
+export interface SettingsRecord {
+	id: string;
+	reducedMotion?: ReducedMotion;
+}
+
+export interface ProgressExport {
+	schema: 1;
+	exportedAt: string;
+	finished: Record<string, FinishedValue>;
+	answers: Record<string, AnswerValue>;
+	settings: { reducedMotion?: ReducedMotion };
+}
+
+export interface ProgressCounts {
+	finished: number;
+	answers: number;
+}
+
+const isoString = v.pipe(
+	v.string(),
+	v.check((s) => !Number.isNaN(Date.parse(s)), 'expected an ISO timestamp string'),
+);
+
+const stepIndex = v.pipe(v.number(), v.integer(), v.minValue(0));
+
+const finishedValueSchema = v.object({
+	finishedAt: isoString,
+	skipped: v.array(stepIndex),
+	attested: v.array(stepIndex),
+	verified: v.array(stepIndex),
+});
+
+const answerValueSchema = v.object({
+	picked: v.optional(stepIndex),
+	fill: v.optional(v.record(v.string(), stepIndex)),
+	editorText: v.optional(v.string()),
+	updatedAt: isoString,
+});
+
+const progressExportSchema = v.object({
+	schema: v.literal(1),
+	exportedAt: isoString,
+	finished: v.record(
+		v.pipe(
+			v.string(),
+			v.regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/, 'expected a lesson key like go/01-hello'),
+		),
+		finishedValueSchema,
+	),
+	answers: v.record(
+		v.pipe(
+			v.string(),
+			v.regex(
+				/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*#\d+$/,
+				'expected an answer key like go/01-hello#2',
+			),
+		),
+		answerValueSchema,
+	),
+	settings: v.object({
+		reducedMotion: v.optional(v.picklist(['system', 'reduce', 'full'])),
+	}),
+});
+
+function sortedRecord<T>(entries: Array<[string, T]>): Record<string, T> {
+	const out: Record<string, T> = {};
+	for (const [k, val] of entries.sort((a, b) => a[0].localeCompare(b[0]))) out[k] = val;
+	return out;
+}
+
+export function serializeProgress(input: {
+	finished: FinishedRecord[];
+	answers: AnswerRecord[];
+	settings: SettingsRecord[];
+}): string {
+	const data: ProgressExport = {
+		schema: 1,
+		exportedAt: new Date().toISOString(),
+		finished: sortedRecord(
+			input.finished.map((r) => [
+				r.id,
+				{ finishedAt: r.finishedAt, skipped: r.skipped, attested: r.attested, verified: r.verified },
+			] as [string, FinishedValue]),
+		),
+		answers: sortedRecord(
+			input.answers.map((r) => {
+				const value: AnswerValue = { updatedAt: r.updatedAt };
+				if (r.picked !== undefined) value.picked = r.picked;
+				if (r.fill !== undefined) value.fill = r.fill;
+				if (r.editorText !== undefined) value.editorText = r.editorText;
+				return [r.id, value] as [string, AnswerValue];
+			}),
+		),
+		settings: {},
+	};
+	const motion = input.settings.find((s) => s.id === 'reducedMotion')?.reducedMotion;
+	if (motion !== undefined) data.settings.reducedMotion = motion;
+	return JSON.stringify(data, null, 2);
+}
+
+export function parseProgress(text: string): ProgressExport {
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text);
+	} catch (err) {
+		throw new Error(
+			'Invalid progress file: (root) — not valid JSON: ' + (err instanceof Error ? err.message : String(err)),
+		);
+	}
+	const result = v.safeParse(progressExportSchema, raw);
+	if (!result.success) {
+		const issue = result.issues[0];
+		if (issue) {
+			const path = issue.path?.map((p) => String(p.key)).join('.') || '(root)';
+			throw new Error('Invalid progress file: ' + path + ' — ' + issue.message);
+		}
+		throw new Error('Invalid progress file: (root) — wrong shape');
+	}
+	return result.output as ProgressExport;
+}
+
+export function progressCounts(data: ProgressExport): ProgressCounts {
+	return {
+		finished: Object.keys(data.finished).length,
+		answers: Object.keys(data.answers).length,
+	};
+}

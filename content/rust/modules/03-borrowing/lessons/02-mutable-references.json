@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "02-mutable-references",
+  "title": "Changing values through &mut",
+  "concept": "mutable-references",
+  "prerequisites": [
+    "references"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Mutable references change the borrowed value in place. An &mut borrow needs a mut binding, and it is the only borrow while it is live."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show the exclusive borrow. While the mutable reference is live, it is the only way to reach the value.",
+      "caption": "One mutable borrow at a time",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "owner",
+            "label": "count owner",
+            "sub": "mut binding"
+          },
+          {
+            "id": "mutref",
+            "label": "&mut count",
+            "sub": "exclusive borrow"
+          },
+          {
+            "id": "value",
+            "label": "count value",
+            "sub": "changed in place"
+          }
+        ],
+        "edges": [
+          {
+            "from": "owner",
+            "to": "value",
+            "label": "owns"
+          },
+          {
+            "from": "mutref",
+            "to": "owner",
+            "label": "borrows mutably"
+          }
+        ],
+        "start": [
+          "owner",
+          "value"
+        ],
+        "highlights": [
+          [
+            "owner",
+            "value"
+          ],
+          [
+            "mutref"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the function first. It receives &mut i32 and writes through the star, so the caller sees the new value.",
+      "lang": "rust",
+      "code": "fn bump(n: &mut i32) {\n    *n += 1;\n}\n\nfn main() {\n    let mut count = 41;\n    bump(&mut count);\n    println!(\"{}\", count);\n}",
+      "expectedOutput": "42",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The parameter type &mut i32 marks this as the exclusive, writable borrow."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "Writing through the star-operator changes the caller's count."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the final count. Two mutable borrows run in sequence, and each one adds one.",
+      "lang": "rust",
+      "code": "fn bump(n: &mut i32) { *n += 1; }\n\nfn main() {\n    let mut n = 10;\n    bump(&mut n);\n    bump(&mut n);\n    println!(\"{}\", n);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "12",
+        "10",
+        "11"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Each bump adds one to the caller's value, so 10 becomes 12.",
+      "whyOthers": [
+        "The borrows run one after another, and both writes land in n.",
+        "Each call really writes through the mutable reference."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the exclusivity rule before you mutate a value yourself.",
+      "question": "Why are two live &mut references to the same value rejected?",
+      "choices": [
+        "Only one mutable borrow may be live at a time",
+        "Mutable references cannot be passed to functions",
+        "&mut references always point at integers"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "One writer at a time prevents data races and aliasing surprises made visible by the compiler.",
+      "whyOthers": [
+        "Functions receive &mut references normally; look at bump above.",
+        "&mut works for String and other types too, not only integers."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the mutable borrow yourself. Choose the form that lets bump write to count.",
+      "code": "fn bump(n: &mut i32) { *n += 1; }\n\nfn main() {\n    let mut count = 41;\n    bump({{blank1}});\n    println!(\"{}\", count);\n}",
+      "expectedOutput": "42",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&mut count",
+            "&count",
+            "count"
+          ],
+          "answerIndex": 0,
+          "why": "bump takes &mut i32, so the call passes the exclusive borrow &mut count."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Mutate a String through a mutable reference. The push lands in the caller's value.",
+      "lang": "rust",
+      "code": "fn shout(s: &mut String) {\n    s.push('!');\n}\n\nfn main() {\n    let mut word = String::from(\"go\");\n    shout(&mut word);\n    println!(\"{}\", word);\n}",
+      "expectedOutput": "go!",
+      "note": "Press Run. shout appended the exclamation mark to main's String."
+    },
+    {
+      "type": "edit",
+      "say": "Now write the mutation yourself in the library file. Append an exclamation mark through the mutable reference.",
+      "lang": "rust",
+      "task": "Append '!' to the borrowed String.",
+      "starter": "pub fn append_bang(s: &mut String) {\n    let _seen = s;\n}\n",
+      "solution": "pub fn append_bang(s: &mut String) {\n    s.push('!');\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/append.rs": "use stepwise_tmp::append_bang;\n\n#[test]\nfn appends_bang() {\n    let mut s = String::from(\"hi\");\n    append_bang(&mut s);\n    assert_eq!(s, \"hi!\");\n    append_bang(&mut s);\n    assert_eq!(s, \"hi!!\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the two requirements for a mutable borrow and its exclusivity.",
+      "bullets": [
+        "&mut name is the exclusive, writable borrow.",
+        "The binding must be mut for &mut to be legal.",
+        "Only one mutable borrow is live at a time."
+      ],
+      "nextConcept": "dangling"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<script lang="ts">
+	import type { RunResult } from '../../runner/profiles';
+	let {
+		title = 'Output',
+		output,
+		note,
+		result,
+		via,
+		onRetry
+	}: {
+		title?: string;
+		output?: string;
+		note?: string;
+		result?: RunResult;
+		via?: string;
+		onRetry?: () => void;
+	} = $props();
+
+	const ms = $derived(result && (result.kind === 'ran' || result.kind === 'tests-passed' || result.kind === 'tests-failed') ? result.ms : undefined);
+	const hasStderr = $derived(result?.kind === 'ran' && result.stderr.trim().length > 0);
+	const tone = $derived.by(() => {
+		if (!result) return 'neutral';
+		if (result.kind === 'tests-passed') return 'passed';
+		if (result.kind === 'tests-failed') return 'failed';
+		if (result.kind === 'tool-missing' || result.kind === 'skipped' || result.kind === 'timeout' || hasStderr) return 'warning';
+		return 'neutral';
+	});
+	const sectionToneClass = $derived(
+		tone === 'passed'
+			? 'border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
+			: tone === 'failed'
+				? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-red-950'
+				: tone === 'warning'
+					? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950'
+					: 'border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-800'
+	);
+	const stderrFirstLine = $derived.by(() => {
+		if (result?.kind !== 'ran') return '';
+		return result.stderr.replace(/^\n+/, '').split('\n')[0] ?? '';
+	});
+	const stderrRest = $derived.by(() => {
+		if (result?.kind !== 'ran') return '';
+		return result.stderr.replace(/^\n+/, '').split('\n').slice(1).join('\n');
+	});
+</script>
+
+{#snippet retryButton()}
+	{#if onRetry}
+		<button type="button" onclick={onRetry} class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry</button>
+	{/if}
+{/snippet}
+
+<section aria-label={title} class="min-w-0 rounded-lg border p-4 {sectionToneClass}">
+	<p class="mb-1 text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase">{title}</p>
+	{#if result}
+		<div aria-live="polite" aria-atomic="true">
+			{#if result.kind === 'ran'}
+				<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{result.stdout.length > 0 ? result.stdout : '(no stdout)'}</pre>
+				{#if result.stderr.trim().length > 0}
+					<p class="mt-3 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">Stderr</p>
+					<p class="mt-1 font-mono text-sm font-semibold break-words whitespace-pre-wrap">{stderrFirstLine}</p>
+					{#if stderrRest.trim().length > 0}<pre class="mt-1 overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{stderrRest}</pre>{/if}
+				{/if}
+			{:else if result.kind === 'tests-passed'}
+				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Tests passed.</p>
+				{#if result.detail.trim().length > 0}<pre class="mt-2 overflow-x-auto font-mono text-xs break-words whitespace-pre-wrap">{result.detail}</pre>{/if}
+			{:else if result.kind === 'tests-failed'}
+				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Tests failed.</p>
+				<pre class="mt-2 overflow-x-auto font-mono text-xs break-words whitespace-pre-wrap">{result.detail}</pre>
+				{@render retryButton()}
+			{:else if result.kind === 'timeout'}
+				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Timed out after {result.limitSeconds} seconds. No partial output is shown.</p>
+				{@render retryButton()}
+			{:else if result.kind === 'tool-missing'}
+				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Tool missing for profile {result.profile}.</span> Install it, then run again. Predict, fill, and quiz steps still work.</p>
+				<p class="mt-1 text-sm"><a class="underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" href={result.installUrl} target="_blank" rel="noreferrer">Install instructions</a></p>
+				{@render retryButton()}
+			{:else}
+				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Not run.</span> {result.reason}</p>
+				{@render retryButton()}
+			{/if}
+		</div>
+	{:else}
+		<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{output ?? ''}</pre>
+	{/if}
+	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}
+	{#if via || ms !== undefined}
+		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">{#if via}{via}{/if}{#if via && ms !== undefined} · {/if}{#if ms !== undefined}{ms} ms{/if}</p>
+	{/if}
+</section>

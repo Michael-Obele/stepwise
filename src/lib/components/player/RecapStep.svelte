@@ -1,0 +1,38 @@
+<script lang="ts">
+	import type { RecapStep } from '../../content/types';
+	let {
+		step,
+		finished,
+		sources = [],
+		onFinish
+	}: { step: RecapStep; finished: boolean; sources?: string[]; onFinish: () => void } = $props();
+</script>
+
+<p class="mb-4 leading-relaxed">{step.say}</p>
+<ul class="list-disc space-y-2 pl-5">
+	{#each step.bullets as bullet}<li>{bullet}</li>{/each}
+</ul>
+{#if step.nextConcept}
+	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {step.nextConcept}</p>
+{/if}
+{#if sources.length > 0}
+	<div class="mt-4">
+		<p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Official docs</p>
+		<ul class="mt-1 space-y-1 text-sm">
+			{#each sources as source}
+				<li><a href={source} target="_blank" rel="noreferrer" class="break-all text-emerald-800 underline dark:text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{source}</a></li>
+			{/each}
+		</ul>
+	</div>
+{/if}
+<div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
+	{#if finished}
+		<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Lesson finished.</p>
+	{:else}
+		<button
+			type="button"
+			onclick={onFinish}
+			class="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		>Finish lesson</button>
+	{/if}
+</div>

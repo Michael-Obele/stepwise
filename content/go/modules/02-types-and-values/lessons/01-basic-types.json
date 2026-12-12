@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "01-basic-types",
+  "title": "Basic types",
+  "concept": "basic-types",
+  "prerequisites": [
+    "conditionals"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/11",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Every variable in Go has a type. The type says what values it can hold and which operations make sense on it."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Four variables, four types. Read each declaration, then check the printed line against them.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar count int = 3\n\tvar price float64 = 2.5\n\tvar open bool = true\n\tvar name string = \"Ada\"\n\tfmt.Println(count, price, open, name)\n}",
+      "expectedOutput": "3 2.5 true Ada",
+      "focus": [
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "note": "count is an int, price is a float64, open is a bool, and name is a string."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "Println prints all four values separated by spaces."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Integer division drops the fraction, but untyped float division keeps it. Predict the exact line before running anything.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(7 / 2, 7.0 / 2)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3 3.5",
+        "3.5 3.5",
+        "3 3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "7 / 2 is integer division and gives 3. 7.0 / 2 is float division and gives 3.5.",
+      "whyOthers": [
+        "Both divisions would be float results if both operands were floats; here the first uses two integers.",
+        "Integer division here yields 3, not 3.5, so the second value cannot also be 3."
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Picture the four kinds of value. Each variable you declare picks exactly one of them.",
+      "caption": "The four basic types you will declare most often",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "int",
+            "label": "int",
+            "sub": "whole numbers"
+          },
+          {
+            "id": "float",
+            "label": "float64",
+            "sub": "decimal numbers"
+          },
+          {
+            "id": "bool",
+            "label": "bool",
+            "sub": "true or false"
+          },
+          {
+            "id": "string",
+            "label": "string",
+            "sub": "text"
+          }
+        ],
+        "edges": [],
+        "start": [
+          "int"
+        ],
+        "highlights": [
+          [
+            "int"
+          ],
+          [
+            "float"
+          ],
+          [
+            "bool"
+          ],
+          [
+            "string"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "quiz",
+      "say": "One quick check on the four types before you complete a declaration yourself.",
+      "question": "Which type holds only true or false?",
+      "choices": [
+        "bool",
+        "int",
+        "string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "bool holds exactly two values: true and false.",
+      "whyOthers": [
+        "int holds whole numbers, not true and false.",
+        "string holds text, not a true-or-false test result."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration. The value 41 tells you which type belongs in the blank.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar total {{blank1}} = 41\n\tfmt.Println(total)\n}",
+      "expectedOutput": "41",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int",
+            "bool",
+            "string"
+          ],
+          "answerIndex": 0,
+          "why": "41 is a whole number, so int fits. bool holds true or false, and string holds text."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a bool and a string together. Println separates the two values with a space.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar ready bool = false\n\tvar city string = \"Lagos\"\n\tfmt.Println(ready, city)\n}",
+      "expectedOutput": "false Lagos",
+      "note": "Press Run. ready is false and city is Lagos, printed with one space between them."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Go variables always have a type: int, float64, bool, or string.",
+        "Whole numbers use int; decimals use float64.",
+        "Integer division drops the fraction."
+      ],
+      "nextConcept": "constants-and-iota"
+    }
+  ]
+}

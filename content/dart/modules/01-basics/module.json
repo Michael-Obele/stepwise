@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can write, run, and explain a first Dart program with variables, strings, and numbers.",
+  "concepts": [
+    {
+      "id": "hello",
+      "title": "Hello program",
+      "prerequisites": []
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "prerequisites": [
+        "hello"
+      ]
+    },
+    {
+      "id": "strings",
+      "title": "Strings",
+      "prerequisites": [
+        "variables"
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Numbers",
+      "prerequisites": [
+        "strings"
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "prerequisites": [
+        "variables"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-hello",
+    "02-variables",
+    "03-strings",
+    "04-numbers",
+    "05-functions"
+  ]
+}

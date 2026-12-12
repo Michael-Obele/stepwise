@@ -1,0 +1,99 @@
+import type { ProfileName, RunResult } from './profiles';
+
+export const COMPANION_TOKEN_KEY = 'stepwise-companion-token';
+export const COMPANION_PORT_KEY = 'stepwise-companion-port';
+const DEFAULT_COMPANION_PORT = '18923';
+
+export type RunnerVia = 'companion' | 'server';
+
+export function runProfileForLang(lang: string): ProfileName {
+	if (lang.startsWith('go')) return 'go-run';
+	if (lang.startsWith('rust')) return 'rust-run';
+	return 'dart-run';
+}
+
+export function testProfileFor(runProfile: ProfileName): ProfileName {
+	if (runProfile === 'dart-run') return 'dart-test';
+	if (runProfile === 'go-run') return 'go-test';
+	return 'rust-test';
+}
+
+export function encodeRunnerCode(code: string): string {
+	return btoa(unescape(encodeURIComponent(code)));
+}
+
+export function getCompanionToken(): string | null {
+	if (typeof localStorage === 'undefined') return null;
+	const token = localStorage.getItem(COMPANION_TOKEN_KEY);
+	return token && token.length > 0 ? token : null;
+}
+
+export function saveCompanionToken(token: string): void {
+	if (typeof localStorage === 'undefined') return;
+	const trimmed = token.trim();
+	if (trimmed.length === 0) localStorage.removeItem(COMPANION_TOKEN_KEY);
+	else localStorage.setItem(COMPANION_TOKEN_KEY, trimmed);
+}
+
+export function getCompanionPort(): string {
+	if (typeof localStorage === 'undefined') return DEFAULT_COMPANION_PORT;
+	const port = localStorage.getItem(COMPANION_PORT_KEY);
+	if (port && /^\d+$/.test(port)) {
+		const value = Number.parseInt(port, 10);
+		if (value >= 1 && value <= 65535) return String(value);
+	}
+	return DEFAULT_COMPANION_PORT;
+}
+
+export function saveCompanionPort(port: string | number): void {
+	if (typeof localStorage === 'undefined') return;
+	const trimmed = String(port).trim();
+	if (/^\d+$/.test(trimmed)) {
+		const value = Number.parseInt(trimmed, 10);
+		if (value >= 1 && value <= 65535) {
+			localStorage.setItem(COMPANION_PORT_KEY, String(value));
+			return;
+		}
+	}
+	localStorage.removeItem(COMPANION_PORT_KEY);
+}
+
+export function companionBaseUrl(): string {
+	return 'http://127.0.0.1:' + getCompanionPort();
+}
+
+export async function companionHealth(): Promise<{ ok: boolean; profiles: string[] } | null> {
+	try {
+		const response = await fetch(companionBaseUrl() + '/health');
+		if (!response.ok) return null;
+		const data = (await response.json()) as { ok: boolean; profiles: string[] };
+		return data;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Try the loopback companion first. Returns null when no token is stored or
+ * the companion does not answer (network failure falls through to the
+ * server remote form in the caller).
+ */
+export async function tryCompanionRun(
+	profile: ProfileName,
+	code: string,
+	testFiles?: Record<string, string>,
+): Promise<RunResult | null> {
+	const token = getCompanionToken();
+	if (!token) return null;
+	try {
+		const response = await fetch(companionBaseUrl() + '/run', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', 'x-stepwise-token': token },
+			body: JSON.stringify({ profile, code, ...(testFiles ? { testFiles } : {}) }),
+		});
+		if (!response.ok) return null;
+		return (await response.json()) as RunResult;
+	} catch {
+		return null;
+	}
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "go",
+  "title": "Go",
+  "languageVersion": "go1.25.4 linux/amd64 (measured 2026-12-11)",
+  "profile": "go-run",
+  "modules": [
+    "01-basics",
+    "02-types-and-values"
+  ]
+}

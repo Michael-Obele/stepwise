@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can write, run, and explain a first Rust program with variables and functions.",
+  "concepts": [
+    {
+      "id": "hello",
+      "title": "Hello program",
+      "prerequisites": []
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "prerequisites": [
+        "hello"
+      ]
+    },
+    {
+      "id": "mutability",
+      "title": "Mutability and shadowing",
+      "prerequisites": [
+        "variables"
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "prerequisites": [
+        "mutability"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-hello",
+    "02-variables",
+    "03-mutability",
+    "04-functions"
+  ]
+}

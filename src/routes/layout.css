@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+	:root {
+		color-scheme: light;
+		--diagram-node-bg: #ffffff;
+		--diagram-node-stroke: #525252;
+		--diagram-node-text: #171717;
+		--diagram-edge: #525252;
+		--diagram-highlight: #b45309;
+		--diagram-highlight-bg: #fef3c7;
+		--diagram-badge-bg: #92400e;
+	}
+
+	.dark {
+		color-scheme: dark;
+		--diagram-node-bg: #262626;
+		--diagram-node-stroke: #a3a3a3;
+		--diagram-node-text: #f5f5f5;
+		--diagram-edge: #a3a3a3;
+		--diagram-highlight-bg: #451a03;
+	}
+
+	body {
+		background-color: #fafafa;
+		color: #171717;
+	}
+
+	.dark body {
+		background-color: #0a0a0a;
+		color: #f5f5f5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html:not([data-motion='full']) * {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
+html[data-motion='reduce'] * {
+	transition-duration: 0.01ms !important;
+	animation-duration: 0.01ms !important;
+}

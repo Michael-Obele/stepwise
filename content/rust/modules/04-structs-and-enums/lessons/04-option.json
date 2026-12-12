@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "id": "04-option",
+  "title": "Option for a value that may be absent",
+  "concept": "option",
+  "prerequisites": [
+    "enums"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html",
+    "https://doc.rust-lang.org/book/ch06-02-match.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Option<T> wraps a value that may be absent: Some holds it, None says there is none. Code must handle both cases explicitly."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow splits one lookup into two outcomes. Both branches are part of the type, so neither can be ignored.",
+      "caption": "Some or None, handled both ways",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "look",
+            "label": "look up value",
+            "sub": "maybe present"
+          },
+          {
+            "id": "some",
+            "label": "Some(n)",
+            "sub": "value exists"
+          },
+          {
+            "id": "none",
+            "label": "None",
+            "sub": "no value"
+          },
+          {
+            "id": "use",
+            "label": "handle both",
+            "sub": "match arms"
+          }
+        ],
+        "edges": [
+          {
+            "from": "look",
+            "to": "some",
+            "label": "found"
+          },
+          {
+            "from": "look",
+            "to": "none",
+            "label": "missing"
+          },
+          {
+            "from": "some",
+            "to": "use",
+            "label": "binds n"
+          },
+          {
+            "from": "none",
+            "to": "use",
+            "label": "fallback"
+          }
+        ],
+        "start": [
+          "look"
+        ],
+        "highlights": [
+          [
+            "look"
+          ],
+          [
+            "some",
+            "none"
+          ],
+          [
+            "use"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two returns. Some wraps the first element; None reports the empty case without a sentinel value.",
+      "lang": "rust",
+      "code": "fn first(v: &[i32]) -> Option<i32> {\n    if v.is_empty() { None } else { Some(v[0]) }\n}\n\nfn main() {\n    println!(\"{}\", match first(&[9, 8]) { Some(n) => n, None => 0 });\n}",
+      "expectedOutput": "9",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The return type states the value may be absent."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "Some wraps the found first element."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the fallback. The empty slice takes the None arm of the match.",
+      "lang": "rust",
+      "code": "fn first(v: &[i32]) -> Option<i32> {\n    if v.is_empty() { None } else { Some(v[0]) }\n}\n\nfn main() {\n    println!(\"{}\", match first(&[]) { Some(n) => n, None => -1 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-1",
+        "0",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "An empty slice returns None, and the None arm yields -1.",
+      "whyOthers": [
+        "0 is the Some arm's would-be default here only for found values; the empty case uses -1.",
+        "None is handled by the match arm, so nothing panics."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check why Option beats a sentinel such as 0 or -1 for missing data.",
+      "question": "What does Option<i32> force callers to do?",
+      "choices": [
+        "Handle both the present and absent cases",
+        "Always unwrap before reading",
+        "Store -1 when the value is missing"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The type exposes Some and None, so the compiler requires both cases to be handled.",
+      "whyOthers": [
+        "unwrap skips the absent case and panics on None; Option's point is handling it.",
+        "A sentinel hides absence in the value; Option makes absence explicit in the type."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the constructor yourself. Choose the form wrapping n as a present value.",
+      "code": "fn wrap(n: i32) -> Option<i32> {\n    {{blank1}}\n}\n\nfn main() {\n    println!(\"{}\", match wrap(5) { Some(n) => n, None => 0 });\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Some(n)",
+            "n",
+            "None"
+          ],
+          "answerIndex": 0,
+          "why": "Some(n) constructs the present-value variant of Option<i32>."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Transform an Option. map applies the closure only to a present value.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = Some(3).map(|n| n + 1);\n    println!(\"{}\", match v { Some(n) => n, None => 0 });\n}",
+      "expectedOutput": "4",
+      "note": "Press Run. map turned Some(3) into Some(4), which the match printed."
+    },
+    {
+      "type": "edit",
+      "say": "Handle absence yourself in the library file. Return the first element, or the fallback when empty.",
+      "lang": "rust",
+      "task": "Return the first element of the slice, or the fallback if it is empty.",
+      "starter": "pub fn head_or(v: &[i32], fallback: i32) -> i32 {\n    fallback\n}\n",
+      "solution": "pub fn head_or(v: &[i32], fallback: i32) -> i32 {\n    match v.first() {\n        Some(n) => *n,\n        None => fallback,\n    }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/head_or.rs": "use stepwise_tmp::head_or;\n\n#[test]\nfn falls_back_when_empty() {\n    assert_eq!(head_or(&[7, 8], 0), 7);\n    assert_eq!(head_or(&[], 42), 42);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming Some and None as the two explicit outcomes of a maybe-value.",
+      "bullets": [
+        "Option<T> is Some(value) or None.",
+        "Both cases must be handled; no sentinel hides absence.",
+        "Match, first(), and map read present values safely."
+      ],
+      "nextConcept": "matching"
+    }
+  ]
+}

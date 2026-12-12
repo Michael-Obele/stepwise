@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "02-types-and-values",
+  "title": "Types and values",
+  "outcome": "You can choose basic Go types, declare constants, and convert values safely.",
+  "concepts": [
+    {
+      "id": "basic-types",
+      "title": "Basic types",
+      "prerequisites": [
+        "conditionals"
+      ]
+    },
+    {
+      "id": "constants-and-iota",
+      "title": "Constants and iota",
+      "prerequisites": [
+        "basic-types"
+      ]
+    },
+    {
+      "id": "zero-values",
+      "title": "Zero values",
+      "prerequisites": [
+        "constants-and-iota"
+      ]
+    },
+    {
+      "id": "type-conversion",
+      "title": "Type conversion",
+      "prerequisites": [
+        "zero-values"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-basic-types",
+    "02-constants-and-iota",
+    "03-zero-values",
+    "04-type-conversion",
+    "05-types-in-practice"
+  ]
+}

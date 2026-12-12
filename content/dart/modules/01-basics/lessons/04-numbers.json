@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "04-numbers",
+  "title": "Ints, doubles, and division",
+  "concept": "numbers",
+  "prerequisites": [
+    "strings"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/built-in-types"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Int holds whole numbers and double holds fractional ones. In Dart, slash always divides as a double; tilde-slash truncates to an int."
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Read the three prints. Slash keeps the fraction here, while tilde-slash drops it.",
+      "expectedOutput": "7\n3.5\n3",
+      "code": "void main() {\n  int whole = 7;\n  double ratio = whole / 2;\n  print(whole);\n  print(ratio);\n  print(whole ~/ 2);\n}",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "whole / 2 is a double, 3.5, stored in the double variable ratio."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "whole ~/ 2 truncates 3.5 to the int 3."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "Predict the fractional result. Slash in Dart is double division, never integer truncation.",
+      "question": "What does this program print?",
+      "choices": [
+        "4.5",
+        "4",
+        "9 / 2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "9 / 2 uses slash, which yields the double 4.5 in Dart.",
+      "whyOthers": [
+        "Truncation to 4 is what ~/ would give; slash keeps the fraction.",
+        "Dart evaluates the expression; it does not print the expression text."
+      ],
+      "code": "void main() {\n  print(9 / 2);\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the truncating operator before you choose a division yourself.",
+      "question": "Which operator divides and truncates to an integer?",
+      "choices": [
+        "~/",
+        "/",
+        "%"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "~/ is truncating division: it divides and drops the fractional part.",
+      "whyOthers": [
+        "Slash is double division and keeps the fraction.",
+        "Percent is the remainder operator, not division."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the division yourself. The expected output is the truncated int 3, so pick the truncating operator.",
+      "code": "void main() {\n  print(7 {{blank1}} 2);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "~/",
+            "/",
+            "%"
+          ],
+          "answerIndex": 0,
+          "why": "~/ truncates 3.5 to 3. Slash would print 3.5, and percent would print the remainder 1."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "dart",
+      "say": "Run this num program yourself. A num variable can hold an int first, then receive the double result of slash division.",
+      "code": "void main() {\n  num score = 8;\n  print(score / 2);\n}",
+      "expectedOutput": "4.0",
+      "note": "Press Run to execute. num held the int 8, and slash division printed the double 4.0."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming int, double, slash versus tilde-slash, and the shared num type.",
+      "bullets": [
+        "int holds whole numbers; double holds fractional ones.",
+        "Slash gives a double; ~/ truncates to an int.",
+        "num is the shared supertype of int and double."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

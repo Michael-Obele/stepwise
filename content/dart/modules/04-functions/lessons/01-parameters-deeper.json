@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "01-parameters-deeper",
+  "title": "Parameters, deeper",
+  "concept": "parameters-deeper",
+  "prerequisites": [
+    "collection-if-for"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Positional parameters receive arguments in order. Each argument lands in the parameter in its position."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the signature and both calls. Swapping the arguments swaps which value is base and which is bonus.",
+      "lang": "dart",
+      "code": "int subtract(int base, int bonus) {\n  return base - bonus;\n}\n\nvoid main() {\n  print(subtract(10, 3));\n  print(subtract(3, 10));\n}",
+      "expectedOutput": "7\n-7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "base is first and bonus is second in the parameter list."
+        },
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "The two calls swap values, so the results differ in sign."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the result. The arguments arrive in order: 20 is base and 4 is bonus.",
+      "lang": "dart",
+      "code": "int add(int base, int bonus) {\n  return base + bonus;\n}\n\nvoid main() {\n  print(add(20, 4));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "24",
+        "16",
+        "204"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "add receives 20 and 4 in order, and their sum is 24.",
+      "whyOthers": [
+        "16 would be a subtraction; this function adds.",
+        "Arguments are not joined as text; they are numbers added together."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on order before you call a function with named values in it.",
+      "question": "What decides which parameter an unnamed argument fills?",
+      "choices": [
+        "Its position in the call",
+        "The parameter name",
+        "Its type alone"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Unnamed arguments fill positional parameters in call order.",
+      "whyOthers": [
+        "Names matter for named parameters, not for positional ones.",
+        "Types are checked, but position decides the assignment."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the call yourself. The first argument must be the base value 10.",
+      "code": "int add(int base, int bonus) {\n  return base + bonus;\n}\n\nvoid main() {\n  print(add({{blank1}}, 5));\n}",
+      "expectedOutput": "15",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "10",
+            "'10'",
+            "bonus: 5"
+          ],
+          "answerIndex": 0,
+          "why": "10 fills base as an int. The string would be rejected, and named syntax does not belong in this positional call."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The greeting uses both parameters, each in its declared position.",
+      "lang": "dart",
+      "code": "String greet(String timeOfDay, String name) {\n  return 'Good $timeOfDay, $name';\n}\n\nvoid main() {\n  print(greet('morning', 'Ada'));\n}",
+      "expectedOutput": "Good morning, Ada",
+      "note": "Press Run. timeOfDay receives morning and name receives Ada."
+    },
+    {
+      "type": "recap",
+      "say": "Close by restating positional order and typed parameters.",
+      "bullets": [
+        "Positional arguments fill parameters in order.",
+        "Swapping arguments swaps their roles.",
+        "Parameter types are declared in the signature."
+      ],
+      "nextConcept": "named-and-optional-parameters"
+    }
+  ]
+}

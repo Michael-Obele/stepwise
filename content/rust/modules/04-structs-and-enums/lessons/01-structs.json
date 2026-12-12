@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "id": "01-structs",
+  "title": "Grouping fields in a struct",
+  "concept": "structs",
+  "prerequisites": [
+    "borrow-rules"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch05-01-defining-structs.html",
+    "https://doc.rust-lang.org/book/ch05-02-example-structs.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A struct groups named fields under one type. Define the fields once, then build values by naming each field in an instance."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes split a struct type from one instance. The type lists field names; the instance holds this rectangle's numbers.",
+      "caption": "Struct type and one instance",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "ty",
+            "label": "Rectangle type",
+            "sub": "width and height fields"
+          },
+          {
+            "id": "inst",
+            "label": "rect instance",
+            "sub": "30 and 50"
+          },
+          {
+            "id": "w",
+            "label": "width field",
+            "sub": "30"
+          },
+          {
+            "id": "h",
+            "label": "height field",
+            "sub": "50"
+          }
+        ],
+        "edges": [
+          {
+            "from": "inst",
+            "to": "w",
+            "label": "holds"
+          },
+          {
+            "from": "inst",
+            "to": "h",
+            "label": "holds"
+          },
+          {
+            "from": "ty",
+            "to": "inst",
+            "label": "builds"
+          }
+        ],
+        "start": [
+          "ty"
+        ],
+        "highlights": [
+          [
+            "ty",
+            "inst"
+          ],
+          [
+            "w",
+            "h"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the definition, then the instance. Field order in the literal can differ; the names carry the meaning.",
+      "lang": "rust",
+      "code": "struct Rectangle {\n    width: u32,\n    height: u32,\n}\n\nfn main() {\n    let rect = Rectangle { width: 30, height: 50 };\n    println!(\"{} {}\", rect.width, rect.height);\n}",
+      "expectedOutput": "30 50",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The struct definition names each field and its type."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "Dot access reads the width field of this instance."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the sum. The method-free program adds the two fields of a small rectangle.",
+      "lang": "rust",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nfn main() {\n    let rect = Rectangle { width: 3, height: 4 };\n    println!(\"{}\", rect.width + rect.height);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "7",
+        "34",
+        "Rectangle"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "3 plus 4 is 7, and println prints that sum.",
+      "whyOthers": [
+        "Fields add as numbers; they are not concatenated.",
+        "You print the field sum, not the struct name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the naming rule. Instances set fields by name, not by position.",
+      "question": "In Rectangle { height: 50, width: 30 }, which value does rect.width hold?",
+      "choices": [
+        "30",
+        "50",
+        "It fails without the declared field order"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Named fields bind by name, so width is 30 wherever it appears in the literal.",
+      "whyOthers": [
+        "50 is the height field's value, read through rect.height.",
+        "Field order in a struct literal is free; names do the binding."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Build the instance yourself. Choose the missing field name for the height value.",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nfn main() {\n    let rect = Rectangle { width: 30, {{blank1}}: 50 };\n    println!(\"{} {}\", rect.width, rect.height);\n}",
+      "expectedOutput": "30 50",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "height",
+            "widht",
+            "height()"
+          ],
+          "answerIndex": 0,
+          "why": "The field holding 50 is named height in the struct definition."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Read another struct's fields. A point stores two coordinates under their own names.",
+      "lang": "rust",
+      "code": "struct Point { x: i32, y: i32 }\n\nfn main() {\n    let p = Point { x: 3, y: 4 };\n    println!(\"{}\", p.x * p.x + p.y * p.y);\n}",
+      "expectedOutput": "25",
+      "note": "Press Run. The point fields feed the sum of squares, printing 25."
+    },
+    {
+      "type": "edit",
+      "say": "Now compute an area yourself in the library file. Multiply the public fields of the rectangle.",
+      "lang": "rust",
+      "task": "Return width times height for the given rectangle.",
+      "starter": "pub struct Rectangle {\n    pub width: u32,\n    pub height: u32,\n}\n\npub fn area(r: &Rectangle) -> u32 {\n    0\n}\n",
+      "solution": "pub struct Rectangle {\n    pub width: u32,\n    pub height: u32,\n}\n\npub fn area(r: &Rectangle) -> u32 {\n    r.width * r.height\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/area.rs": "use stepwise_tmp::{area, Rectangle};\n\n#[test]\nfn computes_area() {\n    assert_eq!(area(&Rectangle { width: 3, height: 4 }), 12);\n    assert_eq!(area(&Rectangle { width: 30, height: 50 }), 1500);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the three parts: definition, instance fields, and dot access.",
+      "bullets": [
+        "A struct definition names fields and their types.",
+        "An instance sets each field by name.",
+        "Dot access reads a field of an instance."
+      ],
+      "nextConcept": "methods"
+    }
+  ]
+}

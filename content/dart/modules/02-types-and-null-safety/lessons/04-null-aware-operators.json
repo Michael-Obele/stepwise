@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "id": "04-null-aware-operators",
+  "title": "Null-aware operators",
+  "concept": "null-aware-operators",
+  "prerequisites": [
+    "nullable-types"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/null-safety",
+    "https://dart.dev/language/operators"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Null-aware operators handle maybe-null values safely. ?? supplies a fallback, and ?. reads a member only when the value exists."
+    },
+    {
+      "type": "showCode",
+      "say": "Read both prints. name is null, so ?? chooses the fallback, and ?.length produces null instead of failing.",
+      "lang": "dart",
+      "code": "void main() {\n  String? name = null;\n  print(name ?? 'guest');\n  print(name?.length);\n}",
+      "expectedOutput": "guest\nnull",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "name is null, so the fallback guest is used."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "?.length on null yields null rather than throwing."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the length. name holds Ada, so ?.length reads the real length 3.",
+      "lang": "dart",
+      "code": "void main() {\n  String? name = 'Ada';\n  print(name?.length);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "null",
+        "3",
+        "Ada"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "name is not null, so ?. behaves like a normal dot and reads length 3.",
+      "whyOthers": [
+        "Null would be the result only if name were null; here it holds Ada.",
+        "The ?. operator reads length, it does not return the string itself."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Now read the fallback with a present value. When name is not null, ?? keeps the left side and ignores guest.",
+      "lang": "dart",
+      "code": "void main() {\n  String? name = 'Ada';\n  print(name ?? 'guest');\n}",
+      "expectedOutput": "Ada",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "name is Ada, not null, so ?? returns Ada."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the fallback before you complete a null-aware expression.",
+      "question": "What does name ?? fallback return when name is not null?",
+      "choices": [
+        "The fallback",
+        "The value of name",
+        "null"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "?? returns the left side whenever it is not null; the fallback is only for null.",
+      "whyOthers": [
+        "The fallback is used only when the left side is null.",
+        "null is returned only when both sides are null."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the expression yourself. city is null, so the operator must supply the fallback.",
+      "code": "void main() {\n  String? city = null;\n  print(city {{blank1}} 'unknown');\n}",
+      "expectedOutput": "unknown",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "??",
+            "?.",
+            "+"
+          ],
+          "answerIndex": 0,
+          "why": "?? supplies unknown when city is null. ?. needs a member name after it, and + cannot join null to a string."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The first line uses the real city; the second reads its length safely.",
+      "lang": "dart",
+      "code": "void main() {\n  String? city = 'Paris';\n  print(city ?? 'unknown');\n  print(city?.length);\n}",
+      "expectedOutput": "Paris\n5",
+      "note": "Press Run. Paris is kept by ??, and its length is 5."
+    },
+    {
+      "type": "edit",
+      "say": "Now the fallback is yours. Make displayName return the name, or guest when the name is null.",
+      "lang": "dart",
+      "starter": "String displayName(String? name) {\n  return 'guest';\n}\n\nvoid main() {}\n",
+      "task": "Return the name when it is not null, and guest when it is null.",
+      "solution": "String displayName(String? name) {\n  return name ?? 'guest';\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('null name becomes guest', () {\n    expect(displayName(null), 'guest');\n  });\n  test('a present name passes through', () {\n    expect(displayName('Ada'), 'Ada');\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the two null-aware operators you used.",
+      "bullets": [
+        "?? returns the left side, or a fallback when it is null.",
+        "?. reads a member safely, yielding null on null.",
+        "Nullable parameters pair well with ??."
+      ],
+      "nextConcept": "late-variables"
+    }
+  ]
+}

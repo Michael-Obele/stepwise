@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "id": "03-enums",
+  "title": "Variants that carry data",
+  "concept": "enums",
+  "prerequisites": [
+    "methods"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html",
+    "https://doc.rust-lang.org/book/ch06-02-match.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An enum lists named variants, and each variant may carry its own data. The type itself says which shapes of value are possible."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show one enum type with three variants. Only one variant is present in any single value.",
+      "caption": "One value, one enum variant",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "ty",
+            "label": "Event enum",
+            "sub": "three variants"
+          },
+          {
+            "id": "start",
+            "label": "Event::Start",
+            "sub": "no data"
+          },
+          {
+            "id": "score",
+            "label": "Event::Score(u32)",
+            "sub": "carries a number"
+          },
+          {
+            "id": "msg",
+            "label": "Event::Text(String)",
+            "sub": "carries text"
+          }
+        ],
+        "edges": [
+          {
+            "from": "ty",
+            "to": "start",
+            "label": "variant"
+          },
+          {
+            "from": "ty",
+            "to": "score",
+            "label": "variant"
+          },
+          {
+            "from": "ty",
+            "to": "msg",
+            "label": "variant"
+          }
+        ],
+        "start": [
+          "ty"
+        ],
+        "highlights": [
+          [
+            "ty"
+          ],
+          [
+            "start",
+            "score",
+            "msg"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read each construction. Start carries nothing, while Score wraps its number inside the variant.",
+      "lang": "rust",
+      "code": "enum Event {\n    Start,\n    Score(u32),\n}\n\nfn main() {\n    let b = Event::Score(7);\n    println!(\"{}\", match b { Event::Score(n) => n, Event::Start => 0 });\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The Score variant carries one u32 payload."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "The match arm binds the payload to n."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the matched number. Up is handled by the first arm of the match.",
+      "lang": "rust",
+      "code": "enum Dir { Up, Down }\n\nfn main() {\n    let d = Dir::Up;\n    println!(\"{}\", match d { Dir::Up => 1, Dir::Down => 2 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "2",
+        "Up"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Dir::Up takes the first arm, whose value is 1.",
+      "whyOthers": [
+        "Down would print 2, but d holds Up here.",
+        "You print the arm's number, not the variant name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check what variants may hold. Each variant declares its own payload type.",
+      "question": "Which enum definition is legal Rust?",
+      "choices": [
+        "enum E { A, B(u32), C(String) }",
+        "enum E { A(u32, String), B() }",
+        "enum E { A: u32 }"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Plain A, numbered B(u32), and text C(String) are all legal variant shapes.",
+      "whyOthers": [
+        "B() with empty parentheses is not a variant form; a payload is written without them.",
+        "Variant payloads use parentheses after the name, not a colon type."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Construct the carrying variant yourself. Choose the variant that stores seven.",
+      "code": "enum Event { Start, Score(u32) }\n\nfn main() {\n    let e = Event::{{blank1}}(7);\n    println!(\"{}\", match e { Event::Score(n) => n, Event::Start => 0 });\n}",
+      "expectedOutput": "7",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Score",
+            "Start",
+            "score"
+          ],
+          "answerIndex": 0,
+          "why": "Score(u32) is the variant carrying a number, so Score(7) stores 7."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Carry text inside a variant. The match arm binds the String payload for printing.",
+      "lang": "rust",
+      "code": "enum Msg { Text(String), Done }\n\nfn main() {\n    let m = Msg::Text(String::from(\"hi\"));\n    println!(\"{}\", match m { Msg::Text(t) => t, Msg::Done => String::from(\"end\") });\n}",
+      "expectedOutput": "hi",
+      "note": "Press Run. The Text arm bound hi and printed it."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming variants as the value's possible shapes, each with its own payload.",
+      "bullets": [
+        "Enum variants name the possible shapes of a value.",
+        "A variant can carry typed payload data.",
+        "Match reads which variant is present; more comes next module lesson."
+      ],
+      "nextConcept": "option"
+    }
+  ]
+}

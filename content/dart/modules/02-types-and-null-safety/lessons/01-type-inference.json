@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "01-type-inference",
+  "title": "Type inference, deeper",
+  "concept": "type-inference",
+  "prerequisites": [
+    "functions"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/type-system",
+    "https://dart.dev/language/variables",
+    "https://dart.dev/null-safety"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "When you initialize a variable, Dart can infer its type from the starting value. The inferred type then stays fixed for that variable."
+    },
+    {
+      "type": "showCode",
+      "say": "Read each declaration. Dart infers String for label, int for count, and double for ratio from the starting values.",
+      "lang": "dart",
+      "code": "void main() {\n  var count = 3;\n  var label = 'Ada';\n  var ratio = 1.5;\n  print('$label $count $ratio');\n}",
+      "expectedOutput": "Ada 3 1.5",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "Each var infers its type from the initializer on its line."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "All three inferred values print on one line."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed line. The inferred values are a string, an int, and the year, in that order.",
+      "lang": "dart",
+      "code": "void main() {\n  var city = 'Paris';\n  var year = 2026;\n  print('$city $year');\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "Paris",
+        "2026",
+        "Paris 2026"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "city holds Paris and year holds 2026, so interpolation prints both with the space between them.",
+      "whyOthers": [
+        "Only the city is not the whole print statement; the year follows it.",
+        "Only the year omits the city that comes first in the string."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on inference before you declare a variable yourself.",
+      "question": "What type does Dart infer for var count = 3;",
+      "choices": [
+        "int",
+        "String",
+        "bool"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The initializer 3 is an integer literal, so count is inferred as int.",
+      "whyOthers": [
+        "A string literal would infer String, but 3 has no quotes.",
+        "true or false would infer bool; 3 is a number, not a boolean."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The next line reassigns the variable, so it cannot be final or const.",
+      "code": "void main() {\n  {{blank1}} total = 2 + 3;\n  total = total + 1;\n  print(total);\n}",
+      "expectedOutput": "6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "var",
+            "final",
+            "const"
+          ],
+          "answerIndex": 0,
+          "why": "var allows the later reassignment to 6. final and const would reject that reassignment."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The list type is inferred from its elements, and length counts them.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [10, 20, 30];\n  print(scores.length);\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. The inferred list holds three scores, so length prints 3."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming inference and the fixed type it creates.",
+      "bullets": [
+        "var infers the type from the starting value.",
+        "The inferred type stays fixed for that variable.",
+        "You can also write a type explicitly when you prefer."
+      ],
+      "nextConcept": "final-and-const"
+    }
+  ]
+}

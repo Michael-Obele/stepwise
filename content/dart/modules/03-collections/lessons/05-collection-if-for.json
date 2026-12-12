@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "05-collection-if-for",
+  "title": "Collection if and for",
+  "concept": "collection-if-for",
+  "prerequisites": [
+    "spread"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/collections",
+    "https://dart.dev/libraries/dart-core"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Collection if adds an element only when its condition holds. Collection for adds one element per item of an iterable."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the list literal. showBonus is true, so the middle element 5 is included between 10 and 20.",
+      "lang": "dart",
+      "code": "void main() {\n  var showBonus = true;\n  var scores = [10, if (showBonus) 5, 20];\n  print(scores.join('-'));\n}",
+      "expectedOutput": "10-5-20",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The if element contributes 5 because showBonus is true."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The joined list shows 10, then 5, then 20."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Now read collection for. Each n in the source list produces one doubled element.",
+      "lang": "dart",
+      "code": "void main() {\n  var doubled = [for (var n in [1, 2, 3]) n * 2];\n  print(doubled.join('-'));\n}",
+      "expectedOutput": "2-4-6",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The for element doubles each source number in turn."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The result joins as 2-4-6."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the list. The condition is false, so the 5 is left out entirely.",
+      "lang": "dart",
+      "code": "void main() {\n  var scores = [10, if (false) 5, 20];\n  print(scores.join('-'));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "10-5-20",
+        "10-20",
+        "5"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A false collection if contributes no element, leaving 10 and 20.",
+      "whyOthers": [
+        "The 5 appears only when the condition is true; false skips it.",
+        "5 alone ignores the two literal elements around the if."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on collection for before you build a filtered list.",
+      "question": "How many elements does one collection for produce?",
+      "choices": [
+        "One per item of the iterable",
+        "One in total",
+        "Zero, always"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The element expression runs once per item, producing one result for each.",
+      "whyOthers": [
+        "It produces one element for each item, not a single total.",
+        "The results are collected, so they are not zero."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the element yourself. The condition is true, so the 5 must be included.",
+      "code": "void main() {\n  var scores = [10, {{blank1}} (true) 5, 20];\n  print(scores.join('-'));\n}",
+      "expectedOutput": "10-5-20",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "if",
+            "for",
+            "while"
+          ],
+          "answerIndex": 0,
+          "why": "if adds the element when its condition holds. for needs a variable clause, and while is not a collection element."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The for produces an element per number, and the inner if keeps only 2.",
+      "lang": "dart",
+      "code": "void main() {\n  var kept = [for (var n in [1, 2]) if (n > 1) n * 10];\n  print(kept.join('-'));\n}",
+      "expectedOutput": "20",
+      "note": "Press Run. Only n = 2 passes the inner if, producing 20."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the conditional and repeating collection elements.",
+      "bullets": [
+        "Collection if includes an element only when true.",
+        "Collection for yields one element per item.",
+        "Both work inside list, set, and map literals."
+      ],
+      "nextConcept": "parameters-deeper"
+    }
+  ]
+}

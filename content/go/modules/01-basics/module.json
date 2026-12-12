@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can write, run, and explain a first Go program.",
+  "concepts": [
+    {
+      "id": "hello",
+      "title": "Hello program",
+      "prerequisites": []
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "prerequisites": [
+        "hello"
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Numbers",
+      "prerequisites": [
+        "variables"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "title": "Conditionals",
+      "prerequisites": [
+        "numbers"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-hello",
+    "02-first-function",
+    "03-strings-basics",
+    "04-numbers",
+    "05-ifs"
+  ]
+}

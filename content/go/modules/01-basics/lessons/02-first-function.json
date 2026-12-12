@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "02-first-function",
+  "title": "Your first function",
+  "concept": "variables",
+  "prerequisites": [
+    "hello"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://go.dev/tour/welcome/1",
+    "https://go.dev/doc/tutorial/getting-started"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A function takes inputs, does work, and can hand back a result. In Go you name the function, list its parameters, and say what type it returns."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "Parameters a and b are both int. The int after the list is the return type, and return hands a + b back."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "main calls add(2, 3) and prints the returned value."
+        }
+      ],
+      "say": "Read the function top to bottom. The highlights walk through its parameters, its return, and the call in main."
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc main() {\n\tfmt.Println(add(4, 5))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "9",
+        "45",
+        "add(4, 5)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "add returns 4 + 5, which is 9, and Println prints that returned value.",
+      "whyOthers": [
+        "The arguments are added, not multiplied or printed as text.",
+        "Go calls the function and prints its result; it does not print the call text."
+      ],
+      "say": "Before you run it, predict the printed value. The feedback explains how the return value reaches Println."
+    },
+    {
+      "type": "quiz",
+      "question": "What does the int after the parameter list in func add(a int, b int) int mean?",
+      "choices": [
+        "The function returns an int",
+        "The function takes no arguments",
+        "add returns a string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "That trailing int is the return type. Callers receive an int result.",
+      "whyOthers": [
+        "The parameters a and b are the arguments; the trailing type is separate.",
+        "A string return would say string there, not int."
+      ],
+      "say": "One check on the return type before you complete the body yourself."
+    },
+    {
+      "type": "fill",
+      "say": "Now complete the return yourself. Pick the operator that makes add(2, 3) print 5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a {{blank1}} b\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "+",
+            "*",
+            "-"
+          ],
+          "answerIndex": 0,
+          "why": "Plus adds the two parameters, so add(2, 3) returns 5. Star would give 6 and minus would give -1."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc main() {\n\tfmt.Println(add(10, 20))\n}",
+      "expectedOutput": "30",
+      "note": "Press Run to execute this program yourself. The panel first shows the verified expected output.",
+      "say": "Here is the same function with new arguments. Run it and compare the output with the expected value."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "starter": "package main\n\nfunc add(a int, b int) int {\n\treturn 0\n}\n\nfunc main() {}\n",
+      "task": "Make add return the sum of its two arguments.",
+      "solution": "package main\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestAdd(t *testing.T) {\n\tif got := add(2, 3); got != 5 {\n\t\tt.Errorf(\"add(2, 3) = %d, want 5\", got)\n\t}\n\tif got := add(-1, 1); got != 0 {\n\t\tt.Errorf(\"add(-1, 1) = %d, want 0\", got)\n\t}\n}\n"
+          }
+        }
+      ],
+      "say": "Now the function body is yours. Replace the placeholder return so add returns the sum, then run Check."
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "A Go function declares parameter names and types, then a return type.",
+        "return hands a value back to the caller.",
+        "main can call the function and print its result."
+      ],
+      "nextConcept": null,
+      "say": "Close the lesson by naming the three parts of the function you just wrote."
+    }
+  ]
+}

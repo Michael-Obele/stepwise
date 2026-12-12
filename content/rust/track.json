@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "rust",
+  "title": "Rust",
+  "languageVersion": "cargo 1.97.1 (measured 2026-12-11)",
+  "profile": "rust-run",
+  "modules": [
+    "01-basics",
+    "02-ownership",
+    "03-borrowing",
+    "04-structs-and-enums"
+  ]
+}

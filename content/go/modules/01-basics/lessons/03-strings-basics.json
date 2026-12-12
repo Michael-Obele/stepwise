@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "03-strings-basics",
+  "title": "Strings and formatting",
+  "concept": "variables",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://go.dev/tour/basics/8",
+    "https://go.dev/tour/basics/9",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A string holds text in double quotes. Join strings with plus, and put a space between words yourself when you want one."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Read the two string variables and the join. The highlight on the Println line shows where the space string comes from.",
+      "expectedOutput": "Stepwise Go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tgreet := \"Stepwise\"\n\tname := \"Go\"\n\tfmt.Println(greet + \" \" + name)\n}",
+      "focus": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "Two string variables are declared with short declarations."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "Plus joins the strings. The middle \" \" supplies the separating space."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Predict before you run. Joining two strings adds their contents with nothing between them unless you include it.",
+      "question": "What does this program print?",
+      "choices": [
+        "go lang",
+        "golang",
+        "ab"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Plus concatenates the two strings directly, so \"go\" and \"lang\" become golang.",
+      "whyOthers": [
+        "No space is added automatically; you must include a space string.",
+        "The letters a and b never appear in the joined strings."
+      ],
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := \"go\"\n\tb := \"lang\"\n\tfmt.Println(a + b)\n}"
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Printf formats output. The verb %s inserts a string as-is, and %q inserts it in double quotes with escapes.",
+      "expectedOutput": "Ada is learning \"Go\"",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tname := \"Ada\"\n\tfmt.Printf(\"%s is learning %q\\n\", name, \"Go\")\n}",
+      "focus": [
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "%s takes name, %q takes the literal Go and wraps it in quotes. The \\n adds the newline."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the two verbs before you format a line yourself.",
+      "question": "What does %q do to a string argument?",
+      "choices": [
+        "Prints it in double quotes, escaping special characters",
+        "Prints it without quotes, exactly as typed",
+        "Prints a number as a string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "%q is the quoted form: Go prints the string in double quotes and escapes any special characters inside it.",
+      "whyOthers": [
+        "That is %s, the plain string verb, without added quotes.",
+        "%q prints the quoted form of a string; a plain number belongs with the %d verb instead."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Now complete the format call. Pick the function that understands %s and %q verbs.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tword := \"Go\"\n\tfmt.{{blank1}}(\"%s %q\\n\", word, \"lang\")\n}",
+      "expectedOutput": "Go \"lang\"",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Printf",
+            "Println",
+            "Print"
+          ],
+          "answerIndex": 0,
+          "why": "Printf interprets the %s and %q verbs. Println would print the format string literally, verbs and all."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run this formatting program yourself and compare its output with the expected line in the panel.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%q has %d letters\\n\", \"Stepwise\", 8)\n}",
+      "expectedOutput": "\"Stepwise\" has 8 letters",
+      "note": "Press Run to execute. %q quoted the word, and %d printed the count 8."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the join, the two verbs, and the newline escape you just used.",
+      "bullets": [
+        "Plus joins strings; spaces must be included yourself.",
+        "%s inserts a string as-is; %q inserts it in double quotes.",
+        "Printf interprets verbs, and \\n adds a newline."
+      ],
+      "nextConcept": "numbers"
+    }
+  ]
+}

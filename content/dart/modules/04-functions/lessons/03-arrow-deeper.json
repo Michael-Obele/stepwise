@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "03-arrow-deeper",
+  "title": "Arrow syntax, deeper",
+  "concept": "arrow-syntax-deeper",
+  "prerequisites": [
+    "named-and-optional-parameters"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An arrow body is a single expression, and that expression is the return value. Conditionals and calls fit in one expression."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the arrow body. The comparison age >= 18 is the returned expression, so the function returns a bool.",
+      "lang": "dart",
+      "code": "bool isAdult(int age) => age >= 18;\n\nvoid main() {\n  print(isAdult(20));\n  print(isAdult(12));\n}",
+      "expectedOutput": "true\nfalse",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "=> replaces the braced body; age >= 18 is returned."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "20 passes the comparison and 12 does not."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A conditional is also one expression. The arrow returns the matching branch as a string.",
+      "lang": "dart",
+      "code": "String label(int count) => count > 1 ? 'many items' : 'one item';\n\nvoid main() {\n  print(label(3));\n  print(label(1));\n}",
+      "expectedOutput": "many items\none item",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The ternary picks many items or one item as the return value."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "note": "3 takes the true branch; 1 takes the false branch."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the returned word. count 1 fails the > 1 test, so the false branch is returned.",
+      "lang": "dart",
+      "code": "String label(int count) => count > 1 ? 'many items' : 'one item';\n\nvoid main() {\n  print(label(1));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "many items",
+        "one item",
+        "false"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "label(1) evaluates the false branch, one item, and main prints it.",
+      "whyOthers": [
+        "many items is the true branch, taken only above 1.",
+        "The function returns a String label, not the test result itself."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on when braces are still needed before you complete an arrow body.",
+      "question": "Which body cannot be a single arrow expression?",
+      "choices": [
+        "returning a comparison",
+        "A body with several statements before returning",
+        "returning a ternary choice"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "An arrow body is one expression; several statements need a braced block body.",
+      "whyOthers": [
+        "A comparison is a single expression, so it fits after =>.",
+        "A ternary is a single expression, so it fits after =>."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the arrow yourself. count 3 takes the true branch, which must be the many items string.",
+      "code": "String label(int count) => count > 1 ? {{blank1}} : 'one item';\n\nvoid main() {\n  print(label(3));\n}",
+      "expectedOutput": "many items",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'many items'",
+            "many items",
+            "'one item'"
+          ],
+          "answerIndex": 0,
+          "why": "The quoted string is the true branch value. Bare words are not that string, and one item is the false branch."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The arrow returns the list length as its single expression.",
+      "lang": "dart",
+      "code": "int countItems(List<int> items) => items.length;\n\nvoid main() {\n  print(countItems([4, 5, 6]));\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. items.length is 3, and the arrow returns it."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming what an arrow returns and when braces are needed.",
+      "bullets": [
+        "=> returns its single following expression.",
+        "Conditionals are single expressions too.",
+        "Multi-statement bodies need braces and return."
+      ],
+      "nextConcept": "first-class-functions"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "03-dangling-references",
+  "title": "Why dangling references fail",
+  "concept": "dangling",
+  "prerequisites": [
+    "mutable-references"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A reference must not outlive its owner. Returning a reference to a local value would dangle after the drop, so the compiler rejects it."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the flow to the rejection. The reference would point at a value whose owner is already gone.",
+      "caption": "Returning a reference to a local",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "local",
+            "label": "local owns value",
+            "sub": "created in function"
+          },
+          {
+            "id": "ret",
+            "label": "return &local",
+            "sub": "reference escapes"
+          },
+          {
+            "id": "drop",
+            "label": "owner drops",
+            "sub": "at return"
+          },
+          {
+            "id": "reject",
+            "label": "compiler rejects",
+            "sub": "value does not live long enough"
+          }
+        ],
+        "edges": [
+          {
+            "from": "local",
+            "to": "ret",
+            "label": "borrow"
+          },
+          {
+            "from": "ret",
+            "to": "drop",
+            "label": "returns"
+          },
+          {
+            "from": "drop",
+            "to": "reject",
+            "label": "too late"
+          }
+        ],
+        "start": [
+          "local"
+        ],
+        "highlights": [
+          [
+            "local",
+            "ret"
+          ],
+          [
+            "drop"
+          ],
+          [
+            "reject"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the safe alternative. Returning the owned String itself moves the value to the caller instead of borrowing a local.",
+      "lang": "rust",
+      "code": "fn owned() -> String {\n    let s = String::from(\"kept\");\n    s\n}\n\nfn main() {\n    println!(\"{}\", owned());\n}",
+      "expectedOutput": "kept",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The return type is the owned String, not a reference to it."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The final expression moves s out to the caller."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict this scoped borrow. The reference is used only inside the block, before the owner is touched again.",
+      "lang": "rust",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let n = {\n        let r = &word;\n        r.len()\n    };\n    println!(\"{}\", n);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "rust",
+        "error: dangling reference"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The borrow lives inside the block and reads the length 4 before it ends.",
+      "whyOthers": [
+        "You print the length stored in n, not the string text.",
+        "The reference never escapes its scope, so nothing dangles here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the dangling rule, using the flow above: the owner drops at return.",
+      "question": "What happens if a function tries to return &local_string?",
+      "choices": [
+        "The compiler rejects it: the borrowed value does not live long enough",
+        "It compiles and may print garbage later",
+        "It compiles, and the local value is kept alive"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The reference would outlive its owner, so the compiler rejects the return before the program can run.",
+      "whyOthers": [
+        "A reference to a value dropped at return is exactly the dangling case the compiler forbids.",
+        "Locals drop when their scope ends; returning a reference does not extend that scope."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the safe return yourself. Choose the expression moving the owned value to the caller.",
+      "code": "fn owned() -> String {\n    {{blank1}}\n}\n\nfn main() {\n    println!(\"{}\", owned());\n}",
+      "expectedOutput": "kept",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "String::from(\"kept\")",
+            "&String::from(\"kept\")",
+            "\"kept\""
+          ],
+          "answerIndex": 0,
+          "why": "Returning the owned String moves it to the caller, so it stays alive after owned returns."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Move an owned greeting out of a function. The caller owns it and can measure it.",
+      "lang": "rust",
+      "code": "fn greeting() -> String {\n    String::from(\"hi\")\n}\n\nfn main() {\n    println!(\"{} {}\", greeting(), greeting().len());\n}",
+      "expectedOutput": "hi 2",
+      "note": "Press Run. Each call returns a fresh owned String that main prints and measures."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the lifetime rule and the safe pattern that replaces a dangling return.",
+      "bullets": [
+        "A reference must never outlive its owner.",
+        "Returning a reference to a local is rejected by the compiler.",
+        "Returning the owned value moves it safely to the caller."
+      ],
+      "nextConcept": "slices"
+    }
+  ]
+}

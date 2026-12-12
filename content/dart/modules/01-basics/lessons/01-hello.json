@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "01-hello",
+  "title": "Hello, Dart",
+  "concept": "hello",
+  "prerequisites": [],
+  "minutes": 5,
+  "sources": [
+    "https://dart.dev/language/variables",
+    "https://dart.dev/language/built-in-types"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Every Dart program starts at main. Inside main, statements run in order, and print writes a line to the screen."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow execution across time. Control enters main, the name is stored, then print runs and the program ends.",
+      "caption": "Execution order inside main",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "enter",
+            "label": "main starts",
+            "sub": "entry point"
+          },
+          {
+            "id": "assign",
+            "label": "name is stored",
+            "sub": "variable assignment"
+          },
+          {
+            "id": "print",
+            "label": "print runs",
+            "sub": "line written"
+          },
+          {
+            "id": "end",
+            "label": "program ends",
+            "sub": "main returns"
+          }
+        ],
+        "edges": [
+          {
+            "from": "enter",
+            "to": "assign"
+          },
+          {
+            "from": "assign",
+            "to": "print"
+          },
+          {
+            "from": "print",
+            "to": "end"
+          }
+        ],
+        "start": [
+          "enter"
+        ],
+        "highlights": [
+          [
+            "enter",
+            "assign"
+          ],
+          [
+            "print"
+          ],
+          [
+            "end"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "Read the program in order. The interpolation inside the string inserts the stored name at print time.",
+      "expectedOutput": "Hello, Stepwise",
+      "code": "void main() {\n  var name = 'Stepwise';\n  print('Hello, $name');\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "name is stored first; nothing prints yet."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "$name inside the string is replaced by the stored value when print runs."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "Predict the printed line. The stored name replaces $name inside the string before printing.",
+      "question": "What does this program print?",
+      "choices": [
+        "Hi $name",
+        "Hi Ada",
+        "Ada"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Interpolation replaces $name with its value Ada, so the line reads Hi Ada.",
+      "whyOthers": [
+        "$name is not printed literally; it is replaced by the variable value.",
+        "The greeting Hi stays; only the $name part is replaced."
+      ],
+      "code": "void main() {\n  var name = 'Ada';\n  print('Hi $name');\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on interpolation before you complete a print yourself.",
+      "question": "What does $name do inside a Dart string?",
+      "choices": [
+        "Inserts the value of the variable name",
+        "Prints the literal text $name",
+        "Stores a new variable"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A dollar sign followed by an identifier inserts that variable's value into the string.",
+      "whyOthers": [
+        "Interpolation replaces it with the value; the literal text-dollar form is not printed.",
+        "It reads the variable; it does not declare or store one."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Now complete the greeting yourself. Pick the interpolation that inserts the stored name.",
+      "code": "void main() {\n  var name = 'Stepwise';\n  print('Hello, {{blank1}}');\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "$name",
+            "name",
+            "$print"
+          ],
+          "answerIndex": 0,
+          "why": "$name inserts the variable's value. Bare name would print the word name, and $print names no variable here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "dart",
+      "say": "Run the same shape with a different name yourself and compare the output line.",
+      "code": "void main() {\n  var name = 'Dart';\n  print('Hello, $name');\n}",
+      "expectedOutput": "Hello, Dart",
+      "note": "Press Run to execute. The greeting printed the stored value Dart."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the entry point, the execution order, and the interpolation rule.",
+      "bullets": [
+        "Execution starts at main and runs statements in order.",
+        "print writes one line to the screen.",
+        "$name inside a string inserts the variable's value."
+      ],
+      "nextConcept": "variables"
+    }
+  ]
+}

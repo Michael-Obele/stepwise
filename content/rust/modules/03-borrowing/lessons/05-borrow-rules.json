@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "id": "05-borrow-rules",
+  "title": "Many readers or one writer",
+  "concept": "borrow-rules",
+  "prerequisites": [
+    "slices"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Borrowing follows one rule: many readers, or one writer. Immutable borrows can coexist; a mutable borrow must be the only live borrow."
+    },
+    {
+      "type": "diagram",
+      "say": "Compare the four boxes. Two shared references can be live together, but the writer must be alone.",
+      "caption": "Many readers or one writer",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "owner",
+            "label": "word owner",
+            "sub": "owns the String"
+          },
+          {
+            "id": "reader1",
+            "label": "&word first",
+            "sub": "shared borrow"
+          },
+          {
+            "id": "reader2",
+            "label": "&word second",
+            "sub": "shared borrow"
+          },
+          {
+            "id": "writer",
+            "label": "&mut word",
+            "sub": "exclusive borrow"
+          }
+        ],
+        "edges": [
+          {
+            "from": "reader1",
+            "to": "owner",
+            "label": "reads"
+          },
+          {
+            "from": "reader2",
+            "to": "owner",
+            "label": "reads"
+          },
+          {
+            "from": "writer",
+            "to": "owner",
+            "label": "writes"
+          }
+        ],
+        "start": [
+          "owner"
+        ],
+        "highlights": [
+          [
+            "owner",
+            "reader1",
+            "reader2"
+          ],
+          [
+            "writer",
+            "owner"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two shared borrows together. Both references are live at the print, and that is allowed for readers.",
+      "lang": "rust",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let a = &word;\n    let b = &word;\n    println!(\"{}{}{}\", a, b, word.len());\n}",
+      "expectedOutput": "rustrust4",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The first shared borrow reads word without moving it."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "A second shared borrow coexists with the first."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict both lines. The shared borrow ends inside the block, so the later mutable push is allowed.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut word = String::from(\"rust\");\n    {\n        let r = &word;\n        println!(\"{}\", r.len());\n    }\n    word.push('!');\n    println!(\"{}\", word);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4\nrust!",
+        "rust!",
+        "error: word is still borrowed"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The block prints 4, then push adds the mark and the second line prints rust!.",
+      "whyOthers": [
+        "The first line prints the length read through r, before the push.",
+        "The borrow ends at the block's close, so push compiles fine."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the rule in one sentence: readers share, writers are exclusive.",
+      "question": "Which set of borrows may all be live at the same time?",
+      "choices": [
+        "Two &word borrows, or one &mut word borrow",
+        "One &word borrow and one &mut word borrow together",
+        "Two &mut word borrows together"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Shared borrows coexist freely; a mutable borrow must be the only live borrow.",
+      "whyOthers": [
+        "A reader and a writer live together would race, so the compiler rejects that mix.",
+        "Two live writers would also conflict; only one &mut may be live."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the writer borrow yourself. Choose the reference that permits push on the next line.",
+      "code": "fn main() {\n    let mut word = String::from(\"rust\");\n    let r = {{blank1}} word;\n    r.push('!');\n    println!(\"{}\", word);\n}",
+      "expectedOutput": "rust!",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&mut",
+            "&",
+            "&mut mut"
+          ],
+          "answerIndex": 0,
+          "why": "push needs &mut String, so r must be the mutable reference &mut word."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Sequence a reader and a writer. The borrow checker accepts them because the reader is finished first.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut n = 3;\n    let doubled = {\n        let r = &n;\n        *r * 2\n    };\n    let w = &mut n;\n    *w += doubled;\n    println!(\"{}\", n);\n}",
+      "expectedOutput": "9",
+      "note": "Press Run. The reader finished in its block, then the writer added 6 to reach 9."
+    },
+    {
+      "type": "edit",
+      "say": "Finish with a borrowing task stated as a spec. Build the tagged owned String inside the function.",
+      "lang": "rust",
+      "task": "Return the borrowed text wrapped in square brackets as a new owned String.",
+      "starter": "pub fn tag(s: &str) -> String {\n    String::new()\n}\n",
+      "solution": "pub fn tag(s: &str) -> String {\n    format!(\"[{}]\", s)\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/tag.rs": "use stepwise_tmp::tag;\n\n#[test]\nfn wraps_text() {\n    assert_eq!(tag(\"rust\"), \"[rust]\");\n    assert_eq!(tag(\"go\"), \"[go]\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by stating the borrow rule and the safe way to hand text back to a caller.",
+      "bullets": [
+        "Many immutable borrows may be live together.",
+        "One mutable borrow must be live alone.",
+        "Return owned values when callers need to keep text."
+      ],
+      "nextConcept": "structs"
+    }
+  ]
+}

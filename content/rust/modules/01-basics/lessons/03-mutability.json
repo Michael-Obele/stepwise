@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "03-mutability",
+  "title": "mut and shadowing",
+  "concept": "mutability",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Variables are immutable by default. Add mut to allow reassignment, or shadow a name with a fresh let binding that replaces it."
+    },
+    {
+      "type": "diagram",
+      "say": "Watch the boxes for shadowing. The second let creates a new binding, and the current value becomes the new box.",
+      "caption": "Shadowing creates a new binding",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "first",
+            "label": "let x = 5",
+            "sub": "first binding"
+          },
+          {
+            "id": "second",
+            "label": "let x = x + 1",
+            "sub": "new binding shadows"
+          },
+          {
+            "id": "now",
+            "label": "x holds 6",
+            "sub": "current value"
+          },
+          {
+            "id": "old",
+            "label": "5 is hidden",
+            "sub": "first binding shadowed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "first",
+            "to": "second",
+            "label": "shadowed by"
+          },
+          {
+            "from": "second",
+            "to": "now",
+            "label": "holds"
+          },
+          {
+            "from": "first",
+            "to": "old",
+            "label": "no longer current"
+          }
+        ],
+        "start": [
+          "first"
+        ],
+        "highlights": [
+          [
+            "first",
+            "second"
+          ],
+          [
+            "second",
+            "now"
+          ],
+          [
+            "old"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the shadowing lines. The second let reads the old x, adds one, and binds a fresh x that hides the first.",
+      "expectedOutput": "6",
+      "code": "fn main() {\n    let x = 5;\n    let x = x + 1;\n    println!(\"{}\", x);\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The first let binds x to 5."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The second let shadows x with a new binding holding 6."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict after reassignment. A mut variable takes the new value before the print runs.",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "3",
+        "error: cannot assign twice"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "total starts at 1 and total += 2 makes it 3 before printing.",
+      "whyOthers": [
+        "The += 2 line runs before the print, so the first value is gone.",
+        "mut explicitly allows reassignment, so there is no error."
+      ],
+      "code": "fn main() {\n    let mut total = 1;\n    total += 2;\n    println!(\"{}\", total);\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the two ways to change a value before you declare a mutable binding.",
+      "question": "How do mut reassignment and shadowing differ?",
+      "choices": [
+        "mut reuses one variable; shadowing creates a new binding",
+        "They are identical in every way",
+        "Shadowing requires mut on the first binding"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "mut keeps one variable whose value changes; shadowing binds a new variable that hides the old one.",
+      "whyOthers": [
+        "They differ: one reuses the binding, the other creates a fresh one.",
+        "Shadowing works without mut; it is a new let, not a reassignment."
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Here mut does the changing instead. One binding, reassigned in place, then printed.",
+      "expectedOutput": "stepwise",
+      "code": "fn main() {\n    let mut name = \"rust\";\n    name = \"stepwise\";\n    println!(\"{}\", name);\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "mut on line 2 allows the reassignment on line 3 to replace rust with stepwise."
+        }
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. The next line reassigns the variable, so the binding must allow it.",
+      "code": "fn main() {\n    let {{blank1}} total = 1;\n    total = 2;\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "mut",
+            "final",
+            "var"
+          ],
+          "answerIndex": 0,
+          "why": "mut makes the binding reassignable, so total = 2 compiles and prints 2. final and var are not Rust binding keywords here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "rust",
+      "say": "Run this update yourself. The mut counter increments before it prints.",
+      "code": "fn main() {\n    let mut count = 10;\n    count += 5;\n    println!(\"{}\", count);\n}",
+      "expectedOutput": "15",
+      "note": "Press Run to execute. The mut binding moved from 10 to 15."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming immutability by default, mut reassignment, and shadowing as a new binding.",
+      "bullets": [
+        "Plain let bindings are immutable by default.",
+        "mut allows reassigning the same variable.",
+        "let again shadows: a new binding hides the old one."
+      ],
+      "nextConcept": "functions"
+    }
+  ]
+}

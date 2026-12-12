@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "02-constants-and-iota",
+  "title": "Constants and iota",
+  "concept": "constants-and-iota",
+  "prerequisites": [
+    "basic-types"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/11",
+    "https://go.dev/tour/basics/12"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A constant is a value fixed at compile time. Unlike a variable, you never assign to it again."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Constants are declared with const. Read the two declarations, then the printed values.",
+      "code": "package main\n\nimport \"fmt\"\n\nconst Pi = 3.14\nconst MaxUsers = 100\n\nfunc main() {\n\tfmt.Println(Pi, MaxUsers)\n}",
+      "expectedOutput": "3.14 100",
+      "focus": [
+        {
+          "lines": [
+            5,
+            6
+          ],
+          "note": "Pi and MaxUsers are constants: their values are fixed when the code compiles."
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "Constants can be used anywhere a value is needed."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "iota counts the lines in a const block, starting at 0. Predict the three numbers.",
+      "code": "package main\n\nimport \"fmt\"\n\nconst (\n\tMon = iota\n\tTue\n\tWed\n)\n\nfunc main() {\n\tfmt.Println(Mon, Tue, Wed)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "0 1 2",
+        "1 2 3",
+        "0 0 0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "iota starts at 0 and increases by 1 on each line. The repeated line reuses the iota expression.",
+      "whyOthers": [
+        "iota starts at 0, not 1, so Mon is 0.",
+        "Each line gets its own iota value; the numbers are not all the same."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on what const means before you write one yourself.",
+      "question": "What happens if code tries to assign to a constant?",
+      "choices": [
+        "It does not compile",
+        "It silently changes the value",
+        "It changes it until the program ends"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Constants cannot be reassigned; the compiler rejects the assignment.",
+      "whyOthers": [
+        "A constant never changes; the compiler prevents assignment.",
+        "There is no temporary change: the assignment is a compile error."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Fill in the constant value. The expected output is the number 100.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst Limit = {{blank1}}\n\tfmt.Println(Limit)\n}",
+      "expectedOutput": "100",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "100",
+            "x",
+            "true"
+          ],
+          "answerIndex": 0,
+          "why": "100 is a number constant. x is not declared, and true is a bool, which would print true here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a constant in an expression. Seven days times two weeks gives fourteen.",
+      "code": "package main\n\nimport \"fmt\"\n\nconst WeekDays = 7\n\nfunc main() {\n\tfmt.Println(WeekDays * 2)\n}",
+      "expectedOutput": "14",
+      "note": "Press Run. The constant 7 is used in the multiplication and prints 14."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "const declares a fixed value that never changes.",
+        "iota numbers const block lines starting at 0.",
+        "A repeated const line reuses the previous expression."
+      ],
+      "nextConcept": "zero-values"
+    }
+  ]
+}

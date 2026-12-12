@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "02-named-and-optional",
+  "title": "Named and optional parameters",
+  "concept": "named-and-optional-parameters",
+  "prerequisites": [
+    "parameters-deeper"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Curly braces make named parameters. A named parameter with = has a default, and required means the caller must supply it."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the signature and both calls. The first call uses the greeting default; the second supplies its own greeting.",
+      "lang": "dart",
+      "code": "String greet({required String name, String greeting = 'Hello'}) {\n  return '$greeting, $name';\n}\n\nvoid main() {\n  print(greet(name: 'Ada'));\n  print(greet(name: 'Ada', greeting: 'Hi'));\n}",
+      "expectedOutput": "Hello, Ada\nHi, Ada",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "name is required; greeting defaults to Hello when omitted."
+        },
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "Named arguments are supplied by label, in any order."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the line. greeting is omitted, so its default Hello is used.",
+      "lang": "dart",
+      "code": "String greet({required String name, String greeting = 'Hello'}) {\n  return '$greeting, $name';\n}\n\nvoid main() {\n  print(greet(name: 'Grace'));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "Hi, Grace",
+        "Hello, Grace",
+        "Grace"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Omitting greeting uses its default Hello, giving the line Hello, Grace.",
+      "whyOthers": [
+        "Hi is only a default in other examples, not in this signature.",
+        "The returned string includes the greeting and the name."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Square brackets make optional positional parameters. Omitting bonus uses its default 0.",
+      "lang": "dart",
+      "code": "int addBonus(int base, [int bonus = 0]) {\n  return base + bonus;\n}\n\nvoid main() {\n  print(addBonus(10));\n  print(addBonus(10, 5));\n}",
+      "expectedOutput": "10\n15",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "bonus is optional positional with default 0."
+        },
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "One call omits it; the other supplies 5."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on required labels before you call a named function yourself.",
+      "question": "Which call satisfies required String name?",
+      "choices": [
+        "greet(name: 'Ada')",
+        "greet('Ada')",
+        "greet(greeting: 'Hi')"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A required named parameter must be supplied by its label name:",
+      "whyOthers": [
+        "A bare positional argument cannot fill a named parameter.",
+        "Supplying greeting alone still leaves the required name missing."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the call yourself. The required parameter needs its label before the value.",
+      "code": "String greet({required String name, String greeting = 'Hello'}) {\n  return '$greeting, $name';\n}\n\nvoid main() {\n  print(greet({{blank1}} 'Ada'));\n}",
+      "expectedOutput": "Hello, Ada",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "name:",
+            "name",
+            "\"name\""
+          ],
+          "answerIndex": 0,
+          "why": "name: labels the argument for the named parameter. Without the colon the call does not supply it."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The omitted bonus takes its default, so the total is just the base.",
+      "lang": "dart",
+      "code": "int addBonus(int base, [int bonus = 0]) {\n  return base + bonus;\n}\n\nvoid main() {\n  print(addBonus(8));\n}",
+      "expectedOutput": "8",
+      "note": "Press Run. bonus defaults to 0, so the result is 8."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming named, required, default, and optional positional parameters.",
+      "bullets": [
+        "Curly braces declare named parameters.",
+        "required named parameters must be supplied by label.",
+        "Optional parameters fall back to their defaults."
+      ],
+      "nextConcept": "arrow-syntax-deeper"
+    }
+  ]
+}

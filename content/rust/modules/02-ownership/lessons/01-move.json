@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "id": "01-move",
+  "title": "Ownership moves",
+  "concept": "move",
+  "prerequisites": [
+    "functions"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Rust gives each String one owner. When ownership moves to a new binding, the old name stops owning the value."
+    },
+    {
+      "type": "diagram",
+      "say": "Start with the boxes. One binding owns the heap String, and the other boxes name what the move changes.",
+      "caption": "Variables holding one heap String",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "greeting",
+            "label": "greeting",
+            "sub": "first owner"
+          },
+          {
+            "id": "message",
+            "label": "message",
+            "sub": "new owner"
+          },
+          {
+            "id": "heap",
+            "label": "String data",
+            "sub": "on the heap"
+          },
+          {
+            "id": "length",
+            "label": "length 5",
+            "sub": "from the data"
+          }
+        ],
+        "edges": [
+          {
+            "from": "greeting",
+            "to": "heap",
+            "label": "owns"
+          },
+          {
+            "from": "message",
+            "to": "heap",
+            "label": "owns"
+          }
+        ],
+        "start": [
+          "greeting",
+          "heap"
+        ],
+        "highlights": [
+          [
+            "greeting",
+            "heap"
+          ],
+          [
+            "message"
+          ],
+          [
+            "message",
+            "heap",
+            "length"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "say": "The flow shows the assignment. The value moves along the edge, and the source name becomes invalid.",
+      "caption": "Move assignment from a to b",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "let a owns value",
+            "sub": "source binding"
+          },
+          {
+            "id": "dst",
+            "label": "let b = a",
+            "sub": "move happens"
+          },
+          {
+            "id": "owner",
+            "label": "b owns value",
+            "sub": "new owner"
+          },
+          {
+            "id": "invalid",
+            "label": "a is invalid",
+            "sub": "cannot be used"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "dst",
+            "label": "move"
+          },
+          {
+            "from": "dst",
+            "to": "owner",
+            "label": "now"
+          },
+          {
+            "from": "src",
+            "to": "invalid",
+            "label": "no owner"
+          }
+        ],
+        "start": [
+          "src"
+        ],
+        "highlights": [
+          [
+            "src",
+            "dst"
+          ],
+          [
+            "dst",
+            "owner"
+          ],
+          [
+            "invalid"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "say": "Passing a String to a function moves it into that call frame. When the function returns, its owned value drops.",
+      "caption": "Call stack when a String moves into a function",
+      "visual": {
+        "kind": "stack",
+        "nodes": [
+          {
+            "id": "main",
+            "label": "main frame",
+            "sub": "owns message"
+          },
+          {
+            "id": "show",
+            "label": "show frame",
+            "sub": "owns parameter"
+          },
+          {
+            "id": "drop",
+            "label": "show returns",
+            "sub": "parameter drops"
+          }
+        ],
+        "edges": [
+          {
+            "from": "main",
+            "to": "show",
+            "label": "call moves"
+          },
+          {
+            "from": "show",
+            "to": "drop",
+            "label": "returns"
+          }
+        ],
+        "start": [
+          "main"
+        ],
+        "highlights": [
+          [
+            "main",
+            "show"
+          ],
+          [
+            "show"
+          ],
+          [
+            "drop"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "diagram",
+      "say": "Scope is a timeline. A String lives from creation until its owner leaves scope, then Rust drops it.",
+      "caption": "Scope timeline and drop order",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "create",
+            "label": "create String",
+            "sub": "owner born"
+          },
+          {
+            "id": "move",
+            "label": "move to b",
+            "sub": "owner changes"
+          },
+          {
+            "id": "use",
+            "label": "use b",
+            "sub": "value read"
+          },
+          {
+            "id": "drop",
+            "label": "scope ends",
+            "sub": "b drops value"
+          }
+        ],
+        "edges": [
+          {
+            "from": "create",
+            "to": "move"
+          },
+          {
+            "from": "move",
+            "to": "use"
+          },
+          {
+            "from": "use",
+            "to": "drop"
+          }
+        ],
+        "start": [
+          "create"
+        ],
+        "highlights": [
+          [
+            "create",
+            "move"
+          ],
+          [
+            "use"
+          ],
+          [
+            "drop"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "code": "fn main() {\n    let greeting = String::from(\"hello\");\n    let message = greeting;\n    println!(\"{} {}\", message, message.len());\n}",
+      "expectedOutput": "hello 5",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "greeting owns the new String here."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The assignment moves ownership to message. greeting is now invalid."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "message, the new owner, prints the text and its length."
+        }
+      ],
+      "say": "Read the move line by line. The highlights follow ownership from the first binding to the new one."
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "code": "fn main() {\n    let owner = String::from(\"stepwise\");\n    let new_owner = owner;\n    println!(\"{}\", new_owner.len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "stepwise",
+        "error: owner moved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The new owner holds the string, so len prints 8.",
+      "whyOthers": [
+        "You print the length, not the text itself.",
+        "The move succeeds here because owner is not used after the move."
+      ],
+      "say": "Predict before you run. The new owner can still read the length, so choose the exact output."
+    },
+    {
+      "type": "quiz",
+      "question": "After let b = a; for a String a, what can you still do with a?",
+      "choices": [
+        "Use a freely as before",
+        "Use a only to print its len",
+        "Nothing; a no longer owns the value"
+      ],
+      "answerIndex": 2,
+      "whyChosen": "Assignment moved the String into b. The old name a is invalid afterwards.",
+      "whyOthers": [
+        "For a String, assignment moves ownership, so the old name cannot be used freely.",
+        "Printing len still uses a, so that also fails to compile."
+      ],
+      "say": "One check on the old name. Moving is not copying, so the source stops working."
+    },
+    {
+      "type": "fill",
+      "say": "Complete the move yourself. Pick the source binding and the new owner that prints the length.",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let moved = {{blank1}};\n    println!(\"{}\", {{blank2}}.len());\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "word",
+            "moved",
+            "len"
+          ],
+          "answerIndex": 0,
+          "why": "Assigning word moves the String into moved, the new owner."
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "moved",
+            "word",
+            "len"
+          ],
+          "answerIndex": 0,
+          "why": "moved owns the String now, so moved.len() prints 4. word was moved from."
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "A String has one owner at a time.",
+        "Assignment moves ownership; the old name becomes invalid.",
+        "The new owner can use the value and drops it at scope end."
+      ],
+      "nextConcept": "borrow",
+      "say": "Close by naming the move rule and what happens to the old binding."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "dart",
+  "title": "Dart",
+  "languageVersion": "Dart SDK 3.14.3 (measured 2026-12-11)",
+  "profile": "dart-run",
+  "modules": [
+    "01-basics",
+    "02-types-and-null-safety",
+    "03-collections",
+    "04-functions"
+  ]
+}

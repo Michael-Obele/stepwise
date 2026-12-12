@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "04-numbers",
+  "title": "Ints, floats, and division",
+  "concept": "numbers",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://go.dev/tour/basics/13",
+    "https://go.dev/tour/basics/14",
+    "https://go.dev/ref/spec#Conversions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Int holds whole numbers and float64 holds fractional ones. Go keeps them separate: mixing them needs an explicit conversion."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Read the division lines. Integer division drops the fraction, while converting first keeps it.",
+      "expectedOutput": "3\n3.5",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 7\n\tfmt.Println(count / 2)\n\tfmt.Println(float64(count) / 2)\n}",
+      "focus": [
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "count / 2 stays integer division, so the result is 3 with the .5 dropped."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "float64(count) converts count first, so the division yields 3.5."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Predict the integer result. Remember that dividing two ints in Go gives an int.",
+      "question": "What does this program print?",
+      "choices": [
+        "4.5",
+        "4",
+        "9 / 2"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "9 / 2 is integer division, which truncates 4.5 to the int 4.",
+      "whyOthers": [
+        "A fractional answer needs float division, not int divided by int.",
+        "Go evaluates the expression; it does not print the expression text."
+      ],
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(9 / 2)\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on conversion syntax before you complete a conversion yourself.",
+      "question": "Which expression converts the int count to a float64?",
+      "choices": [
+        "float64(count)",
+        "float(count)",
+        "count.toFloat()"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Call the target type name as a function: float64(count) performs the conversion.",
+      "whyOthers": [
+        "There is no float type name; the float type here is float64.",
+        "Go has no .toFloat() method call for conversion."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the conversion yourself. The int count must become a float before it can divide evenly.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 7\n\tfmt.Println(float64({{blank1}}) / 2)\n}",
+      "expectedOutput": "3.5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "count",
+            "count / 2",
+            "ratio"
+          ],
+          "answerIndex": 0,
+          "why": "count is the int variable to convert. Converting count / 2 would already have dropped the fraction."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run both divisions yourself. The first line truncates, the second keeps the fraction after conversion.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(9 / 2)\n\tfmt.Println(float64(9) / 2)\n}",
+      "expectedOutput": "4\n4.5",
+      "note": "Press Run to execute. Integer division gave 4; the converted division gave 4.5."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Now write the halves yourself. Make halve return the integer half of its argument, then run Check.",
+      "task": "Make halve return the integer half of x.",
+      "starter": "package main\n\nfunc halve(x int) int {\n\treturn 0\n}\n\nfunc main() {}\n",
+      "solution": "package main\n\nfunc halve(x int) int {\n\treturn x / 2\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestHalve(t *testing.T) {\n\tif got := halve(10); got != 5 {\n\t\tt.Errorf(\"halve(10) = %d, want 5\", got)\n\t}\n\tif got := halve(9); got != 4 {\n\t\tt.Errorf(\"halve(9) = %d, want 4\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the two number kinds, the truncation surprise, and the conversion form.",
+      "bullets": [
+        "Int division truncates; float64 division keeps the fraction.",
+        "Convert before dividing when the fraction matters.",
+        "The conversion reads float64(value) or int(value)."
+      ],
+      "nextConcept": "conditionals"
+    }
+  ]
+}

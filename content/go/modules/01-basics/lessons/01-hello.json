@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "01-hello",
+  "title": "Hello, Go",
+  "concept": "hello",
+  "prerequisites": [],
+  "minutes": 5,
+  "sources": [
+    "https://go.dev/tour/welcome/1",
+    "https://go.dev/doc/tutorial/getting-started"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Every Go program starts in package main. The main function is where execution begins, and fmt.Println writes a line to the screen."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, Stepwise\")\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "The package clause names this file main, and the import brings in fmt for printing."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main holds the statements. Println adds the newline for free."
+        }
+      ],
+      "say": "Read the program top to bottom. The highlights walk through the two parts that matter."
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"count:\", 1+2)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "count: 1+2",
+        "count: 3",
+        "count:3"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Println prints its arguments separated by spaces, and 1+2 evaluates to 3 before printing.",
+      "whyOthers": [
+        "Go evaluates 1+2 first; it does not print the expression text.",
+        "The separator between arguments is a space, so the colon form misses the space."
+      ],
+      "say": "Before running anything, predict the exact output. Then the feedback explains the space between arguments."
+    },
+    {
+      "type": "quiz",
+      "question": "Why does the file start with package main?",
+      "choices": [
+        "Every file must say main to compile",
+        "Only the starting file uses package main; other files use their own package names",
+        "package main enables imports"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "package main marks the executable program. Library files in other folders use other package names.",
+      "whyOthers": [
+        "A library file with package greet compiles fine without main.",
+        "Imports are written with the import keyword, unrelated to the package clause."
+      ],
+      "say": "One check on the package clause before you write your own line."
+    },
+    {
+      "type": "fill",
+      "say": "Now you complete the call yourself. The printing function name is missing; pick the one that adds a newline.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.{{blank1}}(\"Hello, Stepwise\")\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Println",
+            "Print",
+            "Say"
+          ],
+          "answerIndex": 0,
+          "why": "Println prints its arguments and adds a newline. Print adds no newline, and Say does not exist in fmt."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, Stepwise\")\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "note": "Same program as the highlighted example. Press Run to execute this program yourself. The panel first shows the verified expected output.",
+      "say": "Here is the same program with its verified output. Press Run to execute it yourself."
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "A Go program starts at func main in package main.",
+        "fmt.Println prints its arguments separated by spaces, with a newline.",
+        "Expressions like 1+2 are evaluated before they print."
+      ],
+      "nextConcept": "variables",
+      "say": "Close the lesson by naming the three facts you just used."
+    }
+  ]
+}

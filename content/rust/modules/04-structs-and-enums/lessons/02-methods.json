@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "id": "02-methods",
+  "title": "Methods with impl blocks",
+  "concept": "methods",
+  "prerequisites": [
+    "structs"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch05-03-method-syntax.html",
+    "https://doc.rust-lang.org/book/ch05-02-example-structs.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Methods live in an impl block for a struct. Calling rect.area() passes &self, borrowing the instance instead of moving it."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the call left to right. The instance lends a borrow to the method, which reads its fields through self.",
+      "caption": "A method call borrows self",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "call",
+            "label": "rect.area()",
+            "sub": "call site"
+          },
+          {
+            "id": "self",
+            "label": "&self parameter",
+            "sub": "borrowed instance"
+          },
+          {
+            "id": "read",
+            "label": "self.width fields",
+            "sub": "read through self"
+          },
+          {
+            "id": "back",
+            "label": "returned area",
+            "sub": "to caller"
+          }
+        ],
+        "edges": [
+          {
+            "from": "call",
+            "to": "self",
+            "label": "borrows"
+          },
+          {
+            "from": "self",
+            "to": "read",
+            "label": "reads"
+          },
+          {
+            "from": "read",
+            "to": "back",
+            "label": "returns"
+          }
+        ],
+        "start": [
+          "call"
+        ],
+        "highlights": [
+          [
+            "call",
+            "self"
+          ],
+          [
+            "read",
+            "back"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the impl block first. The receiver &self names the borrowed instance inside the method body.",
+      "lang": "rust",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nimpl Rectangle {\n    fn area(&self) -> u32 {\n        self.width * self.height\n    }\n}\n\nfn main() {\n    let rect = Rectangle { width: 30, height: 50 };\n    println!(\"{}\", rect.area());\n}",
+      "expectedOutput": "1500",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The impl block attaches methods to the Rectangle type."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The receiver borrows the instance as self."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the boolean. The width method compares the stored width against five.",
+      "lang": "rust",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nimpl Rectangle {\n    fn wide(&self) -> bool { self.width > 5 }\n}\n\nfn main() {\n    let rect = Rectangle { width: 3, height: 4 };\n    println!(\"{}\", rect.wide());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "false",
+        "true",
+        "3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Width 3 is not greater than 5, so wide returns false.",
+      "whyOthers": [
+        "The comparison is width > 5, and 3 fails it.",
+        "You print the boolean result, not the width."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the receiver choice. Three self forms borrow, own, or mutate the instance.",
+      "question": "What does the &self receiver pass into the method?",
+      "choices": [
+        "A shared borrow of the instance",
+        "Ownership of the instance",
+        "A copy of only the first field"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "&self is shorthand for &Rectangle, so the method borrows the whole instance.",
+      "whyOthers": [
+        "&self borrows; plain self would move ownership into the method.",
+        "self reaches every field, not just the first one."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the receiver yourself. Choose the form borrowing the instance for a read-only method.",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nimpl Rectangle {\n    fn area({{blank1}}) -> u32 {\n        self.width * self.height\n    }\n}\n\nfn main() {\n    let rect = Rectangle { width: 3, height: 4 };\n    println!(\"{}\", rect.area());\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&self",
+            "self",
+            "&Rectangle"
+          ],
+          "answerIndex": 0,
+          "why": "&self borrows the rectangle for reading, which is what area needs."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Call an associated constructor. Self in the return expression builds a square of the given size.",
+      "lang": "rust",
+      "code": "struct Rectangle { width: u32, height: u32 }\n\nimpl Rectangle {\n    fn square(size: u32) -> Self {\n        Self { width: size, height: size }\n    }\n    fn area(&self) -> u32 { self.width * self.height }\n}\n\nfn main() {\n    let sq = Rectangle::square(4);\n    println!(\"{}\", sq.area());\n}",
+      "expectedOutput": "16",
+      "note": "Press Run. square built a 4 by 4 rectangle whose area prints 16."
+    },
+    {
+      "type": "edit",
+      "say": "Write the method yourself in the library file. Area reads both public fields through self.",
+      "lang": "rust",
+      "task": "Implement area on Rect to return the product of its two fields.",
+      "starter": "pub struct Rect {\n    pub w: u32,\n    pub h: u32,\n}\n\nimpl Rect {\n    pub fn area(&self) -> u32 {\n        0\n    }\n}\n",
+      "solution": "pub struct Rect {\n    pub w: u32,\n    pub h: u32,\n}\n\nimpl Rect {\n    pub fn area(&self) -> u32 {\n        self.w * self.h\n    }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/rect_area.rs": "use stepwise_tmp::Rect;\n\n#[test]\nfn method_area() {\n    assert_eq!(Rect { w: 3, h: 4 }.area(), 12);\n    assert_eq!(Rect { w: 5, h: 5 }.area(), 25);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming impl blocks, the &self receiver, and associated constructors.",
+      "bullets": [
+        "impl Type { ... } attaches methods to a struct.",
+        "&self borrows the instance inside each method.",
+        "Type::name(...) calls associated functions like square."
+      ],
+      "nextConcept": "enums"
+    }
+  ]
+}

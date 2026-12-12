@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "04-first-class-functions",
+  "title": "First-class functions",
+  "concept": "first-class-functions",
+  "prerequisites": [
+    "arrow-syntax-deeper"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Functions are values in Dart. You can store a function in a variable, pass it as an argument, and return it."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the typed parameter. int Function(int) declares a parameter that receives a one-argument int function.",
+      "lang": "dart",
+      "code": "int apply(int Function(int) f, int value) {\n  return f(value);\n}\n\nint doubled(int n) => n * 2;\n\nvoid main() {\n  print(apply(doubled, 4));\n}",
+      "expectedOutput": "8",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "apply calls whatever function f it was given."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "doubled is passed as a value, like a number argument."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "apply(doubled, 4) calls doubled(4) and prints 8."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the result. The anonymous function adds 1 to 4 before apply returns it.",
+      "lang": "dart",
+      "code": "int apply(int Function(int) f, int value) {\n  return f(value);\n}\n\nvoid main() {\n  print(apply((n) => n + 1, 4));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "4",
+        "n + 1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "f is (n) => n + 1, so f(4) is 5, and apply returns 5.",
+      "whyOthers": [
+        "4 ignores the + 1 that the passed function performs.",
+        "Dart calls the function; it does not print its body text."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A function value can live in a variable. shout is called through its name, like any function.",
+      "lang": "dart",
+      "code": "void main() {\n  var shout = (String s) {\n    return '${s.toUpperCase()}!';\n  };\n  print(shout('dart'));\n}",
+      "expectedOutput": "DART!",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "The anonymous function is stored in shout."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "shout(dart) uppercases the word and adds !."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on function values before you pass a function yourself.",
+      "question": "What can you do with a function in Dart?",
+      "choices": [
+        "Only call it by its declared name",
+        "Store it, pass it, and return it",
+        "Nothing once main declares it"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Functions are first-class values: they can be stored, passed, and returned.",
+      "whyOthers": [
+        "Calling by name is one use, but functions can also be passed as values.",
+        "Declared functions remain usable as values elsewhere."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the call yourself. Pass the doubled function value as the first argument.",
+      "code": "int apply(int Function(int) f, int value) {\n  return f(value);\n}\n\nint doubled(int n) => n * 2;\n\nvoid main() {\n  print(apply({{blank1}}, 3));\n}",
+      "expectedOutput": "6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "doubled",
+            "doubled()",
+            "3"
+          ],
+          "answerIndex": 0,
+          "why": "doubled passes the function itself. doubled() would pass the number 6 instead, and 3 is not a function."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The stored function adds kinds of greeting through the same variable shape.",
+      "lang": "dart",
+      "code": "void main() {\n  var greet = (String name) => 'Hi $name';\n  print(greet('Grace'));\n}",
+      "expectedOutput": "Hi Grace",
+      "note": "Press Run. greet holds an anonymous function and is called with Grace."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the three things first-class functions allow.",
+      "bullets": [
+        "Functions can be stored in variables.",
+        "Functions can be passed as arguments.",
+        "Functions can be returned from other functions."
+      ],
+      "nextConcept": "closures"
+    }
+  ]
+}

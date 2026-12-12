@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "05-late-variables",
+  "title": "late variables",
+  "concept": "late-variables",
+  "prerequisites": [
+    "null-aware-operators"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://dart.dev/language/variables",
+    "https://dart.dev/null-safety"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "late says a non-nullable variable will be given its value before it is read. The value can arrive after the declaration line."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the declaration across time: declare first, assign later, then read the stored value.",
+      "caption": "Deferred assignment with late",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "declare",
+            "label": "declare label",
+            "sub": "no value yet"
+          },
+          {
+            "id": "assign",
+            "label": "assign ready",
+            "sub": "value stored"
+          },
+          {
+            "id": "read",
+            "label": "read label",
+            "sub": "prints ready"
+          }
+        ],
+        "edges": [
+          {
+            "from": "declare",
+            "to": "assign"
+          },
+          {
+            "from": "assign",
+            "to": "read"
+          }
+        ],
+        "start": [
+          "declare"
+        ],
+        "highlights": [
+          [
+            "declare",
+            "assign"
+          ],
+          [
+            "read"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the order. label is declared late, assigned on the next line, and only then printed.",
+      "lang": "dart",
+      "code": "void main() {\n  late String label;\n  label = 'ready';\n  print(label);\n}",
+      "expectedOutput": "ready",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "The late declaration comes first; the assignment fills it in."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Reading label after assignment prints ready."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed word. The late variable receives its value before the read.",
+      "lang": "dart",
+      "code": "void main() {\n  late String label;\n  label = 'set';\n  print(label);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "null",
+        "set",
+        "It fails to run"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "label is assigned set before print reads it, so set is printed.",
+      "whyOthers": [
+        "A late non-nullable variable does not default to null; reading it early would throw.",
+        "Assigning before reading is exactly the promised pattern, so it runs."
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A late initializer is lazy: it runs at the first read, not at the declaration. Watch printing order here.",
+      "lang": "dart",
+      "code": "void main() {\n  late final label = makeLabel();\n  print('before');\n  print(label);\n}\n\nString makeLabel() {\n  print('making');\n  return 'ready';\n}",
+      "expectedOutput": "before\nmaking\nready",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "label is not made yet; print(before) runs first."
+        },
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "note": "Reading label runs makeLabel, which prints making first."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the early-read rule before you assign a late variable yourself.",
+      "question": "What happens if a late variable is read before it is assigned?",
+      "choices": [
+        "It quietly reads as null",
+        "It throws a late initialization error",
+        "It reads as an empty string"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "late promises a value before reading; breaking that promise throws an error.",
+      "whyOthers": [
+        "A non-nullable late variable cannot read as null.",
+        "An empty string would hide the missing assignment instead of reporting it."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the program yourself. Fill in the assignment that gives the late variable its value.",
+      "code": "void main() {\n  late String label;\n  {{blank1}}\n  print(label);\n}",
+      "expectedOutput": "ready",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "label = 'ready';",
+            "print(label);",
+            "label = null;"
+          ],
+          "answerIndex": 0,
+          "why": "Assigning ready before the read fulfils the late promise. Printing first would read too early, and null is not a String."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The late count is assigned before it is read and used in the sum.",
+      "lang": "dart",
+      "code": "void main() {\n  late int count;\n  count = 7;\n  print(count + 1);\n}",
+      "expectedOutput": "8",
+      "note": "Press Run. count holds 7 by the time the sum reads it."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming when late initializes and what early reading does.",
+      "bullets": [
+        "late defers assignment until before the first read.",
+        "A late initializer runs lazily at the first read.",
+        "Reading too early throws a late initialization error."
+      ],
+      "nextConcept": "lists"
+    }
+  ]
+}

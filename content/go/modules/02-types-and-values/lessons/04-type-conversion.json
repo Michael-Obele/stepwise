@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "04-type-conversion",
+  "title": "Type conversion",
+  "concept": "type-conversion",
+  "prerequisites": [
+    "zero-values"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/11",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Go never mixes types silently. To combine an int with a float64, convert one value explicitly first."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "a is an int. Converting it to float64 lets the %.1f verb print one decimal place.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := 3\n\tb := float64(a)\n\tfmt.Printf(\"%.1f\\n\", b)\n}",
+      "expectedOutput": "3.0",
+      "focus": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "float64(a) converts the int 3 into the float64 value 3."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "%.1f prints that float with one digit after the point."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Converting a float to int drops the fraction. Predict the printed whole number.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 3.9\n\tfmt.Println(int(x))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "4",
+        "3.9"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "int(x) truncates toward zero and gives 3.",
+      "whyOthers": [
+        "Conversion truncates; it does not round up to 4.",
+        "An int cannot hold .9, so the printed value is a whole number."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on Go's strict typing before you convert a value yourself.",
+      "question": "In x + y where x is int and y is float64, what must happen first?",
+      "choices": [
+        "Convert one value to the other's type",
+        "Nothing; Go converts automatically",
+        "Only y may be used"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Types must match before arithmetic, so one side is converted explicitly.",
+      "whyOthers": [
+        "Go does not convert between int and float64 automatically.",
+        "Both values can be used once one is converted to the other's type."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the conversion. The blank is the int variable that becomes a float64.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 4\n\ttotal := float64({{blank1}})\n\tfmt.Println(total / 2)\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "x",
+            "total",
+            "3.5"
+          ],
+          "answerIndex": 0,
+          "why": "float64(x) converts 4 to 4.0, and 4.0 / 2 prints 2. total does not exist yet."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a conversion to string. rune 65 is the letter A in the Unicode table.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(string(rune(65)))\n}",
+      "expectedOutput": "A",
+      "note": "Press Run. rune(65) converts to the character whose code is 65: A."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Go requires explicit conversion between numeric types.",
+        "float64(a) converts an int; int(f) truncates a float.",
+        "string(rune(n)) turns a code into a character."
+      ],
+      "nextConcept": "type-conversion"
+    }
+  ]
+}

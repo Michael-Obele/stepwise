@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "03-borrowing",
+  "title": "Borrowing",
+  "outcome": "You can borrow values immutably or mutably, use slices, and explain why references must outlive their owner.",
+  "concepts": [
+    {
+      "id": "references",
+      "title": "References",
+      "prerequisites": [
+        "borrow"
+      ]
+    },
+    {
+      "id": "mutable-references",
+      "title": "Mutable references",
+      "prerequisites": [
+        "references"
+      ]
+    },
+    {
+      "id": "dangling",
+      "title": "Dangling references",
+      "prerequisites": [
+        "mutable-references"
+      ]
+    },
+    {
+      "id": "slices",
+      "title": "Slice references",
+      "prerequisites": [
+        "dangling"
+      ]
+    },
+    {
+      "id": "borrow-rules",
+      "title": "Borrow rules",
+      "prerequisites": [
+        "slices"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-references",
+    "02-mutable-references",
+    "03-dangling-references",
+    "04-slices",
+    "05-borrow-rules"
+  ]
+}

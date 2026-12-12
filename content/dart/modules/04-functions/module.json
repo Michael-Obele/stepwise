@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "04-functions",
+  "title": "Functions, deeper",
+  "outcome": "You can use named and optional parameters, arrow bodies, function values, and closures.",
+  "concepts": [
+    {
+      "id": "parameters-deeper",
+      "title": "Parameters, deeper",
+      "prerequisites": [
+        "collection-if-for"
+      ]
+    },
+    {
+      "id": "named-and-optional-parameters",
+      "title": "Named and optional parameters",
+      "prerequisites": [
+        "parameters-deeper"
+      ]
+    },
+    {
+      "id": "arrow-syntax-deeper",
+      "title": "Arrow syntax, deeper",
+      "prerequisites": [
+        "named-and-optional-parameters"
+      ]
+    },
+    {
+      "id": "first-class-functions",
+      "title": "First-class functions",
+      "prerequisites": [
+        "arrow-syntax-deeper"
+      ]
+    },
+    {
+      "id": "closures",
+      "title": "Closures",
+      "prerequisites": [
+        "first-class-functions"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-parameters-deeper",
+    "02-named-and-optional",
+    "03-arrow-deeper",
+    "04-first-class-functions",
+    "05-closures"
+  ]
+}

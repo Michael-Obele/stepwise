@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "02-variables",
+  "title": "let and inference",
+  "concept": "variables",
+  "prerequisites": [
+    "hello"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html",
+    "https://doc.rust-lang.org/book/ch03-02-data-types.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "let binds a value to a name, and Rust infers the type from how the value is used. You rarely need to write the type yourself here."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the two bindings. The compiler infers an integer for count and a floating-point type for ratio.",
+      "expectedOutput": "3 2.5",
+      "code": "fn main() {\n    let count = 3;\n    let ratio = 2.5;\n    println!(\"{} {}\", count, ratio);\n}",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "note": "count is inferred as an integer and ratio as a float; no type annotations are written."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The two placeholders print count and ratio in order."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict the printed length. The placeholder counts characters of the bound string value.",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "rust",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The string rust has four characters, so word.len() evaluates to 4 and prints 4.",
+      "whyOthers": [
+        "You print the length value, not the string text itself.",
+        "len counts the characters; it is not zero for a non-empty string."
+      ],
+      "code": "fn main() {\n    let word = \"rust\";\n    println!(\"{}\", word.len());\n}"
+    },
+    {
+      "type": "quiz",
+      "say": "One check on inference before you bind a value yourself.",
+      "question": "What type does let count = 3 get without an annotation?",
+      "choices": [
+        "An integer type inferred by the compiler",
+        "A float, because all literals are floating point",
+        "No type until you write i32 yourself"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Rust infers an integer type for the literal 3 from its uses; annotations are optional here.",
+      "whyOthers": [
+        "The literal 3 is an integer literal, so the inferred type is integral.",
+        "Inference assigns a type automatically; writing i32 is allowed but not required."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the binding yourself. Pick the name that the next line uses.",
+      "code": "fn main() {\n    let {{blank1}} = 41;\n    println!(\"{}\", count + 1);\n}",
+      "expectedOutput": "42",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "count",
+            "println",
+            "let"
+          ],
+          "answerIndex": 0,
+          "why": "Binding count makes count + 1 evaluate to 42. println and let cannot be the bound name this line needs."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "rust",
+      "say": "Run this binding yourself. The string length placeholder prints the character count.",
+      "code": "fn main() {\n    let message = \"stepwise\";\n    println!(\"{}\", message.len());\n}",
+      "expectedOutput": "8",
+      "note": "Press Run to execute. The bound string stepwise has length 8."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming let, inference, and the placeholder that printed a binding.",
+      "bullets": [
+        "let binds a value to a name for later use.",
+        "Rust infers binding types from values and uses.",
+        "A plain let binding cannot be reassigned; mutability is next."
+      ],
+      "nextConcept": "mutability"
+    }
+  ]
+}

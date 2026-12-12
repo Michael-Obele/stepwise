@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "04-structs-and-enums",
+  "title": "Structs and enums",
+  "outcome": "You can define structs with methods and enums with Option, then read values by pattern matching.",
+  "concepts": [
+    {
+      "id": "structs",
+      "title": "Struct definitions",
+      "prerequisites": [
+        "borrow-rules"
+      ]
+    },
+    {
+      "id": "methods",
+      "title": "Methods",
+      "prerequisites": [
+        "structs"
+      ]
+    },
+    {
+      "id": "enums",
+      "title": "Enums",
+      "prerequisites": [
+        "methods"
+      ]
+    },
+    {
+      "id": "option",
+      "title": "Option",
+      "prerequisites": [
+        "enums"
+      ]
+    },
+    {
+      "id": "matching",
+      "title": "Pattern matching and if let",
+      "prerequisites": [
+        "option"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-structs",
+    "02-methods",
+    "03-enums",
+    "04-option",
+    "05-matching"
+  ]
+}

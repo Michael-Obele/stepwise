@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "05-closures",
+  "title": "Closures",
+  "concept": "closures",
+  "prerequisites": [
+    "first-class-functions"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/functions"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A closure is a function that remembers variables from the scope where it was written, even when called later elsewhere."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the captured variable. multiply reads factor from main, so changing factor changes later calls.",
+      "lang": "dart",
+      "code": "void main() {\n  var factor = 3;\n  int multiply(int n) => n * factor;\n  print(multiply(4));\n  factor = 10;\n  print(multiply(4));\n}",
+      "expectedOutput": "12\n40",
+      "focus": [
+        {
+          "lines": [
+            3,
+            4
+          ],
+          "note": "multiply captures factor from the surrounding scope."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "After factor becomes 10, the same closure returns 40."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "A returned closure keeps its own count alive. Each call increments the captured counter by one.",
+      "lang": "dart",
+      "code": "int Function() makeCounter() {\n  var count = 0;\n  return () {\n    count++;\n    return count;\n  };\n}\n\nvoid main() {\n  var next = makeCounter();\n  print(next());\n  print(next());\n}",
+      "expectedOutput": "1\n2",
+      "focus": [
+        {
+          "lines": [
+            1,
+            7
+          ],
+          "note": "makeCounter creates a fresh count and returns a closure over it."
+        },
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "Two calls to next() print 1 then 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the two prints. The first call counts up to 1; the second counts up to 2.",
+      "lang": "dart",
+      "code": "int Function() makeCounter() {\n  var count = 0;\n  return () {\n    count++;\n    return count;\n  };\n}\n\nvoid main() {\n  var next = makeCounter();\n  print(next());\n  print(next());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "0\n0",
+        "1\n2",
+        "1\n1"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The captured count persists between calls, so the prints are 1 then 2.",
+      "whyOthers": [
+        "0 would mean the increment never ran; the closure increments first.",
+        "The same variable is reused, so the second call continues at 2."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on captured state before you build a counter yourself.",
+      "question": "Where does the count in makeCounter live between calls?",
+      "choices": [
+        "In the returned closure capturing count",
+        "In a global variable",
+        "Only in the print statement"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The returned closure captures count, so its value persists across calls.",
+      "whyOthers": [
+        "count is a local of makeCounter, kept alive by the closure.",
+        "No print statement stores state; it only displays the returned value."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the closure yourself. It must count up before returning the current count.",
+      "code": "int Function() makeCounter() {\n  var count = 0;\n  return () {\n    {{blank1}}\n    return count;\n  };\n}\n\nvoid main() {\n  var next = makeCounter();\n  print(next());\n  print(next());\n}",
+      "expectedOutput": "1\n2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "count++;",
+            "count = 0;",
+            "print(count);"
+          ],
+          "answerIndex": 0,
+          "why": "count++ moves the captured variable up before the return. Resetting to 0 would print 0 twice."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. Each multiplier closure captures its own factor value.",
+      "lang": "dart",
+      "code": "int Function(int) makeMultiplier(int factor) {\n  return (n) => n * factor;\n}\n\nvoid main() {\n  var triple = makeMultiplier(3);\n  print(triple(4));\n}",
+      "expectedOutput": "12",
+      "note": "Press Run. The closure captured factor 3, so triple(4) is 12."
+    },
+    {
+      "type": "edit",
+      "say": "Now the counter is yours. Make the returned function count up from 1 on each call.",
+      "lang": "dart",
+      "starter": "int Function() makeCounter() {\n  var count = 0;\n  return () {\n    return 0;\n  };\n}\n\nvoid main() {}\n",
+      "task": "Return a counter function that counts up from 1 on each call.",
+      "solution": "int Function() makeCounter() {\n  var count = 0;\n  return () {\n    count++;\n    return count;\n  };\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('the counter counts up across calls', () {\n    var next = makeCounter();\n    expect(next(), 1);\n    expect(next(), 2);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming captured variables and per-closure state.",
+      "bullets": [
+        "Closures remember variables from their defining scope.",
+        "A returned closure keeps its captured state.",
+        "Each makeCounter call creates fresh state."
+      ],
+      "nextConcept": "constructors"
+    }
+  ]
+}
