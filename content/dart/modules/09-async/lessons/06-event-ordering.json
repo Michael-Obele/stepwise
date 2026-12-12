@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "id": "06-event-ordering",
+  "title": "Order the events",
+  "concept": "event-loop",
+  "prerequisites": [
+    "event-loop"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Put the prints in the order Dart runs them.\n- Synchronous prints run first.\n- The queued microtask runs next.\n- The timer callback runs last."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the four prints through the queues. **Sync** work finishes, the microtask drains, then the timer resumes main.",
+      "caption": "Queue order for this program",
+      "animate": true,
+      "stageNotes": [
+        "Synchronous prints in main run first.",
+        "The queued microtask runs before any timer.",
+        "The delayed timer resumes main for the last print."
+      ],
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "sync",
+            "label": "sync prints run",
+            "sub": "main executes first"
+          },
+          {
+            "id": "micro",
+            "label": "microtask runs",
+            "sub": "queued Future.then callback"
+          },
+          {
+            "id": "timer",
+            "label": "timer fires",
+            "sub": "delayed future completes"
+          },
+          {
+            "id": "last",
+            "label": "last print runs",
+            "sub": "main resumes and ends"
+          }
+        ],
+        "edges": [
+          {
+            "from": "sync",
+            "to": "micro"
+          },
+          {
+            "from": "micro",
+            "to": "timer"
+          },
+          {
+            "from": "timer",
+            "to": "last"
+          }
+        ],
+        "start": [
+          "sync"
+        ],
+        "highlights": [
+          [
+            "sync"
+          ],
+          [
+            "micro"
+          ],
+          [
+            "timer",
+            "last"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the print order in this program. `then` only queues the microtask, so the next synchronous print still beats it.",
+      "lang": "dart",
+      "code": "import 'dart:async';\n\nvoid main() async {\n  print('start sync');\n  Future<int>.value(1).then((_) => print('microtask'));\n  print('end sync');\n  await Future.delayed(Duration(milliseconds: 1));\n  print('after timer');\n}",
+      "expectedOutput": "start sync\nend sync\nmicrotask\nafter timer",
+      "focus": [
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "note": "The synchronous prints run, and the callback is only queued.",
+          "goal": "Finish sync prints, queue the microtask"
+        },
+        {
+          "lines": [
+            7,
+            8
+          ],
+          "note": "The microtask runs, then the timer resumes the await for the last print.",
+          "goal": "Drain the microtask, wait for the timer"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the queue order for these four prints. Sync prints beat the queued microtask, and the timer is last.",
+      "lang": "dart",
+      "code": "void main() async {\n  print('one sync');\n  Future<int>.value(1).then((_) => print('two micro'));\n  print('three sync');\n  await Future.delayed(Duration(milliseconds: 1));\n  print('four timer');\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "one sync\nthree sync\ntwo micro\nfour timer",
+        "one sync\ntwo micro\nthree sync\nfour timer",
+        "one sync\nthree sync\nfour timer\ntwo micro"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Synchronous prints run first in order, the microtask drains before the timer event, so the order is one, three, two, four.",
+      "whyOthers": [
+        "The microtask is queued, not run, while synchronous code is still executing.",
+        "Timers fire after the microtask queue empties, so four cannot precede two."
+      ]
+    },
+    {
+      "type": "order",
+      "say": "Now order the events yourself. Use the showCode program: sync prints, one microtask, then one timer resume.",
+      "question": "Put these events from the showCode program in the order they happen.",
+      "items": [
+        {
+          "id": "microtask",
+          "text": "microtask prints"
+        },
+        {
+          "id": "timer-resume",
+          "text": "after timer prints"
+        },
+        {
+          "id": "start-sync",
+          "text": "start sync prints"
+        },
+        {
+          "id": "end-sync",
+          "text": "end sync prints"
+        }
+      ],
+      "solutionOrder": [
+        "start-sync",
+        "end-sync",
+        "microtask",
+        "timer-resume"
+      ],
+      "explanation": "Synchronous prints finish first (start, then end), the queued microtask runs next, and the delayed timer resumes main last for after timer."
+    },
+    {
+      "type": "quiz",
+      "say": "One check on queue priority before you schedule a callback yourself.",
+      "question": "Why does the microtask print before the timer print?",
+      "choices": [
+        "The loop drains microtasks before timer events",
+        "Timers always run before microtasks",
+        "then prints immediately"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The event loop empties the microtask queue before taking the next timer event.",
+      "whyOthers": [
+        "Timer events wait until microtasks are done.",
+        "then queues the callback; it does not run it inline."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the scheduling yourself. The callback must be queued as a microtask with `then`.",
+      "code": "void main() async {\n  print('alpha');\n  Future<int>.value(1).{{blank1}}((_) => print('beta'));\n  print('gamma sync');\n  await Future.delayed(Duration(milliseconds: 1));\n  print('delta');\n}",
+      "expectedOutput": "alpha\ngamma sync\nbeta\ndelta",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "then",
+            "await",
+            "catch"
+          ],
+          "answerIndex": 0,
+          "why": "then queues the callback on the future. await would pause this function instead, and catch only handles errors."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The microtask still drains before the timer resumes this main.",
+      "lang": "dart",
+      "code": "void main() async {\n  print('red');\n  Future<int>.value(1).then((_) => print('green'));\n  print('blue sync');\n  await Future.delayed(Duration(milliseconds: 1));\n  print('gold');\n}",
+      "expectedOutput": "red\nblue sync\ngreen\ngold",
+      "note": "Press Run. red and blue sync are synchronous, green is the microtask, gold awaits the timer."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the event order one more time.",
+      "bullets": [
+        "Synchronous code runs first.",
+        "Microtasks run before timer events.",
+        "The loop ends when every queue is empty."
+      ],
+      "nextConcept": "imports-and-libraries"
+    }
+  ]
+}

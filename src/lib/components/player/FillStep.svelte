@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { FillStep } from '../../content/types';
+	import SayText from './SayText.svelte';
 	let {
 		step,
 		answers,
@@ -40,7 +41,7 @@
 	}
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 
 <div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
 	<div class="min-w-max font-mono text-sm leading-7 whitespace-pre">

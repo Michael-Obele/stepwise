@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import SayText from './SayText.svelte';
 	import type { PredictStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, tryCompanionRun } from '../../runner/clientRun';
@@ -57,7 +58,7 @@
 	}
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import SayText from './SayText.svelte';
 	import type { EditStep, Lesson } from '../../content/types';
 	import { buildExerciseFolder } from '../../content/exerciseFolder';
 	import { downloadZip } from '../../content/zip';
@@ -155,7 +156,7 @@
 	}
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">Task: {step.task}</p>
 {#if verified}
 	<p class="mb-3"><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Verified</span></p>

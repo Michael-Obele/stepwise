@@ -38,6 +38,7 @@
     "02-for-forms",
     "03-switch",
     "04-defer",
-    "05-control-flow-practice"
+    "05-control-flow-practice",
+    "06-rebuild-a-loop"
   ]
 }

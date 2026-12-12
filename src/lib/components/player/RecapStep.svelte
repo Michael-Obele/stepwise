@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RecapStep } from '../../content/types';
+	import SayText from './SayText.svelte';
 	let {
 		step,
 		finished,
@@ -8,7 +9,7 @@
 	}: { step: RecapStep; finished: boolean; sources?: string[]; onFinish: () => void } = $props();
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 <ul class="list-disc space-y-2 pl-5">
 	{#each step.bullets as bullet}<li>{bullet}</li>{/each}
 </ul>

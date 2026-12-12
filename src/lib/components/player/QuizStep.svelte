@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { QuizStep } from '../../content/types';
+	import SayText from './SayText.svelte';
 	import ChoiceList from './ChoiceList.svelte';
 	import { choiceFeedback } from './feedback';
 	let {
@@ -11,6 +12,6 @@
 	const feedback = $derived(choiceFeedback(step, picked));
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />

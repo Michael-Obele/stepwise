@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { SayStep } from '../../content/types';
+	import SayText from './SayText.svelte';
 	let { step }: { step: SayStep } = $props();
 </script>
 
-<p class="text-xl leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="text-xl leading-relaxed" />

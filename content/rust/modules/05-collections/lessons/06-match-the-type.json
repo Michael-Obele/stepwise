@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "id": "06-match-the-type",
+  "title": "Match the type",
+  "concept": "hash-map",
+  "prerequisites": [
+    "hash-map"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch08-03-hash-maps.html",
+    "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Match each collection type to a value that has that type. The clue is the shape of the value on the right."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the three constructions. Each one builds a different collection type, and the annotations name two of them.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let scores: HashMap<String, i32> = HashMap::from([(\"Ana\".to_string(), 12)]);\n    let nums = vec![1, 2, 3];\n    let name = String::from(\"hi\");\n    println!(\"{} {} {:?}\", scores.get(\"Ana\").unwrap(), nums.len(), name);\n}",
+      "expectedOutput": "12 3 \"hi\"",
+      "focus": [
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "note": "A map from pairs, a Vec from vec!, and a String from String::from.",
+          "goal": "Build one value of each collection type"
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "get returns the stored 12, len counts the Vec, and the Debug print quotes the String.",
+          "goal": "Read one value back from each type"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed length. The Vec holds three names, so `len` counts them before the map lookup prints.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let names = vec![\"Ana\", \"Ben\", \"Cid\"];\n    let scores: HashMap<String, i32> = HashMap::from([(\"Ben\".to_string(), 7)]);\n    println!(\"{} {}\", names.len(), scores.get(\"Ben\").unwrap());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3 7",
+        "2 7",
+        "3 Ben"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The Vec has three elements and the map stores 7 under Ben, so it prints 3 then 7.",
+      "whyOthers": [
+        "Three names are pushed into the Vec, so len is 3.",
+        "get returns the stored value 7, not the key Ben."
+      ]
+    },
+    {
+      "type": "match",
+      "say": "Match each type to an example value. Read the generics: they name the elements, or the key and value types.",
+      "question": "Match each type to an example value of that type.",
+      "pairs": [
+        {
+          "id": "vec-i32",
+          "left": "Vec<i32>",
+          "right": "vec![1, 2, 3]",
+          "why": "vec! builds a Vec holding three i32 values."
+        },
+        {
+          "id": "owned-string",
+          "left": "String",
+          "right": "String::from(\"hi\")",
+          "why": "String::from turns a string value into an owned String."
+        },
+        {
+          "id": "string-map",
+          "left": "HashMap<String, i32>",
+          "right": "HashMap::from([(\"Ana\".to_string(), 12)])",
+          "why": "from builds a map from key and value pairs of those types."
+        }
+      ],
+      "options": [
+        "vec![true, false]",
+        "String::from(\"hi\")",
+        "vec![1, 2, 3]",
+        "HashMap::from([(\"Ana\".to_string(), 12)])"
+      ],
+      "distractors": [
+        "vec![true, false]"
+      ],
+      "explanation": "Each right side constructs exactly the type on its left. The extra option builds a Vec of bools, which matches no listed type."
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the generics before you complete a construction yourself.",
+      "question": "What does the `i32` in `Vec<i32>` tell you?",
+      "choices": [
+        "Every element is an i32",
+        "The Vec holds i32 keys",
+        "The Vec has i32 length"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The angle brackets name the element type stored in the Vec.",
+      "whyOthers": [
+        "Vec elements are values in order, not keys.",
+        "Length is a usize count, not the element type."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the map construction. `from` takes the array of pairs, so the stored value prints.",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let scores: HashMap<String, i32> = HashMap::{{blank1}}([(\"Ana\".to_string(), 12)]);\n    println!(\"{}\", scores.get(\"Ana\").unwrap());\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "from",
+            "get",
+            "len"
+          ],
+          "answerIndex": 0,
+          "why": "HashMap::from builds the map from pairs. get reads a value back, and len counts entries."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this yourself. The Vec length and the map lookup print together.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let nums = vec![4, 5];\n    let scores: HashMap<String, i32> = HashMap::from([(\"Ana\".to_string(), 9)]);\n    println!(\"{} {}\", nums.len(), scores.get(\"Ana\").unwrap());\n}",
+      "expectedOutput": "2 9",
+      "note": "Press Run. nums has 2 elements and Ana maps to 9."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming what each type held.",
+      "bullets": [
+        "Vec<i32> holds i32 elements in order.",
+        "String owns its text.",
+        "HashMap<String, i32> maps string keys to i32 values."
+      ],
+      "nextConcept": "result"
+    }
+  ]
+}

@@ -45,6 +45,7 @@
     "02-vec-growth",
     "03-string",
     "04-hash-map",
-    "05-iterators"
+    "05-iterators",
+    "06-match-the-type"
   ]
 }

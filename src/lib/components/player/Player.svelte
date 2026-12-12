@@ -18,6 +18,9 @@
 	import EditStep from './EditStep.svelte';
 	import DiagramStep from './DiagramStep.svelte';
 	import RecapStep from './RecapStep.svelte';
+	import ParsonsStep from './ParsonsStep.svelte';
+	import OrderStep from './OrderStep.svelte';
+	import MatchStep from './MatchStep.svelte';
 	import ThemeToggle from '../ThemeToggle.svelte';
 
 	let {
@@ -48,6 +51,10 @@
 		const s = lesson.steps[stepIndex];
 		if (s?.type === 'fill' && fillAnswers[stepIndex]) record.fill = { ...fillAnswers[stepIndex] };
 		if (s?.type === 'edit' && editText[stepIndex] !== undefined) record.editorText = editText[stepIndex];
+		if ((s?.type === 'parsons' || s?.type === 'order') && placedByStep[stepIndex] !== undefined) record.order = [...placedByStep[stepIndex]];
+		if ((s?.type === 'parsons' || s?.type === 'order') && reorderRevealed[stepIndex]) record.revealed = true;
+		if (s?.type === 'match' && matchSelections[stepIndex] && Object.keys(matchSelections[stepIndex]).length > 0) record.pairs = { ...matchSelections[stepIndex] };
+		if (s?.type === 'match' && matchRevealed[stepIndex]) record.revealed = true;
 		return record;
 	}
 
@@ -81,6 +88,8 @@
 			const verified: number[] = [];
 			lesson.steps.forEach((s, i) => {
 				if (s.type === 'fill' && fillSkipped[i]) skipped.push(i);
+				if ((s.type === 'parsons' || s.type === 'order') && reorderSkipped[i]) skipped.push(i);
+				if (s.type === 'match' && matchSkipped[i]) skipped.push(i);
 				if (s.type === 'edit') {
 					if (editSkipped[i]) skipped.push(i);
 					if (editAttested[i]) attested.push(i);
@@ -116,6 +125,17 @@
 				if (rec.picked !== undefined) picked[i] = rec.picked;
 				if (rec.fill) fillAnswers[i] = { ...rec.fill };
 				if (rec.editorText !== undefined) editText[i] = rec.editorText;
+				const hs = lesson.steps[i];
+				if (rec.order !== undefined && (hs?.type === 'parsons' || hs?.type === 'order')) placedByStep[i] = [...rec.order];
+				if (rec.pairs !== undefined && hs?.type === 'match') matchSelections[i] = { ...rec.pairs };
+				if (rec.revealed && (hs?.type === 'parsons' || hs?.type === 'order')) {
+					reorderRevealed[i] = true;
+					placedByStep[i] = [...hs.solutionOrder];
+				}
+				if (rec.revealed && hs?.type === 'match') {
+					matchRevealed[i] = true;
+					matchSelections[i] = Object.fromEntries(hs.pairs.map((pr) => [pr.id, pr.right]));
+				}
 			});
 			if (fin) {
 				finished = true;
@@ -123,6 +143,8 @@
 					const s = lesson.steps[i];
 					if (s?.type === 'fill') fillSkipped[i] = true;
 					else if (s?.type === 'edit') editSkipped[i] = true;
+					else if (s?.type === 'parsons' || s?.type === 'order') reorderSkipped[i] = true;
+					else if (s?.type === 'match') matchSkipped[i] = true;
 				}
 				for (const i of fin.attested) editAttested[i] = true;
 				for (const i of fin.verified) editVerified[i] = true;
@@ -145,6 +167,14 @@
 	let editVerified = $state<Record<number, boolean>>({});
 	let editAttested = $state<Record<number, boolean>>({});
 	let editText = $state<Record<number, string>>({});
+	let placedByStep = $state<Record<number, string[]>>({});
+	let reorderChecked = $state<Record<number, boolean>>({});
+	let reorderRevealed = $state<Record<number, boolean>>({});
+	let reorderSkipped = $state<Record<number, boolean>>({});
+	let matchSelections = $state<Record<number, Record<string, string>>>({});
+	let matchChecked = $state<Record<number, boolean>>({});
+	let matchRevealed = $state<Record<number, boolean>>({});
+	let matchSkipped = $state<Record<number, boolean>>({});
 	let finished = $state(false);
 
 	const step = $derived(lesson.steps[index]);
@@ -156,6 +186,22 @@
 		const answers = fillAnswers[index] ?? {};
 		return step.blanks.every((b) => answers[b.id] !== undefined);
 	});
+	const matchAllCorrect = $derived.by(() => {
+		if (!step || step.type !== 'match') return false;
+		const selections = matchSelections[index] ?? {};
+		return step.pairs.every((pr) => selections[pr.id] === pr.right);
+	});
+
+	function placedMatches(placed: string[], orders: string[][]): boolean {
+		return orders.some((ord) => ord.length === placed.length && ord.every((id, i) => placed[i] === id));
+	}
+	function effectivePlaced(): string[] {
+		if (!step || (step.type !== 'parsons' && step.type !== 'order')) return [];
+		const stored = placedByStep[index];
+		if (stored !== undefined) return stored;
+		return step.type === 'order' ? step.items.map((it) => it.id) : [];
+	}
+
 	const fillAllCorrect = $derived.by(() => {
 		if (!step || step.type !== 'fill') return false;
 		const answers = fillAnswers[index] ?? {};
@@ -168,6 +214,19 @@
 		if (step.type === 'predict' || step.type === 'quiz') return picked[index] !== undefined;
 		if (step.type === 'fill') return Boolean(fillSkipped[index]) || (Boolean(fillChecked[index]) && fillAllCorrect);
 		if (step.type === 'edit') return Boolean(editSkipped[index]) || Boolean(editVerified[index]) || Boolean(editAttested[index]);
+		if (step.type === 'parsons')
+			return (
+				Boolean(reorderSkipped[index]) ||
+				Boolean(reorderRevealed[index]) ||
+				(Boolean(reorderChecked[index]) && placedMatches(effectivePlaced(), [step.solutionOrder, ...(step.acceptOrders ?? [])]))
+			);
+		if (step.type === 'order')
+			return (
+				Boolean(reorderSkipped[index]) ||
+				Boolean(reorderRevealed[index]) ||
+				(Boolean(reorderChecked[index]) && placedMatches(effectivePlaced(), [step.solutionOrder]))
+			);
+		if (step.type === 'match') return Boolean(matchSkipped[index]) || Boolean(matchRevealed[index]) || (Boolean(matchChecked[index]) && matchAllCorrect);
 		if (step.type === 'recap') return false;
 		return true;
 	});
@@ -398,7 +457,84 @@
 				{:else if step.type === 'run'}
 					<RunStep {step} />
 				{:else if step.type === 'diagram'}
-					<DiagramStep {step} stage={diagramStage} />
+					<DiagramStep {step} stage={diagramStage} onStage={(s) => { diagramStage = s; }} />
+				{:else if step.type === 'parsons'}
+					<ParsonsStep
+						{step}
+						placed={placedByStep[index] ?? []}
+						checked={Boolean(reorderChecked[index])}
+						revealed={Boolean(reorderRevealed[index])}
+						skipped={Boolean(reorderSkipped[index])}
+						onPlacedChange={(ids) => {
+							placedByStep[index] = ids;
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							reorderChecked[index] = true;
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							reorderRevealed[index] = true;
+							flushPersist(index);
+						}}
+						onSkip={() => {
+							reorderSkipped[index] = true;
+							flushPersist(index);
+						}}
+					/>
+				{:else if step.type === 'order'}
+					<OrderStep
+						{step}
+						placed={placedByStep[index] ?? step.items.map((it) => it.id)}
+						checked={Boolean(reorderChecked[index])}
+						revealed={Boolean(reorderRevealed[index])}
+						skipped={Boolean(reorderSkipped[index])}
+						onPlacedChange={(ids) => {
+							placedByStep[index] = ids;
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							reorderChecked[index] = true;
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							reorderRevealed[index] = true;
+							flushPersist(index);
+						}}
+						onSkip={() => {
+							reorderSkipped[index] = true;
+							flushPersist(index);
+						}}
+					/>
+				{:else if step.type === 'match'}
+					<MatchStep
+						{step}
+						selections={matchSelections[index] ?? {}}
+						checked={Boolean(matchChecked[index])}
+						revealed={Boolean(matchRevealed[index])}
+						skipped={Boolean(matchSkipped[index])}
+						onSelect={(pairId, right) => {
+							if (!matchSelections[index]) matchSelections[index] = {};
+							matchSelections[index][pairId] = right;
+							schedulePersist(index);
+						}}
+						onSelectionsChange={(sels) => {
+							matchSelections[index] = { ...sels };
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							matchChecked[index] = true;
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							matchRevealed[index] = true;
+							flushPersist(index);
+						}}
+						onSkip={() => {
+							matchSkipped[index] = true;
+							flushPersist(index);
+						}}
+					/>
 				{:else if step.type === 'recap'}
 					<RecapStep {step} {finished} sources={lesson.sources} onFinish={() => void finishLesson()} />
 				{/if}
@@ -426,6 +562,10 @@
 				</p>
 			{:else if step?.type === 'edit' && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Check, submit as attested, or skip to unlock Next.</p>
+			{:else if (step?.type === 'parsons' || step?.type === 'order') && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Arrange the items, then press Check.</p>
+			{:else if step?.type === 'match' && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose a match for every item, then press Check.</p>
 			{:else if (step?.type === 'predict' || step?.type === 'quiz') && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
 			{:else}

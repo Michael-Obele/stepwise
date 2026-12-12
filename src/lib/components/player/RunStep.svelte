@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import SayText from './SayText.svelte';
 	import type { RunStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, tryCompanionRun } from '../../runner/clientRun';
@@ -50,7 +51,7 @@
 	}
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
 {#if noRunner}
 	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} /></div>

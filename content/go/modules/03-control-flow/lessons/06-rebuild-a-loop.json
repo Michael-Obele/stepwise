@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "06-rebuild-a-loop",
+  "title": "Rebuild a loop",
+  "concept": "for-forms",
+  "prerequisites": [
+    "for-forms"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/1",
+    "https://go.dev/tour/flowcontrol/2"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Rebuild a counting loop from its lines. The condition form keeps only `for count < 3`, so the body must move `count` every turn."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the whole loop first. Init runs once, the condition is tested each turn, and the body prints then increments.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor count < 3 {\n\t\tfmt.Println(count)\n\t\tcount++\n\t}\n}",
+      "expectedOutput": "0\n1\n2",
+      "focus": [
+        {
+          "lines": [
+            6,
+            7
+          ],
+          "note": "count starts at 0, and the loop continues while count is below 3.",
+          "goal": "Start at 0 and keep counting while below 3"
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "Each turn prints count, then increments it so the condition eventually fails.",
+          "goal": "Print, then move count on every turn"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict this countdown-style loop. It prints `n`, increments `n`, and stops when `n` reaches 2.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 0\n\tfor n < 2 {\n\t\tfmt.Println(n)\n\t\tn++\n\t}\n\tfmt.Println(\"stopped\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "0\n1\nstopped",
+        "0\n2\nstopped",
+        "1\n2\nstopped"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "n prints 0 then 1, the increment makes the condition false at 2, and stopped prints after the loop.",
+      "whyOthers": [
+        "The increment runs after each print, so 2 itself is never printed.",
+        "Printing starts at the initial value 0, not 1."
+      ]
+    },
+    {
+      "type": "parsons",
+      "say": "Now assemble the loop yourself. Place every line of the program that prints 0, 1, 2; one tray line does not belong.",
+      "lang": "go",
+      "task": "Assemble a program that prints 0, 1, 2 using a condition-only for loop.",
+      "lines": [
+        {
+          "id": "increment",
+          "code": "\t\tcount++"
+        },
+        {
+          "id": "package-line",
+          "code": "package main"
+        },
+        {
+          "id": "loop-close",
+          "code": "\t}"
+        },
+        {
+          "id": "import-line",
+          "code": "import \"fmt\""
+        },
+        {
+          "id": "print-count",
+          "code": "\t\tfmt.Println(count)"
+        },
+        {
+          "id": "extra-print",
+          "code": "\tfmt.Println(\"extra\")"
+        },
+        {
+          "id": "main-open",
+          "code": "func main() {"
+        },
+        {
+          "id": "init-count",
+          "code": "\tcount := 0"
+        },
+        {
+          "id": "main-close",
+          "code": "}"
+        },
+        {
+          "id": "loop-open",
+          "code": "\tfor count < 3 {"
+        }
+      ],
+      "solutionOrder": [
+        "package-line",
+        "import-line",
+        "main-open",
+        "init-count",
+        "loop-open",
+        "print-count",
+        "increment",
+        "loop-close",
+        "main-close"
+      ],
+      "acceptOrders": [
+        [
+          "package-line",
+          "import-line",
+          "main-open",
+          "init-count",
+          "loop-open",
+          "print-count",
+          "increment",
+          "main-close",
+          "loop-close"
+        ]
+      ],
+      "expectedOutput": "0\n1\n2",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "This print is not part of the program to rebuild. Placing it adds an extra line to the output."
+        }
+      ],
+      "explanation": "Package, import, and main open first. Init and the loop head follow, the print and increment stay inside the loop, and the two closing braces end the loop and main. The extra print stays in the tray."
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the condition form before you complete a bound yourself.",
+      "question": "In `for count < 3`, when is the condition tested?",
+      "choices": [
+        "Before every turn of the loop",
+        "Once, before the loop starts",
+        "After the loop ends"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The condition gates every turn: false means the loop body does not run again.",
+      "whyOthers": [
+        "Testing once would make it a single if, not a loop.",
+        "The loop must test before it can decide to stop."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the bound. The output should be the two lines 0 and 1.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor count < {{blank1}} {\n\t\tfmt.Println(count)\n\t\tcount++\n\t}\n}",
+      "expectedOutput": "0\n1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "2",
+            "3",
+            "count"
+          ],
+          "answerIndex": 0,
+          "why": "With bound 2, count prints 0 then 1. Bound 3 would also print 2, and count is not a fixed bound here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run this version. It counts to 2 the same way, with the bound written as the condition.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor count < 2 {\n\t\tfmt.Println(count)\n\t\tcount++\n\t}\n\tfmt.Println(\"done counting\")\n}",
+      "expectedOutput": "0\n1\ndone counting",
+      "note": "Press Run. count prints 0 and 1, stops below 2, then done counting prints."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming what the rebuilt loop does.",
+      "bullets": [
+        "Init runs once before the condition-only loop.",
+        "The condition is tested before every turn.",
+        "The body must change the counted variable."
+      ],
+      "nextConcept": "function-signatures"
+    }
+  ]
+}

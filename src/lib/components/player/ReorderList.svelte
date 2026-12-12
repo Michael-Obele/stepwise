@@ -1,0 +1,242 @@
+<script lang="ts">
+	// Shared reorder surface for parsons (two-region: tray + program) and order (single list).
+	// Keyboard-first by contract (design 3.1/3.6): every action is a native button.
+	// HTML5 drag between regions is an enhancement only; no action depends on it.
+	type Item = { id: string; label: string };
+	let {
+		items,
+		mode,
+		solutionOrder,
+		acceptOrders = [],
+		distractorWhy = {},
+		explanation,
+		expectedOutput = undefined,
+		placed,
+		checked,
+		revealed,
+		skipped,
+		onPlacedChange,
+		onCheck,
+		onReveal,
+		onSkip
+	}: {
+		items: Item[];
+		mode: 'parsons' | 'order';
+		solutionOrder: string[];
+		acceptOrders?: string[][];
+		distractorWhy?: Record<string, string>;
+		explanation: string;
+		expectedOutput?: string;
+		placed: string[];
+		checked: boolean;
+		revealed: boolean;
+		skipped: boolean;
+		onPlacedChange: (placed: string[]) => void;
+		onCheck: () => void;
+		onReveal: () => void;
+		onSkip: () => void;
+	} = $props();
+
+	const byId = $derived(new Map(items.map((it) => [it.id, it])));
+	const labelOf = (id: string) => byId.get(id)?.label ?? id;
+	const tray = $derived(items.filter((it) => !placed.includes(it.id)));
+	const acceptable = $derived([solutionOrder, ...acceptOrders]);
+	const correct = $derived(acceptable.some((ord) => ord.length === placed.length && ord.every((id, i) => placed[i] === id)));
+	const misplacedCount = $derived(placed.filter((id, i) => solutionOrder[i] !== undefined && id !== solutionOrder[i]).length);
+	const locked = $derived(revealed || skipped);
+	const doneCorrect = $derived(checked && correct);
+
+	let announcement = $state('');
+	function announce(msg: string) {
+		announcement = msg;
+	}
+
+	function place(id: string) {
+		if (locked || placed.includes(id)) return;
+		const next = [...placed, id];
+		onPlacedChange(next);
+		if (mode === 'parsons') announce('Placed "' + labelOf(id) + '". Position ' + next.length + ' of ' + solutionOrder.length + '.');
+	}
+	function removeToTray(id: string) {
+		if (locked) return;
+		onPlacedChange(placed.filter((x) => x !== id));
+		announce('Removed "' + labelOf(id) + '" to the tray.');
+	}
+	function move(id: string, dir: -1 | 1) {
+		if (locked) return;
+		const i = placed.indexOf(id);
+		const j = i + dir;
+		if (i < 0 || j < 0 || j >= placed.length) return;
+		const next = [...placed];
+		next[i] = placed[j];
+		next[j] = placed[i];
+		onPlacedChange(next);
+		announce('"' + labelOf(id) + '" is now position ' + (j + 1) + ' of ' + next.length + '.');
+	}
+	function reveal() {
+		onPlacedChange([...solutionOrder]);
+		onReveal();
+		announce('Revealed. The correct order is shown.');
+	}
+
+	// Drag enhancement: rows are draggable, drop targets are the tray and each placed row.
+	function dragStart(event: DragEvent, id: string) {
+		event.dataTransfer?.setData('text/plain', id);
+		if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+	}
+	function dragOver(event: DragEvent) {
+		event.preventDefault();
+	}
+	function dropOnPlaced(event: DragEvent, beforeId: string | null) {
+		event.preventDefault();
+		if (locked) return;
+		const id = event.dataTransfer?.getData('text/plain');
+		if (!id || !byId.has(id)) return;
+		// From the tray (parsons) this places the line; within the list it moves the item.
+		let next = placed.filter((x) => x !== id);
+		if (beforeId !== null && beforeId !== id) {
+			const at = next.indexOf(beforeId);
+			next.splice(at === -1 ? next.length : at, 0, id);
+		} else {
+			next.push(id);
+		}
+		onPlacedChange(next);
+		announce('"' + labelOf(id) + '" is now position ' + (next.indexOf(id) + 1) + ' of ' + next.length + '.');
+	}
+	function dropOnTray(event: DragEvent) {
+		event.preventDefault();
+		if (locked || mode === 'order') return;
+		const id = event.dataTransfer?.getData('text/plain');
+		if (!id) return;
+		onPlacedChange(placed.filter((x) => x !== id));
+		announce('Removed "' + labelOf(id) + '" to the tray.');
+	}
+
+	const btn =
+		'inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
+	const rowText = $derived(mode === 'parsons' ? 'font-mono text-sm whitespace-pre' : 'text-sm');
+</script>
+
+<p aria-live="polite" aria-atomic="true" class="sr-only">{announcement}</p>
+
+{#if mode === 'parsons'}
+	<h3 class="mb-2 font-medium">Lines to place</h3>
+	<ul
+		class="space-y-2 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 p-3"
+		aria-label="Lines to place"
+		ondragover={dragOver}
+		ondrop={(e) => dropOnTray(e)}
+	>
+		{#each tray as item (item.id)}
+			<li
+				class="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 px-3 py-2"
+				draggable={!locked}
+				ondragstart={(e) => dragStart(e, item.id)}
+			>
+				<button type="button" class={btn} disabled={locked} aria-label={'Place: ' + item.label} onclick={() => place(item.id)}>Place</button>
+				<span class={rowText}>{item.label}</span>
+			</li>
+		{:else}
+			<li class="text-sm text-neutral-600 dark:text-neutral-400">Tray is empty. Every line is in your program.</li>
+		{/each}
+	</ul>
+{/if}
+
+{#if mode === 'parsons'}
+	<h3 class="mb-2 mt-5 font-medium">Your program</h3>
+{:else}
+	<h3 class="mb-2 font-medium">Put these in order</h3>
+{/if}
+<ol
+	class="space-y-2"
+	aria-label={mode === 'parsons' ? 'Your program' : 'Items in order'}
+	ondragover={dragOver}
+	ondrop={(e) => dropOnPlaced(e, null)}
+>
+	{#each placed as id, i (id)}
+		<li
+			class="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-700/40 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 px-3 py-2"
+			draggable={!locked}
+			ondragstart={(e) => dragStart(e, id)}
+			ondragover={dragOver}
+			ondrop={(e) => dropOnPlaced(e, id)}
+		>
+			<span class="w-7 shrink-0 text-right font-mono text-xs text-neutral-600 dark:text-neutral-300" aria-hidden="true">{i + 1}.</span>
+			<span class="min-w-0 flex-1 {rowText}">{labelOf(id)}</span>
+			<button type="button" class={btn} disabled={locked || i === 0} aria-label={'Move "' + labelOf(id) + '" up'} onclick={() => move(id, -1)}>Move up</button>
+			<button type="button" class={btn} disabled={locked || i === placed.length - 1} aria-label={'Move "' + labelOf(id) + '" down'} onclick={() => move(id, 1)}>Move down</button>
+			{#if mode === 'parsons'}
+				<button type="button" class={btn} disabled={locked} aria-label={'Remove to tray: ' + labelOf(id)} onclick={() => removeToTray(id)}>Remove to tray</button>
+			{/if}
+		</li>
+	{:else}
+		<li class="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 p-3 text-sm text-neutral-600 dark:text-neutral-400">
+			Place lines from the tray to build your program.
+		</li>
+	{/each}
+</ol>
+
+<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
+	{#if revealed}
+		<div class="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-3 text-sm text-emerald-900 dark:text-emerald-100">
+			<p class="font-medium">Revealed. {explanation}</p>
+			{#if mode === 'order'}
+				<ol class="mt-2 list-decimal space-y-1 pl-5">
+					{#each solutionOrder as id}<li>{labelOf(id)}</li>{/each}
+				</ol>
+			{/if}
+			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
+		</div>
+	{:else if skipped}
+		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+			<p class="font-medium">Task skipped. {explanation}</p>
+			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
+		</div>
+	{:else if doneCorrect}
+		<div class="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-3 text-sm text-emerald-900 dark:text-emerald-100">
+			<p class="font-medium">✓ Correct. {explanation}</p>
+			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
+		</div>
+	{:else if checked}
+		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+			{#if mode === 'order'}
+				<li>! Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong.</li>
+			{:else}
+				{#each placed as id, i}
+					{#if distractorWhy[id]}
+						<li>! "{labelOf(id)}" does not belong in this program. {distractorWhy[id]}</li>
+					{:else if solutionOrder[i] !== undefined && id !== solutionOrder[i]}
+						<li>! "{labelOf(id)}" is at position {i + 1}; it belongs at position {solutionOrder.indexOf(id) + 1}.</li>
+					{/if}
+				{/each}
+				{#each solutionOrder as id}
+					{#if !placed.includes(id)}<li>! "{labelOf(id)}" is not placed yet.</li>{/if}
+				{/each}
+			{/if}
+		</ul>
+	{/if}
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2">
+	{#if !locked && !doneCorrect}
+		<button
+			type="button"
+			data-primary-action="check"
+			disabled={mode === 'parsons' && placed.length === 0}
+			onclick={onCheck}
+			class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		>Check</button>
+	{/if}
+	{#if !locked && !doneCorrect}
+		<button
+			type="button"
+			onclick={reveal}
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		>Reveal</button>
+		<button
+			type="button"
+			onclick={onSkip}
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		>Skip task</button>
+	{/if}
+</div>

@@ -2,7 +2,18 @@ import * as v from 'valibot';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(80));
 const str = v.pipe(v.string(), v.minLength(1));
-const say = v.pipe(v.string(), v.minLength(1), v.maxLength(400));
+const say = v.pipe(v.string(), v.minLength(1), v.maxLength(600));
+const kebabId = v.pipe(
+	v.string(),
+	v.regex(/^[a-z0-9][a-z0-9-]*$/, 'id must be kebab-case'),
+	v.minLength(1),
+	v.maxLength(80),
+);
+const lineCode = v.pipe(
+	v.string(),
+	v.minLength(1),
+	v.check((s) => !s.includes('\n'), 'line code must not contain a newline'),
+);
 
 export const normalizeSchema = v.object({
 	trim: v.optional(v.boolean()),
@@ -13,6 +24,7 @@ export const normalizeSchema = v.object({
 const focusSchema = v.object({
 	lines: v.tuple([v.number(), v.number()]),
 	note: str,
+	goal: v.optional(v.pipe(v.string(), v.maxLength(80))),
 });
 
 const choicesSchema = v.pipe(v.array(v.string()), v.minLength(2), v.maxLength(4));
@@ -137,6 +149,67 @@ export const stepSchema = v.variant('type', [
 			start: v.array(id),
 			highlights: v.array(v.array(id)),
 		}),
+		stageNotes: v.optional(v.array(v.pipe(v.string(), v.maxLength(120)))),
+		animate: v.optional(v.boolean()),
+	}),
+	v.object({
+		type: v.literal('parsons'),
+		say,
+		lang: str,
+		task: str,
+		lines: v.pipe(
+			v.array(v.object({ id: kebabId, code: lineCode })),
+			v.minLength(3),
+			v.maxLength(10),
+		),
+		solutionOrder: v.pipe(v.array(kebabId), v.minLength(1)),
+		expectedOutput: v.string(),
+		normalize: v.optional(normalizeSchema),
+		acceptOrders: v.optional(v.pipe(v.array(v.array(kebabId)), v.maxLength(4))),
+		distractors: v.optional(
+			v.pipe(
+				v.array(v.object({ id: kebabId, why: str })),
+				v.maxLength(3),
+			),
+		),
+		explanation: str,
+	}),
+	v.object({
+		type: v.literal('order'),
+		say,
+		question: str,
+		items: v.pipe(
+			v.array(
+				v.object({
+					id: kebabId,
+					text: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+				}),
+			),
+			v.minLength(3),
+			v.maxLength(8),
+		),
+		solutionOrder: v.pipe(v.array(kebabId), v.minLength(1)),
+		explanation: str,
+	}),
+	v.object({
+		type: v.literal('match'),
+		say,
+		question: str,
+		pairs: v.pipe(
+			v.array(
+				v.object({
+					id: kebabId,
+					left: v.pipe(v.string(), v.minLength(1), v.maxLength(60)),
+					right: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+					why: v.optional(v.pipe(v.string(), v.maxLength(120))),
+				}),
+			),
+			v.minLength(2),
+			v.maxLength(6),
+		),
+		options: v.array(v.string()),
+		distractors: v.optional(v.pipe(v.array(v.string()), v.maxLength(3))),
+		explanation: str,
 	}),
 	v.object({
 		type: v.literal('recap'),

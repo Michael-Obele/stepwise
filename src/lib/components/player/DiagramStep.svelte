@@ -1,6 +1,62 @@
 <script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
 	import type { DiagramStep } from '../../content/types';
-	let { step, stage }: { step: DiagramStep; stage: number } = $props();
+	import SayText from './SayText.svelte';
+	let {
+		step,
+		stage,
+		onStage
+	}: { step: DiagramStep; stage: number; onStage?: (stage: number) => void } = $props();
+
+	const maxStage = $derived(step.visual.highlights.length);
+	const stageCount = $derived(maxStage + 1);
+	const currentNote = $derived(stage >= 1 ? (step.stageNotes?.[stage - 1] ?? '') : '');
+
+	// Motion gate (design 3.7.2): transitions and auto-play run only when motion is allowed.
+	// Learner setting lives on <html data-motion> (set by the layout from the progress store);
+	// 'system' falls back to the OS prefers-reduced-motion media query.
+	let motionOk = $state(true);
+	onMount(() => {
+		const ds = document.documentElement.dataset.motion;
+		motionOk =
+			ds === 'full' ? true : ds === 'reduce' ? false : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	});
+	const animateTransitions = $derived(step.animate === true && motionOk);
+
+	let playing = $state(false);
+	let timer: ReturnType<typeof setInterval> | undefined;
+	let stageRef = $state(0);
+	$effect(() => {
+		stageRef = stage;
+	});
+	function stopPlay() {
+		playing = false;
+		if (timer) {
+			clearInterval(timer);
+			timer = undefined;
+		}
+	}
+	function togglePlay() {
+		if (playing) {
+			stopPlay();
+			return;
+		}
+		if (!motionOk || maxStage < 1) return;
+		if (stageRef >= maxStage) onStage?.(0);
+		playing = true;
+		timer = setInterval(() => {
+			if (stageRef >= maxStage) {
+				stopPlay();
+				return;
+			}
+			onStage?.(stageRef + 1);
+		}, 1200);
+	}
+	onDestroy(stopPlay);
+	function scrub(event: Event) {
+		stopPlay();
+		onStage?.(Number((event.currentTarget as HTMLInputElement).value));
+	}
 
 	type Node = DiagramStep['visual']['nodes'][number];
 	type Pos = { node: Node; x: number; y: number };
@@ -17,7 +73,13 @@
 		currentIds.map((id) => nodeById.get(id)?.label).filter((label): label is string => Boolean(label))
 	);
 	const summary = $derived(
-		step.caption + ' Highlighted: ' + (highlightedLabels.length > 0 ? highlightedLabels.join(', ') : 'none') + '.'
+		(step.stageNotes
+			? 'Stage ' + (stage + 1) + ' of ' + stageCount + '. ' + (currentNote ? currentNote + ' ' : '')
+			: '') +
+			step.caption +
+			' Highlighted: ' +
+			(highlightedLabels.length > 0 ? highlightedLabels.join(', ') : 'none') +
+			'.'
 	);
 
 	function layout(): Pos[] {
@@ -128,7 +190,7 @@
 	}
 </script>
 
-<p class="mb-4 leading-relaxed">{step.say}</p>
+<SayText text={step.say} class="mb-4 leading-relaxed" />
 
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
@@ -163,6 +225,7 @@
 					fill={isHighlighted ? 'var(--diagram-highlight-bg)' : 'var(--diagram-node-bg)'}
 					stroke={isHighlighted ? 'var(--diagram-highlight)' : 'var(--diagram-node-stroke)'}
 					stroke-width={isHighlighted ? 3.5 : 1.5}
+					style={animateTransitions ? 'transition: fill 0.45s ease, stroke 0.45s ease' : undefined}
 				></rect>
 				{#each lines as line, li}
 					<text x={pos.x + NW / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="12" font-weight={isHighlighted ? '700' : '400'} fill="var(--diagram-node-text)">{line}</text>
@@ -180,6 +243,35 @@
 		{/each}
 	</svg>
 </div>
+
+<div class="mt-3 flex flex-wrap items-center gap-3">
+	<button
+		type="button"
+		disabled={!motionOk || maxStage < 1}
+		data-primary-action={!playing ? 'play' : undefined}
+		onclick={togglePlay}
+		class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>{playing ? 'Pause' : 'Play'}</button>
+	<label class="sr-only" for="diagram-stage">Diagram stage</label>
+	<input
+		id="diagram-stage"
+		type="range"
+		min={0}
+		max={maxStage}
+		step={1}
+		value={stage}
+		aria-valuetext={'Stage ' + (stage + 1) + ' of ' + stageCount + (currentNote ? '. ' + currentNote : '')}
+		oninput={scrub}
+		class="min-h-11 min-w-40 flex-1 accent-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+	/>
+	<span class="text-xs text-neutral-600 dark:text-neutral-400" aria-hidden="true">Stage {stage + 1} of {stageCount}</span>
+</div>
+{#if !motionOk}
+	<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Play is off while reduced motion is on. Use Next or scrub the stage slider.</p>
+{/if}
+{#if currentNote}
+	<p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{currentNote}</p>
+{/if}
 
 {#if stage < step.visual.highlights.length}
 	<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Press Next to advance the highlight.</p>

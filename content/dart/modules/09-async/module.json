@@ -45,6 +45,7 @@
     "02-async-await",
     "03-streams",
     "04-async-generators",
-    "05-event-loop"
+    "05-event-loop",
+    "06-event-ordering"
   ]
 }
