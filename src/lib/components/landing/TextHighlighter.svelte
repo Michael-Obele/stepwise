@@ -12,7 +12,7 @@
 	let {
 		children,
 		class: className = '',
-		highlightColor = '#a7f3d0',
+		highlightColor = 'var(--text-highlight)',
 		delay = 0
 	}: { children: Snippet; class?: string; highlightColor?: string; delay?: number } = $props();
 

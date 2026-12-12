@@ -168,3 +168,12 @@ html[data-motion='reduce'] * {
 		scroll-behavior: smooth;
 	}
 }
+
+/* TextHighlighter sweep colour: pale mint in light (dark ink text sits on it),
+   deep emerald in dark (white heading text sits on it at high contrast). */
+:root {
+	--text-highlight: #a7f3d0;
+}
+.dark {
+	--text-highlight: #065f46;
+}
