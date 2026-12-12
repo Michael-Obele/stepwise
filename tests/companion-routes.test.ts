@@ -1,0 +1,164 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { request as httpRequest } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const repoRoot = resolve(import.meta.dir, '..');
+const port = 18998;
+const base = 'http://127.0.0.1:' + port;
+const token = '0123456789abcdef0123456789abcdef';
+
+let tmpRoot = '';
+let configPath = '';
+let contentRoot = '';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let proc: any;
+
+interface HttpResult {
+	status: number;
+	body: any;
+	text: string;
+}
+
+function httpCall(
+	method: string,
+	path: string,
+	options?: { origin?: string; body?: unknown },
+): Promise<HttpResult> {
+	return new Promise((resolvePromise, rejectPromise) => {
+		const headers: Record<string, string> = {};
+		if (options?.origin) headers.origin = options.origin;
+		if (options?.body !== undefined) headers['content-type'] = 'application/json';
+		const req = httpRequest(base + path, { method, headers }, (res) => {
+			const chunks: Buffer[] = [];
+			res.on('data', (chunk: Buffer) => chunks.push(chunk));
+			res.on('end', () => {
+				const text = Buffer.concat(chunks).toString('utf8');
+				let body: any = null;
+				try {
+					body = JSON.parse(text);
+				} catch {
+					body = null;
+				}
+				resolvePromise({ status: res.statusCode ?? 0, body, text });
+			});
+		});
+		req.on('error', rejectPromise);
+		if (options?.body !== undefined) req.write(JSON.stringify(options.body));
+		req.end();
+	});
+}
+
+async function pollHealth(): Promise<HttpResult> {
+	const deadline = Date.now() + 5000;
+	let lastError: unknown;
+	while (Date.now() < deadline) {
+		try {
+			const result = await httpCall('GET', '/health');
+			if (result.status === 200) return result;
+			lastError = new Error('health status ' + result.status + ': ' + result.text);
+		} catch (err) {
+			lastError = err;
+		}
+		await Bun.sleep(100);
+	}
+	throw new Error(
+		'companion did not become healthy within 5s: ' +
+			(lastError instanceof Error ? lastError.message : String(lastError)),
+	);
+}
+
+beforeAll(async () => {
+	tmpRoot = await mkdtemp(join(tmpdir(), 'stepwise-companion-test-'));
+	configPath = join(tmpRoot, 'companion.json');
+	contentRoot = join(tmpRoot, 'content');
+	await mkdir(contentRoot, { recursive: true });
+	await writeFile(
+		configPath,
+		JSON.stringify({ port, token, allowedOrigins: [] }, null, 2) + '\n',
+		{ mode: 0o600 },
+	);
+	proc = Bun.spawn(['bun', join(repoRoot, 'companion/index.ts')], {
+		cwd: repoRoot,
+		env: {
+			...process.env,
+			STEPWISE_COMPANION_CONFIG: configPath,
+			STEPWISE_COMPANION_PORT: String(port),
+			STEPWISE_CONTENT_ROOT: contentRoot,
+		},
+		stdout: 'pipe',
+		stderr: 'pipe',
+	});
+	await pollHealth();
+});
+
+afterAll(async () => {
+	if (proc) {
+		try {
+			proc.kill('SIGTERM');
+		} catch {
+			/* already gone */
+		}
+		const exited = await Promise.race([
+			Promise.resolve(proc.exited).then(() => true),
+			Bun.sleep(2000).then(() => false),
+		]);
+		if (!exited) {
+			try {
+				proc.kill('SIGKILL');
+			} catch {
+				/* already gone */
+			}
+			await Promise.race([Promise.resolve(proc.exited), Bun.sleep(2000)]);
+		}
+		proc.exited?.catch?.(() => {});
+		proc = null;
+		// The test port must be free once the companion is gone.
+		let portStillOpen = false;
+		try {
+			await httpCall('GET', '/health');
+			portStillOpen = true;
+		} catch {
+			portStillOpen = false;
+		}
+		if (portStillOpen) throw new Error('port ' + port + ' still answers after companion kill');
+	}
+	if (tmpRoot) await rm(tmpRoot, { recursive: true, force: true });
+});
+
+describe('companion routes', () => {
+	test('GET /health without Origin returns ok and the expected profiles', async () => {
+		const result = await httpCall('GET', '/health');
+		expect(result.status).toBe(200);
+		expect(result.body.ok).toBe(true);
+		expect(Array.isArray(result.body.profiles)).toBe(true);
+		expect(result.body.profiles).toContain('go-run');
+		expect(result.body.profiles).toContain('python-test');
+	});
+
+	test('disallowed Origin gets 403 origin-not-allowed with origin and configPath', async () => {
+		const result = await httpCall('GET', '/health', { origin: 'https://evil.example' });
+		expect(result.status).toBe(403);
+		expect(result.body.error).toBe('origin-not-allowed');
+		expect(result.body.origin).toBe('https://evil.example');
+		expect(result.body.configPath).toBe(configPath);
+	});
+
+	test('POST /run without token gets 401', async () => {
+		const result = await httpCall('POST', '/run', {
+			body: { profile: 'go-run', code: 'package main' },
+		});
+		expect(result.status).toBe(401);
+	});
+
+	test('POST /import-curriculum without token gets 401', async () => {
+		const result = await httpCall('POST', '/import-curriculum', { body: { files: {} } });
+		expect(result.status).toBe(401);
+	});
+
+	test('GET /nope gets 404', async () => {
+		const result = await httpCall('GET', '/nope');
+		expect(result.status).toBe(404);
+	});
+});
