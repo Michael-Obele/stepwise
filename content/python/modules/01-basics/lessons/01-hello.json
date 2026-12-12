@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "01-hello",
+  "title": "Hello, Python",
+  "concept": "hello",
+  "prerequisites": [],
+  "minutes": 5,
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html",
+    "https://docs.python.org/3/tutorial/introduction.html#strings"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Python prints with `print`. An f-string puts a value inside braces, so the text can use a variable."
+    },
+    {
+      "type": "showCode",
+      "lang": "python",
+      "code": "name = \"Stepwise\"\nprint(f\"Hello, {name}\")",
+      "expectedOutput": "Hello, Stepwise",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "`name` is a label for the text Stepwise.",
+          "goal": "Store the greeting name"
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The f-string replaces {name} with its value before printing.",
+          "goal": "Print with an f-string"
+        }
+      ],
+      "say": "Read top to bottom. The second line puts the value of `name` inside the greeting."
+    },
+    {
+      "type": "predict",
+      "lang": "python",
+      "code": "name = \"Ada\"\nprint(f\"Hello, {name}!\")",
+      "question": "What does this program print?",
+      "choices": [
+        "Hello, Ada!",
+        "Hello, {name}!",
+        "Hello, name!"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The f-string replaces {name} with Ada, then print adds the ! and a newline.",
+      "whyOthers": [
+        "Braces in an f-string are replaced by the value, not printed as text.",
+        "The variable value Ada is printed, not the word name."
+      ],
+      "say": "Predict the exact line before you run anything."
+    },
+    {
+      "type": "quiz",
+      "question": "What does the f in front of a string do?",
+      "choices": [
+        "It makes the string print faster",
+        "It lets { } inside the string insert a value",
+        "It ends the string early"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "An f-string evaluates expressions in braces and inserts their values.",
+      "whyOthers": [
+        "Speed is not the point; the f changes how braces are read.",
+        "The string still ends at its closing quote; { } inserts values inside it."
+      ],
+      "say": "One check on the f-string idea before you complete a line yourself."
+    },
+    {
+      "type": "fill",
+      "say": "Complete the greeting yourself. Fill the string with the name Stepwise.",
+      "code": "print(\"Hello, {{blank1}}\")",
+      "expectedOutput": "Hello, Stepwise",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Stepwise",
+            "name",
+            "print"
+          ],
+          "answerIndex": 0,
+          "why": "Stepwise is the text inside the quotes, so print shows Hello, Stepwise. name here is just text, and print is the function already used."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "python",
+      "code": "name = \"Stepwise\"\nprint(f\"Hello, {name}\")",
+      "expectedOutput": "Hello, Stepwise",
+      "note": "Same program as the highlighted example. Press Run to execute it yourself. The panel first shows the verified expected output.",
+      "say": "Here is the same program with its verified output. Press Run to execute it yourself."
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "`print` writes its argument plus a newline.",
+        "An f-string inserts a value from braces like {name}.",
+        "`name = \"Stepwise\"` labels that text as name."
+      ],
+      "nextConcept": "variables",
+      "say": "Close the lesson by naming the three facts you just used."
+    }
+  ]
+}

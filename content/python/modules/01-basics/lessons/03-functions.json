@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "03-functions",
+  "title": "Write a function",
+  "concept": "functions",
+  "prerequisites": [
+    "variables"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/tutorial/controlflow.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A function packages steps under a name. You call it with inputs, and `return` hands a value back to the caller."
+    },
+    {
+      "type": "showCode",
+      "lang": "python",
+      "code": "def add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "note": "def names the function and its inputs; return sends a + b back.",
+          "goal": "Define add"
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The call passes 2 and 3, so add returns 5 and print shows 5.",
+          "goal": "Call add"
+        }
+      ],
+      "say": "Read the definition first, then the call. The return line decides what the caller receives."
+    },
+    {
+      "type": "predict",
+      "lang": "python",
+      "code": "def add(a, b):\n    return a + b\n\nprint(add(10, 5))",
+      "question": "What does this program print?",
+      "choices": [
+        "15",
+        "10 + 5",
+        "5"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "add(10, 5) returns 10 + 5, which is 15, and print shows that returned value.",
+      "whyOthers": [
+        "The function evaluates a + b; it does not print the expression text.",
+        "5 is only the second input; the return value is the sum, 15."
+      ],
+      "say": "Predict the printed value before you write your own function body."
+    },
+    {
+      "type": "say",
+      "say": "Now write the body yourself. The starter always returns 0, so its tests will fail until you fix that one line."
+    },
+    {
+      "type": "edit",
+      "lang": "python",
+      "say": "Write the body yourself. The starter passes the name and inputs but always returns 0.",
+      "starter": "def add(a, b):\n    return 0",
+      "task": "Make add(a, b) return the sum of a and b.",
+      "solution": "def add(a, b):\n    return a + b",
+      "tests": [
+        {
+          "name": "add returns sums",
+          "files": {
+            "test_main.py": "import unittest\n\nfrom main import add\n\n\nclass TestAdd(unittest.TestCase):\n    def test_add_positive(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_add_negative(self):\n        self.assertEqual(add(-1, 1), 0)\n\n    def test_add_zero(self):\n        self.assertEqual(add(0, 5), 5)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "`def add(a, b):` defines a function with two inputs.",
+        "`return a + b` hands the sum back to the caller.",
+        "Calling `add(2, 3)` gives 5."
+      ],
+      "nextConcept": null,
+      "say": "Close by naming what def, the inputs, and return each do."
+    }
+  ]
+}

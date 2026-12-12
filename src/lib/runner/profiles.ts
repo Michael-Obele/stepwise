@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 
-export type ProfileName = 'dart-run' | 'dart-test' | 'go-run' | 'go-test' | 'rust-run' | 'rust-test';
+export type ProfileName = 'dart-run' | 'dart-test' | 'go-run' | 'go-test' | 'rust-run' | 'rust-test' | 'python-run' | 'python-test';
 
 export type RunResult =
 	| { kind: 'ran'; stdout: string; stderr: string; ms: number }
@@ -21,6 +21,8 @@ const INSTALL_URLS: Record<ProfileName, string> = {
 	'go-test': 'https://go.dev/doc/install',
 	'rust-run': 'https://www.rust-lang.org/tools/install',
 	'rust-test': 'https://www.rust-lang.org/tools/install',
+	'python-run': 'https://www.python.org/downloads/',
+	'python-test': 'https://www.python.org/downloads/',
 };
 
 const BINARIES: Record<ProfileName, string> = {
@@ -30,6 +32,8 @@ const BINARIES: Record<ProfileName, string> = {
 	'go-test': 'go',
 	'rust-run': 'cargo',
 	'rust-test': 'cargo',
+	'python-run': 'python3',
+	'python-test': 'python3',
 };
 
 const TIMEOUTS: Record<ProfileName, number> = {
@@ -40,6 +44,8 @@ const TIMEOUTS: Record<ProfileName, number> = {
 	'dart-test': 300_000,
 	'go-test': 300_000,
 	'rust-test': 300_000,
+	'python-run': 120_000,
+	'python-test': 300_000,
 };
 
 const OUTPUT_CAP = 100_000;
@@ -178,6 +184,16 @@ async function runProfileInner(
 		} else if (profile === 'dart-run') {
 			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code });
 			out = await runCmd(['dart', 'main.dart'], dir, timeoutMs);
+		} else if (profile === 'python-run') {
+			await writeFiles(dir, { 'main.py': input.code, ...(input.testFiles ?? {}) });
+			out = await runCmd(['python3', 'main.py'], dir, timeoutMs);
+		} else if (profile === 'python-test') {
+			await writeFiles(dir, { 'main.py': input.code, ...(input.testFiles ?? {}) });
+			out = await runCmd(['python3', '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], dir, timeoutMs);
+			if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
+			return out.code === 0
+				? { kind: 'tests-passed', detail: out.stdout + out.stderr, ms: out.ms }
+				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else {
 			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...(input.testFiles ?? {}) });
 			const pub = await runCmd(['dart', 'pub', 'get'], dir, timeoutMs);
@@ -197,7 +213,7 @@ async function runProfileInner(
 	}
 }
 
-export const KNOWN_PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test'];
+export const KNOWN_PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test', 'python-run', 'python-test'];
 
 export function isKnownProfile(name: string): name is ProfileName {
 	return (KNOWN_PROFILES as string[]).includes(name);
@@ -240,6 +256,7 @@ const RUNNER_LANGUAGES: Array<{
 	// `go --version` is not a go flag; the version subcommand is `go version`.
 	{ language: 'Go', bin: 'go', versionArgs: ['version'], runProfile: 'go-run', installUrl: INSTALL_URLS['go-run'] },
 	{ language: 'Rust', bin: 'cargo', versionArgs: ['--version'], runProfile: 'rust-run', installUrl: INSTALL_URLS['rust-run'] },
+	{ language: 'Python', bin: 'python3', versionArgs: ['--version'], runProfile: 'python-run', installUrl: INSTALL_URLS['python-run'] },
 ];
 
 export async function statusProfiles(): Promise<RunnerStatusEntry[]> {
@@ -271,5 +288,6 @@ export function profileForTest(trackProfile: string): ProfileName | null {
 	if (trackProfile === 'dart-run') return 'dart-test';
 	if (trackProfile === 'go-run') return 'go-test';
 	if (trackProfile === 'rust-run') return 'rust-test';
+	if (trackProfile === 'python-run') return 'python-test';
 	return null;
 }

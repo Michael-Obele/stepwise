@@ -7,7 +7,7 @@ Author one lesson at a time. A lesson is one JSON file. Never edit app code to m
 1. `content/<track>/track.json` — track id, `languageVersion`, profile name, module order.
 2. The parent `module.json` — outcome sentence, concepts and their prerequisites, lesson order.
 3. The previous lesson in the module (if any) — match its voice, step shape, and support level. Do not repeat its examples verbatim.
-4. The official source pages listed in `sources` for the new lesson. Teach from these; paraphrase in your own words and link them. Never copy prose, examples, or exercise text from them. Official docs only: `go.dev/tour/...`, `pkg.go.dev/fmt`, `dart.dev/language/...`, `doc.rust-lang.org/book/chNN-...`.
+4. The official source pages listed in `sources` for the new lesson. Teach from these; paraphrase in your own words and link them. Never copy prose, examples, or exercise text from them. Official docs only: `go.dev/tour/...`, `pkg.go.dev/fmt`, `dart.dev/language/...`, `doc.rust-lang.org/book/chNN-...`, `docs.python.org/3/tutorial/...`, `docs.python.org/3/library/...`.
 
 If a needed concept id or prerequisite is missing from `module.json`, stop and fix the module file first (concepts stay acyclic track-wide). Do not invent concept ids inside a lesson.
 
@@ -147,6 +147,9 @@ Test file naming per language (profiles write learner code to a fixed temp layou
 | Go | `main.go` | `main_test.go` declaring `package main`, calling the function/variable directly | same package, no import of the learner file |
 | Rust | `src/lib.rs` | `tests/<name>.rs` (integration tests) | `use stepwise_tmp::...;` (the profile's temp crate is named `stepwise-tmp` in its `Cargo.toml`) |
 | Dart | `main.dart` | `test/<name>_test.dart` | `import '../main.dart';` (relative import only) |
+| Python | `main.py` | `test_*.py` at the temp root (for example `test_main.py`), using `unittest` | `import main` (for example `from main import add`) |
+
+Python profiles: `python-run` writes learner code to `main.py` and runs `python3 main.py`; `python-test` writes `main.py` plus the test files and runs `python3 -m unittest discover -s . -p "test_*.py" -v`. Test files live at the temp root and import the learner module as `main`.
 
 Test file paths must be relative and contain no `..` segments (the schema rejects them; Dart's `../main.dart` is inside the file *content*, not the path). Keep the function signature in `starter` identical to `solution` except for the body the learner must fix, and make the wrong starter wrong in an instructive way (for example, returns `0` or the wrong branch), not a syntax error, unless the lesson is explicitly about that error.
 

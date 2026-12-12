@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "python",
+  "title": "Python",
+  "languageVersion": "Python 3.12.3 (measured 2026-12-12)",
+  "profile": "python-run",
+  "modules": [
+    "01-basics"
+  ]
+}

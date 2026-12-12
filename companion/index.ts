@@ -8,7 +8,7 @@ import type { ProfileName } from '../src/lib/runner/profiles';
 
 type CompanionConfig = { port: number; token: string; allowedOrigins: string[] };
 
-const PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test'];
+const PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test', 'python-run', 'python-test'];
 const MAX_CODE = 1024 * 1024;
 const OUTPUT_CAP = 100_000;
 
@@ -58,6 +58,7 @@ function folderCheckPlan(profile: string): { argv: string[]; binary: string; tim
 	if (profile.startsWith('go')) return { argv: ['go', 'test', './...'], binary: 'go', timeoutMs: 300_000 };
 	if (profile.startsWith('rust')) return { argv: ['cargo', 'test', '--quiet'], binary: 'cargo', timeoutMs: 300_000 };
 	if (profile.startsWith('dart')) return { argv: ['dart', 'test'], binary: 'dart', timeoutMs: 300_000 };
+	if (profile.startsWith('python')) return { argv: ['python3', '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], binary: 'python3', timeoutMs: 300_000 };
 	return null;
 }
 

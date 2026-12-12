@@ -29,7 +29,7 @@ function parseTestFiles(text: string): Record<string, string> | null {
 }
 
 const runInputSchema = v.object({
-	profile: v.picklist(['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test']),
+	profile: v.picklist(['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test', 'python-run', 'python-test']),
 	code: v.pipe(
 		v.string(),
 		v.maxLength(MAX_CODE_BASE64),

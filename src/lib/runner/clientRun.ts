@@ -11,6 +11,7 @@ export function runProfileForLang(lang: string): ProfileName | null {
 	if (lower.startsWith('go')) return 'go-run';
 	if (lower.startsWith('rust')) return 'rust-run';
 	if (lower.startsWith('dart')) return 'dart-run';
+	if (lower.startsWith('python')) return 'python-run';
 	return null;
 }
 
@@ -18,6 +19,7 @@ export function testProfileFor(runProfile: ProfileName | null): ProfileName | nu
 	if (runProfile === 'dart-run') return 'dart-test';
 	if (runProfile === 'go-run') return 'go-test';
 	if (runProfile === 'rust-run') return 'rust-test';
+	if (runProfile === 'python-run') return 'python-test';
 	return null;
 }
 

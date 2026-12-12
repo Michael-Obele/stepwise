@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "02-variables",
+  "title": "Variables as labels",
+  "concept": "variables",
+  "prerequisites": [
+    "hello"
+  ],
+  "minutes": 6,
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html",
+    "https://docs.python.org/3/tutorial/introduction.html#strings"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A variable is a name that labels a value. Assign once, then assign again to rebind the name to a new value."
+    },
+    {
+      "type": "showCode",
+      "lang": "python",
+      "code": "score = 2\nscore = score + 3\nprint(score)",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "`score` starts as 2.",
+          "goal": "Store the first value"
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The right side reads the old value 2, adds 3, then rebinds score.",
+          "goal": "Rebind from the old value"
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "print shows the new value, 5.",
+          "goal": "Print the result"
+        }
+      ],
+      "say": "Follow `score` line by line. The second assignment reads the old value before it changes."
+    },
+    {
+      "type": "predict",
+      "lang": "python",
+      "code": "name = \"Ada\"\nname = \"Grace\"\nprint(name)",
+      "question": "What does this program print?",
+      "choices": [
+        "Ada",
+        "Grace",
+        "name"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The second assignment rebinds name to Grace, and print reads the current value.",
+      "whyOthers": [
+        "Ada was the first value; rebinding replaced it.",
+        "print(name) prints the value Grace, not the word name."
+      ],
+      "say": "Predict which value the name holds at the print line."
+    },
+    {
+      "type": "fill",
+      "say": "Assign the number 4 to `count` yourself, so the print line shows 4.",
+      "code": "count = {{blank1}}\nprint(count)",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "4",
+            "four",
+            "count"
+          ],
+          "answerIndex": 0,
+          "why": "4 assigns the number four. four is a name that does not exist yet, and count on the right side would read count before its first assignment."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "The box is the label `name`. Rebinding keeps the same label and swaps the value inside.",
+      "caption": "A variable is a label for a value; rebinding points the label at a new value.",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "assign-ada",
+            "label": "name = \"Ada\"",
+            "sub": "first value"
+          },
+          {
+            "id": "box-name",
+            "label": "name",
+            "sub": "holds \"Ada\""
+          },
+          {
+            "id": "assign-grace",
+            "label": "name = \"Grace\"",
+            "sub": "rebind name"
+          },
+          {
+            "id": "print-line",
+            "label": "print(name)",
+            "sub": "reads Grace"
+          }
+        ],
+        "edges": [
+          {
+            "from": "assign-ada",
+            "to": "box-name",
+            "label": "stores"
+          },
+          {
+            "from": "assign-grace",
+            "to": "box-name",
+            "label": "rebinds"
+          },
+          {
+            "from": "box-name",
+            "to": "print-line",
+            "label": "reads"
+          }
+        ],
+        "start": [
+          "assign-ada",
+          "box-name"
+        ],
+        "highlights": [
+          [
+            "assign-ada",
+            "box-name"
+          ],
+          [
+            "assign-grace",
+            "box-name"
+          ],
+          [
+            "print-line",
+            "box-name"
+          ]
+        ]
+      },
+      "stageNotes": [
+        "First assignment stores Ada under the label name.",
+        "Rebinding swaps the value to Grace; the label stays name.",
+        "print(name) reads the current value, Grace."
+      ],
+      "animate": true
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "`name = value` labels a value with a name.",
+        "A later assignment rebinds the name to a new value.",
+        "`print(name)` shows the current value the name labels."
+      ],
+      "nextConcept": "functions",
+      "say": "Close by naming how assignment and rebinding work."
+    }
+  ]
+}

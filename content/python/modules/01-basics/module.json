@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can print a greeting, store values in variables, and write a small function.",
+  "concepts": [
+    {
+      "id": "hello",
+      "title": "Hello program",
+      "prerequisites": []
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "prerequisites": [
+        "hello"
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "prerequisites": [
+        "variables"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-hello",
+    "02-variables",
+    "03-functions"
+  ]
+}
