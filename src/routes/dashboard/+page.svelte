@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
+	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
@@ -11,6 +12,7 @@
 	let { data }: PageProps = $props();
 
 	let mounted = $state(false);
+	let tokenSaved = $state(false);
 	let finishedRecords = $state<FinishedRecord[]>([]);
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state('');
@@ -55,6 +57,7 @@
 		} catch {
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
+		tokenSaved = !!getCompanionToken();
 		mounted = true;
 	});
 
@@ -70,6 +73,7 @@
 	interface ImportResult {
 		written: string[];
 		rejected: Array<{ path: string; reason: string }>;
+		targetDir?: string;
 	}
 
 	const CURRICULUM_PATH =
@@ -133,6 +137,16 @@
 		const next: StagedFile[] = [];
 		for (const file of Array.from(list)) {
 			const rel = file.webkitRelativePath && file.webkitRelativePath.length > 0 ? file.webkitRelativePath : file.name;
+			if (staged.length + next.length >= 1000) {
+				next.push({
+					rawPath: rel,
+					path: normalizePath(rel),
+					text: '',
+					ok: false,
+					reason: 'Batch limit is 1000 files; this file was not staged.'
+				});
+				continue;
+			}
 			const text = await file.text();
 			next.push(validateStaged(rel, text));
 		}
@@ -155,7 +169,7 @@
 		if (!token) {
 			companionDown = true;
 			importError =
-				'No companion token is saved in this browser yet. Pair the companion first (see the guide), or copy the files by hand using the steps below.';
+				'No companion token is saved in this browser yet. Pair the companion first in any lesson Companion section (see the guide companion section), or copy the files by hand using the steps below.';
 			return;
 		}
 		const files: Record<string, string> = {};
@@ -170,8 +184,25 @@
 			if (!response.ok) {
 				let message = 'Companion answered status ' + response.status + '.';
 				try {
-					const body = (await response.json()) as { message?: string };
+					const body = (await response.json()) as { message?: string; error?: string; origin?: string; configPath?: string };
 					if (body.message) message = body.message;
+					if (body.error === 'origin-not-allowed' || message.includes('not in allowedOrigins')) {
+						let origin = typeof body.origin === 'string' ? body.origin : '';
+						let configPath = typeof body.configPath === 'string' ? body.configPath : '';
+						if (!origin || !configPath) {
+							const match = message.match(/^Origin (.+?) is not in allowedOrigins in (.+)$/);
+							if (match) {
+								origin = origin || match[1];
+								configPath = configPath || match[2];
+							}
+						}
+						message +=
+							' Add "' +
+							(origin || '(unknown origin)') +
+							'" to allowedOrigins in ' +
+							(configPath || 'the companion config file') +
+							', save the config, and restart the companion.';
+					}
 				} catch {
 					// keep the status message
 				}
@@ -182,7 +213,9 @@
 		} catch {
 			companionDown = true;
 			importError =
-				'The companion did not answer at ' + companionBaseUrl() + '. Start it with bun run companion in the repo folder, or copy the files by hand using the steps below.';
+				'The companion did not answer at ' +
+					companionBaseUrl() +
+					'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or copy the files by hand using the steps below.';
 		} finally {
 			importing = false;
 		}
@@ -318,15 +351,28 @@
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
 		</p>
+		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.
+		</p>
+		{#if mounted && !tokenSaved}
+			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/guide#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide companion section</a> for the full steps.
+			</p>
+		{/if}
+		<CompanionPairing
+			onTokenSaved={() => {
+				tokenSaved = !!getCompanionToken();
+			}}
+		/>
 
 		<div class="mt-4 flex flex-wrap gap-2">
 			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
 				Choose lesson files
-				<input type="file" accept=".json,application/json" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+				<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
 			</label>
 			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-visible:ring-emerald-700 dark:border-neutral-700">
 				Choose a folder
-				<input type="file" accept=".json,application/json" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+				<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
 			</label>
 			{#if staged.length > 0}
 				<button type="button" onclick={() => { staged = []; importResult = null; importError = ''; }} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear list</button>
@@ -361,6 +407,9 @@
 
 		{#if importResult}
 			<div class="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
+				{#if importResult.targetDir}
+					<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
+				{/if}
 				{#if importResult.written.length > 0}
 					<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
 					<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">

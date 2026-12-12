@@ -67,14 +67,46 @@ export function companionBaseUrl(): string {
 	return 'http://127.0.0.1:' + getCompanionPort();
 }
 
-export async function companionHealth(): Promise<{ ok: boolean; profiles: string[] } | null> {
+export type CompanionHealthResult =
+	| { kind: 'ok'; ok: true; profiles: string[] }
+	| { kind: 'origin-not-allowed'; ok: false; origin: string; configPath: string | null; message: string }
+	| { kind: 'unreachable'; ok: false };
+
+export async function companionHealth(): Promise<CompanionHealthResult> {
 	try {
 		const response = await fetch(companionBaseUrl() + '/health');
-		if (!response.ok) return null;
+		if (!response.ok) {
+			if (response.status === 403) {
+				try {
+					const body = (await response.json()) as {
+						error?: string;
+						message?: string;
+						origin?: string;
+						configPath?: string;
+					};
+					const message = typeof body.message === 'string' ? body.message : '';
+					let origin = typeof body.origin === 'string' ? body.origin : '';
+					let configPath: string | null = typeof body.configPath === 'string' ? body.configPath : null;
+					if (!origin || !configPath) {
+						const match = message.match(/^Origin (.+?) is not in allowedOrigins in (.+)$/);
+						if (match) {
+							origin = origin || match[1];
+							configPath = configPath ?? match[2];
+						}
+					}
+					if (body.error === 'origin-not-allowed' || message.includes('not in allowedOrigins')) {
+						return { kind: 'origin-not-allowed', ok: false, origin, configPath, message };
+					}
+				} catch {
+					// fall through to unreachable
+				}
+			}
+			return { kind: 'unreachable', ok: false };
+		}
 		const data = (await response.json()) as { ok: boolean; profiles: string[] };
-		return data;
+		return { kind: 'ok', ok: true, profiles: data.profiles ?? [] };
 	} catch {
-		return null;
+		return { kind: 'unreachable', ok: false };
 	}
 }
 

@@ -53,52 +53,6 @@ async function loadOrCreateConfig(path: string): Promise<{ config: CompanionConf
 	return { config, created: true };
 }
 
-function capOutput(text: string): string {
-	return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + '\n[truncated at 100 KB]' : text;
-}
-
-type BunProc = { pid: number; kill: () => void };
-function killBunProc(proc: BunProc): void {
-	try { process.kill(-proc.pid, 'SIGKILL'); } catch { try { proc.kill(); } catch { /* already gone */ } }
-}
-
-async function collectCapped(
-	stream: ReadableStream<Uint8Array>,
-	state: { total: number; overflow: boolean },
-	kill: () => void,
-): Promise<string> {
-	const reader = stream.getReader();
-	const chunks: Uint8Array[] = [];
-	let captured = 0;
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		state.total += value.byteLength;
-		if (state.total > 5_000_000 && !state.overflow) { state.overflow = true; kill(); }
-		if (captured >= OUTPUT_CAP) continue;
-		const keep = value.subarray(0, OUTPUT_CAP - captured);
-		chunks.push(keep);
-		captured += keep.byteLength;
-	}
-	const all = new Uint8Array(captured);
-	let off = 0;
-	for (const c of chunks) { all.set(c, off); off += c.byteLength; }
-	return new TextDecoder().decode(all);
-}
-
-async function binaryExists(name: string): Promise<boolean> {
-	const proc = Bun.spawn(['which', name], { stdout: 'ignore', stderr: 'ignore' });
-	return (await proc.exited) === 0;
-}
-
-function folderCheckPlan(profile: string): { argv: string[]; binary: string; timeoutMs: number } | null {
-	if (profile.startsWith('go')) return { argv: ['go', 'test', './...'], binary: 'go', timeoutMs: 300_000 };
-	if (profile.startsWith('rust')) return { argv: ['cargo', 'test', '--quiet'], binary: 'cargo', timeoutMs: 300_000 };
-	if (profile.startsWith('dart')) return { argv: ['dart', 'test'], binary: 'dart', timeoutMs: 300_000 };
-	if (profile.startsWith('python')) return { argv: ['python3', '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], binary: 'python3', timeoutMs: 300_000 };
-	return null;
-}
-
 function isValidTestFiles(value: unknown): value is Record<string, string> {
 	if (value === undefined) return true;
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
@@ -131,27 +85,39 @@ if (config.token.length < 16) {
 }
 const port = envPort() ?? config.port;
 const allowedOrigins = config.allowedOrigins;
+const contentRoot = resolve(process.env.STEPWISE_CONTENT_ROOT ?? join(process.cwd(), 'content'));
 
 function originAllowed(origin: string | null): boolean {
 	return origin === null || allowedOrigins.includes(origin);
 }
 
-function jsonResponse(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(body: unknown, status: number, origin: string | null, extraHeaders?: Record<string, string>): Response {
 	const headers: Record<string, string> = { 'content-type': 'application/json' };
 	if (origin && allowedOrigins.includes(origin)) {
 		headers['access-control-allow-origin'] = origin;
 		headers['vary'] = 'Origin';
 	}
+	if (extraHeaders) Object.assign(headers, extraHeaders);
 	return new Response(JSON.stringify(body), { status, headers });
+}
+
+function originRejectedBody(origin: string): { error: string; message: string; origin: string; configPath: string } {
+	return {
+		error: 'origin-not-allowed',
+		message: 'Origin ' + origin + ' is not in allowedOrigins in ' + configFile,
+		origin,
+		configPath: configFile,
+	};
 }
 
 function originRejected(req: Request): Response | null {
 	const origin = req.headers.get('origin');
 	if (!originAllowed(origin)) {
 		return jsonResponse(
-			{ error: 'origin-not-allowed', message: 'Origin ' + origin + ' is not in allowedOrigins in ' + configFile },
+			originRejectedBody(origin ?? ''),
 			403,
 			null,
+			origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : undefined,
 		);
 	}
 	return null;
@@ -177,9 +143,10 @@ const server = Bun.serve({
 		if (req.method === 'OPTIONS') {
 			if (!originAllowed(origin)) {
 				return jsonResponse(
-					{ error: 'origin-not-allowed', message: 'Origin ' + origin + ' is not in allowedOrigins in ' + configFile },
+					originRejectedBody(origin ?? ''),
 					403,
 					null,
+					origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : undefined,
 				);
 			}
 			const headers: Record<string, string> = {
@@ -218,49 +185,6 @@ const server = Bun.serve({
 			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin });
 			return jsonResponse(result, 200, origin);
 		}
-		if (url.pathname === '/folder-check' && req.method === 'POST') {
-			const originProblem = originRejected(req);
-			if (originProblem) return originProblem;
-			const tokenProblem = tokenRejected(req);
-			if (tokenProblem) return tokenProblem;
-			let body: { folder?: unknown; profile?: unknown };
-			try {
-				body = (await req.json()) as typeof body;
-			} catch {
-				return jsonResponse({ kind: 'error', error: 'invalid-json', detail: 'Request body must be JSON.' }, 400, origin);
-			}
-			const folder = body.folder;
-			const profile = body.profile;
-			const plan = typeof profile === 'string' ? folderCheckPlan(profile) : null;
-			if (typeof folder !== 'string' || folder.length === 0 || !plan) {
-				return jsonResponse({ kind: 'error', error: 'invalid-request', detail: 'Body needs {folder, profile} with a known profile.' }, 400, origin);
-			}
-			const resolvedFolder = resolve(folder);
-			const info = await stat(resolvedFolder).catch(() => null);
-			if (!info || !info.isDirectory()) {
-				return jsonResponse({ kind: 'error', error: 'invalid-folder', detail: 'Folder does not exist or is not a directory: ' + resolvedFolder }, 400, origin);
-			}
-			if (!(await binaryExists(plan.binary))) {
-				return jsonResponse({ kind: 'error', detail: 'Tool missing: ' + plan.binary + ' is not on PATH.' }, 200, origin);
-			}
-			const start = Date.now();
-			const spawnOpts: Record<string, unknown> = { cwd: resolvedFolder, stdout: 'pipe', stderr: 'pipe', detached: true };
-			const proc = Bun.spawn(plan.argv, spawnOpts as never);
-			const kill = () => killBunProc(proc as unknown as BunProc);
-			const timer = setTimeout(kill, plan.timeoutMs);
-			const streamState = { total: 0, overflow: false };
-			const [exitCode, stdout, stderr] = await Promise.all([
-				proc.exited,
-				collectCapped(proc.stdout as ReadableStream<Uint8Array>, streamState, kill),
-				collectCapped(proc.stderr as ReadableStream<Uint8Array>, streamState, kill),
-			]);
-			clearTimeout(timer);
-			const detail = capOutput(stdout + stderr);
-			if (Date.now() - start >= plan.timeoutMs && exitCode !== 0) {
-				return jsonResponse({ kind: 'timeout', detail: 'Timed out after ' + plan.timeoutMs / 1000 + ' seconds. ' + detail }, 200, origin);
-			}
-			return jsonResponse({ kind: exitCode === 0 ? 'tests-passed' : 'tests-failed', detail }, 200, origin);
-		}
 		// POST /import-curriculum {files: Record<string,string>} writes curriculum JSON
 		// files under the local content root (env STEPWISE_CONTENT_ROOT, else ./content).
 		// Same origin + token gates as /run. A leading "content/" segment on each key
@@ -286,7 +210,6 @@ const server = Bun.serve({
 			if (typeof body.files !== 'object' || body.files === null || Array.isArray(body.files)) {
 				return jsonResponse({ error: 'invalid-request', message: 'Body needs {files: Record<string,string>}.' }, 400, origin);
 			}
-			const contentRoot = resolve(process.env.STEPWISE_CONTENT_ROOT ?? join(process.cwd(), 'content'));
 			const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
 			const written: string[] = [];
 			const rejected: Array<{ path: string; reason: string }> = [];
@@ -315,7 +238,7 @@ const server = Bun.serve({
 					rejected.push({ path: rawPath, reason: 'Write failed: ' + (err instanceof Error ? err.message : String(err)) });
 				}
 			}
-			return jsonResponse({ written, rejected }, 200, origin);
+			return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
 		}
 		return jsonResponse({ error: 'not-found', message: 'Unknown route: ' + req.method + ' ' + url.pathname }, 404, origin);
 	},
@@ -323,6 +246,7 @@ const server = Bun.serve({
 
 console.log('Stepwise companion listening on http://127.0.0.1:' + server.port);
 console.log('Config: ' + configFile);
+console.log('Content root: ' + contentRoot);
 if (created) {
 	console.log('First run: pairing token (paste into the player Companion box): ' + config.token);
 	console.log('To allow a web origin, edit allowedOrigins in the config file, then restart the companion.');
