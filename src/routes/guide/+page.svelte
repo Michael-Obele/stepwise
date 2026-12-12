@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cn } from '#lib/utils.js';
 
 	const buildPrompt = `Build a Stepwise curriculum pack for me: JSON lesson files I can import into the Stepwise app on my own machine. Follow every rule below exactly. If a rule here conflicts with something you planned, the rule wins.
 
@@ -129,6 +130,66 @@ Do not start generating. Begin with STEP 0: ask the seven intake questions in on
 	let promptBox = $state<HTMLTextAreaElement | undefined>(undefined);
 	let promptCopied = $state(false);
 
+	// Guide subnav scroll-spy. The sticky SiteNav is 56px (top-14 offset
+	// below) plus this subnav row (py-2 around min-h-11 links, about 61px),
+	// so the 1px activation line sits at 120-121px, just under both bars.
+	// Active pill pairs with aria-current="true" (never colour alone);
+	// light emerald-800 on emerald-50 is 7.29:1, dark emerald-200 on
+	// pine-800 #1d3a2f is 9.64:1.
+	const GUIDE_SECTION_IDS = [
+		'install',
+		'downloads',
+		'import',
+		'companion',
+		'manual',
+		'progress',
+		'build-with-ai',
+		'troubleshooting'
+	];
+	const GUIDE_ACTIVE_PILL =
+		'rounded-full bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200';
+	let activeGuideSection = $state<string | null>(null);
+
+	$effect(() => {
+		const initial = window.location.hash.replace(/^#/, '');
+		activeGuideSection = GUIDE_SECTION_IDS.includes(initial) ? initial : null;
+		const onEntries: IntersectionObserverCallback = (entries) => {
+			// 1px activation line just under the sticky bars: only a
+			// section crossing that line reports isIntersecting.
+			// Exits are ignored, so the last active section stays
+			// highlighted across gaps between sections. If several
+			// intersect in one callback, the one with the greatest
+			// top at or above the line (120px) wins, else the first.
+			const intersecting = entries.filter((entry) => entry.isIntersecting);
+			if (intersecting.length === 0) return;
+			const byTopDesc = [...intersecting].sort(
+				(a, b) => b.boundingClientRect.top - a.boundingClientRect.top
+			);
+			const winner =
+				byTopDesc.find((entry) => entry.boundingClientRect.top <= 120) ?? intersecting[0];
+			if (winner) activeGuideSection = winner.target.id;
+		};
+		// CSS calc inside rootMargin is not reliably accepted, so build
+		// the 1px band (120..121px) in plain pixels from the current
+		// viewport height, and recreate the observer on resize.
+		let observer: IntersectionObserver | undefined;
+		const start = () => {
+			observer?.disconnect();
+			const margin = `-120px 0px ${-(window.innerHeight - 120 - 1)}px 0px`;
+			observer = new IntersectionObserver(onEntries, { rootMargin: margin, threshold: 0 });
+			for (const id of GUIDE_SECTION_IDS) {
+				const el = document.getElementById(id);
+				if (el) observer.observe(el);
+			}
+		};
+		start();
+		window.addEventListener('resize', start);
+		return () => {
+			window.removeEventListener('resize', start);
+			observer?.disconnect();
+		};
+	});
+
 	async function copyPrompt(): Promise<void> {
 		try {
 			await navigator.clipboard.writeText(buildPrompt);
@@ -155,14 +216,14 @@ Do not start generating. Begin with STEP 0: ask the seven intake questions in on
 	class="sticky top-14 z-30 hidden border-b border-neutral-200 bg-white/80 backdrop-blur md:block dark:border-pine-800 dark:bg-pine-950/80"
 >
 	<nav aria-label="Guide sections" class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-1 px-4 py-2">
-		<a href="#install" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Install</a>
-		<a href="#downloads" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Downloads</a>
-		<a href="#import" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Add a language</a>
-		<a href="#companion" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Companion</a>
-		<a href="#manual" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Manual folders</a>
-		<a href="#progress" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Progress</a>
-		<a href="#build-with-ai" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Build with AI</a>
-		<a href="#troubleshooting" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Troubleshooting</a>
+		<a href="#install" aria-current={activeGuideSection === 'install' ? 'true' : undefined} onclick={() => (activeGuideSection = 'install')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'install' && GUIDE_ACTIVE_PILL)}>Install</a>
+		<a href="#downloads" aria-current={activeGuideSection === 'downloads' ? 'true' : undefined} onclick={() => (activeGuideSection = 'downloads')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'downloads' && GUIDE_ACTIVE_PILL)}>Downloads</a>
+		<a href="#import" aria-current={activeGuideSection === 'import' ? 'true' : undefined} onclick={() => (activeGuideSection = 'import')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'import' && GUIDE_ACTIVE_PILL)}>Add a language</a>
+		<a href="#companion" aria-current={activeGuideSection === 'companion' ? 'true' : undefined} onclick={() => (activeGuideSection = 'companion')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'companion' && GUIDE_ACTIVE_PILL)}>Companion</a>
+		<a href="#manual" aria-current={activeGuideSection === 'manual' ? 'true' : undefined} onclick={() => (activeGuideSection = 'manual')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'manual' && GUIDE_ACTIVE_PILL)}>Manual folders</a>
+		<a href="#progress" aria-current={activeGuideSection === 'progress' ? 'true' : undefined} onclick={() => (activeGuideSection = 'progress')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'progress' && GUIDE_ACTIVE_PILL)}>Progress</a>
+		<a href="#build-with-ai" aria-current={activeGuideSection === 'build-with-ai' ? 'true' : undefined} onclick={() => (activeGuideSection = 'build-with-ai')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'build-with-ai' && GUIDE_ACTIVE_PILL)}>Build with AI</a>
+		<a href="#troubleshooting" aria-current={activeGuideSection === 'troubleshooting' ? 'true' : undefined} onclick={() => (activeGuideSection = 'troubleshooting')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'troubleshooting' && GUIDE_ACTIVE_PILL)}>Troubleshooting</a>
 	</nav>
 </div>
 

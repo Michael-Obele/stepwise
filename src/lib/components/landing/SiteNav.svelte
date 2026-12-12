@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { cn } from '#lib/utils.js';
 	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import ThemeToggle from '../ThemeToggle.svelte';
@@ -40,6 +41,122 @@
 		{ label: 'About', href: '/about' },
 		{ label: 'Dashboard', href: '/dashboard' }
 	];
+
+	// Active-link pill (current page/section must be visible in every nav
+	// surface; never colour alone, so every pill is paired with
+	// aria-current). Light: emerald-800 #065f46 on emerald-50 #ecfdf5 =
+	// 7.29:1. Dark: emerald-200 #a7f3d0 on pine-800 #1d3a2f = 9.64:1.
+	const ACTIVE_PILL =
+		'rounded-full bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200';
+	const LANDING_SECTION_IDS = ['how', 'curriculum', 'any-language'];
+	const GUIDE_SECTION_IDS = [
+		'install',
+		'downloads',
+		'import',
+		'companion',
+		'manual',
+		'progress',
+		'build-with-ai',
+		'troubleshooting'
+	];
+
+	// Learn trigger counts as active when any route inside it is current.
+	// The trigger itself carries no aria-current: it is a menu button, not
+	// a link, and the item inside the open menu carries aria-current.
+	const learnActive = $derived(
+		pathname === '/guide' ||
+			pathname === '/about' ||
+			pathname === '/dashboard' ||
+			tracks.some((track) => pathname === '/' + track.id)
+	);
+
+	function sectionIdFromHref(href: string): string {
+		return href.split('#')[1] ?? '';
+	}
+	function isExactRouteActive(href: string): boolean {
+		return pathname === href.split('#')[0];
+	}
+
+	let activeAnchor = $state<string | null>(null);
+	let activeGuideSection = $state<string | null>(null);
+
+	function isAnchorActive(href: string): boolean {
+		return landing && activeAnchor === sectionIdFromHref(href);
+	}
+	function sheetLinkClass(active: boolean): string {
+		return cn(
+			'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200',
+			active && ACTIVE_PILL
+		);
+	}
+	function observeSections(
+		ids: string[],
+		lineY: number,
+		setActive: (id: string) => void
+	): () => void {
+		const onEntries: IntersectionObserverCallback = (entries) => {
+			// 1px activation line just under the sticky bars: only a
+			// section crossing that line reports isIntersecting.
+			// Exits are ignored, so the last active section stays
+			// highlighted across gaps between sections. If several
+			// intersect in one callback, the one with the greatest
+			// top at or above the line wins, else the first.
+			const intersecting = entries.filter((entry) => entry.isIntersecting);
+			if (intersecting.length === 0) return;
+			const byTopDesc = [...intersecting].sort(
+				(a, b) => b.boundingClientRect.top - a.boundingClientRect.top
+			);
+			const winner =
+				byTopDesc.find((entry) => entry.boundingClientRect.top <= lineY) ?? intersecting[0];
+			if (winner) setActive(winner.target.id);
+		};
+		// CSS calc inside rootMargin is not reliably accepted, so build
+		// the 1px band (lineY..lineY+1) in plain pixels from the
+		// current viewport height, and recreate the observer on resize.
+		let observer: IntersectionObserver | undefined;
+		const start = () => {
+			observer?.disconnect();
+			const margin = `-${lineY}px 0px ${-(window.innerHeight - lineY - 1)}px 0px`;
+			observer = new IntersectionObserver(onEntries, { rootMargin: margin, threshold: 0 });
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (el) observer.observe(el);
+			}
+		};
+		start();
+		window.addEventListener('resize', start);
+		return () => {
+			window.removeEventListener('resize', start);
+			observer?.disconnect();
+		};
+	}
+
+	// Landing scroll-spy (pathname '/' only): landing sections rest at
+	// scroll-mt-24 (96px) below the viewport top when anchored, which is
+	// below the 56px SiteNav, so the 1px activation line sits at
+	// 120-121px, just below that resting top (same line as the guide).
+	$effect(() => {
+		if (!landing) {
+			activeAnchor = null;
+			return;
+		}
+		const initial = window.location.hash.replace(/^#/, '');
+		activeAnchor = LANDING_SECTION_IDS.includes(initial) ? initial : null;
+		return observeSections(LANDING_SECTION_IDS, 120, (id) => (activeAnchor = id));
+	});
+
+	// Guide scroll-spy for the mobile sheet guide rows (pathname '/guide'):
+	// 56px SiteNav plus the sticky guide subnav row is about 120px, so
+	// the 1px activation line sits at 120-121px, just under both bars.
+	$effect(() => {
+		if (!onGuide) {
+			activeGuideSection = null;
+			return;
+		}
+		const initial = window.location.hash.replace(/^#/, '');
+		activeGuideSection = GUIDE_SECTION_IDS.includes(initial) ? initial : null;
+		return observeSections(GUIDE_SECTION_IDS, 120, (id) => (activeGuideSection = id));
+	});
 
 	let scrolled = $state(false);
 	let sheetOpen = $state(false);
@@ -89,19 +206,29 @@
 					<NavigationMenu.Item>
 						<NavigationMenu.Link
 							href={link.href}
-							class={navigationMenuTriggerStyle({ class: 'h-8 px-2.5' })}
+							aria-current={isAnchorActive(link.href) ? 'true' : undefined}
+							onclick={() => {
+								activeAnchor = sectionIdFromHref(link.href);
+							}}
+							class={navigationMenuTriggerStyle({
+								class: cn('h-8 px-2.5', isAnchorActive(link.href) && ACTIVE_PILL)
+							})}
 						>
 							{link.label}
 						</NavigationMenu.Link>
 					</NavigationMenu.Item>
 				{/each}
 				<NavigationMenu.Item>
-					<NavigationMenu.Trigger class="h-8 px-2.5">Learn</NavigationMenu.Trigger>
+					<NavigationMenu.Trigger class={cn('h-8 px-2.5', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
 					<NavigationMenu.Content class="z-50 md:w-56">
 						<ul class="flex flex-col gap-0.5">
 							{#each tracks as track (track.id)}
 								<li>
-									<NavigationMenu.Link href={'/' + track.id} class="w-full px-2 py-1.5">
+									<NavigationMenu.Link
+										href={'/' + track.id}
+										aria-current={pathname === '/' + track.id ? 'page' : undefined}
+										class={cn('w-full px-2 py-1.5', pathname === '/' + track.id && ACTIVE_PILL)}
+									>
 										{track.title}
 									</NavigationMenu.Link>
 								</li>
@@ -111,8 +238,8 @@
 								<li>
 									<NavigationMenu.Link
 										href={link.href}
-										aria-current={link.href === '/about' && pathname === '/about' ? 'page' : undefined}
-										class="w-full px-2 py-1.5"
+										aria-current={isExactRouteActive(link.href) ? 'page' : undefined}
+										class={cn('w-full px-2 py-1.5', isExactRouteActive(link.href) && ACTIVE_PILL)}
 									>
 										{link.label}
 									</NavigationMenu.Link>
@@ -157,8 +284,12 @@
 						{#each sectionLinks as link (link.href)}
 							<a
 								href={link.href}
-								onclick={() => (sheetOpen = false)}
-								class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
+								aria-current={isAnchorActive(link.href) ? 'true' : undefined}
+								onclick={() => {
+									sheetOpen = false;
+									activeAnchor = sectionIdFromHref(link.href);
+								}}
+								class={sheetLinkClass(isAnchorActive(link.href))}
 							>
 								{link.label}
 							</a>
@@ -173,8 +304,9 @@
 							{#each tracks as track (track.id)}
 								<a
 									href={'/' + track.id}
+									aria-current={pathname === '/' + track.id ? 'page' : undefined}
 									onclick={() => (sheetOpen = false)}
-									class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
+									class={sheetLinkClass(pathname === '/' + track.id)}
 								>
 									{track.title}
 								</a>
@@ -189,9 +321,9 @@
 						{#each learnLinks as link (link.href)}
 							<a
 								href={link.href}
-								aria-current={link.href === '/about' && pathname === '/about' ? 'page' : undefined}
+								aria-current={isExactRouteActive(link.href) ? 'page' : undefined}
 								onclick={() => (sheetOpen = false)}
-								class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
+								class={sheetLinkClass(isExactRouteActive(link.href))}
 							>
 								{link.label}
 							</a>
@@ -206,8 +338,12 @@
 							{#each guideLinks as link (link.href)}
 								<a
 									href={link.href}
-									onclick={() => (sheetOpen = false)}
-									class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
+									aria-current={activeGuideSection === sectionIdFromHref(link.href) ? 'true' : undefined}
+									onclick={() => {
+										sheetOpen = false;
+										activeGuideSection = sectionIdFromHref(link.href);
+									}}
+									class={sheetLinkClass(activeGuideSection === sectionIdFromHref(link.href))}
 								>
 									{link.label}
 								</a>
