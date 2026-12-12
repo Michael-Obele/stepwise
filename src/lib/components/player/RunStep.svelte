@@ -17,7 +17,8 @@
 	// argv/stdin inputs (project-scale lessons): authored defaults, editable.
 	// Shown only when the step authors them, so plain run steps render unchanged.
 	const hasRunInputs = $derived(step.argv !== undefined || step.stdin !== undefined);
-	let argvText = $state(untrack(() => (step.argv ?? []).join(' ')));
+	// JSON.stringify preserves arguments containing spaces; a space-join would lose them.
+	let argvText = $state(untrack(() => (step.argv !== undefined ? JSON.stringify(step.argv) : '')));
 	let stdinText = $state(untrack(() => step.stdin ?? ''));
 	function parseArgvInput(text: string): string[] | null {
 		const trimmed = text.trim();
@@ -106,6 +107,7 @@
 {#if hasRunInputs}
 	<div class="mb-3 grid gap-2">
 		<label class="grid gap-1 text-sm font-medium">Arguments
+			<span class="text-xs font-normal text-neutral-600 dark:text-neutral-400">Space-separated words, or a JSON array of strings (for example ["--flag", "a b"]).</span>
 			<input
 				bind:value={argvText}
 				disabled={busy}

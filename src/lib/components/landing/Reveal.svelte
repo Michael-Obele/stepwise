@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// Adapted pattern from sv-animations "Blur Fade" (Magic UI):
 	// https://sv-animations.vercel.app/magic/docs/components/blur-fade
@@ -18,8 +19,11 @@
 
 	let node = $state<HTMLElement | null>(null);
 	let seen = $state(false);
+	const reduced = $derived(reducedMotion() ?? false);
 
 	onMount(() => {
+		ensureReducedMotion();
+		if (reducedMotion() === true) seen = true;
 		if (!node || typeof IntersectionObserver === 'undefined') {
 			seen = true;
 			return;
@@ -41,7 +45,7 @@
 <div
 	bind:this={node}
 	style="transition-delay: {delay}ms"
-	class="transition-[opacity,transform,filter] duration-[400ms] ease-out {seen
+	class="{reduced ? '' : 'transition-[opacity,transform,filter] duration-[400ms] ease-out'} {seen || reduced
 		? 'translate-y-0 opacity-100 blur-none'
 		: 'translate-y-2 opacity-0 blur-[2px]'} {className}"
 >

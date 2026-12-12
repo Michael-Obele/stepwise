@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { TextHighlighter as CliTextHighlighter } from '../fancy/text-highlighter/index.js';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed component, not a hand copy:
 	// bunx shadcn-svelte@latest add https://sv-animations.vercel.app/f/text-highlighter.json
@@ -16,21 +17,14 @@
 		delay = 0
 	}: { children: Snippet; class?: string; highlightColor?: string; delay?: number } = $props();
 
-	let reduced = $state(false);
+	const reduced = $derived(reducedMotion());
 
 	onMount(() => {
-		try {
-			reduced =
-				document.documentElement.dataset.motion === 'reduce' ||
-				(document.documentElement.dataset.motion !== 'full' &&
-					window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-		} catch {
-			reduced = false;
-		}
+		ensureReducedMotion();
 	});
 </script>
 
-{#if reduced}
+{#if reduced !== false}
 	<span class={className}>{@render children()}</span>
 {:else}
 	<CliTextHighlighter

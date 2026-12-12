@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
-import { runProfile } from '../src/lib/runner/profiles';
+import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '../src/lib/runner/profiles';
 import type { ProfileName } from '../src/lib/runner/profiles';
 
 type CompanionConfig = { port: number; token: string; allowedOrigins: string[] };
@@ -109,6 +109,21 @@ function isValidTestFiles(value: unknown): value is Record<string, string> {
 	);
 }
 
+function isValidProjectFiles(value: unknown): value is Record<string, string> {
+	if (value === undefined) return true;
+	return validateProjectFiles(value as Record<string, string>);
+}
+
+function isValidArgv(value: unknown): value is string[] {
+	if (value === undefined) return true;
+	return Array.isArray(value) && value.length <= 8 && value.every((a) => typeof a === 'string' && a.length <= 4096);
+}
+
+function isValidStdin(value: unknown): value is string {
+	if (value === undefined) return true;
+	return typeof value === 'string' && value.length <= 10 * 1024;
+}
+
 const configFile = configPath();
 const { config, created } = await loadOrCreateConfig(configFile);
 if (config.token.length < 16) {
@@ -186,7 +201,7 @@ const server = Bun.serve({
 			if (originProblem) return originProblem;
 			const tokenProblem = tokenRejected(req);
 			if (tokenProblem) return tokenProblem;
-			let body: { profile?: unknown; code?: unknown; testFiles?: unknown };
+			let body: { profile?: unknown; code?: unknown; testFiles?: unknown; files?: unknown; argv?: unknown; stdin?: unknown };
 			try {
 				body = (await req.json()) as typeof body;
 			} catch {
@@ -197,10 +212,10 @@ const server = Bun.serve({
 			if (typeof profile === 'string' && profile.length > 0 && !PROFILES.includes(profile as ProfileName)) {
 				return jsonResponse({ error: 'unknown-profile', message: 'No runner profile named ' + profile + ' in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts.' }, 400, origin);
 			}
-			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles)) {
-				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB and valid testFiles.' }, 400, origin);
+			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin)) {
+				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), and stdin (at most 10 KB).' }, 400, origin);
 			}
-			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles });
+			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin });
 			return jsonResponse(result, 200, origin);
 		}
 		if (url.pathname === '/folder-check' && req.method === 'POST') {
@@ -281,6 +296,7 @@ const server = Bun.serve({
 				if (count > 1000) { rejected.push({ path: rawPath, reason: 'Batch limit is 1000 files; this file was not sent.' }); continue; }
 				if (typeof value !== 'string') { rejected.push({ path: rawPath, reason: 'File content must be text.' }); continue; }
 				if (value.length > 1024 * 1024) { rejected.push({ path: rawPath, reason: 'File is over 1 MB.' }); continue; }
+				if (!isSafeProjectFilePath(rawPath)) { rejected.push({ path: rawPath, reason: 'Path must be relative, non-empty, and contain no parent-directory segment on either separator.' }); continue; }
 				const normalized = rawPath.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^content\//, '');
 				if (!pathPattern.test(normalized)) { rejected.push({ path: rawPath, reason: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app.' }); continue; }
 				const target = resolve(contentRoot, normalized);

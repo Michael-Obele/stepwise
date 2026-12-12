@@ -9,22 +9,29 @@
 
 	type ChartProps = { rows: Array<{ track: string; lessons: number; modules: number }> };
 	let Inner = $state<Component<ChartProps> | null>(null);
+	let loadError = $state(false);
 	let node = $state<HTMLElement | null>(null);
+
+	function loadInner(): void {
+		void import('./CurriculumChartInner.svelte')
+			.then((m) => {
+				Inner = m.default;
+			})
+			.catch(() => {
+				loadError = true;
+			});
+	}
 
 	onMount(() => {
 		if (!node || typeof IntersectionObserver === 'undefined') {
-			void import('./CurriculumChartInner.svelte').then((m) => {
-				Inner = m.default;
-			});
+			loadInner();
 			return;
 		}
 		const observer = new IntersectionObserver(
 			(entries) => {
 				if (entries.some((e) => e.isIntersecting)) {
 					observer.disconnect();
-					void import('./CurriculumChartInner.svelte').then((m) => {
-						Inner = m.default;
-					});
+					loadInner();
 				}
 			},
 			{ rootMargin: '200px' }
@@ -41,10 +48,10 @@
 			<Inner {rows} />
 		{:else}
 			<div class="flex h-64 w-full items-center justify-center px-4 text-center text-sm text-neutral-500 dark:text-neutral-400">
-				Chart loads when it scrolls into view. The numbers are in the table below.
+				{loadError ? 'Chart could not load. The numbers are in the table below.' : 'Chart loads when it scrolls into view. The numbers are in the table below.'}
 			</div>
 		{/if}
-		<table class="sr-only">
+		<table id="curriculum-chart-data" class="sr-only">
 			<caption>Lessons and modules per track</caption>
 			<thead>
 				<tr><th scope="col">Track</th><th scope="col">Lessons</th><th scope="col">Modules</th></tr>

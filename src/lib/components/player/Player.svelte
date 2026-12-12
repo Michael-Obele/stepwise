@@ -123,7 +123,9 @@
 				if (s.type === 'edit') {
 					if (editSkipped[i]) skipped.push(i);
 					if (editAttested[i]) attested.push(i);
-					if (editVerified[i]) verified.push(i);
+					// Backstop: verified counts only when the current text still
+					// equals the snapshot taken at verify time.
+					if (editVerified[i] && editVerifiedText[i] !== undefined && editVerifiedText[i] === editVerifiedSnapshot(s, i)) verified.push(i);
 				}
 			});
 			try {
@@ -180,7 +182,9 @@
 						const v = rec.files[p];
 						if (typeof v === 'string') cleanFiles[p] = v;
 					}
-					if (Object.keys(cleanFiles).length > 0) editFilesByStep[i] = cleanFiles;
+					// Stored files merge OVER starter defaults per path, so paths
+					// missing from storage render the starter text, not empty.
+					editFilesByStep[i] = { ...hs.starterFiles, ...cleanFiles };
 				}
 				if (rec.order !== undefined && hs && (hs.type === 'parsons' || hs.type === 'order')) {
 					const known = new Set(hs.type === 'parsons' ? hs.lines.map((l) => l.id) : hs.items.map((it) => it.id));
@@ -711,19 +715,21 @@
 		return s.type === 'edit' && 'starter' in s ? (editText[i] ?? s.starter) : '';
 	}
 	function editFilesValue(s: Lesson['steps'][number], i: number): Record<string, string> | undefined {
-		return s.type === 'edit' && 'starterFiles' in s ? (editFilesByStep[i] ?? s.starterFiles) : undefined;
+		return s.type === 'edit' && 'starterFiles' in s ? { ...s.starterFiles, ...(editFilesByStep[i] ?? {}) } : undefined;
 	}
 	function editVerifiedSnapshot(s: Lesson['steps'][number], i: number): string {
 		return s.type === 'edit' && 'starterFiles' in s
-			? JSON.stringify(editFilesByStep[i] ?? s.starterFiles)
+			? JSON.stringify({ ...s.starterFiles, ...(editFilesByStep[i] ?? {}) })
 			: editSingleValue(s, i);
 	}
 	function setEditFiles(stepIndex: number, path: string, text: string) {
-		const prev = editFilesByStep[stepIndex]?.[path];
 		const starter = lesson.steps[stepIndex];
-		const baseFiles =
-			editFilesByStep[stepIndex] ??
-			(starter?.type === 'edit' && 'starterFiles' in starter ? { ...starter.starterFiles } : {});
+		const starterFiles = starter?.type === 'edit' && 'starterFiles' in starter ? starter.starterFiles : {};
+		// Effective base: starter merged with hydrated/in-session state. When
+		// state is absent for this path, compare against the starter text so a
+		// hydrated verified record cannot survive a first change.
+		const baseFiles = { ...starterFiles, ...(editFilesByStep[stepIndex] ?? {}) };
+		const prev = baseFiles[path];
 		editFilesByStep[stepIndex] = { ...baseFiles, [path]: text };
 		if (prev !== undefined && prev !== text) {
 			editVerified[stepIndex] = false;
@@ -732,7 +738,11 @@
 		schedulePersist(stepIndex);
 	}
 	function setEditText(stepIndex: number, text: string) {
-		const prev = editText[stepIndex];
+		const stepAt = lesson.steps[stepIndex];
+		const starterText = stepAt?.type === 'edit' && 'starter' in stepAt ? stepAt.starter : undefined;
+		// Effective base when no editor state yet: the starter string, so a
+		// hydrated verified record cannot survive a first change.
+		const prev = editText[stepIndex] ?? starterText;
 		editText[stepIndex] = text;
 		// L5: verified/attested are tied to the checked text snapshot
 		// (editVerifiedText, set on verify). Any editor change clears both.

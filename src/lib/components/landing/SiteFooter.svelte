@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { PixelTrail } from '../fancy/pixel-trail/index.js';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed Pixel Trail, used only as a gated overlay on the static
 	// pixel row below:
@@ -12,17 +13,15 @@
 	// no meaning.
 let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 
-	let trailOn = $state(false);
+	let pointerFine = $state(false);
+	const trailOn = $derived(pointerFine && reducedMotion() === false);
 
 	onMount(() => {
+		ensureReducedMotion();
 		try {
-			const reduced =
-				document.documentElement.dataset.motion === 'reduce' ||
-				(document.documentElement.dataset.motion !== 'full' &&
-					window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-			trailOn = window.matchMedia('(pointer: fine)').matches && !reduced;
+			pointerFine = window.matchMedia('(pointer: fine)').matches;
 		} catch {
-			trailOn = false;
+			pointerFine = false;
 		}
 	});
 

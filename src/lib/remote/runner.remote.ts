@@ -1,7 +1,7 @@
 import { form, query } from '$app/server';
 import * as v from 'valibot';
 import { assertLoopbackRequest } from '../runner/loopback';
-import { runProfile, statusProfiles } from '../runner/profiles';
+import { runProfile, statusProfiles, validateProjectFiles } from '../runner/profiles';
 import type { ProfileName } from '../runner/profiles';
 
 const MAX_FILE = 1024 * 1024;
@@ -27,6 +27,18 @@ function parseStdin(text: string): string | null {
 		const value: unknown = JSON.parse(text);
 		if (typeof value !== 'string' || value.length > 10 * 1024) return null;
 		return value;
+	} catch {
+		return null;
+	}
+}
+
+function parseProjectFiles(text: string): Record<string, string> | null {
+	if (text.trim() === '') return {};
+	try {
+		const value: unknown = JSON.parse(text);
+		if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+		if (!validateProjectFiles(value as Record<string, string>)) return null;
+		return value as Record<string, string>;
 	} catch {
 		return null;
 	}
@@ -73,9 +85,9 @@ const runInputSchema = v.object({
 	files: v.optional(
 		v.pipe(
 			v.string(),
-			v.maxLength(MAX_TOTAL),
-			v.check((text) => text.trim() === '' || parseTestFiles(text) !== null),
-			v.transform((text) => (text.trim() === '' ? undefined : (parseTestFiles(text) as Record<string, string>))),
+			v.maxLength(8 * 1024 * 1024 + 512 * 1024),
+			v.check((text) => parseProjectFiles(text) !== null),
+			v.transform((text) => (text.trim() === '' ? undefined : (parseProjectFiles(text) as Record<string, string>))),
 		),
 	),
 	argv: v.optional(

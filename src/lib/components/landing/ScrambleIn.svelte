@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ScrambleIn as CliScrambleIn } from '../fancy/scramble-in/index.js';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed component, not a hand copy:
 	// bunx shadcn-svelte@latest add https://sv-animations.vercel.app/f/scramble-in.json
@@ -25,21 +26,11 @@
 
 	let node = $state<HTMLElement | null>(null);
 	let seen = $state(false);
-	let reduced = $state(false);
-
-	function reducedMotion(): boolean {
-		try {
-			if (document.documentElement.dataset.motion === 'reduce') return true;
-			if (document.documentElement.dataset.motion === 'full') return false;
-			return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		} catch {
-			return false;
-		}
-	}
+	const reduced = $derived(reducedMotion() ?? false);
 
 	onMount(() => {
-		reduced = reducedMotion();
-		if (reduced || !node || typeof IntersectionObserver === 'undefined') {
+		ensureReducedMotion();
+		if (reducedMotion() === true || !node || typeof IntersectionObserver === 'undefined') {
 			seen = true;
 			return;
 		}

@@ -304,6 +304,39 @@ export function isKnownProfile(name: string): name is ProfileName {
 }
 
 export const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+export const MAX_PROJECT_FILES = 50;
+export const MAX_PROJECT_FILE_BYTES = 1024 * 1024;
+export const MAX_PROJECT_TOTAL_BYTES = 8 * 1024 * 1024;
+
+/** True when a project-file path is safe to write under a temp/content root. */
+export function isSafeProjectFilePath(path: string): boolean {
+	if (typeof path !== 'string' || path.length === 0) return false;
+	if (path.startsWith('/') || path.startsWith('\\')) return false;
+	if (/^[a-zA-Z]:/.test(path)) return false; // absolute/drive pattern such as C: or C:\\x
+	if (path.includes('\0')) return false;
+	return !path.split(/[\\/]/).includes('..');
+}
+
+/**
+ * Shared transport validation for project files (learner overlay records):
+ * count <= 50, per file <= 1 MB, total <= 8 MB (the runProfile backstop),
+ * no empty keys, no absolute/drive paths, no '..' on either separator.
+ * Runtime-checks values even though the static type says string.
+ */
+export function validateProjectFiles(files: Record<string, string> | undefined): boolean {
+	if (files === undefined) return true;
+	if (typeof files !== 'object' || files === null || Array.isArray(files)) return false;
+	const entries = Object.entries(files);
+	if (entries.length > MAX_PROJECT_FILES) return false;
+	let total = 0;
+	for (const [key, content] of entries) {
+		if (!isSafeProjectFilePath(key)) return false;
+		if (typeof content !== 'string' || content.length > MAX_PROJECT_FILE_BYTES) return false;
+		total += key.length + content.length;
+		if (total > MAX_PROJECT_TOTAL_BYTES) return false;
+	}
+	return true;
+}
 
 export async function runProfile(
 	profile: string,
@@ -330,6 +363,9 @@ export async function runProfile(
 	}
 	if (input.stdin !== undefined && input.stdin.length > 10 * 1024) {
 		return { kind: 'skipped', reason: 'stdin must be at most 10 KB.' };
+	}
+	if (input.files !== undefined && !validateProjectFiles(input.files)) {
+		return { kind: 'skipped', reason: 'Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys.' };
 	}
 	if (input.stdin) inputBytes += Buffer.byteLength(input.stdin, 'utf8');
 	if (inputBytes > MAX_INPUT_BYTES) {

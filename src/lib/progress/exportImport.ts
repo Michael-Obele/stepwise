@@ -76,11 +76,24 @@ const finishedValueSchema = v.object({
 	verified: v.array(stepIndex),
 });
 
+// Mirrors validateProjectFiles in runner/profiles.ts without importing its
+// node-only modules into browser progress code: at most 50 files, each at
+// most 1 MB, no empty keys.
+const projectFilesSchema = v.optional(
+	v.pipe(
+		v.record(v.string(), v.pipe(v.string(), v.maxLength(1024 * 1024))),
+		v.check(
+			(files) => Object.keys(files).length <= 50 && Object.keys(files).every((k) => k.length > 0),
+			'at most 50 project files with non-empty paths',
+		),
+	),
+);
+
 const answerValueSchema = v.object({
 	picked: v.optional(stepIndex),
 	fill: v.optional(v.record(v.string(), stepIndex)),
 	editorText: v.optional(v.string()),
-	files: v.optional(v.record(v.string(), v.string())),
+	files: projectFilesSchema,
 	order: v.optional(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(80)))),
 	pairs: v.optional(v.record(v.string(), v.string())),
 	spotLine: v.optional(stepIndex),

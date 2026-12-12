@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// Adapted pattern from sv-animations "Number Ticker" (Magic UI):
 	// https://sv-animations.vercel.app/magic/docs/components/number-ticker
@@ -13,36 +14,41 @@
 	let node = $state<HTMLElement | null>(null);
 	let display = $state(untrack(() => value));
 	let started = false;
+	let rafId: number | undefined;
 
-	function reducedMotion(): boolean {
-		try {
-			if (document.documentElement.dataset.motion === 'reduce') return true;
-			if (document.documentElement.dataset.motion === 'full') return false;
-			return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		} catch {
-			return false;
+	// If reduced motion switches on mid-count, jump straight to the final value.
+	$effect(() => {
+		if (reducedMotion() === true && started) {
+			if (rafId !== undefined) cancelAnimationFrame(rafId);
+			rafId = undefined;
+			display = value;
 		}
-	}
+	});
 
 	function run() {
 		if (started) return;
 		started = true;
-		if (reducedMotion()) {
+		if (reducedMotion() === true) {
 			display = value;
 			return;
 		}
 		const start = performance.now();
 		const tick = (now: number) => {
+			if (reducedMotion() === true) {
+				display = value;
+				return;
+			}
 			const t = Math.min(1, (now - start) / duration);
 			const eased = 1 - Math.pow(1 - t, 3);
 			display = Math.round(value * eased);
-			if (t < 1) requestAnimationFrame(tick);
+			if (t < 1) rafId = requestAnimationFrame(tick);
 			else display = value;
 		};
-		requestAnimationFrame(tick);
+		rafId = requestAnimationFrame(tick);
 	}
 
 	onMount(() => {
+		ensureReducedMotion();
 		if (!node || typeof IntersectionObserver === 'undefined') return;
 		const observer = new IntersectionObserver(
 			(entries) => {

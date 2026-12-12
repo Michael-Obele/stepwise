@@ -1,30 +1,32 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { BarChart, Tooltip } from 'layerchart';
+	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// Loaded dynamically by CurriculumChart.svelte only when the chart nears
 	// the viewport, so layerchart and d3 stay out of the initial home chunk.
 	let { rows }: { rows: Array<{ track: string; lessons: number; modules: number }> } = $props();
 
-	let motionReduce = $state(false);
+	const motionReduce = $derived(reducedMotion() ?? false);
+	const chartLabel = $derived(
+		rows.length > 0
+			? 'Bar chart: ' + rows.map((r) => r.track + ' has ' + r.lessons + ' lessons in ' + r.modules + ' modules').join(', ') + '.'
+			: 'Bar chart: no tracks.'
+	);
+	const yMax = $derived(Math.max(60, Math.ceil(Math.max(0, ...rows.map((r) => r.lessons)) * 1.1)));
+
 	onMount(() => {
-		try {
-			motionReduce =
-				document.documentElement.dataset.motion === 'reduce' ||
-				(document.documentElement.dataset.motion !== 'full' &&
-					window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-		} catch {
-			motionReduce = false;
-		}
+		ensureReducedMotion();
 	});
 </script>
 
-<div class="h-64 w-full" role="img" aria-label="Bar chart: Dart has 50 lessons in 10 modules, Go has 56 lessons in 11 modules, and Rust has 50 lessons in 11 modules.">
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div class="h-64 w-full" role="img" tabindex="0" aria-describedby="curriculum-chart-data" aria-label={chartLabel}>
 	<BarChart
 		data={rows}
 		x="track"
 		y="lessons"
-		yDomain={[0, 60]}
+		yDomain={[0, yMax]}
 		padding={{ top: 16, right: 16, bottom: 28, left: 36 }}
 		cRange={['#059669']}
 		motion={motionReduce ? 'none' : { type: 'tween', duration: 600 }}

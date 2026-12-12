@@ -7,16 +7,18 @@ const CARGO_TOML =
 const PUBSPEC =
 	'name: stepwise_exercise\ndescription: Stepwise exercise folder\nenvironment:\n  sdk: ">=3.0.0 <4.0.0"\ndev_dependencies:\n  test: any\n';
 
-function languageFor(trackId: string, lang: string): 'go' | 'rust' | 'dart' {
-	if (trackId === 'go' || trackId === 'rust' || trackId === 'dart') return trackId;
+function languageFor(trackId: string, lang: string): 'go' | 'rust' | 'dart' | 'python' {
+	if (trackId === 'go' || trackId === 'rust' || trackId === 'dart' || trackId === 'python') return trackId;
 	if (lang.startsWith('go')) return 'go';
 	if (lang.startsWith('rust')) return 'rust';
+	if (lang.startsWith('python')) return 'python';
 	return 'dart';
 }
 
-function checkCommandFor(language: 'go' | 'rust' | 'dart'): string {
+function checkCommandFor(language: 'go' | 'rust' | 'dart' | 'python'): string {
 	if (language === 'go') return 'go test ./...';
 	if (language === 'rust') return 'cargo test';
+	if (language === 'python') return 'python3 -m unittest discover -s . -p "test_*.py" -v';
 	return 'dart test';
 }
 
@@ -29,7 +31,7 @@ function isUnsafeEntryPath(path: string): boolean {
 	);
 }
 
-function visibleTestPath(language: 'go' | 'rust' | 'dart', path: string): string {
+function visibleTestPath(language: 'go' | 'rust' | 'dart' | 'python', path: string): string {
 	if (isUnsafeEntryPath(path)) {
 		throw new Error('unsafe test file path in exercise folder: ' + path);
 	}
@@ -80,15 +82,22 @@ export function buildExerciseFolder(
 			files[path] = step.starterFiles[path];
 		}
 	}
+	// Scaffold defaults land only when the starter has no file at that path:
+	// starter wins (matching the profiles overlay order), so a starterFiles
+	// go.mod/Cargo.toml/pubspec.yaml/main.py is never overwritten here.
 	if (language === 'go') {
-		files['go.mod'] = GO_MOD;
-		if (!filesMode) files['main.go'] = step.starter;
+		if (!('go.mod' in files)) files['go.mod'] = GO_MOD;
+		if (!filesMode && !('main.go' in files)) files['main.go'] = step.starter;
 	} else if (language === 'rust') {
-		files['Cargo.toml'] = CARGO_TOML;
-		if (!filesMode) files['src/lib.rs'] = step.starter; // matches the rust-test profile convention (learner code lives in the library crate)
+		if (!('Cargo.toml' in files)) files['Cargo.toml'] = CARGO_TOML;
+		if (!filesMode && !('src/lib.rs' in files)) files['src/lib.rs'] = step.starter; // matches the rust-test profile convention (learner code lives in the library crate)
+	} else if (language === 'python') {
+		// No scaffold file for Python: learner code is main.py, copied above
+		// from starterFiles in files mode, or from the legacy starter here.
+		if (!filesMode && !('main.py' in files)) files['main.py'] = step.starter;
 	} else {
-		files['pubspec.yaml'] = PUBSPEC;
-		if (!filesMode) files['main.dart'] = step.starter;
+		if (!('pubspec.yaml' in files)) files['pubspec.yaml'] = PUBSPEC;
+		if (!filesMode && !('main.dart' in files)) files['main.dart'] = step.starter;
 	}
 	const visible = step.tests[0]?.files ?? {};
 	for (const path of Object.keys(visible).sort()) {
