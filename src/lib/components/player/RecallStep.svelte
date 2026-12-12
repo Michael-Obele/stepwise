@@ -12,6 +12,7 @@
 		examMode = false,
 		submitted = false,
 		closing = false,
+		nextConcept = null,
 		finished = false,
 		probe = false,
 		sources = [],
@@ -31,6 +32,7 @@
 		examMode?: boolean;
 		submitted?: boolean;
 		closing?: boolean;
+		nextConcept?: { slug: string; title: string; href: string } | null;
 		finished?: boolean;
 		probe?: boolean;
 		sources?: string[];
@@ -121,7 +123,7 @@
 						disabled={locked}
 						onchange={(e) => handleSelect(blankId, e)}
 						style="width: {selectWidth(blankId)}ch"
-						class="mx-1 inline-block max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+						class="mx-1 inline-block min-h-11 max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						<option value="" disabled>choose</option>
 						{#if blank && blank}
@@ -138,7 +140,7 @@
 						disabled={locked}
 						oninput={(e) => handleText(blankId, e)}
 						aria-describedby={tblank && tblank.hint && !examMode ? 'recall-hint-' + blankId : undefined}
-						class="mx-1 inline-block w-40 max-w-full rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-2 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+						class="mx-1 inline-block min-h-11 w-40 max-w-full rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-2 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 					/>
 					{#if tblank && tblank.hint && !examMode}<span id={'recall-hint-' + blankId} class="text-sm text-neutral-600 dark:text-neutral-400">{tblank.hint}</span>{/if}
 				{/if}
@@ -177,14 +179,14 @@
 				<button
 					type="button"
 					onclick={reveal}
-					class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>Reveal</button>
 			{/if}
 			{#if !examMode}
 			<button
 				type="button"
 				onclick={onSkip}
-				class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>Skip task</button>
 			{/if}
 		</div>
@@ -193,7 +195,7 @@
 
 {#if closing}
 	{#if step.nextConcept}
-		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {step.nextConcept}</p>
+		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
 	{/if}
 	{#if sources.length > 0}
 		<div class="mt-4">

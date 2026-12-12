@@ -222,7 +222,7 @@
 				aria-controls="edit-file-panel"
 				disabled={busy}
 				onclick={() => void selectFile(path)}
-				class="rounded-lg border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white' : 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100'}"
+				class="inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white' : 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100'}"
 			>{path}</button>
 		{/each}
 	</div>

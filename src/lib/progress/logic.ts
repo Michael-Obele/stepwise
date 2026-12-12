@@ -1,5 +1,31 @@
 import type { AnswerRecord, FinishedRecord } from './exportImport';
 
+export type ExamResume =
+	| { action: 'fresh'; remainingSeconds: number }
+	| { action: 'resume'; remainingSeconds: number }
+	| { action: 'expired' };
+
+/**
+ * Pure exam-deadline resume decision (no browser deps, unit-testable).
+ * - No restored deadline: a fresh exam with the full limit.
+ * - Deadline still in the future: resume with the time left, rounded up.
+ * - Deadline at or before now: expired; the caller auto-submits instead of
+ *   silently granting a fresh timer.
+ */
+export function examResume(
+	restoredDeadlineEpochMs: number | null,
+	now: number,
+	limitSeconds: number,
+): ExamResume {
+	if (restoredDeadlineEpochMs === null) {
+		return { action: 'fresh', remainingSeconds: Math.max(0, limitSeconds) };
+	}
+	if (restoredDeadlineEpochMs <= now) {
+		return { action: 'expired' };
+	}
+	return { action: 'resume', remainingSeconds: Math.max(0, Math.ceil((restoredDeadlineEpochMs - now) / 1000)) };
+}
+
 export function lessonKey(trackId: string, lessonId: string): string {
 	return trackId + '/' + lessonId;
 }

@@ -11,4 +11,5 @@
 	moduleTitle={data.moduleTitle}
 	moduleHref={'/' + data.trackId + '/' + data.moduleId}
 	nextLesson={data.nextLesson}
+	nextConcept={data.nextConcept}
 />

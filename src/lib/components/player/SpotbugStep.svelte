@@ -54,7 +54,7 @@
 		{@const lineNo = li + 1}
 		<label
 			aria-label={'Line ' + lineNo + ': ' + line}
-			class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 font-mono text-sm focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {pickedLine === lineNo
+			class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 font-mono text-sm focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {pickedLine === lineNo
 				? 'border-emerald-700 bg-emerald-50 font-semibold ring-2 ring-emerald-700 dark:bg-emerald-950'
 				: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
 		>
@@ -96,12 +96,12 @@
 		<button
 			type="button"
 			onclick={onReveal}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Reveal</button>
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 		{/if}
 	{/if}

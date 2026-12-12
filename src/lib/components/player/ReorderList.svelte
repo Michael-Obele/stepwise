@@ -202,7 +202,19 @@
 	{:else if checked && !examMode}
 		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			{#if mode === 'order'}
-				<li>! Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong.</li>
+				<li>
+					! Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong:
+					<ul class="mt-1 list-disc space-y-1 pl-5">
+						{#each placed as id, oi}
+							{#if solutionOrder[oi] !== undefined && id !== solutionOrder[oi]}
+								<li>"{labelOf(id)}" is at position {oi + 1}; it belongs at position {solutionOrder.indexOf(id) + 1}.</li>
+							{/if}
+						{/each}
+						{#each solutionOrder as id}
+							{#if !placed.includes(id)}<li>"{labelOf(id)}" is not placed yet.</li>{/if}
+						{/each}
+					</ul>
+				</li>
 			{:else}
 				{#each placed as id, i}
 					{#if distractorWhy[id]}
@@ -226,19 +238,19 @@
 			data-primary-action="check"
 			disabled={mode === 'parsons' && placed.length === 0}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</button>
 	{/if}
 	{#if !examMode && !locked && !doneCorrect}
 		<button
 			type="button"
 			onclick={reveal}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Reveal</button>
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 	{/if}
 </div>

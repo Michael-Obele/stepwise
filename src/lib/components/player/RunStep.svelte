@@ -74,19 +74,19 @@
 		const argv = parseArgvInput(argvText);
 		if (argv === null) {
 			result = { kind: 'skipped', reason: 'Arguments input is not valid: use plain space-separated words or a JSON array of strings.' };
-			via = 'Runner unavailable';
+			via = 'Not run';
 			busy = false;
 			return;
 		}
 		if (argv.length > 8) {
 			result = { kind: 'skipped', reason: 'At most 8 arguments are allowed.' };
-			via = 'Runner unavailable';
+			via = 'Not run';
 			busy = false;
 			return;
 		}
 		if (stdinText.length > 10 * 1024) {
 			result = { kind: 'skipped', reason: 'Standard input must be at most 10 KB.' };
-			via = 'Runner unavailable';
+			via = 'Not run';
 			busy = false;
 			return;
 		}
@@ -149,7 +149,7 @@
 			type="text"
 			placeholder="space-separated words, or a JSON array"
 			aria-label="Program arguments"
-			class="rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			class="min-h-11 rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			/>
 		</label>
 		<label class="grid gap-1 text-sm font-medium">Standard input

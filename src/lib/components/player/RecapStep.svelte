@@ -6,10 +6,11 @@
 		finished,
 		examMode = false,
 		submitted = false,
+		nextConcept = null,
 		probe = false,
 		sources = [],
 		onFinish
-	}: { step: RecapStep; finished: boolean; examMode?: boolean; submitted?: boolean; probe?: boolean; sources?: string[]; onFinish: () => void } = $props();
+	}: { step: RecapStep; finished: boolean; examMode?: boolean; submitted?: boolean; nextConcept?: { slug: string; title: string; href: string } | null; probe?: boolean; sources?: string[]; onFinish: () => void } = $props();
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
@@ -17,7 +18,7 @@
 	{#each step.bullets as bullet}<li>{bullet}</li>{/each}
 </ul>
 {#if step.nextConcept}
-	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {step.nextConcept}</p>
+	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
 {/if}
 {#if sources.length > 0}
 	<div class="mt-4">
@@ -38,7 +39,7 @@
 		<button
 			type="button"
 			onclick={onFinish}
-			class="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
 	{/if}
 </div>

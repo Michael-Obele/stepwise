@@ -35,6 +35,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		await highlightLessonSteps(lesson);
 		let trackTitle = params.track;
 		let nextLesson: { href: string; title: string } | null = null;
+		let nextConcept: { slug: string; title: string; href: string } | null = null;
 		try {
 			const track = await getTrack(params.track);
 			trackTitle = track.title;
@@ -66,6 +67,24 @@ export const load: PageServerLoad = async ({ params }) => {
 				}
 				nextLesson = { href: '/learn/' + params.track + '/' + nextId, title };
 			}
+			// Next-concept link: resolve a recap/recall nextConcept slug to its
+			// concept title across this track's modules, in catalog order.
+			const slugStep = lesson.steps.find((s) => (s.type === 'recap' || s.type === 'recall') && s.nextConcept);
+			const nextSlug = slugStep && (slugStep.type === 'recap' || slugStep.type === 'recall') ? slugStep.nextConcept : null;
+			if (nextSlug) {
+				for (const mid of track.modules) {
+					try {
+						const cm = await getModule(params.track, mid);
+						const concept = cm.concepts.find((c) => c.id === nextSlug);
+						if (concept) {
+							nextConcept = { slug: nextSlug, title: concept.title, href: '/concepts/' + params.track + '/' + nextSlug };
+							break;
+						}
+					} catch {
+						continue;
+					}
+				}
+			}
 		} catch {
 			// Track/next-lesson context is best-effort; the lesson itself loaded above.
 		}
@@ -75,7 +94,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			moduleTitle: mod.title,
 			trackId: params.track,
 			trackTitle,
-			nextLesson
+			nextLesson,
+			nextConcept
 		};
 	} catch {
 		if (await lessonFileExists(params.track, params.lesson)) {

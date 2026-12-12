@@ -7,6 +7,8 @@
 	let { data }: PageProps = $props();
 
 	let mounted = $state(false);
+	let storageOk = $state(true);
+	let storageError = $state('');
 	let finishedKeys = $state<Set<string>>(new Set());
 
 	const finishedConcepts = $derived(finishedConceptIds(data.allLessons, finishedKeys));
@@ -31,7 +33,7 @@
 		).map(conceptTitle);
 	}
 	const upNextId = $derived.by(() => {
-		if (!mounted) return undefined;
+		if (!mounted || !storageOk) return undefined;
 		const lesson = data.lessonMetas.find(
 			(l) => !isFinished(l.lessonId) && missingFor(l.lessonId, l.prerequisites).length === 0
 		);
@@ -42,10 +44,13 @@
 		try {
 			const progress = await loadProgress();
 			finishedKeys = new Set(progress.finished.map((f) => f.id));
+			mounted = true;
 		} catch {
-			// IndexedDB unavailable: show lessons without lock state.
+			// IndexedDB unavailable: stay unmounted so no lock/finished state
+			// is derived from empty progress, and show the storage banner.
+			storageOk = false;
+			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
-		mounted = true;
 	});
 </script>
 
@@ -53,7 +58,10 @@
 	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>
-	{#if mounted}
+	{#if storageError}
+		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
+	{/if}
+	{#if mounted && storageOk}
 		{@const probeConcepts = unfinishedProbeConcepts(data.concepts, finishedConcepts, data.mod.id)}
 		{#if probeConcepts.length > 0}
 			<section aria-labelledby="test-out-heading" class="mt-8 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
@@ -88,7 +96,7 @@
 	<ol class="mt-8 flex flex-col gap-3">
 		{#each data.lessonMetas as lesson}
 			{@const missing = missingFor(lesson.lessonId, lesson.prerequisites)}
-			{@const locked = mounted && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
+			{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 			<li>
 				{#if locked}
 					<span
@@ -107,7 +115,7 @@
 							{#if upNextId === lesson.lessonId}
 								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
 							{/if}
-							{#if mounted && isFinished(lesson.lessonId)}
+							{#if mounted && storageOk && isFinished(lesson.lessonId)}
 								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span>
 							{/if}
 						</span>

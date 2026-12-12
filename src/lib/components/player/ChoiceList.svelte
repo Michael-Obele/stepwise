@@ -26,7 +26,7 @@
 	<div role="radiogroup" aria-label={legend} class="flex flex-col gap-2">
 		{#each choices as choice, i}
 			<label
-				class="flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-2 text-left focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {selected === i
+				class="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-4 py-2 text-left focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {selected === i
 					? 'border-emerald-700 bg-emerald-50 font-medium dark:bg-emerald-950'
 					: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
 			>

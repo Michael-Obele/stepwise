@@ -57,7 +57,7 @@
 					value={answers[blankId] ?? ''}
 					onchange={(e) => blank && handleSelect(blankId, e)}
 					style="width: {blank ? selectWidth(blankId) : 12}ch"
-					class="mx-1 inline-block max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="mx-1 inline-block min-h-11 max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<option value="" disabled>choose</option>
 					{#if blank}
@@ -84,7 +84,13 @@
 			{/if}
 		</ul>
 	{:else if skipped && !examMode}
-		<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue; expected output was: {step.expectedOutput}</p>
+		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+			<p>Task skipped. Correct answers:</p>
+			<ul class="mt-1 list-disc space-y-1 pl-5">
+				{#each step.blanks as blank, bi}<li>Blank {bi + 1}: {blank.choices[blank.answerIndex]}</li>{/each}
+			</ul>
+			<p class="mt-1">Expected output was: {step.expectedOutput}</p>
+		</div>
 	{/if}
 </div>
 
@@ -99,7 +105,7 @@
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 	{/if}
 </div>

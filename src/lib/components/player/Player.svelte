@@ -28,6 +28,7 @@
 	import SpotbugStep from './SpotbugStep.svelte';
 	import RecallStep from './RecallStep.svelte';
 	import { normalizeRecallAnswer } from './feedback';
+	import { examResume } from '../../progress/logic';
 	import ThemeToggle from '../ThemeToggle.svelte';
 
 	let {
@@ -36,6 +37,7 @@
 		trackTitle,
 		recordProgress = true,
 		nextLesson = null,
+		nextConcept = null,
 		moduleHref = '/',
 		moduleTitle = ''
 	}: {
@@ -44,9 +46,14 @@
 		trackTitle?: string;
 		recordProgress?: boolean;
 		nextLesson?: { href: string; title: string } | null;
+		nextConcept?: { slug: string; title: string; href: string } | null;
 		moduleHref?: string;
 		moduleTitle?: string;
 	} = $props();
+
+	// Position setting (item 6): legacy writers stored a bare step number;
+	// new writers store this object. Readers accept both.
+	type LessonPositionValue = number | { step: number; focus?: number; diagram?: number; trace?: number };
 
 	const fullLessonKey = $derived(trackId + '/' + lesson.id);
 	let hydrated = $state(false);
@@ -149,7 +156,7 @@
 					attested: merge(existing?.attested ?? [], attested),
 					verified: merge(existing?.verified ?? [], verified)
 				});
-				await putSettingValue(positionKey(fullLessonKey), 0);
+				await putSettingValue(positionKey(fullLessonKey), { step: 0 });
 			} catch {
 				noteStorageFailure();
 				// Storage unavailable: finishing still shows for this visit.
@@ -168,10 +175,11 @@
 			return;
 		}
 		let restoredDeadline: number | null = null;
+		let expiredOnHydration = false;
 		try {
 			const [fin, savedPosition, ...answers] = await Promise.all([
 				getFinishedRecord(fullLessonKey),
-				getSettingValue<number>(positionKey(fullLessonKey)),
+				getSettingValue<LessonPositionValue>(positionKey(fullLessonKey)),
 				...lesson.steps.map((_, i) => getAnswerRecord(answerKey(fullLessonKey, i)))
 			]);
 			const isIntInRange = (v: unknown, lo: number, hiExclusive: number): v is number =>
@@ -291,20 +299,70 @@
 			// Step position: restore only for unfinished lessons. Finished
 			// lessons keep their existing entry (step 1); exam deadline logic
 			// below is untouched, so exam resume keeps its deadline.
-			if (!fin && typeof savedPosition === 'number' && Number.isInteger(savedPosition) && savedPosition >= 0 && savedPosition < lesson.steps.length) {
-				index = savedPosition;
+			if (!fin) {
+				// Legacy number or current object; both restore the step, and
+				// sub-stages restore only together with that step (clamped).
+				const restoredObj =
+					savedPosition !== null && typeof savedPosition === 'object'
+						? (savedPosition as { step?: unknown; focus?: unknown; diagram?: unknown; trace?: unknown })
+						: null;
+				const restoredStep = typeof savedPosition === 'number' ? savedPosition : restoredObj?.step;
+				if (typeof restoredStep === 'number' && Number.isInteger(restoredStep) && restoredStep >= 0 && restoredStep < lesson.steps.length) {
+					index = restoredStep;
+					if (restoredObj) {
+						const clampSub = (v: unknown, max: number): number | undefined =>
+							typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.trunc(v))) : undefined;
+						const stepAt = lesson.steps[restoredStep];
+						if (stepAt?.type === 'showCode') {
+							const f = clampSub(restoredObj.focus, Math.max(0, stepAt.focus.length - 1));
+							if (f !== undefined) focusIndex = f;
+						} else if (stepAt?.type === 'diagram') {
+							const d = clampSub(restoredObj.diagram, stepAt.visual.highlights.length);
+							if (d !== undefined) diagramStage = d;
+						} else if (stepAt?.type === 'trace') {
+							const t = clampSub(restoredObj.trace, Math.max(0, stepAt.frames.length - 1));
+							if (t !== undefined) traceStage = t;
+						}
+					}
+				}
 			}
 			if (examMode) {
 				const now = Date.now();
-				examDeadlineEpochMs = restoredDeadline !== null && restoredDeadline > now ? restoredDeadline : now + examTimeLimitSeconds * 1000;
-				remainingSeconds = Math.max(0, Math.ceil((examDeadlineEpochMs - now) / 1000));
+				const resume = examResume(restoredDeadline, now, examTimeLimitSeconds);
+				if (resume.action === 'fresh') {
+					examDeadlineEpochMs = now + examTimeLimitSeconds * 1000;
+					remainingSeconds = resume.remainingSeconds;
+				} else if (resume.action === 'resume') {
+					examDeadlineEpochMs = restoredDeadline;
+					remainingSeconds = resume.remainingSeconds;
+				} else {
+					// Expired while away: keep the past deadline and remaining 0;
+					// the finally block runs the expiry auto-submit once hydrated.
+					examDeadlineEpochMs = restoredDeadline;
+					remainingSeconds = 0;
+					expiredOnHydration = true;
+				}
 			}
 		} catch {
+			noteStorageFailure();
 		} finally {
 			hydrated = true;
 			if (examMode && examDeadlineEpochMs === null) {
 				examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
 				remainingSeconds = examTimeLimitSeconds;
+			}
+			if (examMode && expiredOnHydration) {
+				// Same expiry path as the countdown hitting zero, run once:
+				// first-attempts were restored above, no in-flight checks exist
+				// at hydration, and submitExam guards against a second run.
+				expiredOnHydration = false;
+				remainingSeconds = 0;
+				flushPersist(index);
+				index = lesson.steps.length - 1;
+				focusIndex = 0;
+				diagramStage = 0;
+				traceStage = 0;
+				void submitExam();
 			}
 		}
 	});
@@ -499,6 +557,20 @@
 		traceStage = 0;
 		examMinuteAnnounced = false;
 		remainingSeconds = examTimeLimitSeconds;
+		if (recordProgress) {
+			// Persist the cleared retry: rewrite each stored answer record for
+			// this lesson as a cleared record. Omitting examDeadlineEpochMs and
+			// examFirstAttempt (and the cleared answers) means a reload starts
+			// the exam fresh instead of resurrecting the old deadline/attempts;
+			// the next real attempt writes the new deadline again.
+			void (async () => {
+				for (let i = 0; i < lesson.steps.length; i++) {
+					const existing = await getAnswerRecord(answerKey(fullLessonKey, i));
+					if (!existing) continue;
+					await putAnswerRecord({ id: existing.id, updatedAt: new Date().toISOString() });
+				}
+			})().catch(() => noteStorageFailure());
+		}
 	}
 
 	$effect(() => {
@@ -642,7 +714,9 @@
 	// Persist step position for unfinished lessons; finishLesson overwrites
 	// it with 0, and finished lessons are not written here.
 	$effect(() => {
-		const current = index;
+		// Reading every sub-stage here makes focus/diagram/trace changes
+		// persist too, not just step changes.
+		const current = { step: index, focus: focusIndex, diagram: diagramStage, trace: traceStage };
 		if (!recordProgress || !hydrated || finished) return;
 		void putSettingValue(positionKey(fullLessonKey), current).catch(() => noteStorageFailure());
 	});
@@ -1051,6 +1125,7 @@
 						revealed={Boolean(recallRevealed[index])}
 						skipped={Boolean(recallSkipped[index])}
 						closing={isLast}
+						{nextConcept}
 						{finished}
 						probe={lesson.probe ?? false}
 						sources={lesson.sources}
@@ -1080,7 +1155,11 @@
 						onFinish={() => void (examMode ? submitExam() : finishLesson())}
 					/>
 				{:else if step.type === 'recap'}
-					<RecapStep {step} {finished} examMode submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
+					<RecapStep {step} {finished} {nextConcept} examMode submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
+				{:else}
+					<div class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="note">
+						<p>Unknown step type: <span class="font-mono">{String((step as unknown as { type?: unknown }).type ?? 'unknown')}</span>. This step cannot be rendered. The lesson data needs a step type the player knows; other steps still work.</p>
+					</div>
 				{/if}
 			{/key}
 		{/if}

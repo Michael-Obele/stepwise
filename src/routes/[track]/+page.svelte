@@ -7,6 +7,8 @@
 	let { data }: PageProps = $props();
 
 	let mounted = $state(false);
+	let storageOk = $state(true);
+	let storageError = $state('');
 	let finishedKeys = $state<Set<string>>(new Set());
 
 	const finishedConcepts = $derived(finishedConceptIds(data.lessons, finishedKeys));
@@ -32,10 +34,13 @@
 		try {
 			const progress = await loadProgress();
 			finishedKeys = new Set(progress.finished.map((f) => f.id));
+			mounted = true;
 		} catch {
-			// IndexedDB unavailable: show the map without lock state.
+			// IndexedDB unavailable: stay unmounted so no lock/finished state
+			// is derived from empty progress, and show the storage banner.
+			storageOk = false;
+			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
-		mounted = true;
 	});
 </script>
 
@@ -43,6 +48,9 @@
 	<a href="/" class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.track.title}</h1>
 	<p class="mt-1 text-neutral-500 dark:text-neutral-400">{data.track.languageVersion}</p>
+	{#if storageError}
+		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
+	{/if}
 	<div class="mt-8 flex flex-col gap-4">
 		{#if data.modules.length === 0}
 			<p class="text-neutral-600 dark:text-neutral-400">No modules in this track yet.</p>
@@ -56,10 +64,10 @@
 				</a>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{mod.outcome}</p>
 				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-					{moduleLessons.length} lessons{#if mounted}
+					{moduleLessons.length} lessons{#if mounted && storageOk}
 						· {doneCount} finished{/if}
 				</p>
-				{#if mounted}
+				{#if mounted && storageOk}
 					{@const probeConcepts = unfinishedProbeConcepts(data.concepts, finishedConcepts, mod.id)}
 					{#if probeConcepts.length > 0}
 						<div class="mt-3">
@@ -93,7 +101,7 @@
 				<ul class="mt-3 flex flex-col gap-2">
 					{#each moduleLessons as lesson}
 						{@const missing = missingTitles(lesson)}
-						{@const locked = mounted && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
+						{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 						<li class="flex flex-wrap items-center gap-2 text-sm">
 							{#if locked}
 								<span class="text-neutral-500 dark:text-neutral-400">
@@ -105,7 +113,7 @@
 									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 								>
 							{/if}
-							{#if mounted && isFinished(lesson.lessonId)}
+							{#if mounted && storageOk && isFinished(lesson.lessonId)}
 								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span>
 							{/if}
 							<a
