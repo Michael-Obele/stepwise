@@ -16,6 +16,11 @@ export interface AnswerValue {
 	// Project-scale lessons (additive, schema stays 1): per-path learner text for
 	// files-mode edit steps. Absent on pre-existing exports, which still parse.
 	files?: Record<string, string>;
+	// Persistence slice (additive, schema stays 1): learner-edited run-step
+	// argv/stdin. Caps mirror the runner (profiles.ts): at most 8 strings of
+	// at most 4096 chars each, stdin at most 10 KB. Absent on older exports.
+	runArgv?: string[];
+	runStdin?: string;
 	// Capability slice 1 (additive, schema stays 1): parsons/order learner sequence (line/item ids),
 	// match selections (pair id -> chosen right text), and whether Reveal was used on that step.
 	// All optional, so pre-slice exports still parse unchanged.
@@ -47,6 +52,10 @@ export interface AnswerRecord extends AnswerValue {
 export interface SettingsRecord {
 	id: string;
 	reducedMotion?: ReducedMotion;
+	// Generic settings payload (getSettingValue/putSettingValue in store.ts).
+	// Never exported: serializeProgress reads only reducedMotion, so demo and
+	// per-lesson position records stay out of progress exports.
+	value?: unknown;
 }
 
 export interface ProgressExport {
@@ -89,10 +98,19 @@ const projectFilesSchema = v.optional(
 	),
 );
 
+// Mirrors the runner caps in runner/profiles.ts (argv at most 8 strings of
+// at most 4096 chars each; stdin at most 10 KB).
+const runArgvSchema = v.optional(
+	v.pipe(v.array(v.pipe(v.string(), v.maxLength(4096))), v.maxLength(8)),
+);
+const runStdinSchema = v.optional(v.pipe(v.string(), v.maxLength(10 * 1024)));
+
 const answerValueSchema = v.object({
 	picked: v.optional(stepIndex),
 	fill: v.optional(v.record(v.string(), stepIndex)),
 	editorText: v.optional(v.string()),
+	runArgv: runArgvSchema,
+	runStdin: runStdinSchema,
 	files: projectFilesSchema,
 	order: v.optional(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(80)))),
 	pairs: v.optional(v.record(v.string(), v.string())),
@@ -177,6 +195,8 @@ export function serializeProgress(input: {
 				if (r.verifiedText !== undefined) value.verifiedText = r.verifiedText;
 				if (r.examFirstAttempt !== undefined) value.examFirstAttempt = r.examFirstAttempt;
 				if (r.examDeadlineEpochMs !== undefined) value.examDeadlineEpochMs = r.examDeadlineEpochMs;
+				if (r.runArgv !== undefined) value.runArgv = r.runArgv;
+				if (r.runStdin !== undefined) value.runStdin = r.runStdin;
 				return [r.id, value] as [string, AnswerValue];
 			}),
 		),

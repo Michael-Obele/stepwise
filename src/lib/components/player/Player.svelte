@@ -7,7 +7,10 @@
 		getAnswerRecord,
 		getFinishedRecord,
 		putAnswerRecord,
-		putFinishedRecord
+		putFinishedRecord,
+		getSettingValue,
+		putSettingValue,
+		positionKey
 	} from '../../progress/store';
 	import SayStep from './SayStep.svelte';
 	import ShowCodeStep from './ShowCodeStep.svelte';
@@ -58,6 +61,8 @@
 		if (s?.type === 'fill' && fillAnswers[stepIndex]) record.fill = { ...fillAnswers[stepIndex] };
 		if (s?.type === 'edit' && editText[stepIndex] !== undefined) record.editorText = editText[stepIndex];
 		if (s?.type === 'edit' && 'starterFiles' in s && editFilesByStep[stepIndex] !== undefined) record.files = { ...editFilesByStep[stepIndex] };
+		if (s?.type === 'run' && runArgvByStep[stepIndex] !== undefined) record.runArgv = [...runArgvByStep[stepIndex]];
+		if (s?.type === 'run' && runStdinByStep[stepIndex] !== undefined) record.runStdin = runStdinByStep[stepIndex];
 		if ((s?.type === 'parsons' || s?.type === 'order') && placedByStep[stepIndex] !== undefined) record.order = [...placedByStep[stepIndex]];
 		if ((s?.type === 'parsons' || s?.type === 'order') && reorderRevealed[stepIndex]) record.revealed = true;
 		if (s?.type === 'match' && matchSelections[stepIndex] && Object.keys(matchSelections[stepIndex]).length > 0) record.pairs = { ...matchSelections[stepIndex] };
@@ -138,6 +143,7 @@
 					attested: merge(existing?.attested ?? [], attested),
 					verified: merge(existing?.verified ?? [], verified)
 				});
+				await putSettingValue(positionKey(fullLessonKey), 0);
 			} catch {
 				// Storage unavailable: finishing still shows for this visit.
 			}
@@ -156,8 +162,9 @@
 		}
 		let restoredDeadline: number | null = null;
 		try {
-			const [fin, ...answers] = await Promise.all([
+			const [fin, savedPosition, ...answers] = await Promise.all([
 				getFinishedRecord(fullLessonKey),
+				getSettingValue<number>(positionKey(fullLessonKey)),
 				...lesson.steps.map((_, i) => getAnswerRecord(answerKey(fullLessonKey, i)))
 			]);
 			const isIntInRange = (v: unknown, lo: number, hiExclusive: number): v is number =>
@@ -206,6 +213,11 @@
 				if (rec.revealed && hs?.type === 'match') {
 					matchRevealed[i] = true;
 					matchSelections[i] = Object.fromEntries(hs.pairs.map((pr) => [pr.id, pr.right]));
+				}
+				if (hs?.type === 'run') {
+					// Drop invalid shapes; RunStep falls back to authored defaults.
+					if (Array.isArray(rec.runArgv) && rec.runArgv.length <= 8 && rec.runArgv.every((a) => typeof a === 'string' && a.length <= 4096)) runArgvByStep[i] = [...rec.runArgv];
+					if (typeof rec.runStdin === 'string' && rec.runStdin.length <= 10 * 1024) runStdinByStep[i] = rec.runStdin;
 				}
 				if (rec.spotLine !== undefined && hs?.type === 'spotbug' && isIntInRange(rec.spotLine, 1, hs.code.split('\n').length + 1)) spotLineByStep[i] = rec.spotLine;
 				if (rec.revealed && hs?.type === 'spotbug') {
@@ -269,6 +281,12 @@
 				for (const i of fin.attested) editAttested[i] = true;
 				for (const i of fin.verified) editVerified[i] = true;
 			}
+			// Step position: restore only for unfinished lessons. Finished
+			// lessons keep their existing entry (step 1); exam deadline logic
+			// below is untouched, so exam resume keeps its deadline.
+			if (!fin && typeof savedPosition === 'number' && Number.isInteger(savedPosition) && savedPosition >= 0 && savedPosition < lesson.steps.length) {
+				index = savedPosition;
+			}
 			if (examMode) {
 				const now = Date.now();
 				examDeadlineEpochMs = restoredDeadline !== null && restoredDeadline > now ? restoredDeadline : now + examTimeLimitSeconds * 1000;
@@ -315,6 +333,8 @@
 	let recallChecked = $state<Record<number, boolean>>({});
 	let recallRevealed = $state<Record<number, boolean>>({});
 	let recallSkipped = $state<Record<number, boolean>>({});
+	let runArgvByStep = $state<Record<number, string[]>>({});
+	let runStdinByStep = $state<Record<number, string>>({});
 		let finished = $state(false);
 
 	// Exam mode: timed lesson, deferred feedback, first-attempt scoring (AUTHORING.md section 12).
@@ -447,6 +467,8 @@
 		editVerifiedText = {};
 		editText = {};
 		editFilesByStep = {};
+		runArgvByStep = {};
+		runStdinByStep = {};
 		placedByStep = {};
 		reorderChecked = {};
 		reorderRevealed = {};
@@ -609,6 +631,14 @@
 	});
 	const breadcrumbTrack = $derived(trackTitle && trackTitle.trim() ? trackTitle : trackId);
 	const breadcrumbText = $derived(moduleTitle ? breadcrumbTrack + ' \u00b7 ' + moduleTitle : breadcrumbTrack);
+
+	// Persist step position for unfinished lessons; finishLesson overwrites
+	// it with 0, and finished lessons are not written here.
+	$effect(() => {
+		const current = index;
+		if (!recordProgress || !hydrated || finished) return;
+		void putSettingValue(positionKey(fullLessonKey), current).catch(() => {});
+	});
 
 	let stepEl: HTMLDivElement | undefined;
 	let lastFocusedIndex = -1;
@@ -878,7 +908,9 @@
 						}}
 					/>
 				{:else if step.type === 'run'}
-					<RunStep {step} />
+					<RunStep {step} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]}
+						onArgvChange={(argv) => { runArgvByStep[index] = argv; schedulePersist(index); }}
+						onStdinChange={(stdin) => { runStdinByStep[index] = stdin; schedulePersist(index); }} />
 				{:else if step.type === 'diagram'}
 					<DiagramStep {step} stage={diagramStage} onStage={(s) => { diagramStage = s; }} />
 				{:else if step.type === 'parsons'}

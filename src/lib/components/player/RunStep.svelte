@@ -8,7 +8,21 @@
 	import CodeBlock from './CodeBlock.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
-	let { step }: { step: RunStep } = $props();
+	let {
+		step,
+		initialArgv,
+		initialStdin,
+		onArgvChange,
+		onStdinChange
+	}: {
+		step: RunStep;
+		// Persisted learner edits (Player-owned). When present they seed the
+		// inputs; otherwise the authored step defaults apply.
+		initialArgv?: string[];
+		initialStdin?: string;
+		onArgvChange?: (argv: string[]) => void;
+		onStdinChange?: (stdin: string) => void;
+	} = $props();
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
@@ -18,8 +32,16 @@
 	// Shown only when the step authors them, so plain run steps render unchanged.
 	const hasRunInputs = $derived(step.argv !== undefined || step.stdin !== undefined);
 	// JSON.stringify preserves arguments containing spaces; a space-join would lose them.
-	let argvText = $state(untrack(() => (step.argv !== undefined ? JSON.stringify(step.argv) : '')));
-	let stdinText = $state(untrack(() => step.stdin ?? ''));
+	let argvText = $state(
+		untrack(() =>
+			initialArgv !== undefined
+				? JSON.stringify(initialArgv)
+				: step.argv !== undefined
+					? JSON.stringify(step.argv)
+					: ''
+		)
+	);
+	let stdinText = $state(untrack(() => initialStdin ?? step.stdin ?? ''));
 	function parseArgvInput(text: string): string[] | null {
 		const trimmed = text.trim();
 		if (trimmed === '') return [];
@@ -31,6 +53,18 @@
 			return null;
 		}
 		return trimmed.split(/\s+/);
+	}
+	// Report edits to Player for persistence. Only values inside the runner
+	// caps are reported; invalid or oversized in-progress text stays local and
+	// execute() below still explains the problem when Run is pressed.
+	function handleArgvInput() {
+		const parsed = parseArgvInput(argvText);
+		if (parsed !== null && parsed.length <= 8 && parsed.every((a) => a.length <= 4096)) {
+			onArgvChange?.(parsed);
+		}
+	}
+	function handleStdinInput() {
+		if (stdinText.length <= 10 * 1024) onStdinChange?.(stdinText);
 	}
 	async function execute() {
 		if (!profile) return;
@@ -110,6 +144,7 @@
 			<span class="text-xs font-normal text-neutral-600 dark:text-neutral-400">Space-separated words, or a JSON array of strings (for example ["--flag", "a b"]).</span>
 			<input
 				bind:value={argvText}
+				oninput={handleArgvInput}
 				disabled={busy}
 			type="text"
 			placeholder="space-separated words, or a JSON array"
@@ -120,6 +155,7 @@
 		<label class="grid gap-1 text-sm font-medium">Standard input
 			<textarea
 				bind:value={stdinText}
+				oninput={handleStdinInput}
 				disabled={busy}
 			rows={3}
 			aria-label="Standard input"

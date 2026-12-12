@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import CodeBlock from '../player/CodeBlock.svelte';
 	import ChoiceList from '../player/ChoiceList.svelte';
 	import { choiceFeedback } from '../player/feedback';
 	import { DEMO_CODE } from './demoCode';
 	import type { HighlightedCode } from '../../content/types';
+	import { deleteSettingValue, getSettingValue, putSettingValue } from '../../progress/store';
 
 	let { highlightedCode }: { highlightedCode?: HighlightedCode } = $props();
 
@@ -19,8 +21,40 @@
 		]
 	};
 
+	// The demo pick persists in the settings store (never in answers/finished,
+	// so progress export counts do not change). Key: demo:predict.
+	const DEMO_PREDICT_KEY = 'demo:predict';
 	let picked = $state<number | undefined>(undefined);
-	const feedback = $derived(choiceFeedback(step, picked));
+	let checked = $state(false);
+	const feedback = $derived(checked ? choiceFeedback(step, picked) : '');
+
+	onMount(async () => {
+		try {
+			const saved = await getSettingValue<{ picked?: unknown; checked?: unknown }>(DEMO_PREDICT_KEY);
+			if (
+				saved &&
+				typeof saved.picked === 'number' &&
+				Number.isInteger(saved.picked) &&
+				saved.picked >= 0 &&
+				saved.picked < step.choices.length
+			) {
+				picked = saved.picked;
+				checked = saved.checked === true;
+			}
+		} catch { /* storage unavailable: demo stays unanswered */ }
+	});
+
+	function select(i: number) {
+		picked = i;
+		checked = true;
+		void putSettingValue(DEMO_PREDICT_KEY, { picked: i, checked: true }).catch(() => {});
+	}
+
+	function resetDemo() {
+		picked = undefined;
+		checked = false;
+		void deleteSettingValue(DEMO_PREDICT_KEY).catch(() => {});
+	}
 </script>
 
 <div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
@@ -34,8 +68,13 @@
 		<div class="mt-4"><CodeBlock {code} lang="Go" {highlightedCode} /></div>
 		<p class="mt-4 font-medium">What does this print?</p>
 		<div class="mt-3">
-			<ChoiceList choices={step.choices} selected={picked} name="landing-demo" legend="What does this print?" {feedback} onSelect={(i) => (picked = i)} />
+			<ChoiceList choices={step.choices} selected={picked} name="landing-demo" legend="What does this print?" {feedback} onSelect={select} />
 		</div>
+		{#if picked !== undefined}
+			<div class="mt-1 text-right">
+				<button type="button" onclick={resetDemo} class="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-200">Reset demo</button>
+			</div>
+		{/if}
 		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
 			No account. No setup for this one. Real lessons run your code on your machine, in the next sections below.
 		</p>

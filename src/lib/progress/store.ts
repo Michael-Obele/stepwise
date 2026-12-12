@@ -16,6 +16,10 @@ export function lessonKey(trackId: string, lessonId: string): string {
 	return trackId + '/' + lessonId;
 }
 
+export function positionKey(fullLessonKey: string): string {
+	return 'position:' + fullLessonKey;
+}
+
 export function answerKey(fullLessonKey: string, stepIndex: number): string {
 	return fullLessonKey + '#' + stepIndex;
 }
@@ -113,6 +117,29 @@ export async function putReducedMotion(value: ReducedMotion): Promise<void> {
 	if (!db) return;
 	const record: SettingsRecord = { id: REDUCED_MOTION_KEY, reducedMotion: value };
 	await db.settings.put(asRecord<Record<string, unknown>>(record));
+}
+
+// Generic settings-store helpers: any JSON-serializable value under any key
+// (for example the landing demo pick or a per-lesson step position). These
+// records are never exported; serializeProgress reads only reducedMotion.
+export async function getSettingValue<T>(key: string): Promise<T | undefined> {
+	const db = getDb();
+	if (!db) return undefined;
+	const rec = (await db.settings.get(key)) as unknown as SettingsRecord | undefined;
+	return rec?.value as T | undefined;
+}
+
+export async function putSettingValue(key: string, value: unknown): Promise<void> {
+	const db = getDb();
+	if (!db) return;
+	const record: SettingsRecord = { id: key, value };
+	await db.settings.put(asRecord<Record<string, unknown>>(record));
+}
+
+export async function deleteSettingValue(key: string): Promise<void> {
+	const db = getDb();
+	if (!db) return;
+	await db.settings.delete(key);
 }
 
 export async function clearProgress(): Promise<void> {
