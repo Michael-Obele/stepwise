@@ -963,7 +963,7 @@
 					}}
 					/>
 				{:else if step.type === 'fill'}
-					<FillStep examMode={examMode}
+					<FillStep examMode={examMode} lang={trackId}
 						{step}
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}

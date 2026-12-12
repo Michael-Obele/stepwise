@@ -3,7 +3,7 @@
 	import SayText from './SayText.svelte';
 	import type { RunStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, tryCompanionRun } from '../../runner/clientRun';
+	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
 	import type { RunResult } from '../../runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
 	import OutputPanel from './OutputPanel.svelte';
@@ -91,34 +91,24 @@
 			return;
 		}
 		try {
-			const companion = await tryCompanionRun(profile, step.code, undefined, hasRunInputs ? { argv, stdin: stdinText } : undefined);
-			if (companion) {
-				result = companion;
-				via = 'Ran via companion (127.0.0.1)';
-				return;
-			}
-			runCode.fields.profile.set(profile);
-			runCode.fields.code.set(encodeRunnerCode(step.code));
-			runCode.fields.testFiles.set('{}');
-			runCode.fields.files.set('{}');
-			runCode.fields.argv.set(JSON.stringify(argv));
-			runCode.fields.stdin.set(JSON.stringify(stdinText));
-			await tick();
-			try {
-				await runCode.submit();
-			} catch (err) {
-				result = { kind: 'skipped', reason: 'Runner error: ' + (err instanceof Error ? err.message : String(err)) };
-				via = 'Runner unavailable';
-				return;
-			}
-			const remoteResult = runCode.result;
-			if (remoteResult) {
-				result = remoteResult;
-				via = 'Ran via app server';
-			} else {
-				result = { kind: 'skipped', reason: 'The app server runner did not return a result. Start the dev server locally, pair the companion, or continue without running.' };
-				via = 'Runner unavailable';
-			}
+			const outcome = await runSnippet({
+				profile,
+				code: step.code,
+				...(hasRunInputs ? { argv, stdin: stdinText } : {}),
+				submitToServer: async () => {
+					runCode.fields.profile.set(profile);
+					runCode.fields.code.set(encodeRunnerCode(step.code));
+					runCode.fields.testFiles.set('{}');
+					runCode.fields.files.set('{}');
+					runCode.fields.argv.set(JSON.stringify(argv));
+					runCode.fields.stdin.set(JSON.stringify(stdinText));
+					await tick();
+					await runCode.submit();
+					return runCode.result;
+				},
+			});
+			result = outcome.result;
+			via = outcome.via;
 		} finally {
 			busy = false;
 		}

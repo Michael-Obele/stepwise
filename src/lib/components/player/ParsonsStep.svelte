@@ -33,6 +33,7 @@
 <ReorderList
 	items={step.lines.map((l) => ({ id: l.id, label: l.code }))}
 	mode="parsons"
+	lang={step.lang}
 	solutionOrder={step.solutionOrder}
 	acceptOrders={step.acceptOrders ?? []}
 	{distractorWhy}

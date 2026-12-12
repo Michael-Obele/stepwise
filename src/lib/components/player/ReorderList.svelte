@@ -2,7 +2,14 @@
 	// Shared reorder surface for parsons (two-region: tray + program) and order (single list).
 	// Keyboard-first by contract (design 3.1/3.6): every action is a native button.
 	// HTML5 drag between regions is an enhancement only; no action depends on it.
+	import { tick } from 'svelte';
 	import SayText from './SayText.svelte';
+	import { runCode } from '../../remote/index';
+	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
+	import { hasEntrypoint } from '../../runner/entrypoint';
+	import type { RunResult } from '../../runner/profiles';
+	import { buildAssembledCode } from '../../runner/snippet';
+	import OutputPanel from './OutputPanel.svelte';
 
 	type Item = { id: string; label: string };
 	let {
@@ -18,6 +25,7 @@
 		revealed,
 		skipped,
 		examMode = false,
+		lang = undefined,
 		onPlacedChange,
 		onCheck,
 		onReveal,
@@ -35,6 +43,10 @@
 		revealed: boolean;
 		skipped: boolean;
 		examMode?: boolean;
+		// Run is parsons-only: ParsonsStep passes step.lang. Order items are
+		// prose event labels, not code, so OrderStep passes no lang and the
+		// run block never renders there.
+		lang?: string;
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
@@ -50,6 +62,58 @@
 	const unplacedSolution = $derived(solutionOrder.filter((id) => !placed.includes(id)));
 	const locked = $derived(revealed || skipped);
 	const doneCorrect = $derived(!examMode && checked && correct);
+	// Assembled run: placed non-distractor lines in current order, shown
+	// once every solution line is placed. Exam stays run-free (output
+	// would reveal the assembled program). Runs never check or persist.
+	const profile = $derived(lang !== undefined ? runProfileForLang(lang) : null);
+	const assembledCode = $derived(
+		buildAssembledCode(
+			items.map((it) => ({ id: it.id, text: it.label })),
+			placed,
+			Object.keys(distractorWhy),
+		),
+	);
+	const allSolutionPlaced = $derived(solutionOrder.length > 0 && solutionOrder.every((id) => placed.includes(id)));
+	const runnable = $derived(lang !== undefined && hasEntrypoint(lang, assembledCode));
+	let busy = $state(false);
+	let result = $state<RunResult | undefined>(undefined);
+	let via = $state<string | undefined>(undefined);
+	let prevCode = '';
+	$effect(() => {
+		if (prevCode !== '' && prevCode !== assembledCode) {
+			result = undefined;
+			via = undefined;
+		}
+		prevCode = assembledCode;
+	});
+	async function execute() {
+		if (!profile || busy || !runnable) return;
+		const code = assembledCode;
+		busy = true;
+		result = undefined;
+		via = undefined;
+		try {
+			const outcome = await runSnippet({
+				profile,
+				code,
+				submitToServer: async () => {
+					runCode.fields.profile.set(profile);
+					runCode.fields.code.set(encodeRunnerCode(code));
+					runCode.fields.testFiles.set('{}');
+					runCode.fields.files.set('{}');
+					runCode.fields.argv.set('[]');
+					runCode.fields.stdin.set(JSON.stringify(''));
+					await tick();
+					await runCode.submit();
+					return runCode.result;
+				},
+			});
+			result = outcome.result;
+			via = outcome.via;
+		} finally {
+			busy = false;
+		}
+	}
 
 	let announcement = $state('');
 	function announce(msg: string) {
@@ -259,3 +323,32 @@
 		>Skip task</button>
 	{/if}
 </div>
+
+{#if !examMode && lang !== undefined && allSolutionPlaced}
+	{#if profile === null}
+		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This code cannot run here.' }} /></div>
+	{:else}
+		<form {...runCode} class="hidden" aria-hidden="true">
+			<input {...runCode.fields.profile.as('text', 'go-run')} />
+			<input {...runCode.fields.code.as('text', '')} />
+			<input {...runCode.fields.testFiles.as('text', '{}')} />
+			<input {...runCode.fields.files.as('text', '{}')} />
+			<input {...runCode.fields.argv.as('text', '[]')} />
+			<input {...runCode.fields.stdin.as('text', '')} />
+		</form>
+		<div class="mt-3 flex flex-col items-start gap-1">
+			<button
+				type="button"
+				disabled={busy || !runnable}
+				aria-describedby={!runnable ? 'reorder-run-hint' : undefined}
+				onclick={() => void execute()}
+				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			>{busy ? 'Running…' : 'Run'}</button>
+			{#if !runnable}<p id="reorder-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
+		</div>
+		<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
+		{#if result}
+			<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute()} /></div>
+		{/if}
+	{/if}
+{/if}

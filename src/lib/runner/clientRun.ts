@@ -355,3 +355,57 @@ export async function tryCompanionRun(
 		return null;
 	}
 }
+
+export interface SnippetRunInput {
+	profile: ProfileName;
+	code: string;
+	argv?: string[];
+	stdin?: string;
+	/**
+	 * Component-bound app-server submit: sets the remote form fields, ticks,
+	 * submits, and returns the remote result. A throw from submit is mapped
+	 * to a skipped result; an undefined return means no result came back.
+	 */
+	submitToServer: () => Promise<RunResult | undefined>;
+}
+
+export interface SnippetRunOutcome {
+	result: RunResult;
+	via: string;
+}
+
+/**
+ * Run one self-contained snippet: companion first (when a token is saved),
+ * app-server remote fallback second. Entry filenames per language
+ * (main.rs/main.go/main.dart/main.py) are applied server/companion-side
+ * by profile, so callers pass only code plus profile.
+ */
+export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutcome> {
+	const companion = await tryCompanionRun(
+		input.profile,
+		input.code,
+		undefined,
+		input.argv !== undefined || input.stdin !== undefined
+			? { argv: input.argv, stdin: input.stdin }
+			: undefined,
+	);
+	if (companion) return { result: companion, via: 'Ran via companion (127.0.0.1)' };
+	let remoteResult: RunResult | undefined;
+	try {
+		remoteResult = await input.submitToServer();
+	} catch (err) {
+		return {
+			result: { kind: 'skipped', reason: 'Runner error: ' + (err instanceof Error ? err.message : String(err)) },
+			via: 'Runner unavailable',
+		};
+	}
+	if (remoteResult) return { result: remoteResult, via: 'Ran via app server' };
+	return {
+		result: {
+			kind: 'skipped',
+			reason:
+				'The app server runner did not return a result. Start the dev server locally, pair the companion, or continue without running.',
+		},
+		via: 'Runner unavailable',
+	};
+}
