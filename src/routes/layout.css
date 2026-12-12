@@ -45,3 +45,8 @@ html[data-motion='reduce'] * {
 	transition-duration: 0.01ms !important;
 	animation-duration: 0.01ms !important;
 }
+@media (prefers-reduced-motion: no-preference) {
+	html:not([data-motion='reduce']) {
+		scroll-behavior: smooth;
+	}
+}

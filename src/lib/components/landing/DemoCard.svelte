@@ -1,0 +1,48 @@
+<script lang="ts">
+	import CodeBlock from '../player/CodeBlock.svelte';
+	import ChoiceList from '../player/ChoiceList.svelte';
+	import { choiceFeedback } from '../player/feedback';
+
+	const code = [
+		'package main',
+		'',
+		'import "fmt"',
+		'',
+		'func main() {',
+		'\tlessons := 3',
+		'\tfmt.Println(lessons + 1)',
+		'}'
+	].join('\n');
+
+	const step = {
+		choices: ['3', '4', 'lessons + 1'],
+		answerIndex: 1,
+		whyChosen: 'lessons holds 3, so lessons + 1 is 4. fmt.Println prints 4.',
+		whyOthers: [
+			'lessons holds 3, but the code adds 1 before printing.',
+			'Println prints the value of the expression, not the expression text.'
+		]
+	};
+
+	let picked = $state<number | undefined>(undefined);
+	const feedback = $derived(choiceFeedback(step, picked));
+</script>
+
+<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+	<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-neutral-950">
+		<p class="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
+			Try one now
+			<span class="rounded-full bg-neutral-900 px-2 py-0.5 font-bold text-white dark:bg-neutral-100 dark:text-neutral-900">Go</span>
+			<span class="font-medium tracking-normal text-neutral-500 normal-case dark:text-neutral-400">Lesson 1, step 2 style</span>
+		</p>
+		<p class="mt-3 leading-relaxed">Read the code. Pick what it prints. This is how every lesson starts: you predict first, then the code runs.</p>
+		<div class="mt-4"><CodeBlock {code} lang="Go" /></div>
+		<p class="mt-4 font-medium">What does this print?</p>
+		<div class="mt-3">
+			<ChoiceList choices={step.choices} selected={picked} name="landing-demo" legend="What does this print?" {feedback} onSelect={(i) => (picked = i)} />
+		</div>
+		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+			No account. No setup for this one. Real lessons run your code on your machine, in the next sections below.
+		</p>
+	</div>
+</div>
