@@ -248,6 +248,7 @@
 	<button
 		type="button"
 		disabled={!motionOk || maxStage < 1}
+		aria-describedby={!motionOk ? 'diagram-motion-hint' : maxStage < 1 ? 'diagram-play-hint' : undefined}
 		data-primary-action={!playing ? 'play' : undefined}
 		onclick={togglePlay}
 		class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
@@ -267,7 +268,9 @@
 	<span class="text-xs text-neutral-600 dark:text-neutral-400" aria-hidden="true">Stage {stage + 1} of {stageCount}</span>
 </div>
 {#if !motionOk}
-	<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Play is off while reduced motion is on. Use Next or scrub the stage slider.</p>
+	<p id="diagram-motion-hint" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Play is off while reduced motion is on. Use Next or scrub the stage slider.</p>
+{:else if maxStage < 1}
+	<p id="diagram-play-hint" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Play needs at least two stages.</p>
 {/if}
 {#if currentNote}
 	<p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{currentNote}</p>

@@ -335,9 +335,11 @@
 	<button
 		type="button"
 		disabled={paste.trim().length === 0}
+		aria-describedby={paste.trim().length === 0 ? 'edit-attested-hint' : undefined}
 		onclick={submitAttested}
 		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 min-h-11 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Submit as learner-attested</button>
+	{#if paste.trim().length === 0}<p id="edit-attested-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Paste your local test output or final code first.</p>{/if}
 </div>
 {/if}
 

@@ -925,7 +925,7 @@
 				{:else if step.type === 'showCode'}
 					<ShowCodeStep {step} {focusIndex} />
 				{:else if step.type === 'predict'}
-					<PredictStep examMode
+					<PredictStep examMode={examMode}
 						{step}
 						picked={picked[index]}
 						name={'predict-' + index}
@@ -936,7 +936,7 @@
 					}}
 					/>
 				{:else if step.type === 'quiz'}
-					<QuizStep examMode
+					<QuizStep examMode={examMode}
 						{step}
 						picked={picked[index]}
 						name={'quiz-' + index}
@@ -947,7 +947,7 @@
 					}}
 					/>
 				{:else if step.type === 'fill'}
-					<FillStep examMode
+					<FillStep examMode={examMode}
 						{step}
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}
@@ -964,7 +964,7 @@
 						}}
 					/>
 				{:else if step.type === 'edit'}
-					<EditStep examMode onCheckPress={() => beginExamCheck(index)} onCheckAttempt={(passed) => settleExamCheck(index, passed)}
+					<EditStep examMode={examMode} onCheckPress={() => beginExamCheck(index)} onCheckAttempt={(passed) => settleExamCheck(index, passed)}
 						{step}
 						value={editSingleValue(step, index)}
 						valueFiles={editFilesValue(step, index)}
@@ -999,7 +999,7 @@
 				{:else if step.type === 'diagram'}
 					<DiagramStep {step} stage={diagramStage} onStage={(s) => { diagramStage = s; }} />
 				{:else if step.type === 'parsons'}
-					<ParsonsStep examMode
+					<ParsonsStep examMode={examMode}
 						{step}
 						placed={placedByStep[index] ?? []}
 						checked={Boolean(reorderChecked[index])}
@@ -1024,7 +1024,7 @@
 						}}
 					/>
 				{:else if step.type === 'order'}
-					<OrderStep examMode
+					<OrderStep examMode={examMode}
 						{step}
 						placed={placedByStep[index] ?? step.items.map((it) => it.id)}
 						checked={Boolean(reorderChecked[index])}
@@ -1049,7 +1049,7 @@
 						}}
 					/>
 				{:else if step.type === 'match'}
-					<MatchStep examMode
+					<MatchStep examMode={examMode}
 						{step}
 						selections={matchSelections[index] ?? {}}
 						checked={Boolean(matchChecked[index])}
@@ -1079,7 +1079,7 @@
 						}}
 					/>
 				{:else if step.type === 'trace'}
-					<TraceStep examMode
+					<TraceStep examMode={examMode}
 						{step}
 						picked={picked[index]}
 						name={'trace-' + index}
@@ -1091,7 +1091,7 @@
 						}}
 					/>
 				{:else if step.type === 'spotbug'}
-					<SpotbugStep examMode
+					<SpotbugStep examMode={examMode}
 						{step}
 						pickedLine={spotLineByStep[index]}
 						checked={Boolean(spotChecked[index])}
@@ -1117,7 +1117,7 @@
 						}}
 					/>
 				{:else if step.type === 'recall'}
-					<RecallStep examMode submitted={examResult !== null}
+					<RecallStep examMode={examMode} submitted={examResult !== null}
 						{step}
 						choiceAnswers={recallChoiceByStep[index] ?? {}}
 						textAnswers={recallTextByStep[index] ?? {}}
@@ -1155,7 +1155,7 @@
 						onFinish={() => void (examMode ? submitExam() : finishLesson())}
 					/>
 				{:else if step.type === 'recap'}
-					<RecapStep {step} {finished} {nextConcept} examMode submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
+					<RecapStep {step} {finished} {nextConcept} examMode={examMode} submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
 				{:else}
 					<div class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="note">
 						<p>Unknown step type: <span class="font-mono">{String((step as unknown as { type?: unknown }).type ?? 'unknown')}</span>. This step cannot be rendered. The lesson data needs a step type the player knows; other steps still work.</p>
@@ -1193,21 +1193,21 @@
 				onclick={back}
 			>Back</button>
 			{#if step?.type === 'fill' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
 					{examMode ? 'Press Check to record your answer; feedback comes when you submit the exam.' : fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
 				</p>
 			{:else if step?.type === 'edit' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Run Check to record this attempt.' : 'Check, submit as attested, or skip to unlock Next.'}</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Run Check to record this attempt.' : 'Check, submit as attested, or skip to unlock Next.'}</p>
 			{:else if (step?.type === 'parsons' || step?.type === 'order') && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Arrange the items, then press Check to record your answer.' : 'Arrange the items, then press Check.'}</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Arrange the items, then press Check to record your answer.' : 'Arrange the items, then press Check.'}</p>
 			{:else if step?.type === 'match' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Choose a match for every item, then press Check to record your answer.' : 'Choose a match for every item, then press Check.'}</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Choose a match for every item, then press Check to record your answer.' : 'Choose a match for every item, then press Check.'}</p>
 			{:else if step?.type === 'spotbug' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Click the buggy line, then press Check to record your answer.' : 'Click the buggy line, then press Check.'}</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Click the buggy line, then press Check to record your answer.' : 'Click the buggy line, then press Check.'}</p>
 			{:else if step?.type === 'recall' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Fill every blank, then press Check to record your answer.' : 'Fill every blank, then press Check.'}</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Fill every blank, then press Check to record your answer.' : 'Fill every blank, then press Check.'}</p>
 			{:else if (step?.type === 'predict' || step?.type === 'quiz' || step?.type === 'trace') && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
 			{:else}
 				<span></span>
 			{/if}
@@ -1215,6 +1215,7 @@
 				<button
 					type="button"
 					class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+					aria-describedby={!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion) ? 'player-next-hint' : undefined}
 					disabled={(!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) || isLast}
 					onclick={advance}
 				>Next</button>

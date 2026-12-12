@@ -63,6 +63,7 @@
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
+{#if picked === undefined}<p class="mt-4 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Pick an answer to continue.' : 'Pick an answer first. Run appears after you choose.'}</p>{/if}
 {#if picked !== undefined && !examMode && noRunner}
 	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} /></div>
 {:else if picked !== undefined && !examMode}

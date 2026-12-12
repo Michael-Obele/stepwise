@@ -76,6 +76,7 @@
 	{#if isQuestionFrame}
 		<p class="mb-3 font-medium">{step.question}</p>
 		<ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
+		{#if picked === undefined}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Pick an answer to unlock Next.</p>{/if}
 	{:else if stage < step.questionFrame}
 		<p class="text-xs text-neutral-500 dark:text-neutral-400">Press Next to step through the frames. The prediction question comes at frame {step.questionFrame + 1}.</p>
 	{:else}
