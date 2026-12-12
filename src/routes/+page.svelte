@@ -63,6 +63,8 @@
 	let importError = $state('');
 	let importMessage = $state('');
 	let resetConfirm = $state(false);
+	let installCopiedId = $state('');
+	let installCopyFailed = $state(false);
 
 	const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
 	const activity = $derived(activityByLesson(finishedRecords, answerRecords));
@@ -162,6 +164,17 @@
 		void putReducedMotion(value).catch(() => {});
 	}
 
+	async function copyInstallCommand(id: string, text: string): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(text);
+			installCopiedId = id;
+			installCopyFailed = false;
+		} catch {
+			installCopiedId = '';
+			installCopyFailed = true;
+		}
+	}
+
 	async function downloadExport(): Promise<void> {
 		const progress = await loadProgress();
 		const text = serializeProgress(progress);
@@ -222,7 +235,7 @@
 	<title>Stepwise: learn any language by running code</title>
 	<meta
 		name="description"
-		content="Complete Dart, Go, and Rust tracks today, plus generated packs for the next language. You predict what code does, then run it on your machine. No accounts."
+		content="Complete Dart, Go, and Rust tracks today, plus a Python starter pack and generated packs for the next language. You predict what code does, then run it on your machine with the companion or a local copy; a deployed copy without the companion cannot run code steps. No accounts."
 	/>
 </svelte:head>
 
@@ -242,9 +255,6 @@
 					Learn Dart, Go, and Rust by clicking through <TextHighlighter>working code</TextHighlighter>.
 				</h1>
 			</Reveal>
-			<Reveal class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
-				<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
-			</Reveal>
 			<Reveal class="relative lg:col-start-1 lg:row-start-2 lg:self-start">
 				<p class="max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 					{totalLessons} lessons across {data.tracks.length} tracks today: Dart, Go, and Rust complete, Python starter pack. Stepwise can learn any language next. With the companion or a local copy, your machine runs the code and it never reaches us; a deployed copy without the companion cannot run code steps.
@@ -263,6 +273,9 @@
 						Set up in your browser
 					</a>
 				</div>
+			</Reveal>
+			<Reveal class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+				<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
 			</Reveal>
 		</div>
 		<dl class="relative mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid-cols-4 dark:border-pine-800" aria-label="Stepwise in numbers">
@@ -285,7 +298,7 @@
 		</dl>
 	</section>
 
-	<section aria-label="Pixel artwork" class="border-t border-neutral-200 py-10 dark:border-pine-800">
+	<section class="border-t border-neutral-200 py-10 dark:border-pine-800">
 		<Reveal>
 			<div class="mx-auto max-w-3xl">
 				<PixelArt />
@@ -296,8 +309,8 @@
 	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
 		<Reveal>
 			<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Generated curriculum packs</p>
-			<h2 id="any-language-heading" class="mt-4 text-2xl font-semibold sm:text-3xl">Any language, not just these three</h2>
-			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">You do not have to stop at the three tracks that ship today.</p>
+			<h2 id="any-language-heading" class="mt-4 text-2xl font-semibold sm:text-3xl">Any language, not just these tracks</h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">You do not have to stop at the tracks that ship today.</p>
 		</Reveal>
 		<div class="mt-10 grid gap-4 lg:mt-12">
 			<Reveal>
@@ -306,7 +319,7 @@
 						<div>
 							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
 							<h3 class="mt-3 text-2xl font-semibold">Pick a language</h3>
-							<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">Stepwise ships Dart, Go, and Rust complete today. A generated pack adds the next language as its own track, with its own route.</p>
+							<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">Stepwise ships Dart, Go, and Rust complete today, plus a Python starter pack with its own runner profile. A generated pack adds the next language as its own track, with its own route.</p>
 						</div>
 						<span aria-hidden="true" class="hidden text-6xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:block dark:text-pine-800">01</span>
 					</div>
@@ -363,7 +376,7 @@
 						<div>
 							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
 							<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Predict what happens</h3>
-							<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Pick what the code will print or do. The answer tells you why, right away. The demo at the top uses this same step.</p>
+							<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Pick what the code will print or do. The answer tells you why, right away. Some steps ask a quick quiz instead, and others show a diagram you step through stage by stage. The demo at the top uses this same step.</p>
 						</div>
 					</div>
 				</Reveal>
@@ -385,7 +398,7 @@
 		<Reveal>
 			<h2 id="curriculum-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="What is in the plan" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-				{totalLessons} lessons across {data.tracks.length} tracks. Go has the most lessons because it spreads testing and tooling across its own module.
+				{totalLessons} lessons across {data.tracks.length} tracks. Go has the most lessons because it spreads testing and tooling across its own module. The Go track ends with a project: three lessons build a URL shortener file by file, editing several files along the way. One Go lesson is a timed exam (pass mark 70 percent), and test-out probes let you pass to skip a concept, and finished lessons return in a dashboard review queue after 7 days.
 			</p>
 		</Reveal>
 		<Reveal class="mx-auto mt-8 max-w-3xl">
@@ -517,8 +530,8 @@
 							<li>Copy the pairing token and port (default 18923) it prints on the first run.</li>
 							<li>Paste them into the Companion section on any Run or edit step, save, and check the connection.</li>
 						</ul>
-						<p class="mt-4 break-all font-mono text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</p>
-						<p class="mt-1 break-all font-mono text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</p>
+						<div class="mt-4 flex flex-wrap items-center gap-2"><code class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code><button type="button" aria-label="Copy macOS and Linux install command" onclick={() => void copyInstallCommand('unix', 'curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh')} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">{installCopiedId === 'unix' ? 'Copied' : 'Copy'}</button></div>
+						<div class="mt-2 flex flex-wrap items-center gap-2"><code class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code><button type="button" aria-label="Copy Windows install command" onclick={() => void copyInstallCommand('windows', 'irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex')} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">{installCopiedId === 'windows' ? 'Copied' : 'Copy'}</button></div><span aria-live="polite" class="sr-only">{installCopiedId ? 'Install command copied.' : ''}</span>{#if installCopyFailed}<p role="alert" class="mt-2 text-sm text-red-700 dark:text-red-300">Copy did not work in this browser. Select the command and copy it manually.</p>{/if}
 						<p class="mt-6">
 							<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup guide</a>
 						</p>
@@ -569,6 +582,7 @@
 			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
 				<h2 class="text-xl font-semibold">Settings</h2>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Theme (light or dark) is in the toggle at the top of this page.</p>
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Lessons can be worked through by keyboard, step results are announced to screen readers, and the motion choice below is respected.</p>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Import a new curriculum pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.</p>
 
 				<h3 class="mt-6 font-medium">Progress file</h3>

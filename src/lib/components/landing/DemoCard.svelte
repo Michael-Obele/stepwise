@@ -64,7 +64,7 @@
 			<span class="rounded-full bg-neutral-900 px-2 py-0.5 font-bold text-white dark:bg-neutral-100 dark:text-neutral-900">Go</span>
 			<span class="font-medium tracking-normal text-neutral-500 normal-case dark:text-neutral-400">Lesson 1, step 2 style</span>
 		</p>
-		<p class="mt-3 leading-relaxed">Read the code. Pick what it prints. This is how every lesson starts: you predict first, then the code runs.</p>
+		<p class="mt-3 leading-relaxed">Read the code. Pick what it prints. This is how most lessons start: you predict first, then the code runs.</p>
 		<div class="mt-4"><CodeBlock {code} lang="Go" {highlightedCode} /></div>
 		<p class="mt-4 font-medium">What does this print?</p>
 		<div class="mt-3">

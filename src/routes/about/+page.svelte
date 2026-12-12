@@ -33,7 +33,19 @@
 		},
 		{
 			q: 'Which languages ship today?',
-			a: 'Dart, Go, and Rust ship as complete tracks today. Any other language arrives as a generated pack that you import on your dashboard.'
+			a: 'Dart, Go, and Rust ship as complete tracks today. Python ships as a starter pack, with a Python runner profile in the app. Any other language arrives as a generated pack that you import on your dashboard.'
+		},
+		{
+			q: 'Can I skip ahead or take an exam?',
+			a: 'Some lessons are test-out probes. Pass a probe and you skip that concept. Go also has a timed exam lesson, with a pass mark of 70 percent. Only a small number of probes and exams ship today, so most concepts have neither.'
+		},
+		{
+			q: 'How do I review finished lessons later?',
+			a: 'Your dashboard has a review queue. A finished lesson comes back there after 7 days, so you can run it again instead of starting cold.'
+		},
+		{
+			q: 'Can I learn by keyboard or with a screen reader?',
+			a: 'Lessons can be worked through by keyboard: Enter or Space continues, and the arrow keys move back and forward. Step results are announced through live regions for screen readers. Reduced motion is respected too: your system setting applies by default, and you can override it in Settings on the home page.'
 		}
 	];
 </script>
@@ -42,7 +54,7 @@
 	<title>About Stepwise: why it exists</title>
 	<meta
 		name="description"
-		content="Stepwise lessons are drafted by AI, and every shipped sample is compiled and run by a checker before you see it. Code runs on your machine when you learn. Progress stays in your browser."
+		content="Stepwise lessons are drafted by AI, and every shipped sample is compiled and run by a checker before you see it. With the companion or a local copy, code runs on your machine when you learn; a deployed copy without the companion cannot run code steps. Progress stays in your browser."
 	/>
 </svelte:head>
 
@@ -171,6 +183,7 @@
 			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 				The next language works differently. You hand any AI the <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build curriculum skill</a>, it drafts a pack in the same JSON shape, and you import it on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Reading steps work on import. Code steps need one runner profile for that toolchain, added once in the app code by a maintainer; until then reading steps work and code steps wait. Details are on the <a href="/#any-language" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">home page</a>.
 			</p>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">The Go track also ends with a project. Three lessons build a URL shortener file by file, with multi-file edits in each lesson, from the store to the handlers to the finished integration.</p>
 		</Reveal>
 	</section>
 

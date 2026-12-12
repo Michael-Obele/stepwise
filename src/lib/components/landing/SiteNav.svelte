@@ -179,7 +179,7 @@
 	<div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
 		<a
 			href="/"
-			class="inline-flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1.5 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? 'rounded-full bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200' : 'rounded-lg px-1.5'}`}
 			aria-current={landing ? 'page' : undefined}
 		>
 			<svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0">
@@ -211,7 +211,7 @@
 								activeAnchor = sectionIdFromHref(link.href);
 							}}
 							class={navigationMenuTriggerStyle({
-								class: cn('h-8 px-2.5', isAnchorActive(link.href) && ACTIVE_PILL)
+								class: cn('min-h-11 px-2.5', isAnchorActive(link.href) && ACTIVE_PILL)
 							})}
 						>
 							{link.label}
@@ -219,7 +219,7 @@
 					</NavigationMenu.Item>
 				{/each}
 				<NavigationMenu.Item>
-					<NavigationMenu.Trigger class={cn('h-8 px-2.5', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
+					<NavigationMenu.Trigger class={cn('min-h-11 px-2.5', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
 					<NavigationMenu.Content class="z-50 md:w-56">
 						<ul class="flex flex-col gap-0.5">
 							{#each tracks as track (track.id)}
@@ -252,12 +252,12 @@
 		</NavigationMenu.Root>
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
-			<span class="hidden items-center md:inline-flex [&_button]:min-h-7 [&_button]:px-1.5">
+			<span class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5">
 				<ThemeToggle />
 			</span>
 			<a
 				href="/learn/go/01-hello"
-				class="hidden h-9 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none md:inline-flex"
+				class="hidden min-h-11 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none md:inline-flex"
 			>
 				Start lesson 1
 			</a>

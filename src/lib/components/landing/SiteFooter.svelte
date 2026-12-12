@@ -45,7 +45,7 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 	<div class="mx-auto w-full max-w-6xl px-4 pt-10 pb-8">
 		<p class="text-4xl font-semibold tracking-tight sm:text-5xl">Stepwise</p>
 		<p class="mt-2 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Learn a language by predicting what code does, then running it on your machine.
+			Learn a language by predicting what code does, then running it on your machine with the companion or a local copy; a deployed copy without the companion cannot run code steps.
 		</p>
 
 		<div class="mt-10 grid gap-8 sm:grid-cols-3">
@@ -106,7 +106,7 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 		</div>
 
 		<div class="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-600 dark:border-pine-800 dark:text-neutral-400">
-			<p>Progress stays in your browser. Code runs on your machine.</p>
+			<p>Progress stays in your browser. With the companion or a local copy, code runs on your machine; a deployed copy without the companion cannot run code steps.</p>
 			<p class="sm:ml-auto">Copyright {year} Stepwise contributors.</p>
 		</div>
 	</div>

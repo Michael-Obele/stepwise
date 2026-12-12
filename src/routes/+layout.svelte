@@ -30,7 +30,10 @@
 </svelte:head>
 
 {#if !isPlayerRoute}
+	<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-emerald-900 focus:shadow focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:focus:bg-pine-900 dark:focus:text-emerald-200">Skip to main content</a>
 	<SiteNav tracks={data.navTracks} />
 {/if}
 
-{@render children()}
+<div id="main-content" tabindex="-1" class="focus:outline-none">
+	{@render children()}
+</div>

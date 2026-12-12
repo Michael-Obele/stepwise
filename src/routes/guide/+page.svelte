@@ -124,7 +124,7 @@
 	<title>Set up Stepwise on your machine</title>
 	<meta
 		name="description"
-		content="Install Bun, Dart, Go, and Rust, run Stepwise locally, and choose how lesson code runs: app server, companion, or manual exercise folders."
+		content="Install Bun, Dart, Go, Python, and Rust, run Stepwise locally, and choose how lesson code runs: app server, companion, or manual exercise folders."
 	/>
 </svelte:head>
 
