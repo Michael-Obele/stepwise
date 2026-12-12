@@ -159,7 +159,8 @@
 	function handleKeydown(event: KeyboardEvent, path?: string) {
 		const ta = event.currentTarget as HTMLTextAreaElement;
 		textarea = ta;
-		if (event.key === 'Tab') {
+		// Plain Tab inserts spaces; Shift+Tab keeps native backward focus (Escape also exits).
+		if (event.key === 'Tab' && !event.shiftKey) {
 			event.preventDefault();
 			void replaceSelection('    ', ta, path);
 		} else if (event.key === 'Enter') {
@@ -276,6 +277,8 @@
 {:else if result}
 	<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute(testProfileName, mergedTests)} /></div>
 {/if}
+
+<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if verified}<p class="text-sm text-neutral-700 dark:text-neutral-300">Check passed. This step is verified and Next is unlocked.</p>{/if}

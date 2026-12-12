@@ -48,6 +48,13 @@ function ensureLanguage(highlighter: Highlighter, lang: ShikiLang): Promise<void
 	return pending;
 }
 
+// AA remaps measured M8 against paper #faf8f3 / pine-950 #071613: github-light
+// keyword red #D73A49 is 4.31:1, orange #E36209 is 3.29:1, and the shared comment
+// grey #6A737D is 3.85:1 in the dark theme. Remapped values pass 4.5:1 on both
+// surfaces, including the amber highlighted-line tint (bg-amber-300/15).
+const LIGHT_TOKEN_REMAP: Record<string, string> = { '#D73A49': '#BE123C', '#E36209': '#9A4A08', '#6A737D': '#5F6B7A' };
+const DARK_TOKEN_REMAP: Record<string, string> = { '#6A737D': '#9AA7B4' };
+
 /**
  * Tokenize one display snippet for both themes. Returns null (plain-text
  * fallback) for unknown languages, any tokenizer error, or when the token
@@ -72,8 +79,10 @@ export async function highlightCode(code: string, langOrProfile: string | undefi
 			if (lineTokens.map((t) => t.content).join('') !== expectedLines[i]) return null;
 			lines.push(
 				lineTokens.map((t) => {
-					const light = t.htmlStyle?.['--shiki-light'] ?? t.htmlStyle?.['--shiki-dark'] ?? '';
-					const dark = t.htmlStyle?.['--shiki-dark'] ?? light;
+					const rawLight = t.htmlStyle?.['--shiki-light'] ?? t.htmlStyle?.['--shiki-dark'] ?? '';
+					const rawDark = t.htmlStyle?.['--shiki-dark'] ?? rawLight;
+					const light = LIGHT_TOKEN_REMAP[rawLight.toUpperCase()] ?? rawLight;
+					const dark = DARK_TOKEN_REMAP[rawDark.toUpperCase()] ?? rawDark;
 					const token: HighlightToken = { text: t.content, light };
 					if (dark !== light) token.dark = dark;
 					return token;

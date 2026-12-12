@@ -7,7 +7,7 @@
 	// the viewport, so layerchart and d3 stay out of the initial home chunk.
 	let { rows }: { rows: Array<{ track: string; lessons: number; modules: number }> } = $props();
 
-	const motionReduce = $derived(reducedMotion() ?? false);
+	const motionReduce = $derived(reducedMotion() !== false);
 	const chartLabel = $derived(
 		rows.length > 0
 			? 'Bar chart: ' + rows.map((r) => r.track + ' has ' + r.lessons + ' lessons in ' + r.modules + ' modules').join(', ') + '.'

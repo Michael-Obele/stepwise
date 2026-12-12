@@ -351,6 +351,7 @@
 		</div>
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium based browsers. In other browsers, choose the JSON files directly; keep their paths like go/modules/01-basics/lessons/01-hello.json.</p>
 
+		<p class="sr-only" aria-live="polite">{staged.length > 0 ? okCount + ' of ' + staged.length + ' files ready to import.' : ''}</p>
 		{#if staged.length > 0}
 			<ul aria-label="Files ready to import" class="mt-4 flex flex-col gap-2">
 				{#each staged as file (file.rawPath + '|' + file.path)}

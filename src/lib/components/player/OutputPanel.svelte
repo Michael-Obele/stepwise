@@ -52,8 +52,8 @@
 
 <section aria-label={title} class="min-w-0 rounded-lg border p-4 {sectionToneClass}">
 	<p class="mb-1 text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase">{title}</p>
-	{#if result}
-		<div aria-live="polite" aria-atomic="true">
+	<div aria-live="polite" aria-atomic="true">
+		{#if result}
 			{#if result.kind === 'ran'}
 				<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{result.stdout.length > 0 ? result.stdout : '(no stdout)'}</pre>
 				{#if result.stderr.trim().length > 0}
@@ -83,8 +83,9 @@
 				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Not run.</span> {result.reason}</p>
 				{@render retryButton()}
 			{/if}
-		</div>
-	{:else}
+		{/if}
+	</div>
+	{#if !result}
 		<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{output ?? ''}</pre>
 	{/if}
 	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}

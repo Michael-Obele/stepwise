@@ -5,9 +5,9 @@
 </script>
 
 {#if runner.loading && !runner.current}
-	<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
+	<p role="status" class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
 {:else if runner.error}
-	<p class="mt-1 text-sm text-red-800 dark:text-red-300">Runner status unavailable: {runner.error.message}</p>
+	<p role="alert" class="mt-1 text-sm text-red-800 dark:text-red-300">Runner status unavailable: {runner.error.message}</p>
 {:else if runner.current}
 	<ul class="mt-2 flex flex-col gap-2">
 		{#each runner.current as status (status.language)}
@@ -24,6 +24,6 @@
 		{/each}
 	</ul>
 {:else}
-	<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
+	<p role="status" class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
 {/if}
 <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">App server runner is used when the companion is not paired; missing tools above still let every non-code step finish.</p>

@@ -10,6 +10,9 @@
 	--color-pine-900: #0c231c;
 	--color-pine-800: #1d3a2f;
 	--color-paper: #faf8f3;
+	/* AA (M8): default neutral-500 #737373 is 4.47:1 on paper / 4.35:1 on neutral-100
+	   for small muted text; #666666 measures 5.41:1 / 5.27:1 there. */
+	--color-neutral-500: #666666;
 	--font-sans: 'Inter Variable', sans-serif;
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);

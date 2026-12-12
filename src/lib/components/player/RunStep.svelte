@@ -138,5 +138,6 @@
 	>{busy ? 'Running…' : 'Run'}</button>
 </div>
 {/if}
+<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} onRetry={() => void execute()} />
 {#if !noRunner}<CompanionPairing />{/if}

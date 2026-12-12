@@ -329,6 +329,7 @@
 	let examFirstAttempt = $state<Record<number, boolean>>({});
 	let examResult = $state<{ percent: number; correct: number; total: number; passed: boolean; timeUsedSeconds: number } | null>(null);
 	let remainingSeconds = $state(lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0);
+	let examMinuteAnnounced = $state(false);
 
 	function formatClock(totalSeconds: number): string {
 		const secs = Math.max(0, Math.floor(totalSeconds));
@@ -467,6 +468,7 @@
 		focusIndex = 0;
 		diagramStage = 0;
 		traceStage = 0;
+		examMinuteAnnounced = false;
 		remainingSeconds = examTimeLimitSeconds;
 	}
 
@@ -479,6 +481,7 @@
 			} else {
 				remainingSeconds = Math.max(0, remainingSeconds - 1);
 			}
+			if (remainingSeconds <= 60 && remainingSeconds > 0) examMinuteAnnounced = true;
 			if (remainingSeconds <= 0) {
 				clearInterval(id);
 				flushPersist(index);
@@ -776,7 +779,7 @@
 			<div class="flex shrink-0 items-center gap-2">
 				{#if examMode}
 					<p class="shrink-0 text-sm font-semibold tabular-nums {remainingSeconds <= 60 ? 'text-red-700 dark:text-red-300' : 'text-neutral-800 dark:text-neutral-100'}" aria-hidden="true">{formatClock(remainingSeconds)}</p>
-					<span aria-live="polite" class="sr-only">{remainingSeconds === 60 ? 'One minute remaining.' : ''}</span>
+					<span aria-live="polite" class="sr-only">{examResult ? (examResult.passed ? 'Exam passed. Score ' + examResult.percent + ' percent.' : 'Exam not passed. Score ' + examResult.percent + ' percent.') : examMinuteAnnounced && remainingSeconds > 0 ? 'One minute remaining.' : ''}</span>
 				{/if}
 				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
 				<ThemeToggle />

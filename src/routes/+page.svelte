@@ -436,8 +436,9 @@
 				aria-label="Search lessons and concepts"
 				class="mt-3 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
 			/>
+			<p class="sr-only" aria-live="polite">{searchQuery.trim() && searchResults.length > 0 ? (activeResult + 1) + ' of ' + searchResults.length + ': ' + searchResults[activeResult].title : ''}</p>
 			{#if searchError}
-				<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{searchError}</p>
+				<p role="alert" class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{searchError}</p>
 			{:else if searchQuery.trim()}
 				{#if searchResults.length > 0}
 					<ul aria-label="Search results" class="mt-3 flex flex-col gap-2">
@@ -576,6 +577,7 @@
 				{#if importMessage}
 					<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{importMessage}</p>
 				{/if}
+				<p class="sr-only" aria-live="polite">{importPending ? 'Import ready: ' + progressCounts(importPending).finished + ' finished lessons, ' + progressCounts(importPending).answers + ' answers. Confirm to replace current progress.' : ''}</p>
 				{#if importPending}
 					{@const counts = progressCounts(importPending)}
 					<div class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
