@@ -1,6 +1,35 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { finishedConceptIds, lessonIsLocked, missingPrerequisites } from '../../../../lib/progress/logic';
+	import { loadProgress } from '../../../../lib/progress/store';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
+
+	// Mirror the track page lock badges. Locks are advisory guidance only:
+	// links stay clickable, and /learn never enforces them. Badges render
+	// only after progress loads, so an IndexedDB failure shows no badges
+	// instead of false locks.
+	let mounted = $state(false);
+	let finishedKeys = $state<Set<string>>(new Set());
+	const finishedConcepts = $derived(finishedConceptIds(data.allLessons, finishedKeys));
+	function isFinished(lessonId: string): boolean {
+		return finishedKeys.has(data.track.id + '/' + lessonId);
+	}
+	function missingTitles(lesson: { trackId: string; prerequisites: string[] }): string[] {
+		return missingPrerequisites(
+			{ trackId: lesson.trackId, lessonId: '', conceptId: '', prerequisites: lesson.prerequisites },
+			finishedConcepts
+		).map((id) => data.conceptTitles[id] ?? id);
+	}
+	onMount(async () => {
+		try {
+			const progress = await loadProgress();
+			finishedKeys = new Set(progress.finished.map((f) => f.id));
+			mounted = true;
+		} catch {
+			// IndexedDB unavailable: show the lessons without lock state.
+		}
+	});
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
@@ -22,6 +51,8 @@
 	{:else}
 		<ul class="mt-8 flex flex-col gap-4">
 			{#each data.lessons as lesson}
+				{@const missing = missingTitles(lesson)}
+				{@const locked = mounted && lessonIsLocked({ trackId: lesson.trackId, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 				<li class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 					<a
 						href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
@@ -30,6 +61,12 @@
 					<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
 						{lesson.moduleTitle} · about {lesson.minutes} minutes
 					</p>
+					{#if mounted && isFinished(lesson.lessonId)}
+						<p class="mt-2"><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span></p>
+					{/if}
+					{#if locked}
+						<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Locked: finish {missing.join(', ')} first</p>
+					{/if}
 					{#if lesson.recapBullets.length > 0}
 						<ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700 dark:text-neutral-300">
 							{#each lesson.recapBullets as bullet}<li>{bullet}</li>{/each}

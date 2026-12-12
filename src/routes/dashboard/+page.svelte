@@ -430,6 +430,9 @@
 
 		<details class="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
 			<summary class="min-h-11 cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">No companion? Import by hand</summary>
+			<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+				This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
+			</p>
 			<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 				<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
 				<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>

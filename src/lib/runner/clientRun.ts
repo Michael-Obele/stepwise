@@ -110,6 +110,70 @@ export async function companionHealth(): Promise<CompanionHealthResult> {
 	}
 }
 
+export type CompanionVerifyResult =
+	| { kind: 'ok'; ok: true; profiles: string[] }
+	| { kind: 'unauthorized'; ok: false }
+	| { kind: 'no-token'; ok: false }
+	| { kind: 'origin-not-allowed'; ok: false; origin: string; configPath: string | null; message: string }
+	| { kind: 'outdated'; ok: false }
+	| { kind: 'unreachable'; ok: false };
+
+export type PairVerifyClassification = 'ok' | 'unauthorized' | 'origin-not-allowed' | 'outdated';
+
+export function classifyPairVerifyStatus(status: number): PairVerifyClassification {
+	if (status === 200) return 'ok';
+	if (status === 401) return 'unauthorized';
+	if (status === 403) return 'origin-not-allowed';
+	return 'outdated';
+}
+
+export async function verifyCompanionToken(
+	token: string | null = getCompanionToken(),
+	port?: string | number,
+): Promise<CompanionVerifyResult> {
+	const value = typeof token === 'string' ? token.trim() : '';
+	if (value.length === 0) return { kind: 'no-token', ok: false };
+	const base = port === undefined || port === null || String(port).trim().length === 0 ? companionBaseUrl() : 'http://127.0.0.1:' + String(port).trim();
+	try {
+		const response = await fetch(base + '/pair-verify', {
+			method: 'POST',
+			headers: { 'x-stepwise-token': value },
+		});
+		const classification = classifyPairVerifyStatus(response.status);
+		if (classification === 'ok') {
+			const data = (await response.json()) as { ok: boolean; profiles: string[] };
+			if (data.ok) return { kind: 'ok', ok: true, profiles: data.profiles ?? [] };
+			return { kind: 'unauthorized', ok: false };
+		}
+		if (classification === 'unauthorized') return { kind: 'unauthorized', ok: false };
+		if (classification === 'origin-not-allowed') {
+			let message = '';
+			let origin = '';
+			let configPath: string | null = null;
+			try {
+				const body = (await response.json()) as { message?: string; origin?: string; configPath?: string };
+				message = typeof body.message === 'string' ? body.message : '';
+				origin = typeof body.origin === 'string' ? body.origin : '';
+				configPath = typeof body.configPath === 'string' ? body.configPath : null;
+				if (!origin || !configPath) {
+					const match = message.match(/^Origin (.+?) is not in allowedOrigins in (.+)$/);
+					if (match) {
+						origin = origin || match[1];
+						configPath = configPath ?? match[2];
+					}
+				}
+			} catch {
+				// Best-effort fields only; a 403 still maps to the origin kind.
+			}
+			return { kind: 'origin-not-allowed', ok: false, origin, configPath, message };
+		}
+		return { kind: 'outdated', ok: false };
+	} catch {
+		// Network throw: truly no response arrived.
+		return { kind: 'unreachable', ok: false };
+	}
+}
+
 /**
  * Try the loopback companion first. Returns null when no token is stored or
  * the companion does not answer (network failure falls through to the

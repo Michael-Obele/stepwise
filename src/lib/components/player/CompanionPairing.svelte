@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { companionBaseUrl, companionHealth, getCompanionPort, getCompanionToken, saveCompanionPort, saveCompanionToken } from '../../runner/clientRun';
+	import { companionBaseUrl, companionHealth, getCompanionPort, getCompanionToken, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	let { onTokenSaved }: { onTokenSaved?: () => void } = $props();
 	let draft = $state('');
 	let draftPort = $state<number>(18923);
 	let status = $state('No companion token saved in this browser yet.');
 	let originProblem = $state<{ origin: string; configPath: string | null } | null>(null);
+	let tokenProblem = $state(false);
+	let outdatedProblem = $state(false);
 	onMount(async () => {
 		draftPort = Number.parseInt(getCompanionPort(), 10);
 		const token = getCompanionToken();
@@ -14,20 +16,54 @@
 			await checkConnection();
 		}
 	});
+	function unreachableStatus(): string {
+		return (
+			'Companion not reachable at ' +
+			companionBaseUrl() +
+			'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or continue manually.'
+		);
+	}
 	async function checkConnection() {
 		const health = await companionHealth();
 		if (health.kind === 'ok') {
 			originProblem = null;
-			status = 'Companion reachable. Profiles: ' + health.profiles.join(', ') + '.';
+			const verify = await verifyCompanionToken();
+			if (verify.kind === 'ok') {
+				tokenProblem = false;
+				outdatedProblem = false;
+				status = 'Companion reachable. Profiles: ' + verify.profiles.join(', ') + '.';
+			} else if (verify.kind === 'origin-not-allowed') {
+				tokenProblem = false;
+				outdatedProblem = false;
+				originProblem = { origin: verify.origin, configPath: verify.configPath };
+				status = 'Companion refused this page origin.';
+			} else if (verify.kind === 'outdated') {
+				tokenProblem = false;
+				outdatedProblem = true;
+				status = 'Companion is running, but it is too old for token verification.';
+			} else if (verify.kind === 'unreachable') {
+				tokenProblem = false;
+				outdatedProblem = false;
+				status = unreachableStatus();
+			} else if (verify.kind === 'no-token') {
+				tokenProblem = false;
+				outdatedProblem = false;
+				status = 'No token saved yet in this browser. Paste the token from your companion config file, save, then check.';
+			} else {
+				tokenProblem = true;
+				outdatedProblem = false;
+				status = 'Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.';
+			}
 		} else if (health.kind === 'origin-not-allowed') {
+			tokenProblem = false;
+			outdatedProblem = false;
 			originProblem = { origin: health.origin, configPath: health.configPath };
 			status = 'Companion refused this page origin.';
 		} else {
+			tokenProblem = false;
+			outdatedProblem = false;
 			originProblem = null;
-			status =
-				'Companion not reachable at ' +
-				companionBaseUrl() +
-				'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or continue manually.';
+			status = unreachableStatus();
 		}
 	}
 	function save() {
@@ -66,6 +102,17 @@
 		<button type="button" onclick={() => void checkConnection()} class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" aria-live="polite">{status}</p>
+	{#if outdatedProblem}
+		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
+			<p>Companion is running, but it is too old for token verification. Download the latest companion file or re-run the curl installer, then restart it.</p>
+			<p class="mt-2"><a href="/guide#downloads" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide downloads</a></p>
+		</div>
+	{/if}
+	{#if tokenProblem}
+		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
+			<p>Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.</p>
+		</div>
+	{/if}
 	{#if originProblem}
 		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
 			<p>This page origin was refused: <span class="font-mono break-all">{originProblem.origin || '(unknown origin)'}</span></p>

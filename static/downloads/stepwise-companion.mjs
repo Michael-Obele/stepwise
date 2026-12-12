@@ -92,10 +92,27 @@ function releaseRunSlot() {
 }
 async function binaryExists(name) {
   return new Promise((resolve) => {
-    const p = spawn("which", [name], { stdio: "ignore" });
+    const lookup = process.platform === "win32" ? "where.exe" : "which";
+    const p = spawn(lookup, [name], { stdio: "ignore" });
     p.on("error", () => resolve(false));
     p.on("close", (code) => resolve(code === 0));
   });
+}
+function pythonCandidates(platform) {
+  return platform === "win32" ? ["python3", "python", "py"] : ["python3"];
+}
+var cachedPythonCommand;
+async function resolvePythonCommand() {
+  if (cachedPythonCommand !== undefined)
+    return cachedPythonCommand;
+  for (const cmd of pythonCandidates(process.platform)) {
+    if (await binaryExists(cmd)) {
+      cachedPythonCommand = cmd;
+      return cmd;
+    }
+  }
+  cachedPythonCommand = null;
+  return null;
 }
 var STREAM_CAPTURE_CAP = 1e5;
 var TOTAL_OUTPUT_CAP = 5 * 1024 * 1024;
@@ -244,10 +261,12 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
       out = await runCmd(["dart", "main.dart", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "python-run") {
       await writeFiles(dir, { "main.py": input.code, ...overlay, ...input.testFiles ?? {} });
-      out = await runCmd(["python3", "main.py", ...runArgv], dir, timeoutMs, undefined, input.stdin);
+      const pythonCmd = await resolvePythonCommand() ?? "python3";
+      out = await runCmd([pythonCmd, "main.py", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "python-test") {
       await writeFiles(dir, { "main.py": input.code, ...overlay, ...input.testFiles ?? {} });
-      out = await runCmd(["python3", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py", "-v"], dir, timeoutMs);
+      const pythonCmd = await resolvePythonCommand() ?? "python3";
+      out = await runCmd([pythonCmd, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py", "-v"], dir, timeoutMs);
       if (out.timedOut)
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout + out.stderr, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
@@ -339,7 +358,9 @@ async function runProfile(profile, input, options) {
   if (inputBytes > MAX_INPUT_BYTES) {
     return { kind: "skipped", reason: "Input too large: code plus test files exceed 8 MB." };
   }
-  if (!await binaryExists(BINARIES[profile])) {
+  const isPythonProfile = profile === "python-run" || profile === "python-test";
+  const binaryPresent = isPythonProfile ? await resolvePythonCommand() !== null : await binaryExists(BINARIES[profile]);
+  if (!binaryPresent) {
     return { kind: "tool-missing", profile, installUrl: INSTALL_URLS[profile] };
   }
   const acquired = await acquireRunSlot();
@@ -497,6 +518,15 @@ var server = Bun.serve({
       const rejected = originRejected(req);
       if (rejected)
         return rejected;
+      return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
+    }
+    if (url.pathname === "/pair-verify" && req.method === "POST") {
+      const rejected = originRejected(req);
+      if (rejected)
+        return rejected;
+      const tokenProblem = tokenRejected(req);
+      if (tokenProblem)
+        return tokenProblem;
       return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
     }
     if (url.pathname === "/run" && req.method === "POST") {

@@ -24,11 +24,12 @@ interface HttpResult {
 function httpCall(
 	method: string,
 	path: string,
-	options?: { origin?: string; body?: unknown },
+	options?: { origin?: string; token?: string; body?: unknown },
 ): Promise<HttpResult> {
 	return new Promise((resolvePromise, rejectPromise) => {
 		const headers: Record<string, string> = {};
 		if (options?.origin) headers.origin = options.origin;
+		if (options?.token) headers['x-stepwise-token'] = options.token;
 		if (options?.body !== undefined) headers['content-type'] = 'application/json';
 		const req = httpRequest(base + path, { method, headers }, (res) => {
 			const chunks: Buffer[] = [];
@@ -155,6 +156,29 @@ describe('companion routes', () => {
 	test('POST /import-curriculum without token gets 401', async () => {
 		const result = await httpCall('POST', '/import-curriculum', { body: { files: {} } });
 		expect(result.status).toBe(401);
+	});
+
+	test('POST /pair-verify without token gets 401', async () => {
+		const result = await httpCall('POST', '/pair-verify', { body: {} });
+		expect(result.status).toBe(401);
+		expect(result.body.error).toBe('unauthorized');
+	});
+
+	test('POST /pair-verify with wrong token gets 401', async () => {
+		const result = await httpCall('POST', '/pair-verify', {
+			token: 'wrong-token-wrong-token-wrong',
+			body: {},
+		});
+		expect(result.status).toBe(401);
+		expect(result.body.error).toBe('unauthorized');
+	});
+
+	test('POST /pair-verify with right token gets 200 and profiles', async () => {
+		const result = await httpCall('POST', '/pair-verify', { token, body: {} });
+		expect(result.status).toBe(200);
+		expect(result.body.ok).toBe(true);
+		expect(Array.isArray(result.body.profiles)).toBe(true);
+		expect(result.body.profiles).toContain('python-test');
 	});
 
 	test('GET /nope gets 404', async () => {

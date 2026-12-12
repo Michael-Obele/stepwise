@@ -101,10 +101,36 @@ function releaseRunSlot(): void {
 
 async function binaryExists(name: string): Promise<boolean> {
 	return new Promise((resolve) => {
-		const p = spawn('which', [name], { stdio: 'ignore' });
+		const lookup = process.platform === 'win32' ? 'where.exe' : 'which';
+		const p = spawn(lookup, [name], { stdio: 'ignore' });
 		p.on('error', () => resolve(false));
 		p.on('close', (code) => resolve(code === 0));
 	});
+}
+
+function pythonCandidates(platform: string): string[] {
+	return platform === 'win32' ? ['python3', 'python', 'py'] : ['python3'];
+}
+
+export function pickPythonCommand(exists: (cmd: string) => boolean, platform: string): string | null {
+	for (const cmd of pythonCandidates(platform)) {
+		if (exists(cmd)) return cmd;
+	}
+	return null;
+}
+
+let cachedPythonCommand: string | null | undefined;
+
+async function resolvePythonCommand(): Promise<string | null> {
+	if (cachedPythonCommand !== undefined) return cachedPythonCommand;
+	for (const cmd of pythonCandidates(process.platform)) {
+		if (await binaryExists(cmd)) {
+			cachedPythonCommand = cmd;
+			return cmd;
+		}
+	}
+	cachedPythonCommand = null;
+	return null;
 }
 
 type CmdOut = { code: number; stdout: string; stderr: string; ms: number; timedOut: boolean };
@@ -269,10 +295,12 @@ async function runProfileInner(
 			out = await runCmd(['dart', 'main.dart', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-run') {
 			await writeFiles(dir, { 'main.py': input.code, ...overlay, ...(input.testFiles ?? {}) });
-			out = await runCmd(['python3', 'main.py', ...runArgv], dir, timeoutMs, undefined, input.stdin);
+			const pythonCmd = (await resolvePythonCommand()) ?? 'python3';
+			out = await runCmd([pythonCmd, 'main.py', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-test') {
 			await writeFiles(dir, { 'main.py': input.code, ...overlay, ...(input.testFiles ?? {}) });
-			out = await runCmd(['python3', '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], dir, timeoutMs);
+			const pythonCmd = (await resolvePythonCommand()) ?? 'python3';
+			out = await runCmd([pythonCmd, '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], dir, timeoutMs);
 			if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			return out.code === 0
 				? { kind: 'tests-passed', detail: out.stdout + out.stderr, ms: out.ms }
@@ -371,7 +399,9 @@ export async function runProfile(
 	if (inputBytes > MAX_INPUT_BYTES) {
 		return { kind: 'skipped', reason: 'Input too large: code plus test files exceed 8 MB.' };
 	}
-	if (!(await binaryExists(BINARIES[profile]))) {
+	const isPythonProfile = profile === 'python-run' || profile === 'python-test';
+	const binaryPresent = isPythonProfile ? (await resolvePythonCommand()) !== null : await binaryExists(BINARIES[profile]);
+	if (!binaryPresent) {
 		return { kind: 'tool-missing', profile, installUrl: INSTALL_URLS[profile] };
 	}
 	const acquired = await acquireRunSlot();
@@ -410,16 +440,17 @@ const RUNNER_LANGUAGES: Array<{
 export async function statusProfiles(): Promise<RunnerStatusEntry[]> {
 	const out: RunnerStatusEntry[] = [];
 	for (const lang of RUNNER_LANGUAGES) {
-		const present = await binaryExists(lang.bin);
+		const bin = lang.language === 'Python' ? ((await resolvePythonCommand()) ?? lang.bin) : lang.bin;
+		const present = await binaryExists(bin);
 		if (!present) {
-			out.push({ language: lang.language, bin: lang.bin, present: false, installUrl: lang.installUrl });
+			out.push({ language: lang.language, bin, present: false, installUrl: lang.installUrl });
 			continue;
 		}
-		const res = await runCmd([lang.bin, ...lang.versionArgs], process.cwd(), TIMEOUTS[lang.runProfile]);
+		const res = await runCmd([bin, ...lang.versionArgs], process.cwd(), TIMEOUTS[lang.runProfile]);
 		const text = (res.stdout.trim() || res.stderr.trim()).split('\n')[0]?.trim();
 		out.push({
 			language: lang.language,
-			bin: lang.bin,
+			bin,
 			present: true,
 			...(text ? { version: text } : {}),
 			installUrl: lang.installUrl,

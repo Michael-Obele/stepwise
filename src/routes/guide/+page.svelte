@@ -165,7 +165,9 @@
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Install Bun, then install Dart, Go, Rust, or Python; you only need the language you want to learn first.</li>
 			<li>Download <a href="/downloads/stepwise-companion.mjs" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">stepwise-companion.mjs</a> and run <code class="font-mono">bun stepwise-companion.mjs</code>. It listens on this machine only and prints a pairing token.</li>
-			<li>Open any Run or Check step, paste the token in its Companion section, save, and check the connection.</li>
+			<li>Open any Run or Check step, paste the token in its Companion section, and save.</li>
+			<li>Allow this site's origin before you check: a fresh companion config allows no browser origins. Add the exact origin shown in the refusal message (for example <code class="font-mono">http://127.0.0.1:5200</code> for a local copy, or <code class="font-mono">https://your-site.example</code> for a deployed copy) to <code class="font-mono">allowedOrigins</code> in the config file path the companion printed, save that file, and restart the companion.</li>
+			<li>Check the connection in the Companion section. It should say the companion is reachable and list its profiles.</li>
 			<li>Learn. Progress stays in this browser; no account, nothing uploaded.</li>
 		</ol>
 	</section>
@@ -234,7 +236,7 @@ python3 --version</code></pre>
 		<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">Dashboard import validates structure and schema only, with no compile proof and no sequence check; run <code class="font-mono">bun run content:check</code> in a local copy for compile proof. The clone and no-clone paths are spelled out under Build lessons with any AI below.</p>
 	</section>
 
-	<section aria-labelledby="clone-heading" class="mt-12">
+	<section id="clone" aria-labelledby="clone-heading" class="mt-12 scroll-mt-24">
 		<h2 id="clone-heading" class="text-2xl font-semibold">Run the whole app yourself (optional)</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Only if you want to serve Stepwise from your own machine, develop lessons against the checker, or add a runner profile. Following Step 0 above is enough to learn. Clone path:</p>
 
@@ -338,9 +340,14 @@ bun install</code></pre>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Run the companion: from the download above, run <code class="font-mono">bun stepwise-companion.mjs</code> in a folder that holds your content, or in a repo clone run <code class="font-mono">bun run companion</code>. Leave it running.</li>
 			<li>On the first run it creates <code class="font-mono">~/.config/stepwise/companion.json</code> and prints a pairing token, a port (default 18923), and the config path. Copy the token from that terminal output. On later runs the token stays in the config file.</li>
-			<li>Open any lesson step that runs code, open its Companion section, paste the token, set the port if your config uses a different one, then choose Save token and Check connection.</li>
+			<li>Open any lesson step that runs code, open its Companion section, paste the token, set the port if your config uses a different one, then choose Save token.</li>
+			<li>Allow this site's origin before you check: a fresh companion config allows no browser origins. Add the exact origin shown in the refusal message (for example <code class="font-mono">http://127.0.0.1:5200</code> for a local copy, or <code class="font-mono">https://your-site.example</code> for a deployed copy) to <code class="font-mono">allowedOrigins</code> in the config file path printed above, save that file, and restart the companion.</li>
+			<li>Choose Check connection in the Companion section. It should say the companion is reachable and list its profiles.</li>
 			<li>With a token saved, Run and Check try the companion first and fall back to the app server.</li>
 		</ol>
+		<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+			To use another config file, set <code class="font-mono">STEPWISE_COMPANION_CONFIG</code> before starting the companion; to send imports to another content folder, set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder.
+		</p>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
 			Keep the token on your machine. It is the only thing stopping other pages on your machine from asking the companion to run code.
 		</p>
@@ -372,6 +379,12 @@ bun install</code></pre>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			To keep a backup or move to another browser, use Settings on the home page: Export progress downloads one JSON file, and
 			Import progress reads that file back. Import replaces current progress after you confirm, so export first if unsure.
+		</p>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Reset deletes finished lessons, answers, and your motion setting from this browser's IndexedDB. Your theme choice and companion token and port (saved in localStorage) survive reset and import.
+		</p>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Importing a progress file without a motion setting resets motion to the system default.
 		</p>
 	</section>
 
@@ -478,8 +491,33 @@ Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pr
 
 		<h3 class="mt-6 font-medium">The companion token does not work</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Copy the token again. It is printed on the first companion run and stored in
-			<code class="font-mono">~/.config/stepwise/companion.json</code>. Check the port matches that file too (default 18923), then save again in the lesson.
+			If the Companion section says "Companion reachable, but this token was rejected," copy the token again from
+			<code class="font-mono">~/.config/stepwise/companion.json</code> (also printed on the first run), paste it, save, and check again. Check the port matches that file too (default 18923).
+		</p>
+
+		<h3 class="mt-6 font-medium">The companion is not reachable</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			If the Companion section says "Companion not reachable," start it with <code class="font-mono">stepwise-companion</code> (curl install), <code class="font-mono">bun stepwise-companion.mjs</code> (downloaded file), or <code class="font-mono">bun run companion</code> (repo clone), leave it running, then check again.
+		</p>
+
+		<h3 class="mt-6 font-medium">The companion port is already in use</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Stop the other companion, or set <code class="font-mono">STEPWISE_COMPANION_PORT</code> before starting (for example 18924), or change <code class="font-mono">port</code> in the config file. Restart the companion, then set that same port in the Companion section, save, and check.
+		</p>
+
+		<h3 class="mt-6 font-medium">Progress cannot be saved or read in this browser</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			If a banner says "Progress cannot be saved in this browser (IndexedDB unavailable)" or "Progress cannot be read in this browser," private mode or blocked storage is stopping saves. Lessons still work there, but progress will not persist; open a normal window or allow storage for this site.
+		</p>
+
+		<h3 class="mt-6 font-medium">A run timed out, or the runner is busy</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			"Timed out after ... seconds" and "Not run. Runner busy" mean the step took a while or every run slot was busy. Wait and retry; if it keeps timing out, download the manual exercise folder, run its check locally, and paste the attested result back to finish.
+		</p>
+
+		<h3 class="mt-6 font-medium">Import rejected a file</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			The dashboard marks rejected files and lists the reason under each one, and the companion result lists "Rejected by the companion" per path. Fix the named file (run <code class="font-mono">bun run content:check</code> in a clone, or ask the AI to reissue that file complete), then import again.
 		</p>
 	</section>
 
