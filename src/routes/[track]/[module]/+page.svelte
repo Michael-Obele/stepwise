@@ -50,7 +50,7 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400">{data.track.title}</a>
+	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>
 	{#if mounted}
@@ -67,13 +67,13 @@
 								<button
 									type="button"
 									disabled
-									class="inline-flex min-h-8 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
+									class="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
 								>Test out: {concept.title}</button>
 								<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
-									class="inline-flex min-h-8 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
+									class="inline-flex min-h-11 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
 								>Test out: {concept.title}</a>
 							{/if}
 						</li>
@@ -81,6 +81,9 @@
 				</ul>
 			</section>
 		{/if}
+	{/if}
+	{#if data.lessonMetas.length === 0}
+	<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons in this module yet.</p>
 	{/if}
 	<ol class="mt-8 flex flex-col gap-3">
 		{#each data.lessonMetas as lesson}
@@ -97,7 +100,7 @@
 				{:else}
 					<a
 						href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm hover:border-emerald-500 {upNextId === lesson.lessonId ? 'ring-2 ring-emerald-700' : ''}"
+						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm hover:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {upNextId === lesson.lessonId ? 'ring-2 ring-emerald-700' : ''}"
 					>
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							{lesson.title}

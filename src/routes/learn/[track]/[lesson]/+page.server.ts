@@ -1,7 +1,33 @@
+import { access, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { error } from '@sveltejs/kit';
-import { getLesson, getModule, getTrack } from '../../../../lib/content/load.server';
+import { assertValidId, getLesson, getModule, getTrack, ID_PATTERN } from '../../../../lib/content/load.server';
 import { highlightLessonSteps } from '../../../../lib/content/highlight.server';
 import type { PageServerLoad } from './$types';
+
+// A lesson whose file exists but cannot be parsed/loaded is a data problem
+// (500), not a missing lesson (404). Existence is checked on the filesystem
+// by scanning module folders, so it still works when track/module JSON is
+// the corrupt part. Mirrors the content-root paths in load.server.ts.
+async function lessonFileExists(trackId: string, lessonId: string): Promise<boolean> {
+	try {
+		assertValidId(trackId, 'track');
+		assertValidId(lessonId, 'lesson');
+		const modulesDir = join(process.cwd(), 'content', trackId, 'modules');
+		for (const moduleId of await readdir(modulesDir)) {
+			if (!ID_PATTERN.test(moduleId)) continue;
+			try {
+				await access(join(modulesDir, moduleId, 'lessons', lessonId + '.json'));
+				return true;
+			} catch {
+				// Not in this module; keep looking.
+			}
+		}
+	} catch {
+		return false;
+	}
+	return false;
+}
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
@@ -52,6 +78,9 @@ export const load: PageServerLoad = async ({ params }) => {
 			nextLesson
 		};
 	} catch {
+		if (await lessonFileExists(params.track, params.lesson)) {
+			error(500, 'This lesson exists, but its data could not be loaded. Run bun run content:check in a local copy to find the problem.');
+		}
 		error(404, 'Lesson not found');
 	}
 };

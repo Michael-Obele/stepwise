@@ -240,7 +240,7 @@
 			spellcheck="false"
 			rows={Math.max(lineCount, 6)}
 			aria-label={'Code editor: ' + (activePath ?? '')}
-			class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
+			class="min-w-0 sm:min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
 		></textarea>
 	</div>
 {:else}
@@ -258,7 +258,7 @@
 		spellcheck="false"
 		rows={Math.max(lineCount, 6)}
 		aria-label="Code editor"
-		class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
+		class="min-w-0 sm:min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
 	></textarea>
 </div>
 {/if}
@@ -286,35 +286,35 @@
 	{#if skipped}<p class="text-sm text-neutral-700 dark:text-neutral-300">Task skipped. You can continue to the next step.</p>{/if}
 </div>
 
-<div class="mt-4 flex flex-wrap gap-2">
+<div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
 	<button
 		type="button"
 		onclick={resetStarter}
-		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Reset starter</button>
 	{#if !noRunner}<button
 		type="button"
 		disabled={busy}
 		onclick={() => void execute(runProfileName)}
-		class="rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{busy ? 'Running…' : 'Run'}</button>
 	<button
 		type="button"
 		data-primary-action="check"
 		disabled={busy}
 		onclick={() => void doCheck()}
-		class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{busy ? 'Checking…' : 'Check'}</button>{/if}
 	<button
 		type="button"
 		onclick={downloadFolder}
-		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Download exercise folder</button>
 	{#if !skipped && !examMode}
 		<button
 			type="button"
 			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Skip task</button>
 	{/if}
 </div>
@@ -336,7 +336,7 @@
 		type="button"
 		disabled={paste.trim().length === 0}
 		onclick={submitAttested}
-		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 min-h-11 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Submit as learner-attested</button>
 </div>
 {/if}

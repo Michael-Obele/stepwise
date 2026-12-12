@@ -72,7 +72,7 @@
 		</div>
 		{#if picked !== undefined}
 			<div class="mt-1 text-right">
-				<button type="button" onclick={resetDemo} class="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-200">Reset demo</button>
+				<button type="button" onclick={resetDemo} class="px-3 min-h-11 inline-flex items-center text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-200">Reset demo</button>
 			</div>
 		{/if}
 		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">

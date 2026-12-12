@@ -9,6 +9,7 @@
 	// /prompts/build-stepwise-pack.md. The preview box and the copy button both
 	// use this fetched text, so the guide can never drift from the file.
 	let buildPrompt = $state('');
+	let promptError = $state(false);
 	let promptPromise: Promise<string> | undefined;
 
 	async function loadPrompt(): Promise<string> {
@@ -19,10 +20,12 @@
 					return r.text();
 				})
 				.then((text) => {
+					promptError = false;
 					buildPrompt = text;
 					return text;
 				})
 				.catch(() => {
+					promptError = true;
 					promptPromise = undefined;
 					return buildPrompt;
 				});
@@ -100,6 +103,11 @@
 	async function copyPrompt(): Promise<void> {
 		try {
 			const text = await loadPrompt();
+			if (!text) {
+				promptError = true;
+				promptCopied = false;
+				return;
+			}
 			await navigator.clipboard.writeText(text);
 			promptCopied = true;
 		} catch {
@@ -426,9 +434,15 @@ Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pr
 			readonly
 			rows={14}
 			value={buildPrompt}
-			placeholder="Loading the prompt..."
+			placeholder={promptError ? '' : 'Loading the prompt...'}
 			class="mt-3 w-full rounded-xl border border-neutral-300 bg-white p-4 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
 		></textarea>
+		{#if promptError}
+			<div class="mt-2 flex flex-wrap items-center gap-3">
+				<p role="alert" class="text-sm text-red-700 dark:text-red-300">The prompt could not be loaded from this site.</p>
+				<button type="button" onclick={() => void loadPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Retry</button>
+			</div>
+		{/if}
 		<div class="mt-2 flex flex-wrap items-center gap-3">
 			<button
 				type="button"

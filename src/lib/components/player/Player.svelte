@@ -50,6 +50,12 @@
 
 	const fullLessonKey = $derived(trackId + '/' + lesson.id);
 	let hydrated = $state(false);
+	let storageFailed = $state(false);
+	let footerHeight = $state(64);
+
+	function noteStorageFailure(): void {
+		if (!storageFailed) storageFailed = true;
+	}
 	let previouslyFinished = $state(false);
 	let examDeadlineEpochMs = $state<number | null>(null);
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -93,7 +99,7 @@
 
 	function persistNow(stepIndex: number): void {
 		if (!recordProgress || !hydrated) return;
-		void putAnswerRecord(currentAnswerRecord(stepIndex)).catch(() => {});
+		void putAnswerRecord(currentAnswerRecord(stepIndex)).catch(() => noteStorageFailure());
 	}
 
 	function schedulePersist(stepIndex: number): void {
@@ -145,6 +151,7 @@
 				});
 				await putSettingValue(positionKey(fullLessonKey), 0);
 			} catch {
+				noteStorageFailure();
 				// Storage unavailable: finishing still shows for this visit.
 			}
 		}
@@ -637,7 +644,7 @@
 	$effect(() => {
 		const current = index;
 		if (!recordProgress || !hydrated || finished) return;
-		void putSettingValue(positionKey(fullLessonKey), current).catch(() => {});
+		void putSettingValue(positionKey(fullLessonKey), current).catch(() => noteStorageFailure());
 	});
 
 	let stepEl: HTMLDivElement | undefined;
@@ -789,7 +796,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-hidden px-4 pb-6">
+<section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-clip px-4 pb-6" style="--player-footer-h: {footerHeight}px">
 	<header class="sticky top-0 z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
 		<div class="flex items-center gap-3">
 			<a
@@ -826,6 +833,10 @@
 			<div class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none" style="width: {progressPercent}%"></div>
 		</div>
 	</header>
+
+	{#if storageFailed}
+		<p role="alert" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Progress is not saving in this browser. Your answers this visit will be lost when the page reloads.</p>
+	{/if}
 
 	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5">
 		{#if recordProgress && !hydrated}
@@ -1095,7 +1106,7 @@
 			<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
 		</footer>
 {:else}
-		<footer class="mt-6 flex min-w-0 items-center justify-between gap-3">
+		<footer bind:clientHeight={footerHeight} class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
 			<button
 				type="button"
 				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"

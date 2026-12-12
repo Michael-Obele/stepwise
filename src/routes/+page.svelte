@@ -56,6 +56,7 @@
 	let searchQuery = $state('');
 	let searchIndex = $state<SearchEntry[]>([]);
 	let searchError = $state('');
+	let searchLoading = $state(true);
 	let activeResult = $state(0);
 
 	let importPending = $state<ProgressExport | null>(null);
@@ -134,6 +135,8 @@
 			searchIndex = (await res.json()) as SearchEntry[];
 		} catch {
 			searchError = 'Search index could not load. Track pages below still list every lesson.';
+		} finally {
+			searchLoading = false;
 		}
 	});
 
@@ -412,7 +415,7 @@
 			</div>
 		</Reveal>
 
-		{#if mounted && continueLesson}
+		{#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
 			<a
 				href={lessonHref(continueLesson.trackId, continueLesson.lessonId)}
 				class="mt-10 block rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-2 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950"
@@ -445,7 +448,9 @@
 			{#if searchError}
 				<p role="alert" class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{searchError}</p>
 			{:else if searchQuery.trim()}
-				{#if searchResults.length > 0}
+				{#if searchLoading}
+						<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">Searching…</p>
+					{:else if searchResults.length > 0}
 					<ul aria-label="Search results" class="mt-3 flex flex-col gap-2">
 						{#each searchResults as result, i (result.lessonKey)}
 							<li>
@@ -508,7 +513,7 @@
 					<div class="h-full rounded-2xl bg-neutral-50 p-6 sm:p-8 dark:bg-pine-950">
 						<h3 class="text-xl font-semibold sm:text-2xl">For a deployed copy: the companion</h3>
 						<ul class="mt-4 max-w-xl list-disc space-y-3 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
-							<li>Run <code class="font-mono">bun run companion</code> in the repo folder. It listens on this machine only.</li>
+							<li>Install with <code class="font-mono break-all">curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code>, or run the downloaded <code class="font-mono">stepwise-companion.mjs</code> file with <code class="font-mono">bun stepwise-companion.mjs</code>; in a repo clone run <code class="font-mono">bun run companion</code>. It listens on this machine only.</li>
 							<li>Copy the pairing token and port (default 18923) it prints on the first run.</li>
 							<li>Paste them into the Companion section on any Run or edit step, save, and check the connection.</li>
 						</ul>

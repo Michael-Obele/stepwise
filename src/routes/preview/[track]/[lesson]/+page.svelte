@@ -17,7 +17,7 @@
 	</div>
 
 	<section aria-label="Validation warnings" class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-		<h2 class="font-semibold">Validation warnings ({data.warnings.length})</h2>
+		<p class="font-semibold">Validation warnings ({data.warnings.length})</p>
 		{#if data.warnings.length === 0}
 			<p class="mt-1 text-sm">No warnings. This draft passes the lesson schema.</p>
 		{:else}

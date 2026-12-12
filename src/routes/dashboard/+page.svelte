@@ -300,7 +300,7 @@
 					<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
 						<div class="flex flex-wrap items-baseline justify-between gap-2">
 							<h3 class="text-lg font-semibold"><a href={'/' + track.id} class="rounded-lg focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none hover:underline">{track.title}</a></h3>
-							<p class="text-sm text-neutral-600 dark:text-neutral-400">{done} of {total} lessons finished · {pct}%</p>
+							<p class="text-sm text-neutral-600 dark:text-neutral-400">{#if mounted}{done} of {total} lessons finished · {pct}%{:else}Loading progress…{/if}</p>
 						</div>
 						<div class="mt-3 h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-pine-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={track.title + ' progress, ' + pct + ' percent'}>
 							<div class="h-full rounded-full bg-emerald-600" style="width: {pct}%"></div>
@@ -311,7 +311,7 @@
 								<li>
 									<a href={'/' + track.id + '/' + mod.id} class="inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-1 text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 										<span class="font-medium">{mod.title}</span>
-										<span class="text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) : 0} of {mod.lessons.length} finished</span>
+										<span class="text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) + ' of ' + mod.lessons.length + ' finished' : 'Loading progress…'}</span>
 									</a>
 								</li>
 							{/each}

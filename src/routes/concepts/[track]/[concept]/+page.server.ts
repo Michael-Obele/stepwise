@@ -1,13 +1,16 @@
 import { error } from '@sveltejs/kit';
-import { getConceptData } from '../../../../lib/content/load.server';
+import { getConceptData, getTrackCatalog } from '../../../../lib/content/load.server';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
 		const { track, concept, lessons } = await getConceptData(params.track, params.concept);
+		const catalog = await getTrackCatalog(params.track);
+		const conceptTitles: Record<string, string> = Object.fromEntries(catalog.concepts.map((c) => [c.conceptId, c.title]));
 		return {
 			track,
 			concept,
+			conceptTitles,
 			lessons: lessons.map(({ lesson, module: mod }) => ({
 				trackId: track.id,
 				lessonId: lesson.id,

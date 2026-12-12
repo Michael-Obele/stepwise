@@ -4,7 +4,7 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400">{data.track.title}</a>
+	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.concept.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">
 		Concept <span class="font-mono">{data.concept.conceptId}</span>
@@ -12,7 +12,7 @@
 			· builds on
 			{#each data.concept.prerequisites as pre, i}{i > 0 ? ', ' : ''}<a
 					href={'/concepts/' + data.track.id + '/' + pre}
-					class="text-emerald-700 underline dark:text-emerald-400">{pre}</a
+					class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.conceptTitles[pre] ?? pre}</a
 				>{/each}
 		{/if}
 	</p>
@@ -25,7 +25,7 @@
 				<li class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 					<a
 						href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-						class="text-lg font-semibold text-emerald-800 hover:underline dark:text-emerald-300">{lesson.title}</a
+						class="text-lg font-semibold text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 					>
 					<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
 						{lesson.moduleTitle} · about {lesson.minutes} minutes
@@ -44,7 +44,7 @@
 										href={source}
 										target="_blank"
 										rel="noreferrer"
-										class="break-all text-emerald-800 underline dark:text-emerald-300">{source}</a
+										class="break-all text-emerald-800 underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{source}</a
 									>
 								</li>
 							{/each}

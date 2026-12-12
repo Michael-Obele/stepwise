@@ -40,10 +40,13 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href="/" class="text-sm text-emerald-700 dark:text-emerald-400">All tracks</a>
+	<a href="/" class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.track.title}</h1>
 	<p class="mt-1 text-neutral-500 dark:text-neutral-400">{data.track.languageVersion}</p>
 	<div class="mt-8 flex flex-col gap-4">
+		{#if data.modules.length === 0}
+			<p class="text-neutral-600 dark:text-neutral-400">No modules in this track yet.</p>
+		{/if}
 		{#each data.modules as mod}
 			{@const moduleLessons = data.lessons.filter((l) => l.moduleId === mod.id)}
 			{@const doneCount = moduleLessons.filter((l) => isFinished(l.lessonId)).length}
@@ -69,13 +72,13 @@
 											<button
 												type="button"
 												disabled
-												class="inline-flex min-h-8 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
+												class="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
 											>Test out: {concept.title}</button>
 											<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 										{:else}
 											<a
 												href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
-												class="inline-flex min-h-8 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
+												class="inline-flex min-h-11 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
 											>Test out: {concept.title}</a>
 										{/if}
 									</li>
@@ -83,6 +86,9 @@
 							</ul>
 						</div>
 					{/if}
+				{/if}
+				{#if moduleLessons.length === 0}
+					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">No lessons in this module yet.</p>
 				{/if}
 				<ul class="mt-3 flex flex-col gap-2">
 					{#each moduleLessons as lesson}
@@ -96,7 +102,7 @@
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300">{lesson.title}</a
+									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 								>
 							{/if}
 							{#if mounted && isFinished(lesson.lessonId)}
@@ -104,7 +110,7 @@
 							{/if}
 							<a
 								href={'/concepts/' + data.track.id + '/' + lesson.conceptId}
-								class="text-xs text-emerald-700 underline dark:text-emerald-400">{conceptTitle(lesson.conceptId)}</a
+								class="text-xs text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{conceptTitle(lesson.conceptId)}</a
 							>
 						</li>
 					{/each}
