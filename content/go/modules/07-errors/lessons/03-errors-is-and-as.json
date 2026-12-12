@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "03-errors-is-and-as",
+  "title": "errors.Is and errors.As",
+  "concept": "errors-is-as",
+  "prerequisites": [
+    "wrapping-errors"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://pkg.go.dev/errors",
+    "https://go.dev/tour/methods/15"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "errors.Is finds a sentinel in the chain. errors.As finds the first error of a given type."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The sentinel ErrNotFound is wrapped inside err. Is walks the chain and finds it: true.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc main() {\n\terr := fmt.Errorf(\"get user: %w\", ErrNotFound)\n\tfmt.Println(errors.Is(err, ErrNotFound))\n}",
+      "expectedOutput": "true",
+      "focus": [
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "err wraps ErrNotFound; errors.Is(err, ErrNotFound) is true."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "other is a new error with the same text but a different identity. Predict Is against it.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc main() {\n\terr := fmt.Errorf(\"get user: %w\", ErrNotFound)\n\tother := errors.New(\"not found\")\n\tfmt.Println(errors.Is(err, other))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "false",
+        "true",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Is compares error identity, not message text, so a different error does not match.",
+      "whyOthers": [
+        "Same text is not enough; the sentinel value must match.",
+        "Is never panics on an ordinary comparison."
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "As finds the *codedError in the chain and binds it to ce. ce.Code prints 7.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype codedError struct {\n\tCode int\n}\n\nfunc (e *codedError) Error() string {\n\treturn fmt.Sprint(e.Code)\n}\n\nfunc main() {\n\terr := fmt.Errorf(\"open: %w\", &codedError{Code: 7})\n\tvar ce *codedError\n\tif errors.As(err, &ce) {\n\t\tfmt.Println(ce.Code)\n\t}\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            18,
+            21
+          ],
+          "note": "errors.As unwraps until it finds *codedError and stores it in ce."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on As before you fill an Is call.",
+      "question": "What does errors.As need as its second argument?",
+      "choices": [
+        "A pointer to the target error type",
+        "The error message text",
+        "nil"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "As fills a pointer to your error type variable when the chain matches.",
+      "whyOthers": [
+        "As matches types, not message text.",
+        "nil would have nowhere to store the match."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Choose the function that tests for the sentinel.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc main() {\n\terr := fmt.Errorf(\"get user: %w\", ErrNotFound)\n\tfmt.Println(errors.{{blank1}}(err, ErrNotFound))\n}",
+      "expectedOutput": "true",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Is",
+            "As",
+            "New"
+          ],
+          "answerIndex": 0,
+          "why": "errors.Is tests the chain for ErrNotFound. As needs a type pointer, and New creates errors."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Use errors.Is in isNotFound. Equality misses wrapped sentinels.",
+      "starter": "package main\n\nimport \"errors\"\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc isNotFound(err error) bool {\n\treturn err == ErrNotFound\n}\n\nfunc main() {}\n",
+      "task": "Make isNotFound detect ErrNotFound even when it is wrapped.",
+      "solution": "package main\n\nimport \"errors\"\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc isNotFound(err error) bool {\n\treturn errors.Is(err, ErrNotFound)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc TestIsNotFound(t *testing.T) {\n\twrapped := fmt.Errorf(\"get user: %w\", ErrNotFound)\n\tif !isNotFound(wrapped) {\n\t\tt.Errorf(\"wrapped sentinel not detected\")\n\t}\n\tif isNotFound(errors.New(\"other\")) {\n\t\tt.Errorf(\"unrelated error wrongly matched\")\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "errors.Is walks the chain for a sentinel.",
+        "errors.As finds the first error of a type.",
+        "Match identity and type, not message text."
+      ],
+      "nextConcept": "custom-errors"
+    }
+  ]
+}

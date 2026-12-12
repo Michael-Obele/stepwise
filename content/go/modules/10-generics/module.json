@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "10-generics",
+  "title": "Generics",
+  "outcome": "You can declare type parameters and constraints, build generic types, and judge when plain code is better.",
+  "concepts": [
+    {
+      "id": "type-parameters",
+      "title": "Type parameters",
+      "prerequisites": [
+        "goroutine-leaks"
+      ]
+    },
+    {
+      "id": "constraints",
+      "title": "Constraints",
+      "prerequisites": [
+        "type-parameters"
+      ]
+    },
+    {
+      "id": "generic-types",
+      "title": "Generic types",
+      "prerequisites": [
+        "constraints"
+      ]
+    },
+    {
+      "id": "when-not-generics",
+      "title": "When not to use generics",
+      "prerequisites": [
+        "generic-types"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-type-parameters",
+    "02-constraints",
+    "03-generic-types",
+    "04-when-not-generics",
+    "05-generics-practice"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "05-stringer",
+  "title": "Stringer",
+  "concept": "stringer",
+  "prerequisites": [
+    "empty-interface"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/13",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "fmt.Stringer is satisfied by a String() string method. fmt then uses it wherever %v prints."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Point's String method formats it as (1,2). Println uses Stringer automatically.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc main() {\n\tfmt.Println(Point{1, 2})\n}",
+      "expectedOutput": "(1,2)",
+      "focus": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "String() string is the whole Stringer requirement."
+        },
+        {
+          "lines": [
+            15,
+            15
+          ],
+          "note": "Println(Point{1, 2}) prints (1,2), not {1 2}."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Stringer formats points as (X,Y). Predict the printout for (3, 4).",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc main() {\n\tfmt.Println(Point{3, 4})\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "(3,4)",
+        "{3 4}",
+        "3 4"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "String() returns (3,4), and Println uses it.",
+      "whyOthers": [
+        "{3 4} is the default struct format Stringer replaces.",
+        "3 4 lacks the parentheses String() adds."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on Stringer before you complete a method yourself.",
+      "question": "What single method makes a type a fmt.Stringer?",
+      "choices": [
+        "String() string",
+        "Print() string",
+        "Format() string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Stringer is exactly one method: String() string.",
+      "whyOthers": [
+        "Print is not the Stringer method name.",
+        "Format belongs to fmt.Formatter, a different interface."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the method so Println uses Stringer.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) {{blank1}}() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc main() {\n\tfmt.Println(Point{5, 6})\n}",
+      "expectedOutput": "(5,6)",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "String",
+            "string",
+            "Print"
+          ],
+          "answerIndex": 0,
+          "why": "String() string satisfies fmt.Stringer. Lowercase string is a different method, and Print is not Stringer."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run Stringer inside a larger print. The point still formats as (5,6).",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc main() {\n\tfmt.Println(\"p is\", Point{5, 6})\n}",
+      "expectedOutput": "p is (5,6)",
+      "note": "Press Run. Stringer applies wherever the value is printed."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Implement Stringer on Point. The starter relies on the default struct format.",
+      "starter": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc label(p Point) string {\n\treturn fmt.Sprint(p)\n}\n\nfunc main() {}\n",
+      "task": "Add a String method so the point prints as (1,2) through fmt.",
+      "solution": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc label(p Point) string {\n\treturn fmt.Sprint(p)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestLabel(t *testing.T) {\n\tif got := label(Point{1, 2}); got != \"(1,2)\" {\n\t\tt.Errorf(\"label = %q, want (1,2)\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "String() string alone satisfies fmt.Stringer.",
+        "fmt uses it for %v and Println.",
+        "Default struct format is {x y}."
+      ],
+      "nextConcept": "error-values"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "05-nil-pointers",
+  "title": "Avoiding nil mistakes",
+  "concept": "nil-pointers",
+  "prerequisites": [
+    "pointer-receivers"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/moretypes/4",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An unassigned pointer is nil. Dereferencing nil crashes, so check before you use a pointer."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "p is declared but never assigned. It holds nil, and comparing with == confirms it.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc main() {\n\tvar p *Point\n\tfmt.Println(p == nil)\n}",
+      "expectedOutput": "true",
+      "focus": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "var p *Point leaves p at the pointer zero value: nil."
+        },
+        {
+          "lines": [
+            12,
+            12
+          ],
+          "note": "p == nil is true."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The nil check guards the field access. Predict the printed word.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n}\n\nfunc main() {\n\tvar p *Point\n\tif p == nil {\n\t\tfmt.Println(\"empty\")\n\t} else {\n\t\tfmt.Println(p.x)\n\t}\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "empty",
+        "0",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "p is nil, so the if branch prints empty and p.x is never evaluated.",
+      "whyOthers": [
+        "The else branch does not run, so no field is read.",
+        "The guard prevents the nil dereference panic."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on nil before your exercise.",
+      "question": "What happens when code dereferences a nil pointer?",
+      "choices": [
+        "The program panics",
+        "It uses the zero value",
+        "It returns nil quietly"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Reading or writing through a nil pointer panics at runtime.",
+      "whyOthers": [
+        "There is no value to fall back on; the access faults.",
+        "A panic stops execution unless recovered."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the nil check so the guard prints empty.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n}\n\nfunc main() {\n\tvar p *Point\n\tif p {{blank1}} nil {\n\t\tfmt.Println(\"empty\")\n\t}\n}",
+      "expectedOutput": "empty",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "==",
+            "=",
+            "!="
+          ],
+          "answerIndex": 0,
+          "why": "p == nil is true, so empty prints. = assigns and is not a comparison here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a nil-guarded function. Passing nil returns 0 instead of crashing.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc areaX(p *Point) int {\n\tif p == nil {\n\t\treturn 0\n\t}\n\treturn p.x\n}\n\nfunc main() {\n\tfmt.Println(areaX(nil))\n}",
+      "expectedOutput": "0",
+      "note": "Press Run. The guard returns 0 for a nil pointer."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Add a nil guard to describe. The starter dereferences p blindly and panics on nil.",
+      "starter": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n}\n\nfunc describe(p *Point) string {\n\treturn fmt.Sprint(p.x)\n}\n\nfunc main() {}\n",
+      "task": "Make describe return \"none\" for a nil pointer instead of crashing.",
+      "solution": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n}\n\nfunc describe(p *Point) string {\n\tif p == nil {\n\t\treturn \"none\"\n\t}\n\treturn fmt.Sprint(p.x)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestDescribe(t *testing.T) {\n\tif got := describe(nil); got != \"none\" {\n\t\tt.Errorf(\"describe(nil) = %q, want none\", got)\n\t}\n\tif got := describe(&Point{x: 3}); got != \"3\" {\n\t\tt.Errorf(\"describe(point) = %q, want 3\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A declared pointer starts at nil.",
+        "Deref(nil) panics; check p == nil first.",
+        "Guard functions that accept pointers."
+      ],
+      "nextConcept": "interface-satisfaction"
+    }
+  ]
+}

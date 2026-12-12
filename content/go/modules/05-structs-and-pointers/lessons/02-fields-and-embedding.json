@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "id": "02-fields-and-embedding",
+  "title": "Fields and embedding",
+  "concept": "fields-and-embedding",
+  "prerequisites": [
+    "struct-literals"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/moretypes/2",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Embedding a type inside a struct promotes its fields. Inner fields read as if declared directly."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Employee embeds Person, so e.Name reaches the promoted Name field.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Person struct {\n\tName string\n}\n\ntype Employee struct {\n\tPerson\n\tRole string\n}\n\nfunc main() {\n\te := Employee{Person: Person{Name: \"Ada\"}, Role: \"dev\"}\n\tfmt.Println(e.Name, e.Role)\n}",
+      "expectedOutput": "Ada dev",
+      "focus": [
+        {
+          "lines": [
+            9,
+            12
+          ],
+          "note": "Employee embeds Person (no field name) and adds Role."
+        },
+        {
+          "lines": [
+            15,
+            16
+          ],
+          "note": "e.Name reads the promoted field from the embedded Person."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Picture Person inside Employee. e.Name climbs one level to the embedded field.",
+      "caption": "Embedding promotes the inner fields outward",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "person",
+            "label": "Person",
+            "sub": "Name field"
+          },
+          {
+            "id": "employee",
+            "label": "Employee",
+            "sub": "embeds Person"
+          },
+          {
+            "id": "name",
+            "label": "e.Name",
+            "sub": "promoted access"
+          },
+          {
+            "id": "role",
+            "label": "e.Role",
+            "sub": "own field"
+          }
+        ],
+        "edges": [
+          {
+            "from": "person",
+            "to": "employee",
+            "label": "embedded in"
+          },
+          {
+            "from": "employee",
+            "to": "name",
+            "label": "promotes"
+          },
+          {
+            "from": "employee",
+            "to": "role"
+          }
+        ],
+        "start": [
+          "person"
+        ],
+        "highlights": [
+          [
+            "person"
+          ],
+          [
+            "employee"
+          ],
+          [
+            "name"
+          ],
+          [
+            "role"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Name lives on Person but is promoted to Employee. Predict e.Name.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Person struct {\n\tName string\n}\n\ntype Employee struct {\n\tPerson\n\tRole string\n}\n\nfunc main() {\n\te := Employee{Person: Person{Name: \"Bo\"}, Role: \"ops\"}\n\tfmt.Println(e.Name)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "Bo",
+        "ops",
+        "Person"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Promotion makes e.Name read the embedded Person.Name: Bo.",
+      "whyOthers": [
+        "ops is e.Role, the outer struct's own field.",
+        "Person is the embedded type name, not the field value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on embedding before you complete an access yourself.",
+      "question": "What does embedding Person in Employee give you?",
+      "choices": [
+        "Promoted fields like e.Name",
+        "Automatic inheritance of methods only",
+        "A copy named Person as plain data"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Embedded fields and methods are promoted to the outer value.",
+      "whyOthers": [
+        "Fields are promoted too, as e.Name shows.",
+        "The embedded value is a field, but its members act promoted."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Read the promoted field. Pick the field that holds Ada.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Person struct {\n\tName string\n}\n\ntype Employee struct {\n\tPerson\n\tRole string\n}\n\nfunc main() {\n\te := Employee{Person: Person{Name: \"Ada\"}, Role: \"dev\"}\n\tfmt.Println(e.{{blank1}})\n}",
+      "expectedOutput": "Ada",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Name",
+            "Role",
+            "Person"
+          ],
+          "answerIndex": 0,
+          "why": "Name is the promoted field holding Ada. Role holds dev, and Person alone is the embedded value."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run promotion with small structs. o.inner reaches the embedded field directly.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Nested struct {\n\tinner int\n}\n\ntype Outer struct {\n\tNested\n}\n\nfunc main() {\n\to := Outer{Nested: Nested{inner: 7}}\n\tfmt.Println(o.inner)\n}",
+      "expectedOutput": "7",
+      "note": "Press Run. The promoted inner field prints 7."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Embed a type by naming it without a field name.",
+        "Embedded fields are promoted to the outer value.",
+        "Literals still set embedded values explicitly."
+      ],
+      "nextConcept": "pointers"
+    }
+  ]
+}

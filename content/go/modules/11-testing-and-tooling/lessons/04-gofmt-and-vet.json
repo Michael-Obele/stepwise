@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "04-gofmt-and-vet",
+  "title": "gofmt and go vet",
+  "concept": "gofmt-and-vet",
+  "prerequisites": [
+    "benchmarks-reading"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://pkg.go.dev/cmd/go",
+    "https://go.dev/doc/code"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "gofmt formats source deterministically. go vet statically flags likely bugs like bad Printf verbs."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "This file is already gofmt-formatted: tabs, spacing, aligned blocks. gofmt would leave it unchanged.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\tfor i := 1; i <= 3; i++ {\n\t\ttotal += i\n\t}\n\tfmt.Println(total)\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "gofmt style: tab indents and single spaces around operators."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The %d verb gets a string. Predict the exact (ugly) output vet would warn about.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"%d\", \"x\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "%!d(string=x)",
+        "x",
+        "%d"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "fmt prints %!d(string=x), flagging the type mismatch in the output itself.",
+      "whyOthers": [
+        "The string is not printed bare; the verb mismatch shows.",
+        "%d is the verb text, replaced by the mismatch report."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on gofmt before your fill.",
+      "question": "gofmt -l . lists files that...",
+      "choices": [
+        "Are not yet gofmt-formatted",
+        "Fail to compile",
+        "Contain benchmarks"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The -l flag lists files gofmt would change.",
+      "whyOthers": [
+        "Compile errors are the compiler's job, not gofmt's.",
+        "Benchmarks still format like any other code."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Print the word formatted as a string literal.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println({{blank1}})\n}",
+      "expectedOutput": "formatted",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"formatted\"",
+            "formatted",
+            "gofmt"
+          ],
+          "answerIndex": 0,
+          "why": "The quoted string prints formatted. Bare formatted is undeclared, and gofmt without quotes is undefined."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run clean formatted code. gofmt would keep it, and go vet finds no complaint.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmsg := \"vetted\"\n\tfmt.Println(msg)\n}",
+      "expectedOutput": "vetted",
+      "note": "Press Run. The message prints vetted."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "gofmt formats; go vet hunts likely bugs.",
+        "go vet catches Printf verb mismatches.",
+        "Run both before committing code."
+      ],
+      "nextConcept": "modules-and-gomod"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "01-struct-literals",
+  "title": "Struct literals",
+  "concept": "struct-literals",
+  "prerequisites": [
+    "closures"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/moretypes/2",
+    "https://go.dev/tour/moretypes/5"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A struct bundles named fields into one value. A literal fills those fields at creation time."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Point has two int fields, x and y. The literal fills them in order, then field access reads them.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc main() {\n\tp := Point{1, 2}\n\tfmt.Println(p.x, p.y)\n}",
+      "expectedOutput": "1 2",
+      "focus": [
+        {
+          "lines": [
+            5,
+            8
+          ],
+          "note": "The type declaration lists field names and types."
+        },
+        {
+          "lines": [
+            11,
+            12
+          ],
+          "note": "Point{1, 2} sets x to 1 and y to 2; p.x reads the first field."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Field names in the literal make order irrelevant. Predict p.y.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc main() {\n\tp := Point{x: 3, y: 4}\n\tfmt.Println(p.y)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "3",
+        "{3 4}"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The literal sets y to 4, so p.y prints 4.",
+      "whyOthers": [
+        "3 is p.x, not p.y.",
+        "Println(p.y) prints just the field, not the whole struct."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on field access before you fill a literal yourself.",
+      "question": "How do you read a field of struct value p?",
+      "choices": [
+        "p.x with a dot",
+        "p[x] with brackets",
+        "x(p) as a call"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Field access uses a dot between the value and the field name.",
+      "whyOthers": [
+        "Brackets index slices and maps, not struct fields.",
+        "Fields are not called like functions."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Fill the first field value so the struct prints {3 4}.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc main() {\n\tp := Point{{{blank1}}, 4}\n\tfmt.Println(p)\n}",
+      "expectedOutput": "{3 4}",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "3",
+            "y",
+            "p"
+          ],
+          "answerIndex": 0,
+          "why": "3 fills the x field. y is a field name, not a value here, and p is the variable being created."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a named-field literal. Field names in the literal say which value goes where.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Book struct {\n\ttitle string\n\tpages int\n}\n\nfunc main() {\n\tb := Book{title: \"Go\", pages: 120}\n\tfmt.Println(b.title, b.pages)\n}",
+      "expectedOutput": "Go 120",
+      "note": "Press Run. title is Go and pages is 120."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "type Name struct{...} declares fields with types.",
+        "Literals fill fields positionally or by name.",
+        "Access fields with value.field."
+      ],
+      "nextConcept": "fields-and-embedding"
+    }
+  ]
+}

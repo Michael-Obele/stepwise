@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "03-maps",
+  "title": "Maps",
+  "concept": "maps",
+  "prerequisites": [
+    "arrays"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/moretypes/20",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A map stores values by key. Lookup by key is fast; a missing key returns the zero value."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The literal seeds a, then assignment adds b. Lookups print 1 and 2.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1}\n\tm[\"b\"] = 2\n\tfmt.Println(m[\"a\"], m[\"b\"])\n}",
+      "expectedOutput": "1 2",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "map[string]int keys strings to ints; m[\"b\"] = 2 adds an entry."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Comma-ok lookup reports a missing key safely. Predict ok and v for key z.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1}\n\tv, ok := m[\"z\"]\n\tfmt.Println(ok, v)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "false 0",
+        "true 1",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "z is absent: ok is false and v is the zero int, 0.",
+      "whyOthers": [
+        "ok is false because z was never inserted.",
+        "Comma-ok lookup does not panic."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on missing keys before you add entries yourself.",
+      "question": "What does m[\"missing\"] return without comma-ok?",
+      "choices": [
+        "The zero value for the element type",
+        "nil",
+        "An error"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Missing keys yield the element zero value: 0, empty string, false.",
+      "whyOthers": [
+        "Maps return typed zero values, not nil interfaces.",
+        "Read-only lookup does not return an error."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Insert the value under the string key x.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{}\n\tm[{{blank1}}] = 5\n\tfmt.Println(m[\"x\"])\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"x\"",
+            "x",
+            "'x'"
+          ],
+          "answerIndex": 0,
+          "why": "The key must be the string x in quotes. Bare x is undeclared, and 'x' is a rune, not a string."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run delete and len. Removing b leaves one entry, a still 1.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1, \"b\": 2}\n\tdelete(m, \"b\")\n\tfmt.Println(m[\"a\"], len(m))\n}",
+      "expectedOutput": "1 1",
+      "note": "Press Run. len prints 1 after the delete."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Maps key values for fast lookup.",
+        "Missing keys give zero values; comma-ok tells which.",
+        "delete removes a key."
+      ],
+      "nextConcept": "range"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "02-subtests",
+  "title": "Subtests",
+  "concept": "subtests",
+  "prerequisites": [
+    "table-tests"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://pkg.go.dev/testing",
+    "https://go.dev/doc/code"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "t.Run(name, fn) turns each table row into a named subtest, shown separately with go test -v."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "TestAdd is the test-shaped code from the table lesson, now with named subtests via t.Run. main prints 5.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc TestAdd(t *testing.T) {\n\tcases := []struct {\n\t\tname   string\n\t\ta, b   int\n\t\twant   int\n\t}{\n\t\t{\"basic\", 1, 2, 3},\n\t\t{\"zero\", 0, 0, 0},\n\t}\n\tfor _, tc := range cases {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\tif got := add(tc.a, tc.b); got != tc.want {\n\t\t\t\tt.Errorf(\"add = %d, want %d\", got, tc.want)\n\t\t\t}\n\t\t})\n\t}\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            19,
+            25
+          ],
+          "note": "t.Run wraps each row so failures print the subtest name."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "main runs after the declarations and prints add(1, 1). Predict it.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc TestAdd(t *testing.T) {\n\tt.Run(\"basic\", func(t *testing.T) {\n\t\tif got := add(1, 2); got != 3 {\n\t\t\tt.Errorf(\"got %d\", got)\n\t\t}\n\t})\n}\n\nfunc main() {\n\tfmt.Println(add(1, 1))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Test functions only run under go test; main prints 2.",
+      "whyOthers": [
+        "3 is the subtest case value, not main's output."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on subtests before you complete a t.Run call.",
+      "question": "Where do subtest names show up?",
+      "choices": [
+        "In go test -v output per subtest",
+        "Only in the source file",
+        "In go.mod"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Verbose test output lists each subtest by name with its own PASS or FAIL.",
+      "whyOthers": [
+        "Names exist in source too, but their value is in the output.",
+        "go.mod records modules, not test names."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Start the named subtest with the testing method.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc TestAdd(t *testing.T) {\n\tt.{{blank1}}(\"basic\", func(t *testing.T) {\n\t\tif got := add(1, 2); got != 3 {\n\t\t\tt.Errorf(\"got %d\", got)\n\t\t}\n\t})\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Run",
+            "RunTest",
+            "Sub"
+          ],
+          "answerIndex": 0,
+          "why": "t.Run starts a named subtest. RunTest and Sub are not testing.T methods."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix classify's branches. These subtests grade three score bands.",
+      "starter": "package main\n\nfunc classify(score int) string {\n\tif score >= 90 {\n\t\treturn \"A\"\n\t}\n\treturn \"A\"\n}\n\nfunc main() {}\n",
+      "task": "Make classify return A, B, or F so every named subtest passes.",
+      "solution": "package main\n\nfunc classify(score int) string {\n\tif score >= 90 {\n\t\treturn \"A\"\n\t}\n\tif score >= 80 {\n\t\treturn \"B\"\n\t}\n\treturn \"F\"\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestClassify(t *testing.T) {\n\tcases := []struct {\n\t\tname  string\n\t\tscore int\n\t\twant  string\n\t}{\n\t\t{\"high\", 95, \"A\"},\n\t\t{\"mid\", 83, \"B\"},\n\t\t{\"low\", 40, \"F\"},\n\t}\n\tfor _, tc := range cases {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\tif got := classify(tc.score); got != tc.want {\n\t\t\t\tt.Errorf(\"classify(%d) = %q, want %q\", tc.score, got, tc.want)\n\t\t\t}\n\t\t})\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "t.Run names each subtest individually.",
+        "Verbose output attributes failures by name.",
+        "Tables plus t.Run scale to many cases."
+      ],
+      "nextConcept": "benchmarks-reading"
+    }
+  ]
+}

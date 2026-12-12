@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "01-type-parameters",
+  "title": "Type parameters",
+  "concept": "type-parameters",
+  "prerequisites": [
+    "goroutine-leaks"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/generics/1",
+    "https://go.dev/tour/generics/2"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A type parameter [T any] makes a function work for many types. The caller picks T, often by inference."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "first is generic over T. Called with []int, T is int and xs[0] is 5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first[T any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]int{5, 6}))\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "[T any] declares type parameter T with no constraints."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "Inference sets T to int from the []int argument."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The same first works for strings, returning element zero. Predict the printout.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first[T any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]string{\"a\", \"b\"}))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "a",
+        "b",
+        "string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "xs[0] for the string slice is a.",
+      "whyOthers": [
+        "b is element 1; first returns element 0.",
+        "The result value is a, not the type name string."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on type parameters before you declare one yourself.",
+      "question": "What does [T any] declare in func first[T any](xs []T) T?",
+      "choices": [
+        "A type parameter named T",
+        "A slice of T values",
+        "An array index"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Bracketed before the parameters, [T any] introduces a type variable.",
+      "whyOthers": [
+        "xs []T is the slice parameter using T.",
+        "Indexing happens in the body, not the signature bracket."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the type parameter used by the signature.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first[{{blank1}} any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]string{\"a\", \"b\"}))\n}",
+      "expectedOutput": "a",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "T",
+            "int",
+            "A"
+          ],
+          "answerIndex": 0,
+          "why": "T is the name the signature uses. int would pin parameters to []int, and A is never used in the body."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a two-argument generic. T is inferred as string from both arguments.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc pair[T any](a T, b T) []T {\n\treturn []T{a, b}\n}\n\nfunc main() {\n\tfmt.Println(pair(\"x\", \"y\"))\n}",
+      "expectedOutput": "[x y]",
+      "note": "Press Run. The pair prints [x y]."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "[T any] declares a type parameter.",
+        "T is inferred from argument types.",
+        "One function serves many element types."
+      ],
+      "nextConcept": "constraints"
+    }
+  ]
+}

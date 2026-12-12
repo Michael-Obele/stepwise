@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "02-type-assertions",
+  "title": "Type assertions",
+  "concept": "type-assertions",
+  "prerequisites": [
+    "interface-satisfaction"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/10",
+    "https://go.dev/tour/methods/5"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An assertion i.(T) extracts the concrete value T from an interface value i, if that is what it holds."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "i holds an int. The assertion i.(int) unwraps it, and n + 1 prints 43.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar i any = 42\n\tn := i.(int)\n\tfmt.Println(n + 1)\n}",
+      "expectedOutput": "43",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "any holds 42 as an int; i.(int) extracts the int value."
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "42 + 1 is 43."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The comma-ok form reports failure instead of panicking. Predict ok for a string assertion on an int.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar i any = 42\n\tv, ok := i.(string)\n\tfmt.Println(ok, v)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "false",
+        "true",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "i holds an int, so i.(string) fails safely: ok is false and v is the zero string.",
+      "whyOthers": [
+        "ok reports that the assertion did not match.",
+        "Comma-ok never panics; that is its purpose."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on assertion failure before your exercise.",
+      "question": "What happens with i.(string) when i actually holds an int?",
+      "choices": [
+        "It panics without the comma-ok form",
+        "It returns the zero string",
+        "It converts the int to text"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Single-value assertion on the wrong type panics; use comma-ok to test safely.",
+      "whyOthers": [
+        "Only comma-ok returns a zero value plus false.",
+        "Assertions unwrap types; they do not convert values."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Assert the string value out of the interface.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar i any = \"hi\"\n\ts := i.{{blank1}}\n\tfmt.Println(s)\n}",
+      "expectedOutput": "hi",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "(string)",
+            "(s)",
+            "string"
+          ],
+          "answerIndex": 0,
+          "why": "i.(string) asserts the string type. (s) is not a type here, and bare string lacks the dot form."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a safe assertion helper. Non-strings come back as ?. ",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc asString(v any) string {\n\ts, ok := v.(string)\n\tif !ok {\n\t\treturn \"?\"\n\t}\n\treturn s\n}\n\nfunc main() {\n\tfmt.Println(asString(\"yes\"), asString(3))\n}",
+      "expectedOutput": "yes ?",
+      "note": "Press Run. The string passes; the int falls back to ?."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix asInt with comma-ok. The starter asserts blindly and panics on non-ints.",
+      "starter": "package main\n\nfunc asInt(v any) int {\n\treturn v.(int)\n}\n\nfunc main() {}\n",
+      "task": "Make asInt return the int value, or 0 when v does not hold an int.",
+      "solution": "package main\n\nfunc asInt(v any) int {\n\tn, ok := v.(int)\n\tif !ok {\n\t\treturn 0\n\t}\n\treturn n\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestAsInt(t *testing.T) {\n\tif got := asInt(7); got != 7 {\n\t\tt.Errorf(\"asInt(7) = %d, want 7\", got)\n\t}\n\tif got := asInt(\"x\"); got != 0 {\n\t\tt.Errorf(\"asInt(x) = %d, want 0\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "i.(T) unwraps a concrete value.",
+        "Wrong type: single form panics.",
+        "Comma-ok form returns value, ok safely."
+      ],
+      "nextConcept": "type-switches"
+    }
+  ]
+}

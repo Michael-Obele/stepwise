@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "05-generics-practice",
+  "title": "Generics practice",
+  "concept": "when-not-generics",
+  "prerequisites": [
+    "when-not-generics"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://go.dev/tour/generics/1",
+    "https://go.dev/tour/generics/2",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Choose per call site: generic when types vary, concrete when they do not. contains needs comparable."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "9 is absent from [1 2], so contains returns false after scanning all elements.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc contains[T comparable](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tfmt.Println(contains([]int{1, 2}, 9))\n}",
+      "expectedOutput": "false",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "[T comparable] permits == comparisons of elements."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The string slice contains b. Predict the boolean result.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc contains[T comparable](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tfmt.Println(contains([]string{\"a\", \"b\"}, \"b\"))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "true",
+        "false",
+        "b"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The loop finds b and returns true.",
+      "whyOthers": [
+        "b is present, so false is wrong.",
+        "contains returns a bool, not the found element."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on choosing constraints before your exercise.",
+      "question": "Why does contains constrain T to comparable?",
+      "choices": [
+        "Its body compares elements with ==",
+        "comparable is required everywhere",
+        "any cannot be a type parameter"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Operators in the body dictate the constraint.",
+      "whyOthers": [
+        "Only some helpers need comparable.",
+        "any is fine when the body uses no operations on T."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the constraint the == comparison requires.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc contains[T {{blank1}}](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tfmt.Println(contains([]int{1, 2}, 2))\n}",
+      "expectedOutput": "true",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "comparable",
+            "any",
+            "string"
+          ],
+          "answerIndex": 0,
+          "why": "comparable allows ==. any forbids == on T, and string would not accept []int arguments."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run generic first over floats. Element zero is 2.5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first[T any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]float64{2.5, 3.5}))\n}",
+      "expectedOutput": "2.5",
+      "note": "Press Run. Inference picks T as float64."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Implement the search loop in contains. The starter always returns false.",
+      "starter": "package main\n\nfunc contains[T comparable](xs []T, target T) bool {\n\treturn false\n}\n\nfunc main() {}\n",
+      "task": "Make contains scan the slice and report whether target is present.",
+      "solution": "package main\n\nfunc contains[T comparable](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestContains(t *testing.T) {\n\tif !contains([]int{1, 2}, 2) {\n\t\tt.Errorf(\"contains should find 2\")\n\t}\n\tif contains([]string{\"a\"}, \"b\") {\n\t\tt.Errorf(\"contains should miss b\")\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Constraints follow the operations used.",
+        "Inference fills T from arguments.",
+        "Concrete code wins for single types."
+      ],
+      "nextConcept": "table-tests"
+    }
+  ]
+}

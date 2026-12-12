@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "04-when-not-generics",
+  "title": "When not to use generics",
+  "concept": "when-not-generics",
+  "prerequisites": [
+    "generic-types"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/generics/1",
+    "https://go.dev/doc/go1.18"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Generics pay off across many types. For one fixed type, a plain function is clearer to read."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "sumInts is concrete: []int in, int out. No type parameter is needed for this one job.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sumInts(xs []int) int {\n\ttotal := 0\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sumInts([]int{1, 2}))\n}",
+      "expectedOutput": "3",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "A plain []int signature says exactly what this function does."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "One element sums to itself. Predict sumInts of [4].",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sumInts(xs []int) int {\n\ttotal := 0\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sumInts([]int{4}))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "0",
+        "1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The loop adds 4 once, returning 4.",
+      "whyOthers": [
+        "The loop adds the element; it is not skipped.",
+        "1 would be a count, not the sum."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the tradeoff before you name a plain function.",
+      "question": "When is a plain concrete function the better choice?",
+      "choices": [
+        "Only one type is ever used",
+        "Several types need identical logic",
+        "The constraint is complex"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Generics earn their notation when types multiply; one type needs none.",
+      "whyOthers": [
+        "That is exactly where generics help.",
+        "Complex constraints argue for simpler concrete code."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the concrete function main calls.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc {{blank1}}(xs []int) int {\n\ttotal := 0\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sumInts([]int{1, 2}))\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "sumInts",
+            "sum",
+            "intsOf"
+          ],
+          "answerIndex": 0,
+          "why": "main calls sumInts, so the declaration must match. sum and intsOf leave the call undefined."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a plain single-purpose function. Specific types read clearly without generics.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc shout(s string) string {\n\treturn s + \"!\"\n}\n\nfunc main() {\n\tfmt.Println(shout(\"go\"))\n}",
+      "expectedOutput": "go!",
+      "note": "Press Run. shout appends the bang and prints go!."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Generics suit repeated logic across types.",
+        "One concrete type needs no type parameter.",
+        "Plain signatures are easier to read."
+      ],
+      "nextConcept": "when-not-generics"
+    }
+  ]
+}

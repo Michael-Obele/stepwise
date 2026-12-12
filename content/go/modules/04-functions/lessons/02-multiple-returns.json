@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "02-multiple-returns",
+  "title": "Multiple returns",
+  "concept": "multiple-returns",
+  "prerequisites": [
+    "function-signatures"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/basics/6",
+    "https://go.dev/tour/basics/4"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Go functions can return several values at once. The caller receives them in order, in one assignment."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "divmod returns quotient and remainder together. Println receives both values.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc divmod(a int, b int) (int, int) {\n\treturn a / b, a % b\n}\n\nfunc main() {\n\tfmt.Println(divmod(7, 2))\n}",
+      "expectedOutput": "3 1",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "The result list (int, int) promises two ints; return supplies a / b, then a % b."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "7 / 2 is 3 and 7 % 2 is 1, printed as 3 1."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "pair returns an int then a string. Predict the line Println shows.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc pair() (int, string) {\n\treturn 1, \"x\"\n}\n\nfunc main() {\n\tfmt.Println(pair())\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1 x",
+        "x 1",
+        "1x"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The results arrive in order 1 then x, printed with a space: 1 x.",
+      "whyOthers": [
+        "Results keep their declared order; the int comes first.",
+        "Println separates arguments with a space, so there is a gap."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on receiving results before your exercise.",
+      "question": "How do you receive two results from f()?",
+      "choices": [
+        "q, r := f() with one variable per result",
+        "Only the first result is kept",
+        "f().first and f().second"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Each result gets its own variable in the same short declaration.",
+      "whyOthers": [
+        "All declared results arrive; none are dropped silently.",
+        "Go has no field access on a value list like that."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Supply the quotient as the first return value.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc divmod(a int, b int) (int, int) {\n\treturn {{blank1}}, a % b\n}\n\nfunc main() {\n\tfmt.Println(divmod(7, 2))\n}",
+      "expectedOutput": "3 1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "a / b",
+            "a % b",
+            "b / a"
+          ],
+          "answerIndex": 0,
+          "why": "a / b is the quotient 3. a % b would duplicate the remainder, and b / a is 0 here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a two-result function. 4 and 9 come back in increasing order.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc minmax(a int, b int) (int, int) {\n\tif a < b {\n\t\treturn a, b\n\t}\n\treturn b, a\n}\n\nfunc main() {\n\tfmt.Println(minmax(9, 4))\n}",
+      "expectedOutput": "4 9",
+      "note": "Press Run. a is not less than b, so the second return gives 4 then 9."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix swap yourself. The starter hands the values back unchanged, in the wrong order.",
+      "starter": "package main\n\nfunc swap(a int, b int) (int, int) {\n\treturn a, b\n}\n\nfunc main() {}\n",
+      "task": "Make swap return its two arguments in the opposite order.",
+      "solution": "package main\n\nfunc swap(a int, b int) (int, int) {\n\treturn b, a\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestSwap(t *testing.T) {\n\tx, y := swap(1, 2)\n\tif x != 2 || y != 1 {\n\t\tt.Errorf(\"swap(1, 2) = %d, %d, want 2, 1\", x, y)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Multiple results travel in declared order.",
+        "Receive them with one variable per result.",
+        "return lists values with commas."
+      ],
+      "nextConcept": "named-results"
+    }
+  ]
+}

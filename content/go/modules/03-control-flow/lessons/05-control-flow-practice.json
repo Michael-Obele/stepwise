@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "05-control-flow-practice",
+  "title": "Control flow practice",
+  "concept": "defer",
+  "prerequisites": [
+    "defer"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/7",
+    "https://go.dev/tour/flowcontrol/1"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Combine the pieces: a counting loop and a switch that grades each score it meets."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "grade uses a tagless switch with boolean cases. The three calls print A, B, and F.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc grade(score int) string {\n\tswitch {\n\tcase score >= 90:\n\t\treturn \"A\"\n\tcase score >= 80:\n\t\treturn \"B\"\n\tdefault:\n\t\treturn \"F\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(grade(95), grade(83), grade(40))\n}",
+      "expectedOutput": "A B F",
+      "focus": [
+        {
+          "lines": [
+            5,
+            12
+          ],
+          "note": "Each case returns early; the first true case decides the grade."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The loop adds 0, then 1, then 2. Predict the final total.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\tfor i := 0; i < 3; i++ {\n\t\ttotal += i\n\t}\n\tfmt.Println(total)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "6",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "0 + 1 + 2 is 3, printed after the loop.",
+      "whyOthers": [
+        "6 would need the loop to add 1, 2, and 3; i < 3 stops at 2.",
+        "2 is the last i value, not the sum of all three."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on loop variable scope before your exercise.",
+      "question": "A variable declared in for i := 0; ... is visible where?",
+      "choices": [
+        "Only inside the loop",
+        "After the loop ends",
+        "In every function"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The init variable lives for the loop only.",
+      "whyOthers": [
+        "After the loop, i is out of scope.",
+        "Scope is per function at most; loop variables are narrower."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Print the word two when i is 2. Fill the string literal into the Println.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 1; i <= 3; i++ {\n\t\tif i == 2 {\n\t\t\tfmt.Println({{blank1}})\n\t\t}\n\t}\n}",
+      "expectedOutput": "two",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"two\"",
+            "two",
+            "i"
+          ],
+          "answerIndex": 0,
+          "why": "The branch prints the word two as a string. Bare two is undeclared, and i prints the number 2."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Count down with a for loop. The post step n-- walks from 5 down to 1.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor n := 5; n >= 1; n-- {\n\t\tfmt.Println(n)\n\t}\n}",
+      "expectedOutput": "5\n4\n3\n2\n1",
+      "note": "Press Run. Five lines print, from 5 down to 1."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix classify yourself. The starter returns the wrong letter in two of its three branches.",
+      "starter": "package main\n\nfunc classify(score int) string {\n\tswitch {\n\tcase score >= 90:\n\t\treturn \"A\"\n\tcase score >= 80:\n\t\treturn \"F\"\n\tdefault:\n\t\treturn \"A\"\n\t}\n}\n\nfunc main() {}\n",
+      "task": "Make classify return A for 90 or more, B for 80 or more, and F otherwise.",
+      "solution": "package main\n\nfunc classify(score int) string {\n\tswitch {\n\tcase score >= 90:\n\t\treturn \"A\"\n\tcase score >= 80:\n\t\treturn \"B\"\n\tdefault:\n\t\treturn \"F\"\n\t}\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestClassify(t *testing.T) {\n\tif got := classify(95); got != \"A\" {\n\t\tt.Errorf(\"classify(95) = %q, want A\", got)\n\t}\n\tif got := classify(83); got != \"B\" {\n\t\tt.Errorf(\"classify(83) = %q, want B\", got)\n\t}\n\tif got := classify(40); got != \"F\" {\n\t\tt.Errorf(\"classify(40) = %q, want F\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "for has counting, condition-only, and bare forms.",
+        "switch picks the first matching case.",
+        "defer runs at function return."
+      ],
+      "nextConcept": "function-signatures"
+    }
+  ]
+}

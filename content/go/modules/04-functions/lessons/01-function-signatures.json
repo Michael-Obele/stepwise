@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "01-function-signatures",
+  "title": "Function signatures",
+  "concept": "function-signatures",
+  "prerequisites": [
+    "defer"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/4",
+    "https://go.dev/tour/basics/5"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A signature names a function, its parameter types, and its result types. Callers depend on all three."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "add takes two ints and returns one int. Read the signature first, then the call.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "Parameters a and b are int; the result type after the parameters is int."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "The call passes 2 and 3 and prints the returned 5."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "double multiplies its input by 2. Predict the printed result for input 4.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc double(n int) int {\n\treturn n * 2\n}\n\nfunc main() {\n\tfmt.Println(double(4))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "4",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "double(4) returns 4 * 2, which is 8.",
+      "whyOthers": [
+        "8 is 4 doubled; returning the input unchanged would print 4.",
+        "The function doubles, so the result is not 2."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on signatures before you name a function yourself.",
+      "question": "Which parts make up a function signature?",
+      "choices": [
+        "Parameter types and result types",
+        "Only the function name",
+        "The function body"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A signature covers the parameter list types and the result types.",
+      "whyOthers": [
+        "The name alone does not fix what callers may pass or receive.",
+        "Bodies can change without changing the signature callers use."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the function so the call below compiles and prints 42.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc {{blank1}}(n int) int {\n\treturn n * 2\n}\n\nfunc main() {\n\tfmt.Println(double(21))\n}",
+      "expectedOutput": "42",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "double",
+            "2double",
+            "double()"
+          ],
+          "answerIndex": 0,
+          "why": "double is a valid name. 2double starts with a digit, and double() is a call, not a declaration."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a string function. The parameter travels in, the greeting travels out.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc greet(name string) string {\n\treturn \"Hi \" + name\n}\n\nfunc main() {\n\tfmt.Println(greet(\"Ada\"))\n}",
+      "expectedOutput": "Hi Ada",
+      "note": "Press Run. greet returns Hi Ada, which main prints."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A signature fixes name, parameter types, and result types.",
+        "Grouped parameters like a, b int share a type.",
+        "Callers only see the signature, not the body."
+      ],
+      "nextConcept": "multiple-returns"
+    }
+  ]
+}

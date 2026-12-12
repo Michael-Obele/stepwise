@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "03-switch",
+  "title": "Switch",
+  "concept": "switch",
+  "prerequisites": [
+    "for-forms"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/7",
+    "https://go.dev/tour/flowcontrol/9"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "switch picks the first case whose value matches. There is no fallthrough to the next case by default."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "day is 2. Read the cases in order; only the matching case body runs.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tday := 2\n\tswitch day {\n\tcase 1:\n\t\tfmt.Println(\"Mon\")\n\tcase 2:\n\t\tfmt.Println(\"Tue\")\n\tdefault:\n\t\tfmt.Println(\"?\")\n\t}\n}",
+      "expectedOutput": "Tue",
+      "focus": [
+        {
+          "lines": [
+            6,
+            11
+          ],
+          "note": "Cases test day in order. case 2 matches, so Tue prints and the rest are skipped."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "A switch with no tag tests each case as a boolean. x is 5; predict the word.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 5\n\tswitch {\n\tcase x > 10:\n\t\tfmt.Println(\"big\")\n\tcase x > 1:\n\t\tfmt.Println(\"some\")\n\tdefault:\n\t\tfmt.Println(\"tiny\")\n\t}\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "some",
+        "big",
+        "tiny"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "x > 10 is false and x > 1 is true, so some prints.",
+      "whyOthers": [
+        "big needs x > 10, but x is 5.",
+        "tiny is the default, reached only when no case is true."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on case behavior before you fill a blank.",
+      "question": "After a case body runs in Go switch, what happens next?",
+      "choices": [
+        "The switch ends immediately",
+        "Execution falls into the next case",
+        "The case repeats"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Unlike C, a matched case ends the switch; fallthrough must be asked for.",
+      "whyOthers": [
+        "Fallthrough happens only with the fallthrough keyword.",
+        "Each case runs at most once per switch execution."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the print call. Score 85 lands in the second case, which should print B.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tscore := 85\n\tswitch {\n\tcase score >= 90:\n\t\tfmt.Println(\"A\")\n\tcase score >= 80:\n\t\tfmt.Println({{blank1}})\n\tdefault:\n\t\tfmt.Println(\"F\")\n\t}\n}",
+      "expectedOutput": "B",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"B\"",
+            "B",
+            "85"
+          ],
+          "answerIndex": 0,
+          "why": "The branch prints the string B in quotes. Bare B is an undeclared name, and 85 prints the number."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a tag switch. Code 404 matches the second case exactly.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcode := 404\n\tswitch code {\n\tcase 200:\n\t\tfmt.Println(\"ok\")\n\tcase 404:\n\t\tfmt.Println(\"missing\")\n\tdefault:\n\t\tfmt.Println(\"other\")\n\t}\n}",
+      "expectedOutput": "missing",
+      "note": "Press Run. The matching case prints missing; no other case runs."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "switch runs the first matching case only.",
+        "No tag means case expressions are booleans.",
+        "default catches everything else."
+      ],
+      "nextConcept": "defer"
+    }
+  ]
+}

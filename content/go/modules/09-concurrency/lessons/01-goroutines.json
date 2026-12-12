@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "01-goroutines",
+  "title": "Goroutines",
+  "concept": "goroutines",
+  "prerequisites": [
+    "generics-over-collections"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/concurrency/1",
+    "https://go.dev/tour/concurrency/2"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "The go keyword starts a function in its own goroutine. main must wait, or it can exit first."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The goroutine prints worker. wg.Wait in main holds the program until Done fires.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfmt.Println(\"worker\")\n\t}()\n\twg.Wait()\n\tfmt.Println(\"main done\")\n}",
+      "expectedOutput": "worker\nmain done",
+      "focus": [
+        {
+          "lines": [
+            9,
+            13
+          ],
+          "note": "go launches the anonymous func concurrently; Done signals completion."
+        },
+        {
+          "lines": [
+            14,
+            16
+          ],
+          "note": "Wait blocks until the counter reaches zero, so worker prints first."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Follow time left to right: main blocks at Wait until the worker signals Done.",
+      "caption": "main waits at WaitGroup while the goroutine runs",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "start",
+            "label": "main starts",
+            "sub": "calls go"
+          },
+          {
+            "id": "launch",
+            "label": "goroutine launched",
+            "sub": "runs in background"
+          },
+          {
+            "id": "wait",
+            "label": "main waits",
+            "sub": "blocked at Wait"
+          },
+          {
+            "id": "done",
+            "label": "worker prints",
+            "sub": "Done fires"
+          },
+          {
+            "id": "resume",
+            "label": "main resumes",
+            "sub": "prints main done"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "launch"
+          },
+          {
+            "from": "launch",
+            "to": "wait"
+          },
+          {
+            "from": "wait",
+            "to": "done",
+            "label": "until"
+          },
+          {
+            "from": "done",
+            "to": "resume"
+          }
+        ],
+        "start": [
+          "start"
+        ],
+        "highlights": [
+          [
+            "start"
+          ],
+          [
+            "launch"
+          ],
+          [
+            "wait"
+          ],
+          [
+            "done"
+          ],
+          [
+            "resume"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Two identical workers print x. Wait guarantees main prints last. Predict all three lines.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tfor i := 0; i < 2; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfmt.Println(\"x\")\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(\"main\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "x\nx\nmain",
+        "main\nx\nx",
+        "x\nmain\nx"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Both workers must finish before Wait returns, so main is third.",
+      "whyOthers": [
+        "Wait prevents main from printing first.",
+        "main cannot slip between the workers; it waits for both."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on goroutine lifetime before you wait for one yourself.",
+      "question": "What happens if main returns while a goroutine still runs?",
+      "choices": [
+        "The program exits and kills the goroutine",
+        "The goroutine finishes first",
+        "It becomes an error"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Program exit discards goroutines mid-flight; synchronization is your job.",
+      "whyOthers": [
+        "Nothing waits for stray goroutines at exit.",
+        "Losing work silently is not an error by itself."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Block main until the worker finishes.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfmt.Println(\"work\")\n\t}()\n\twg.{{blank1}}()\n\tfmt.Println(\"done\")\n}",
+      "expectedOutput": "work\ndone",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Wait",
+            "Done",
+            "Add"
+          ],
+          "answerIndex": 0,
+          "why": "Wait blocks until the counter hits zero. Done would decrement early, and Add( ) needs a count argument."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a waited goroutine. ran prints before end because Wait orders them.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfmt.Println(\"ran\")\n\t}()\n\twg.Wait()\n\tfmt.Println(\"end\")\n}",
+      "expectedOutput": "ran\nend",
+      "note": "Press Run. The worker always prints before end."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "go starts concurrent execution.",
+        "main exiting kills goroutines instantly.",
+        "WaitGroup coordinates completion."
+      ],
+      "nextConcept": "channels"
+    }
+  ]
+}

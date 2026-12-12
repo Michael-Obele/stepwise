@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "03-named-results",
+  "title": "Named results",
+  "concept": "named-results",
+  "prerequisites": [
+    "multiple-returns"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/7",
+    "https://go.dev/tour/basics/6"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Result parameters can be named. They start at their zero values and a bare return sends them back."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "q and r are named results. They are assigned like variables, then a bare return sends them.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc divmod(a int, b int) (q int, r int) {\n\tq = a / b\n\tr = a % b\n\treturn\n}\n\nfunc main() {\n\tfmt.Println(divmod(7, 2))\n}",
+      "expectedOutput": "3 1",
+      "focus": [
+        {
+          "lines": [
+            5,
+            8
+          ],
+          "note": "(q int, r int) names both results; q and r start at 0."
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "Bare return returns the current q and r values."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "s is a named result set to 5. Predict what score() returns.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc score() (s int) {\n\ts = 5\n\treturn\n}\n\nfunc main() {\n\tfmt.Println(score())\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "0",
+        "error"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The bare return sends s, which is 5.",
+      "whyOthers": [
+        "s starts at 0 but is set to 5 before returning.",
+        "A bare return is legal when results are named."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on naked returns before you write one.",
+      "question": "What does a bare return do in a named-results function?",
+      "choices": [
+        "Returns the current named result values",
+        "Returns zero values always",
+        "Means the function has no results"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Bare return sends back whatever the named results currently hold.",
+      "whyOthers": [
+        "It sends current values, which may have been assigned.",
+        "Named results exist precisely so bare return works."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Finish half with the statement that sends the named result back.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc half(n int) (h int) {\n\th = n / 2\n\t{{blank1}}\n}\n\nfunc main() {\n\tfmt.Println(half(9))\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "return",
+            "print",
+            "stop"
+          ],
+          "answerIndex": 0,
+          "why": "return sends h back to the caller. print and stop are not Go return statements."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run named results. n climbs from 0 to 2 before the bare return.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc tally() (n int) {\n\tn++\n\tn++\n\treturn\n}\n\nfunc main() {\n\tfmt.Println(tally())\n}",
+      "expectedOutput": "2",
+      "note": "Press Run. Two increments make the returned value 2."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Named results are variables declared in the signature.",
+        "Bare return sends their current values.",
+        "Use names when the computation builds results step by step."
+      ],
+      "nextConcept": "variadic-parameters"
+    }
+  ]
+}

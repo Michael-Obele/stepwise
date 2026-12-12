@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "03-control-flow",
+  "title": "Control flow",
+  "outcome": "You can branch with if and switch, loop with every form of for, and schedule cleanup with defer.",
+  "concepts": [
+    {
+      "id": "if-init-and-else-if",
+      "title": "If with init and else-if",
+      "prerequisites": [
+        "type-conversion"
+      ]
+    },
+    {
+      "id": "for-forms",
+      "title": "Forms of for",
+      "prerequisites": [
+        "if-init-and-else-if"
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "Switch",
+      "prerequisites": [
+        "for-forms"
+      ]
+    },
+    {
+      "id": "defer",
+      "title": "Defer",
+      "prerequisites": [
+        "switch"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-if-init-and-else-if",
+    "02-for-forms",
+    "03-switch",
+    "04-defer",
+    "05-control-flow-practice"
+  ]
+}

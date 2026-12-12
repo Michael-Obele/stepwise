@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "03-generic-types",
+  "title": "Generic types",
+  "concept": "generic-types",
+  "prerequisites": [
+    "constraints"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://go.dev/tour/generics/2",
+    "https://go.dev/tour/generics/3"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Types can be generic too: Stack[T] is a template, and Stack[int] is one concrete instantiation."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Stack[T] holds a []T. Push appends twice, and len prints 2.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) {\n\ts.items = append(s.items, v)\n}\n\nfunc main() {\n\tvar s Stack[int]\n\ts.Push(1)\n\ts.Push(2)\n\tfmt.Println(len(s.items))\n}",
+      "expectedOutput": "2",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "type Stack[T any] declares a generic struct type."
+        },
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "The Push method reuses the same [T] receiver form."
+        },
+        {
+          "lines": [
+            14,
+            17
+          ],
+          "note": "Stack[int] instantiates the type for ints."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "A string stack gets one push. Predict len(s.items).",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) {\n\ts.items = append(s.items, v)\n}\n\nfunc main() {\n\tvar s Stack[string]\n\ts.Push(\"a\")\n\tfmt.Println(len(s.items))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "0",
+        "a"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "One append makes the slice length 1.",
+      "whyOthers": [
+        "Push appended the value, so len is not 0.",
+        "a is the element; len counts it as 1."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on generic types before you instantiate one yourself.",
+      "question": "What is Stack[int]?",
+      "choices": [
+        "One instantiation of the generic Stack type",
+        "The definition of Stack",
+        "A method on Stack"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Supplying int for T creates the concrete Stack[int] type.",
+      "whyOthers": [
+        "The definition is Stack[T any] without arguments.",
+        "Push is a method, used through an instance."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Instantiate Box for the string value.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Box[T any] struct {\n\tValue T\n}\n\nfunc main() {\n\tb := Box[{{blank1}}]{Value: \"x\"}\n\tfmt.Println(b.Value)\n}",
+      "expectedOutput": "x",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "string",
+            "int",
+            "T"
+          ],
+          "answerIndex": 0,
+          "why": "Box[string] matches the string Value. Box[int] would reject it, and T is undefined outside the type."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a string stack. Two pushes leave b at index 1.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) {\n\ts.items = append(s.items, v)\n}\n\nfunc main() {\n\tvar s Stack[string]\n\ts.Push(\"a\")\n\ts.Push(\"b\")\n\tfmt.Println(s.items[1])\n}",
+      "expectedOutput": "b",
+      "note": "Press Run. The second element prints b."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Implement Push with append. The starter body does nothing.",
+      "starter": "package main\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) {\n}\n\nfunc main() {}\n",
+      "task": "Make Push actually append its value to the stack slice.",
+      "solution": "package main\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (s *Stack[T]) Push(v T) {\n\ts.items = append(s.items, v)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestPush(t *testing.T) {\n\tvar s Stack[int]\n\ts.Push(1)\n\ts.Push(2)\n\tif len(s.items) != 2 || s.items[1] != 2 {\n\t\tt.Errorf(\"stack = %v, want [1 2]\", s.items)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Generic types take type arguments like Stack[int].",
+        "Methods reuse the [T] receiver form.",
+        "Append works inside generic methods."
+      ],
+      "nextConcept": "when-not-generics"
+    }
+  ]
+}

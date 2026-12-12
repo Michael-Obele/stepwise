@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "09-concurrency",
+  "title": "Concurrency",
+  "outcome": "You can run goroutines, communicate over channels, select between cases, guard state with sync, and avoid leaks and races.",
+  "concepts": [
+    {
+      "id": "goroutines",
+      "title": "Goroutines",
+      "prerequisites": [
+        "generics-over-collections"
+      ]
+    },
+    {
+      "id": "channels",
+      "title": "Channels",
+      "prerequisites": [
+        "goroutines"
+      ]
+    },
+    {
+      "id": "select",
+      "title": "Select",
+      "prerequisites": [
+        "channels"
+      ]
+    },
+    {
+      "id": "sync-basics",
+      "title": "sync basics",
+      "prerequisites": [
+        "select"
+      ]
+    },
+    {
+      "id": "race-detector",
+      "title": "Race detector",
+      "prerequisites": [
+        "sync-basics"
+      ]
+    },
+    {
+      "id": "goroutine-leaks",
+      "title": "Goroutine leaks",
+      "prerequisites": [
+        "race-detector"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-goroutines",
+    "02-channels",
+    "03-select",
+    "04-sync-basics",
+    "05-race-detector",
+    "06-goroutine-leaks"
+  ]
+}

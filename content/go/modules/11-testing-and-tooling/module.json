@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "11-testing-and-tooling",
+  "title": "Testing and tooling",
+  "outcome": "You can write table tests and subtests, read benchmarks, format and vet code, and manage modules with go.mod.",
+  "concepts": [
+    {
+      "id": "table-tests",
+      "title": "Table tests",
+      "prerequisites": [
+        "when-not-generics"
+      ]
+    },
+    {
+      "id": "subtests",
+      "title": "Subtests",
+      "prerequisites": [
+        "table-tests"
+      ]
+    },
+    {
+      "id": "benchmarks-reading",
+      "title": "Benchmarks in reading form",
+      "prerequisites": [
+        "subtests"
+      ]
+    },
+    {
+      "id": "gofmt-and-vet",
+      "title": "gofmt and go vet",
+      "prerequisites": [
+        "benchmarks-reading"
+      ]
+    },
+    {
+      "id": "modules-and-gomod",
+      "title": "Modules and go.mod",
+      "prerequisites": [
+        "gofmt-and-vet"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-table-tests",
+    "02-subtests",
+    "03-benchmarks-reading",
+    "04-gofmt-and-vet",
+    "05-modules-and-gomod"
+  ]
+}

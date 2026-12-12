@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "05-structs-and-pointers",
+  "title": "Structs and pointers",
+  "outcome": "You can build structs, embed fields, share values through pointers, and guard against nil.",
+  "concepts": [
+    {
+      "id": "struct-literals",
+      "title": "Struct literals",
+      "prerequisites": [
+        "closures"
+      ]
+    },
+    {
+      "id": "fields-and-embedding",
+      "title": "Fields and embedding",
+      "prerequisites": [
+        "struct-literals"
+      ]
+    },
+    {
+      "id": "pointers",
+      "title": "Pointers",
+      "prerequisites": [
+        "fields-and-embedding"
+      ]
+    },
+    {
+      "id": "pointer-receivers",
+      "title": "Pointer receivers",
+      "prerequisites": [
+        "pointers"
+      ]
+    },
+    {
+      "id": "nil-pointers",
+      "title": "Avoiding nil mistakes",
+      "prerequisites": [
+        "pointer-receivers"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-struct-literals",
+    "02-fields-and-embedding",
+    "03-pointers",
+    "04-pointer-receivers",
+    "05-nil-pointers"
+  ]
+}

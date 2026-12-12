@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "05-closures",
+  "title": "Closures",
+  "concept": "closures",
+  "prerequisites": [
+    "variadic-parameters"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/moretypes/14",
+    "https://go.dev/tour/moretypes/13"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A closure is a function value that captures variables from its surroundings and keeps them between calls."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "adder returns a closure over sum. Each call adds into the same captured variable.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc adder() func(int) int {\n\tsum := 0\n\treturn func(x int) int {\n\t\tsum += x\n\t\treturn sum\n\t}\n}\n\nfunc main() {\n\ta := adder()\n\tfmt.Println(a(1))\n\tfmt.Println(a(2))\n}",
+      "expectedOutput": "1\n3",
+      "focus": [
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "The inner func closes over sum from adder's frame."
+        },
+        {
+          "lines": [
+            14,
+            16
+          ],
+          "note": "a(1) makes sum 1; a(2) makes the same sum 3."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Picture adder's frame surviving inside the closure. sum persists across both calls.",
+      "caption": "A closure keeps its captured variable alive between calls",
+      "visual": {
+        "kind": "stack",
+        "nodes": [
+          {
+            "id": "frame",
+            "label": "adder frame",
+            "sub": "sum lives here"
+          },
+          {
+            "id": "closure",
+            "label": "returned closure",
+            "sub": "captures sum"
+          },
+          {
+            "id": "call1",
+            "label": "a(1) call",
+            "sub": "sum becomes 1"
+          },
+          {
+            "id": "call2",
+            "label": "a(2) call",
+            "sub": "sum becomes 3"
+          }
+        ],
+        "edges": [
+          {
+            "from": "frame",
+            "to": "closure",
+            "label": "captures"
+          },
+          {
+            "from": "closure",
+            "to": "call1"
+          },
+          {
+            "from": "closure",
+            "to": "call2"
+          }
+        ],
+        "start": [
+          "frame"
+        ],
+        "highlights": [
+          [
+            "frame"
+          ],
+          [
+            "closure"
+          ],
+          [
+            "call1"
+          ],
+          [
+            "call2"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The counter closure increments its captured n on every call. Predict the two lines.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc counter() func() int {\n\tn := 0\n\treturn func() int {\n\t\tn++\n\t\treturn n\n\t}\n}\n\nfunc main() {\n\tc := counter()\n\tfmt.Println(c())\n\tfmt.Println(c())\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1\n2",
+        "0\n0",
+        "1\n1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "First call makes n 1, second makes it 2.",
+      "whyOthers": [
+        "n persists between calls, so it does not reset to 0.",
+        "Each call increments the same n, so the values differ."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on closures before you complete one.",
+      "question": "What happens to captured variables after the outer function returns?",
+      "choices": [
+        "They stay alive inside the closure",
+        "They are deleted at return",
+        "They become zero again"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The closure keeps its captured variables alive as long as it exists.",
+      "whyOthers": [
+        "Returning the closure keeps the captured frame alive.",
+        "The values persist; counter examples depend on that."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Return the running total from the closure.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc adder() func(int) int {\n\tsum := 0\n\treturn func(x int) int {\n\t\tsum += x\n\t\t{{blank1}}\n\t}\n}\n\nfunc main() {\n\ta := adder()\n\tfmt.Println(a(5))\n\tfmt.Println(a(1))\n}",
+      "expectedOutput": "5\n6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "return sum",
+            "return x",
+            "return 0"
+          ],
+          "answerIndex": 0,
+          "why": "return sum gives the running total 5 then 6. return x would print 5 then 1."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix counter yourself. The starter returns n without ever changing it.",
+      "starter": "package main\n\nfunc counter() func() int {\n\tn := 0\n\treturn func() int {\n\t\treturn n\n\t}\n}\n\nfunc main() {}\n",
+      "task": "Make the returned closure count up: 1 on the first call, 2 on the second, and so on.",
+      "solution": "package main\n\nfunc counter() func() int {\n\tn := 0\n\treturn func() int {\n\t\tn++\n\t\treturn n\n\t}\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestCounter(t *testing.T) {\n\tc := counter()\n\tif got := c(); got != 1 {\n\t\tt.Errorf(\"first call = %d, want 1\", got)\n\t}\n\tif got := c(); got != 2 {\n\t\tt.Errorf(\"second call = %d, want 2\", got)\n\t}\n\tif got := c(); got != 3 {\n\t\tt.Errorf(\"third call = %d, want 3\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A closure captures variables by reference.",
+        "Captured variables outlive the outer call.",
+        "Each adder() call makes an independent sum."
+      ],
+      "nextConcept": "struct-literals"
+    }
+  ]
+}

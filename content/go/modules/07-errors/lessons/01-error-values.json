@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "01-error-values",
+  "title": "Error values",
+  "concept": "error-values",
+  "prerequisites": [
+    "stringer"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/methods/15",
+    "https://pkg.go.dev/errors"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An error is a value with an Error() string method. nil means no error happened."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "errors.New builds a simple error. Error() returns its message: boom.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\terr := errors.New(\"boom\")\n\tfmt.Println(err.Error())\n}",
+      "expectedOutput": "boom",
+      "focus": [
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "note": "The error value is created; Error() gives the string boom."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "An untouched error variable holds nil. Predict err == nil.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar err error\n\tfmt.Println(err == nil)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "true",
+        "false",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The zero value of an interface is nil, so the comparison is true.",
+      "whyOthers": [
+        "error starts at nil, which means no error.",
+        "Comparing with nil is safe; no panic occurs."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the error interface before you create one yourself.",
+      "question": "What must a type implement to be an error?",
+      "choices": [
+        "Error() string",
+        "String() string",
+        "Print()"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "error is a one-method interface: Error() string.",
+      "whyOthers": [
+        "String() string makes a Stringer, not an error.",
+        "Print is not part of the error interface."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Create the error with the errors package constructor.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\terr := errors.{{blank1}}(\"boom\")\n\tfmt.Println(err)\n}",
+      "expectedOutput": "boom",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "New",
+            "Error",
+            "Make"
+          ],
+          "answerIndex": 0,
+          "why": "errors.New creates an error from a message. Error is a method name, and Make does not exist in errors."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run an error return. check(-1) returns an error, and main prints its message.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc check(n int) error {\n\tif n < 0 {\n\t\treturn errors.New(\"negative\")\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := check(-1)\n\tif err != nil {\n\t\tfmt.Println(err)\n\t}\n}",
+      "expectedOutput": "negative",
+      "note": "Press Run. The negative error reaches the if and prints."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "error values carry a message via Error().",
+        "nil error means success.",
+        "errors.New makes a simple error."
+      ],
+      "nextConcept": "wrapping-errors"
+    }
+  ]
+}

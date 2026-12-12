@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "id": "03-pointers",
+  "title": "Pointers",
+  "concept": "pointers",
+  "prerequisites": [
+    "fields-and-embedding"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/moretypes/1",
+    "https://go.dev/tour/moretypes/4"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A pointer holds the address of a value. Dereferencing it reaches the value it points to."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "p points at x. Writing through *p changes x itself, so x prints 6.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 5\n\tp := &x\n\t*p = 6\n\tfmt.Println(x)\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "&x takes x's address; *p = 6 writes 6 into that address."
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "x now holds 6."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Follow p to x. *p is just another way to name x.",
+      "caption": "A pointer is an address that reaches a value",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "x",
+            "label": "x = 5",
+            "sub": "the value"
+          },
+          {
+            "id": "p",
+            "label": "p",
+            "sub": "holds address"
+          },
+          {
+            "id": "deref",
+            "label": "*p",
+            "sub": "reaches x"
+          }
+        ],
+        "edges": [
+          {
+            "from": "p",
+            "to": "x",
+            "label": "points to"
+          },
+          {
+            "from": "deref",
+            "to": "x",
+            "label": "reads/writes"
+          }
+        ],
+        "start": [
+          "x"
+        ],
+        "highlights": [
+          [
+            "x"
+          ],
+          [
+            "p"
+          ],
+          [
+            "deref"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "inc dereferences its pointer and adds 1. Predict x after the call.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc inc(p *int) {\n\t*p++\n}\n\nfunc main() {\n\tx := 10\n\tinc(&x)\n\tfmt.Println(x)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "11",
+        "10",
+        "0xc000"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "*p++ increments the pointed-to value, so x becomes 11.",
+      "whyOthers": [
+        "The pointer reaches the original x, so the change is visible.",
+        "Printing x gives the number 11, not an address."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the address operator before you dereference yourself.",
+      "question": "What does &x produce?",
+      "choices": [
+        "The address of x, a *int pointer",
+        "A copy of x",
+        "The type name of x"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "& takes an address; for an int variable the result is *int.",
+      "whyOthers": [
+        "& does not copy the value; assignment without & copies.",
+        "& yields a pointer value, not a type name."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Print the pointed-to value. Pick the dereference expression.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 5\n\tp := &x\n\tfmt.Println({{blank1}})\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "*p",
+            "p",
+            "x + p"
+          ],
+          "answerIndex": 0,
+          "why": "*p dereferences to the value 5. p alone is an address, and x + p mixes int with a pointer."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a pointer to a struct. Field access through p needs no explicit dereference.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n\ty int\n}\n\nfunc main() {\n\tp := &Point{1, 2}\n\tfmt.Println(p.x)\n}",
+      "expectedOutput": "1",
+      "note": "Press Run. p.x reaches through the pointer and prints 1."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "&x takes the address of x.",
+        "*p dereferences: reads and writes the value.",
+        "Pointer-to-struct field access needs no *."
+      ],
+      "nextConcept": "pointer-receivers"
+    }
+  ]
+}

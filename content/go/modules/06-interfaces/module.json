@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "06-interfaces",
+  "title": "Interfaces",
+  "outcome": "You can define interfaces, assert and switch on dynamic types, and implement fmt.Stringer.",
+  "concepts": [
+    {
+      "id": "interface-satisfaction",
+      "title": "Interface satisfaction",
+      "prerequisites": [
+        "nil-pointers"
+      ]
+    },
+    {
+      "id": "type-assertions",
+      "title": "Type assertions",
+      "prerequisites": [
+        "interface-satisfaction"
+      ]
+    },
+    {
+      "id": "type-switches",
+      "title": "Type switches",
+      "prerequisites": [
+        "type-assertions"
+      ]
+    },
+    {
+      "id": "empty-interface",
+      "title": "The empty interface",
+      "prerequisites": [
+        "type-switches"
+      ]
+    },
+    {
+      "id": "stringer",
+      "title": "fmt.Stringer",
+      "prerequisites": [
+        "empty-interface"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-interface-satisfaction",
+    "02-type-assertions",
+    "03-type-switches",
+    "04-empty-interface",
+    "05-stringer"
+  ]
+}

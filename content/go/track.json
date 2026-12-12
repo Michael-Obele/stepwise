@@ -6,6 +6,15 @@
   "profile": "go-run",
   "modules": [
     "01-basics",
-    "02-types-and-values"
+    "02-types-and-values",
+    "03-control-flow",
+    "04-functions",
+    "05-structs-and-pointers",
+    "06-interfaces",
+    "07-errors",
+    "08-collections",
+    "09-concurrency",
+    "10-generics",
+    "11-testing-and-tooling"
   ]
 }

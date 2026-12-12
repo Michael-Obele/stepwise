@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "04-variadic-parameters",
+  "title": "Variadic parameters",
+  "concept": "variadic-parameters",
+  "prerequisites": [
+    "named-results"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/basics/5",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A variadic parameter collects any number of arguments into a slice inside the function."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "nums ...int gathers the arguments into a slice. The loop adds each element.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum(nums ...int) int {\n\ttotal := 0\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum(1, 2, 3))\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "...int makes nums a variadic parameter: zero or more ints."
+        },
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "Inside, nums behaves like a []int slice you can range over."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "count collects two strings into one slice. Predict the length it returns.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc count(xs ...string) int {\n\treturn len(xs)\n}\n\nfunc main() {\n\tfmt.Println(count(\"a\", \"b\"))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "1",
+        "ab"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "len of a two-element slice is 2.",
+      "whyOthers": [
+        "Two arguments arrive, so the slice has length 2, not 1.",
+        "count returns the length, not the joined text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on variadic parameters before you complete one.",
+      "question": "Inside sum(nums ...int), what type is nums?",
+      "choices": [
+        "[]int, a slice",
+        "int, a single number",
+        "...int, a special marker type"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The ellipsis turns the parameter into a slice of that element type.",
+      "whyOthers": [
+        "Many arguments arrive, so nums holds them all in one slice.",
+        "... is syntax in the declaration, not a type name inside."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Choose the element type. The body adds the elements with +=",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum(nums ...{{blank1}}) int {\n\ttotal := 0\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum(1, 2, 3))\n}",
+      "expectedOutput": "6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int",
+            "string",
+            "bool"
+          ],
+          "answerIndex": 0,
+          "why": "The elements add into an int total, so they must be int. Strings and bools cannot be added that way."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Pass a slice with ... to unfold it into the variadic call.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum(nums ...int) int {\n\ttotal := 0\n\tfor _, n := range nums {\n\t\ttotal += n\n\t}\n\treturn total\n}\n\nfunc main() {\n\tvals := []int{1, 2, 3}\n\tfmt.Println(sum(vals...))\n}",
+      "expectedOutput": "6",
+      "note": "Press Run. vals... spreads the slice, and sum returns 6."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "...T collects arguments into a []T slice.",
+        "Call with individual values or slice... to spread.",
+        "Zero arguments give an empty slice."
+      ],
+      "nextConcept": "closures"
+    }
+  ]
+}

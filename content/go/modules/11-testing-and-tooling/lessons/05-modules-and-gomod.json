@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "05-modules-and-gomod",
+  "title": "Modules and go.mod",
+  "concept": "modules-and-gomod",
+  "prerequisites": [
+    "gofmt-and-vet"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/doc/tutorial/create-module",
+    "https://go.dev/ref/mod",
+    "https://go.dev/doc/tutorial/getting-started"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "go mod init example.com/shop creates go.mod holding the module path and Go version for the project."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The module line go mod init writes looks like this text. go.mod also records the go directive version.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"module example.com/shop\")\n}",
+      "expectedOutput": "module example.com/shop",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "go mod init <path> writes module <path> plus a go version line into go.mod."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The second go.mod line records the toolchain version. Predict the printed text.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"go 1.25\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "go 1.25",
+        "module shop",
+        "1.25"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The version line reads go 1.25 in this project layout.",
+      "whyOthers": [
+        "A module line would start with the word module.",
+        "Bare 1.25 lacks the go directive keyword."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on modules before you set a module path yourself.",
+      "question": "What does go mod tidy do?",
+      "choices": [
+        "Syncs go.mod and go.sum with imports",
+        "Formats all Go files",
+        "Runs all tests"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "tidy adds needed requirements and drops unused ones in go.mod and go.sum.",
+      "whyOthers": [
+        "Formatting is gofmt's job.",
+        "Test execution is go test's job."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Fill the module path into the printed go.mod line.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"module {{blank1}}\")\n}",
+      "expectedOutput": "module example.com/shop",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"example.com/shop\"",
+            "example.com/shop",
+            "shop"
+          ],
+          "answerIndex": 1,
+          "why": "The blank sits inside the printed string, so the bare path completes it. The quoted version breaks the string, and shop alone is incomplete."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the reminder line. In a real project you run go mod tidy in the module root.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"run: go mod tidy\")\n}",
+      "expectedOutput": "run: go mod tidy",
+      "note": "Press Run. The reminder prints exactly."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fill ModulePath with the module path. The starter leaves it empty.",
+      "starter": "package main\n\nvar ModulePath = \"\"\n\nfunc main() {}\n",
+      "task": "Set ModulePath to example.com/shop, the path recorded by go mod init.",
+      "solution": "package main\n\nvar ModulePath = \"example.com/shop\"\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestModulePath(t *testing.T) {\n\tif ModulePath != \"example.com/shop\" {\n\t\tt.Errorf(\"ModulePath = %q, want example.com/shop\", ModulePath)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "go mod init writes go.mod with module and go lines.",
+        "go mod tidy syncs go.mod and go.sum.",
+        "Modules root every Go project's builds."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

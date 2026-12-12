@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "06-goroutine-leaks",
+  "title": "Goroutine leaks",
+  "concept": "goroutine-leaks",
+  "prerequisites": [
+    "race-detector"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/concurrency/2",
+    "https://pkg.go.dev/sync"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A leaked goroutine blocks forever, holding memory and work. A done channel gives it an exit."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The worker selects between sending and done. Closing done lets it return instead of leaking.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tdone := make(chan struct{})\n\tout := make(chan int)\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tfor {\n\t\t\tselect {\n\t\t\tcase out <- 1:\n\t\t\tcase <-done:\n\t\t\t\tfmt.Println(\"worker stopped\")\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n\tclose(done)\n\twg.Wait()\n}",
+      "expectedOutput": "worker stopped",
+      "focus": [
+        {
+          "lines": [
+            14,
+            22
+          ],
+          "note": "select watches done alongside the send case."
+        },
+        {
+          "lines": [
+            24,
+            25
+          ],
+          "note": "close(done) fires the done case; the worker returns."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The goroutine waits on done, which main closes. Predict the printed word.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tdone := make(chan struct{})\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\t<-done\n\t\tfmt.Println(\"exit\")\n\t}()\n\tclose(done)\n\twg.Wait()\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "exit",
+        "leak",
+        "block"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Closing done unblocks the receive, and exit prints before Wait returns.",
+      "whyOthers": [
+        "The goroutine exits cleanly, so nothing leaks.",
+        "Wait returns only after Done; the print already happened."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on leaks before you close an exit channel yourself.",
+      "question": "What is a goroutine leak?",
+      "choices": [
+        "A goroutine blocked forever with no exit",
+        "A goroutine that finishes fast",
+        "A channel with a buffer"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Blocked forever means resources are never released.",
+      "whyOthers": [
+        "Finishing quickly frees the goroutine.",
+        "Buffers do not by themselves leak goroutines."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Signal the exit by closing the right channel.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tdone := make(chan struct{})\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\t<-done\n\t\tfmt.Println(\"stopped\")\n\t}()\n\tclose({{blank1}})\n\twg.Wait()\n}",
+      "expectedOutput": "stopped",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "done",
+            "wg",
+            "stopped"
+          ],
+          "answerIndex": 0,
+          "why": "Closing done releases the goroutine. wg is not a channel, and stopped is a string, not a channel."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the done pattern. The worker exits, Wait returns, then main prints.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tdone := make(chan struct{})\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\t<-done\n\t\tfmt.Println(\"stopped\")\n\t}()\n\tclose(done)\n\twg.Wait()\n\tfmt.Println(\"main end\")\n}",
+      "expectedOutput": "stopped\nmain end",
+      "note": "Press Run. stopped precedes main end, with no leak."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Leaks are goroutines blocked forever.",
+        "done channels give workers an exit.",
+        "close(done) broadcasts the stop signal."
+      ],
+      "nextConcept": "type-parameters"
+    }
+  ]
+}

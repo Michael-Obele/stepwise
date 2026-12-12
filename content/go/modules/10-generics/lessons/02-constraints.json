@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "02-constraints",
+  "title": "Constraints",
+  "concept": "constraints",
+  "prerequisites": [
+    "type-parameters"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/generics/1",
+    "https://go.dev/tour/generics/3",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A constraint limits which types a type parameter may be. int | float64 allows only those two."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The constraint int | float64 permits +. Summing the floats prints 4.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum[T int | float64](xs []T) T {\n\tvar total T\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum([]float64{1.5, 2.5}))\n}",
+      "expectedOutput": "4",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "[T int | float64] restricts T to those two numeric types."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "1.5 + 2.5 is 4, printed by Println."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Ints satisfy the same constraint. Predict sum of 1 and 2.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum[T int | float64](xs []T) T {\n\tvar total T\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum([]int{1, 2}))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "4",
+        "12"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "1 + 2 is 3.",
+      "whyOthers": [
+        "4 is the float example total, not this int sum.",
+        "12 would be multiplication; sum adds."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on constraints before you complete one yourself.",
+      "question": "Why can sum add values of T?",
+      "choices": [
+        "The constraint guarantees + exists",
+        "any allows every operator",
+        "T is always int"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Only types in int | float64 are allowed, and both support +.",
+      "whyOthers": [
+        "any permits no operators like +.",
+        "T can also be float64 here."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the constraint that lets the body add values.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum[T {{blank1}}](xs []T) T {\n\tvar total T\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum([]int{1, 2}))\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "int | float64",
+            "any",
+            "string"
+          ],
+          "answerIndex": 0,
+          "why": "int | float64 allows + on int. any allows no +, and string does not fit []int arguments."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the comparable constraint. Equality works for ints, and 2 is present.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc contains[T comparable](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tfmt.Println(contains([]int{1, 2}, 2))\n}",
+      "expectedOutput": "true",
+      "note": "Press Run. contains finds 2 and prints true."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Constraints restrict type parameters.",
+        "int | float64 admits exactly those types.",
+        "comparable enables == checks."
+      ],
+      "nextConcept": "generic-types"
+    }
+  ]
+}

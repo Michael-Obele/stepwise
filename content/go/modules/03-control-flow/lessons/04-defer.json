@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "04-defer",
+  "title": "Defer",
+  "concept": "defer",
+  "prerequisites": [
+    "switch"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/10",
+    "https://go.dev/tour/flowcontrol/11"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "defer schedules a call to run when the surrounding function returns, not when the line is reached."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Read top to bottom, then notice the deferred line prints last, after end.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc announce() {\n\tfmt.Println(\"start\")\n\tdefer fmt.Println(\"deferred\")\n\tfmt.Println(\"end\")\n}\n\nfunc main() {\n\tannounce()\n}",
+      "expectedOutput": "start\nend\ndeferred",
+      "focus": [
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "defer registers the Println now but does not run it yet."
+        },
+        {
+          "lines": [
+            4,
+            11
+          ],
+          "note": "When announce returns, the deferred call runs: deferred prints after end."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Two normal prints, then the deferred one at return. Predict the three lines.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdefer fmt.Println(\"last\")\n\tfmt.Println(\"first\")\n\tfmt.Println(\"second\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "first\nsecond\nlast",
+        "last\nfirst\nsecond",
+        "first\nlast\nsecond"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The deferred call waits for main to return, so last prints third.",
+      "whyOthers": [
+        "The deferred call cannot print first; it runs at return.",
+        "It also cannot print in the middle; both normal prints come before return."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on defer timing before you schedule one yourself.",
+      "question": "When do deferred calls run?",
+      "choices": [
+        "When the function returns",
+        "At the next line",
+        "When the program starts"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Deferred calls run as the enclosing function returns, in last-in order.",
+      "whyOthers": [
+        "The next line runs immediately; defer only registers the call.",
+        "Deferred calls run at the end of a function, not the start."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Schedule the cleanup print. It should appear after work, when main returns.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"open\")\n\t{{blank1}} fmt.Println(\"closed\")\n\tfmt.Println(\"work\")\n}",
+      "expectedOutput": "open\nwork\nclosed",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "defer",
+            "later",
+            "wait"
+          ],
+          "answerIndex": 0,
+          "why": "defer schedules the print for return time. later and wait do not schedule anything here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run defer in main. hi prints now; bye waits until main returns.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdefer fmt.Println(\"bye\")\n\tfmt.Println(\"hi\")\n}",
+      "expectedOutput": "hi\nbye",
+      "note": "Press Run. The deferred bye prints after hi."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "defer runs at function return, not at its line.",
+        "Deferred calls run in last-in, first-out order.",
+        "Use defer for cleanup like closing files."
+      ],
+      "nextConcept": "defer"
+    }
+  ]
+}

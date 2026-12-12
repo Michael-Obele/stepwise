@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "05-error-handling-practice",
+  "title": "Error handling practice",
+  "concept": "custom-errors",
+  "prerequisites": [
+    "custom-errors"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://pkg.go.dev/errors",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Real handlers wrap sentinels with context, then test with Is instead of matching text."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "parse wraps ErrEmpty with parse: context. Is still finds the sentinel: true.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrEmpty = errors.New(\"empty input\")\n\nfunc parse(s string) (int, error) {\n\tif s == \"\" {\n\t\treturn 0, fmt.Errorf(\"parse: %w\", ErrEmpty)\n\t}\n\treturn 0, nil\n}\n\nfunc main() {\n\t_, err := parse(\"\")\n\tfmt.Println(errors.Is(err, ErrEmpty))\n}",
+      "expectedOutput": "true",
+      "focus": [
+        {
+          "lines": [
+            10,
+            17
+          ],
+          "note": "The wrap keeps ErrEmpty in the chain under parse context."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The target is a fresh error with the same message. Predict Is against it.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrEmpty = errors.New(\"empty input\")\n\nfunc main() {\n\terr := fmt.Errorf(\"parse: %w\", ErrEmpty)\n\tfmt.Println(errors.Is(err, errors.New(\"empty input\")))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "false",
+        "true",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A different error value does not match; Is needs the sentinel itself.",
+      "whyOthers": [
+        "Identical text does not make errors equal.",
+        "Is returns false instead of panicking here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on wrapping before you complete one yourself.",
+      "question": "Why wrap instead of returning richer message text only?",
+      "choices": [
+        "Callers can still errors.Is the sentinel",
+        "Text matching is the Go way",
+        "Wrapping hides the cause"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The chain keeps programmatic checks working under friendly text.",
+      "whyOthers": [
+        "Matching message strings is fragile; Is checks identity.",
+        "The cause stays reachable through the chain."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the wrapping verb so Is still finds the sentinel.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrEmpty = errors.New(\"empty input\")\n\nfunc main() {\n\terr := fmt.Errorf(\"parse: {{blank1}}\", ErrEmpty)\n\tfmt.Println(errors.Is(err, ErrEmpty))\n}",
+      "expectedOutput": "true",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "%w",
+            "%v",
+            "%s"
+          ],
+          "answerIndex": 0,
+          "why": "%w keeps ErrEmpty reachable so Is is true. %v and %s flatten the message and Is fails."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the wrapped message. Context prefixes the sentinel text.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrEmpty = errors.New(\"empty input\")\n\nfunc main() {\n\terr := fmt.Errorf(\"parse: %w\", ErrEmpty)\n\tfmt.Println(err)\n}",
+      "expectedOutput": "parse: empty input",
+      "note": "Press Run. The message is parse: empty input."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Wrap the sentinel in load with fmt.Errorf and %w. Tests check both the chain and the context.",
+      "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", ErrNotFound\n}\n\nfunc main() {}\n",
+      "task": "Make load wrap ErrNotFound with load context that includes the id.",
+      "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", fmt.Errorf(\"load %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport (\n\t\"errors\"\n\t\"testing\"\n)\n\nfunc TestLoad(t *testing.T) {\n\t_, err := load(9)\n\tif !errors.Is(err, ErrNotFound) {\n\t\tt.Errorf(\"load error does not wrap ErrNotFound: %v\", err)\n\t}\n\tif err == nil || err.Error()[:8] != \"load 9: \" {\n\t\tt.Errorf(\"load error lacks context: %v\", err)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Wrap sentinels with %w plus context.",
+        "Test sentinels with errors.Is, not text.",
+        "Custom types carry data via Error()."
+      ],
+      "nextConcept": "slices"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "03-benchmarks-reading",
+  "title": "Benchmarks in reading form",
+  "concept": "benchmarks-reading",
+  "prerequisites": [
+    "subtests"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://pkg.go.dev/testing",
+    "https://go.dev/doc/code"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A benchmark is a BenchmarkXxx func taking *testing.B. It runs only under go test -bench, reporting ns/op."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "BenchmarkAdd loops b.N times; go test -bench=. drives it and prints ns/op. Running the file only shows the command.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc BenchmarkAdd(b *testing.B) {\n\tfor i := 0; i < b.N; i++ {\n\t\t_ = add(2, 3)\n\t}\n}\n\nfunc main() {\n\tfmt.Println(\"run: go test -bench=.\")\n}",
+      "expectedOutput": "run: go test -bench=.",
+      "focus": [
+        {
+          "lines": [
+            11,
+            15
+          ],
+          "note": "BenchmarkAdd signature: Benchmark name plus *testing.B parameter."
+        },
+        {
+          "lines": [
+            18,
+            18
+          ],
+          "note": "main prints the bench command; the benchmark itself needs go test."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Benchmark functions never run under go run. Predict main's printed line.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc BenchmarkLen(b *testing.B) {\n\ts := \"hello\"\n\tfor i := 0; i < b.N; i++ {\n\t\t_ = len(s)\n\t}\n}\n\nfunc main() {\n\tfmt.Println(\"bench needs -bench\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "bench needs -bench",
+        "5",
+        "ns/op"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "main prints its reminder text; BenchmarkLen is inert here.",
+      "whyOthers": [
+        "len(s) is computed inside the benchmark, not printed by main.",
+        "ns/op appears only in go test -bench output."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on benchmark output before you complete a signature yourself.",
+      "question": "What does go test -bench print per benchmark?",
+      "choices": [
+        "ns/op: nanoseconds per operation",
+        "Only PASS or FAIL",
+        "The source file path"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "ns/op estimates the cost of one operation inside the loop.",
+      "whyOthers": [
+        "That is test output; benchmarks measure time.",
+        "Paths are not the benchmark result."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the benchmark parameter type.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc add(a int, b int) int {\n\treturn a + b\n}\n\nfunc BenchmarkAdd(b *{{blank1}}) {\n\tfor i := 0; i < b.N; i++ {\n\t\t_ = add(2, 3)\n\t}\n}\n\nfunc main() {\n\tfmt.Println(\"run: go test -bench=.\")\n}",
+      "expectedOutput": "run: go test -bench=.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "testing.B",
+            "testing.T",
+            "int"
+          ],
+          "answerIndex": 0,
+          "why": "Benchmarks take *testing.B with its N field. *testing.T is a test, and int has no N to loop over."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Read a benchmark the way go test would run it. The file run prints the reading reminder.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc BenchmarkAdd(b *testing.B) {\n\tfor i := 0; i < b.N; i++ {\n\t\t_ = 1 + 1\n\t}\n}\n\nfunc main() {\n\tfmt.Println(\"reading: go test -bench=.\")\n}",
+      "expectedOutput": "reading: go test -bench=.",
+      "note": "Press Run. Benchmarks need the -bench flag; main just reminds you."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Benchmarks take *testing.B and loop b.N times.",
+        "go test -bench=. runs them; ns/op is the cost.",
+        "go run never executes benchmarks."
+      ],
+      "nextConcept": "gofmt-and-vet"
+    }
+  ]
+}

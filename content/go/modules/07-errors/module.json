@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "07-errors",
+  "title": "Errors",
+  "outcome": "You can create, wrap, inspect, and define Go errors with errors.Is and errors.As.",
+  "concepts": [
+    {
+      "id": "error-values",
+      "title": "Error values",
+      "prerequisites": [
+        "stringer"
+      ]
+    },
+    {
+      "id": "wrapping-errors",
+      "title": "Wrapping with %w",
+      "prerequisites": [
+        "error-values"
+      ]
+    },
+    {
+      "id": "errors-is-as",
+      "title": "errors.Is and errors.As",
+      "prerequisites": [
+        "wrapping-errors"
+      ]
+    },
+    {
+      "id": "custom-errors",
+      "title": "Custom error types",
+      "prerequisites": [
+        "errors-is-as"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-error-values",
+    "02-wrapping-errors",
+    "03-errors-is-and-as",
+    "04-custom-error-types",
+    "05-error-handling-practice"
+  ]
+}

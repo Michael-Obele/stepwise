@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "04-pointer-receivers",
+  "title": "Pointer receivers",
+  "concept": "pointer-receivers",
+  "prerequisites": [
+    "pointers"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/3",
+    "https://go.dev/tour/methods/4"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A method with a pointer receiver mutates the original value. A value receiver mutates only a copy."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The receiver is *Counter, so Inc modifies the real counter. Two calls print 2.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Counter struct {\n\tn int\n}\n\nfunc (c *Counter) Inc() {\n\tc.n++\n}\n\nfunc main() {\n\tc := Counter{}\n\tc.Inc()\n\tc.Inc()\n\tfmt.Println(c.n)\n}",
+      "expectedOutput": "2",
+      "focus": [
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "(c *Counter) is a pointer receiver: c is the original value."
+        },
+        {
+          "lines": [
+            15,
+            17
+          ],
+          "note": "Both Inc calls land on the same c."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "This receiver has no star: c is a copy. Predict c.n after one Inc.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Counter struct {\n\tn int\n}\n\nfunc (c Counter) Inc() {\n\tc.n++\n}\n\nfunc main() {\n\tc := Counter{}\n\tc.Inc()\n\tfmt.Println(c.n)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The copy is incremented and discarded; the original stays 0.",
+      "whyOthers": [
+        "The increment happened on a copy, so c.n is unchanged.",
+        "Only one call was made, and it did not touch the original."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on receivers before you write one yourself.",
+      "question": "When does a method need a pointer receiver?",
+      "choices": [
+        "When it must change the receiver's fields",
+        "When it only reads fields",
+        "Never; value receivers always work"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Mutating methods need *Receiver so changes reach the caller.",
+      "whyOthers": [
+        "Read-only methods can use a value receiver fine.",
+        "Value receivers cannot mutate the caller's value."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Give Inc a pointer receiver so the increment sticks.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Counter struct {\n\tn int\n}\n\nfunc (c {{blank1}}Counter) Inc() {\n\tc.n++\n}\n\nfunc main() {\n\tc := Counter{}\n\tc.Inc()\n\tfmt.Println(c.n)\n}",
+      "expectedOutput": "1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "*",
+            "**",
+            "#"
+          ],
+          "answerIndex": 0,
+          "why": "*Counter gives a pointer receiver that mutates c. ** is a pointer to a pointer, and # is not syntax."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a pointer-receiver method that adds twice. The wallet ends at 42.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Wallet struct {\n\tbalance int\n}\n\nfunc (w *Wallet) Add(n int) {\n\tw.balance += n\n}\n\nfunc main() {\n\tw := Wallet{}\n\tw.Add(30)\n\tw.Add(12)\n\tfmt.Println(w.balance)\n}",
+      "expectedOutput": "42",
+      "note": "Press Run. Both Add calls mutate the same wallet."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Switch Inc to a pointer receiver. The starter's value receiver increments a throwaway copy.",
+      "starter": "package main\n\ntype Counter struct {\n\tn int\n}\n\nfunc (c Counter) Inc() {\n\tc.n++\n}\n\nfunc main() {}\n",
+      "task": "Make Inc actually change the counter by giving it a pointer receiver.",
+      "solution": "package main\n\ntype Counter struct {\n\tn int\n}\n\nfunc (c *Counter) Inc() {\n\tc.n++\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestCounter(t *testing.T) {\n\tc := Counter{}\n\tc.Inc()\n\tc.Inc()\n\tif c.n != 2 {\n\t\tt.Errorf(\"c.n = %d, want 2\", c.n)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "*T receivers mutate the original value.",
+        "Value receivers copy; mutations are lost.",
+        "Use pointer receivers for mutating methods."
+      ],
+      "nextConcept": "nil-pointers"
+    }
+  ]
+}

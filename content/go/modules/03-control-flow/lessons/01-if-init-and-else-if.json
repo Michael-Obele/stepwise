@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "01-if-init-and-else-if",
+  "title": "If with init and else-if",
+  "concept": "if-init-and-else-if",
+  "prerequisites": [
+    "type-conversion"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/5"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An if statement can start with a short init statement. Its variables live only until the if-else chain ends."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "score is created in the init part before the semicolon. Read the test, then the branch that runs.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tif score := 72; score >= 60 {\n\t\tfmt.Println(\"pass\", score)\n\t} else {\n\t\tfmt.Println(\"retry\", score)\n\t}\n}",
+      "expectedOutput": "pass 72",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "score := 72 runs first; the test score >= 60 uses it."
+        },
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "The else branch can also read score, but only inside this chain."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "n is 3, so the first test fails and the else-if test decides. Predict the printed word.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tif n := 3; n > 10 {\n\t\tfmt.Println(\"big\")\n\t} else if n > 1 {\n\t\tfmt.Println(\"mid\")\n\t} else {\n\t\tfmt.Println(\"small\")\n\t}\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "mid",
+        "big",
+        "small"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "n > 10 is false, so n > 1 is tested next and is true; mid prints.",
+      "whyOthers": [
+        "The big branch needs n > 10, which 3 does not satisfy.",
+        "small runs only if both tests fail; n > 1 is true here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the scope of an init statement before you write one.",
+      "question": "Where can a variable declared in if x := 1; ... be used?",
+      "choices": [
+        "Inside that if-else chain only",
+        "Anywhere later in the function",
+        "In the package clause"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The init variable exists for the if, else-if, and else blocks of that chain.",
+      "whyOthers": [
+        "After the chain ends, score is out of scope and cannot be used.",
+        "Package-level declarations use var or const, not an if init statement."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the comparison. temp starts at 20, and the output should be the else word.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tif temp := 20; temp {{blank1}} 30 {\n\t\tfmt.Println(\"hot\")\n\t} else {\n\t\tfmt.Println(\"mild\")\n\t}\n}",
+      "expectedOutput": "mild",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            ">",
+            "<=",
+            "="
+          ],
+          "answerIndex": 0,
+          "why": "20 > 30 is false, so the else branch prints mild. The other operator would make it true, and = is not a comparison."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run an else-if chain. Age 17 fails the first test and passes the second.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tif age := 17; age >= 18 {\n\t\tfmt.Println(\"adult\")\n\t} else if age >= 13 {\n\t\tfmt.Println(\"teen\")\n\t} else {\n\t\tfmt.Println(\"child\")\n\t}\n}",
+      "expectedOutput": "teen",
+      "note": "Press Run. The first test is false, the second is true, so teen prints."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "if init; condition creates a short-lived variable.",
+        "else-if tests run in order until one is true.",
+        "Init variables die at the end of the chain."
+      ],
+      "nextConcept": "for-forms"
+    }
+  ]
+}

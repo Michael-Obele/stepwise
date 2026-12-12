@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "03-select",
+  "title": "Select",
+  "concept": "select",
+  "prerequisites": [
+    "channels"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/concurrency/5",
+    "https://go.dev/tour/concurrency/6"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "select waits on several channel cases at once and runs the first one that is ready."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "A value already sits in the buffer, so the receive case is ready and wins.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string, 1)\n\tch <- \"ready\"\n\tselect {\n\tcase v := <-ch:\n\t\tfmt.Println(v)\n\tdefault:\n\t\tfmt.Println(\"none\")\n\t}\n}",
+      "expectedOutput": "ready",
+      "focus": [
+        {
+          "lines": [
+            8,
+            13
+          ],
+          "note": "Buffered value makes the case ready; default is skipped."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The channel is empty, so only default is ready. Predict the printed word.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string, 1)\n\tselect {\n\tcase v := <-ch:\n\t\tfmt.Println(v)\n\tdefault:\n\t\tfmt.Println(\"none\")\n\t}\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "none",
+        "ready",
+        "block"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Nothing is buffered, so default runs: none.",
+      "whyOthers": [
+        "No value was sent, so nothing can print ready.",
+        "default prevents blocking entirely."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on select before you complete one yourself.",
+      "question": "If two select cases are ready, which runs?",
+      "choices": [
+        "One is chosen pseudo-randomly",
+        "The first listed always wins",
+        "The last listed always wins"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Go picks uniformly among ready cases; order is not guaranteed.",
+      "whyOthers": [
+        "Listing order does not prioritize ready cases.",
+        "The last case has no special priority either."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Wait on the channel case with the multi-case statement.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tch <- 5\n\t{{blank1}} {\n\tcase v := <-ch:\n\t\tfmt.Println(v)\n\tdefault:\n\t\tfmt.Println(\"none\")\n\t}\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "select",
+            "switch",
+            "if"
+          ],
+          "answerIndex": 0,
+          "why": "select waits on channel cases. switch and if do not receive from channels this way."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run select with one receiving case. It blocks until the goroutine sends.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string)\n\tgo func() {\n\t\tch <- \"ready\"\n\t}()\n\tselect {\n\tcase v := <-ch:\n\t\tfmt.Println(v)\n\t}\n}",
+      "expectedOutput": "ready",
+      "note": "Press Run. The send makes the case ready and ready prints."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Use select with a default in first. The starter always returns empty text.",
+      "starter": "package main\n\nfunc first(ch chan string) string {\n\treturn \"\"\n}\n\nfunc main() {}\n",
+      "task": "Make first return the received value, or none when nothing is ready.",
+      "solution": "package main\n\nfunc first(ch chan string) string {\n\tselect {\n\tcase v := <-ch:\n\t\treturn v\n\tdefault:\n\t\treturn \"none\"\n\t}\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestFirst(t *testing.T) {\n\tch := make(chan string, 1)\n\tch <- \"hi\"\n\tif got := first(ch); got != \"hi\" {\n\t\tt.Errorf(\"first(ready) = %q, want hi\", got)\n\t}\n\tempty := make(chan string, 1)\n\tif got := first(empty); got != \"none\" {\n\t\tt.Errorf(\"first(empty) = %q, want none\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "select runs the first ready channel case.",
+        "default makes select non-blocking.",
+        "Multiple ready cases are chosen at random."
+      ],
+      "nextConcept": "sync-basics"
+    }
+  ]
+}

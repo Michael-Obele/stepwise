@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "id": "01-interface-satisfaction",
+  "title": "Interface satisfaction",
+  "concept": "interface-satisfaction",
+  "prerequisites": [
+    "nil-pointers"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/5",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A type satisfies an interface by having its methods. No declaration connects them; assignment proves it."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Square has an Area method, so it satisfies Shape. Assigning it to a Shape variable compiles.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Shape interface {\n\tArea() int\n}\n\ntype Square struct {\n\tSide int\n}\n\nfunc (s Square) Area() int {\n\treturn s.Side * s.Side\n}\n\nfunc main() {\n\tvar sh Shape = Square{Side: 3}\n\tfmt.Println(sh.Area())\n}",
+      "expectedOutput": "9",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "Shape requires one method: Area() int."
+        },
+        {
+          "lines": [
+            13,
+            15
+          ],
+          "note": "Square provides Area, so var sh Shape = Square{...} is legal."
+        },
+        {
+          "lines": [
+            17,
+            17
+          ],
+          "note": "sh.Area() calls the Square method through the interface."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Picture the match: Square's method set covers Shape's one requirement.",
+      "caption": "Method sets match interfaces implicitly",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "iface",
+            "label": "Shape interface",
+            "sub": "requires Area() int"
+          },
+          {
+            "id": "square",
+            "label": "Square type",
+            "sub": "has Side field"
+          },
+          {
+            "id": "method",
+            "label": "Area() method",
+            "sub": "on Square"
+          },
+          {
+            "id": "assign",
+            "label": "var sh Shape",
+            "sub": "assignment works"
+          }
+        ],
+        "edges": [
+          {
+            "from": "square",
+            "to": "method",
+            "label": "provides"
+          },
+          {
+            "from": "method",
+            "to": "iface",
+            "label": "satisfies"
+          },
+          {
+            "from": "iface",
+            "to": "assign",
+            "label": "allows"
+          }
+        ],
+        "start": [
+          "iface"
+        ],
+        "highlights": [
+          [
+            "iface"
+          ],
+          [
+            "square"
+          ],
+          [
+            "method"
+          ],
+          [
+            "assign"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Side is 4, and Area multiplies Side by itself. Predict sh.Area().",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Shape interface {\n\tArea() int\n}\n\ntype Square struct {\n\tSide int\n}\n\nfunc (s Square) Area() int {\n\treturn s.Side * s.Side\n}\n\nfunc main() {\n\tvar sh Shape = Square{Side: 4}\n\tfmt.Println(sh.Area())\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "16",
+        "4",
+        "8"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "4 * 4 is 16.",
+      "whyOthers": [
+        "4 is just the side, not the area.",
+        "8 would be double the side; Area multiplies."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on satisfaction before you complete a method yourself.",
+      "question": "How does a type become a Shape in Go?",
+      "choices": [
+        "By having an Area() int method",
+        "By writing implements Shape",
+        "By embedding Shape"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Satisfaction is implicit: having the methods is enough.",
+      "whyOthers": [
+        "Go interfaces need no implements keyword.",
+        "Embedding is for promotion, not required for satisfaction."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the method so Square satisfies Shape.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Shape interface {\n\tArea() int\n}\n\ntype Square struct {\n\tSide int\n}\n\nfunc (s Square) {{blank1}}() int {\n\treturn s.Side * s.Side\n}\n\nfunc main() {\n\tvar sh Shape = Square{Side: 3}\n\tfmt.Println(sh.Area())\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Area",
+            "area",
+            "Side"
+          ],
+          "answerIndex": 0,
+          "why": "Area matches the interface method name exactly. area is a different name, and Side is the field."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run another interface. Person satisfies Greeter by having Greet.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Greeter interface {\n\tGreet() string\n}\n\ntype Person struct {\n\tName string\n}\n\nfunc (p Person) Greet() string {\n\treturn \"Hi \" + p.Name\n}\n\nfunc main() {\n\tvar g Greeter = Person{Name: \"Ada\"}\n\tfmt.Println(g.Greet())\n}",
+      "expectedOutput": "Hi Ada",
+      "note": "Press Run. The interface value calls Person.Greet and prints Hi Ada."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Satisfaction is implicit: methods are enough.",
+        "Assignment to an interface proves the match.",
+        "Interface values call the concrete methods."
+      ],
+      "nextConcept": "type-assertions"
+    }
+  ]
+}

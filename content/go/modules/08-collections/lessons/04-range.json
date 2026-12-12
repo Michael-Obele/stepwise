@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "04-range",
+  "title": "Range",
+  "concept": "range",
+  "prerequisites": [
+    "maps"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/ref/spec",
+    "https://go.dev/tour/moretypes/20"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "range walks slices, arrays, maps, and strings. It yields an index or key plus the value."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "range over the slice yields index and value pairs: 0 a, then 1 b.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i, v := range []string{\"a\", \"b\"} {\n\t\tfmt.Println(i, v)\n\t}\n}",
+      "expectedOutput": "0 a\n1 b",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "First variable is the index, second is the element value."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The blank discards indexes; values 1, 2, 3 add up. Predict the sum.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor _, v := range []int{1, 2, 3} {\n\t\tsum += v\n\t}\n\tfmt.Println(sum)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "3",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "1 + 2 + 3 is 6.",
+      "whyOthers": [
+        "3 is only the last value, not the total.",
+        "The loop body runs for every element."
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Map range order is random, so collect and sort the keys for stable output.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sort\"\n)\n\nfunc main() {\n\tm := map[string]int{\"b\": 2, \"a\": 1}\n\tkeys := make([]string, 0, len(m))\n\tfor k := range m {\n\t\tkeys = append(keys, k)\n\t}\n\tsort.Strings(keys)\n\tfmt.Println(keys)\n}",
+      "expectedOutput": "[a b]",
+      "focus": [
+        {
+          "lines": [
+            11,
+            14
+          ],
+          "note": "One-variable range over a map yields keys only; sorting makes output stable."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on range before you complete a loop yourself.",
+      "question": "What does the underscore do in for _, v := range xs?",
+      "choices": [
+        "Discards the index value",
+        "Skips the element",
+        "Declares a blank variable"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "_ throws the index away when only values matter.",
+      "whyOthers": [
+        "The element still arrives as v.",
+        "_ is not a usable variable; it discards."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Declare the index variable the body prints.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor {{blank1}}, v := range []int{10, 20} {\n\t\tfmt.Println(i, v)\n\t}\n}",
+      "expectedOutput": "0 10\n1 20",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "i",
+            "v",
+            "n"
+          ],
+          "answerIndex": 0,
+          "why": "i is the index the body prints. v is already the value variable, and n is not declared."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a value-only range. The words print one per line.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\twords := []string{\"go\", \"to\"}\n\tfor _, w := range words {\n\t\tfmt.Println(w)\n\t}\n}",
+      "expectedOutput": "go\nto",
+      "note": "Press Run. Range visits go, then to."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "range yields index/key plus value.",
+        "Use _ to discard the index.",
+        "Map order varies; sort keys if it matters."
+      ],
+      "nextConcept": "generics-over-collections"
+    }
+  ]
+}

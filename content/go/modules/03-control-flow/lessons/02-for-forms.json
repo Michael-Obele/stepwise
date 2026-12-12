@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "02-for-forms",
+  "title": "Forms of for",
+  "concept": "for-forms",
+  "prerequisites": [
+    "if-init-and-else-if"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/flowcontrol/1",
+    "https://go.dev/tour/flowcontrol/2"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Go has one loop keyword, for, and it covers counting, condition-only, and infinite loops."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The classic counting loop: init, condition, post. Read all three parts before the body.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Println(i)\n\t}\n}",
+      "expectedOutput": "0\n1\n2",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "i starts at 0, the loop runs while i < 3, and i++ runs after each turn."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The loop adds 1, then 2, then 3, then 4. Predict the final sum.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 4; i++ {\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "10",
+        "4",
+        "9"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "1 + 2 + 3 + 4 is 10, printed after the loop ends.",
+      "whyOthers": [
+        "4 is only the last value added, not the running sum.",
+        "The loop includes 4 because the test is <=, so the sum is 10, not 9."
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The middle form drops init and post: just a condition, like a while loop. n-- inside makes progress.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tn := 3\n\tfor n > 0 {\n\t\tfmt.Println(n)\n\t\tn--\n\t}\n}",
+      "expectedOutput": "3\n2\n1",
+      "focus": [
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "Only the condition remains. The body must shrink n or the loop never ends."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the infinite form before you complete a loop yourself.",
+      "question": "Which for form loops forever until a break?",
+      "choices": [
+        "for { ... } with no condition",
+        "for i := 0; i < 3; i++",
+        "for n > 0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "for with no condition repeats until break or return stops it.",
+      "whyOthers": [
+        "That form stops when the condition becomes false.",
+        "That form also stops when its condition becomes false."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the loop bound. The output should be the two lines 0 and 1.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := 0; i < {{blank1}}; i++ {\n\t\tfmt.Println(i)\n\t}\n}",
+      "expectedOutput": "0\n1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "2",
+            "0",
+            "i"
+          ],
+          "answerIndex": 0,
+          "why": "With bound 2, i prints 0 then 1. Bound 0 never runs, and i is not a fixed bound here."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the infinite form with a break. count climbs to 3, then break leaves the loop.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcount := 0\n\tfor {\n\t\tcount++\n\t\tif count == 3 {\n\t\t\tbreak\n\t\t}\n\t}\n\tfmt.Println(count)\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. The bare for repeats until count == 3 breaks out."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "for init; condition; post is the counting loop.",
+        "for condition alone works like while.",
+        "Bare for loops until break or return."
+      ],
+      "nextConcept": "switch"
+    }
+  ]
+}

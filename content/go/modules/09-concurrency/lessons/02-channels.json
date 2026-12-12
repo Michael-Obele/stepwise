@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "02-channels",
+  "title": "Channels",
+  "concept": "channels",
+  "prerequisites": [
+    "goroutines"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://go.dev/tour/concurrency/2",
+    "https://go.dev/tour/concurrency/3"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Channels pass values between goroutines. An unbuffered send blocks until a receiver takes the value."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The goroutine sends 42; main receives it. The handoff unblocks both sides.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func() {\n\t\tch <- 42\n\t}()\n\tv := <-ch\n\tfmt.Println(v)\n}",
+      "expectedOutput": "42",
+      "focus": [
+        {
+          "lines": [
+            6,
+            10
+          ],
+          "note": "make(chan int) creates an unbuffered channel."
+        },
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "Send blocks until the receive on the next line takes 42."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Time flows left to right: the send waits, the receive arrives, both continue.",
+      "caption": "An unbuffered channel synchronizes sender and receiver",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "send",
+            "label": "goroutine sends",
+            "sub": "blocks, no receiver"
+          },
+          {
+            "id": "recv",
+            "label": "main receives",
+            "sub": "value transfers"
+          },
+          {
+            "id": "both",
+            "label": "both proceed",
+            "sub": "handoff complete"
+          }
+        ],
+        "edges": [
+          {
+            "from": "send",
+            "to": "recv",
+            "label": "meets"
+          },
+          {
+            "from": "recv",
+            "to": "both"
+          }
+        ],
+        "start": [
+          "send"
+        ],
+        "highlights": [
+          [
+            "send"
+          ],
+          [
+            "recv"
+          ],
+          [
+            "both"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Buffer 1 lets the send complete at once. Predict the received text.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string, 1)\n\tch <- \"hi\"\n\tfmt.Println(<-ch)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "hi",
+        "<nil>",
+        "block"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The buffered send stores hi, and the receive prints hi.",
+      "whyOthers": [
+        "hi is sent, so the receive is not empty.",
+        "A buffer of 1 prevents blocking here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on channel timing before you receive one yourself.",
+      "question": "When does a send on an unbuffered channel complete?",
+      "choices": [
+        "When a receiver takes the value",
+        "Immediately, into the buffer",
+        "When the channel closes"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Unbuffered channels rendezvous: send and receive meet.",
+      "whyOthers": [
+        "There is no buffer to store into.",
+        "Closing while sending panics instead."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Receive the buffered value from the channel.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tch <- 7\n\tv := {{blank1}} ch\n\tfmt.Println(v)\n}",
+      "expectedOutput": "7",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "<-",
+            "<<-",
+            "->"
+          ],
+          "answerIndex": 0,
+          "why": "<-ch receives the value. <<- is not an operator, and -> is not Go receive syntax."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a producer goroutine. range receives 1, 2, 3 until close, summing 6.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func() {\n\t\tch <- 1\n\t\tch <- 2\n\t\tch <- 3\n\t\tclose(ch)\n\t}()\n\tsum := 0\n\tfor v := range ch {\n\t\tsum += v\n\t}\n\tfmt.Println(sum)\n}",
+      "expectedOutput": "6",
+      "note": "Press Run. The closed channel ends the range and sum prints 6."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Channels send values between goroutines.",
+        "Unbuffered sends block until received.",
+        "close ends a range loop."
+      ],
+      "nextConcept": "select"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "03-type-switches",
+  "title": "Type switches",
+  "concept": "type-switches",
+  "prerequisites": [
+    "type-assertions"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/11",
+    "https://go.dev/tour/methods/10"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A type switch branches on the dynamic type inside an interface, like a switch over types."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Each case matches one dynamic type. The three calls print int, string, and other.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc kind(v any) string {\n\tswitch v.(type) {\n\tcase int:\n\t\treturn \"int\"\n\tcase string:\n\t\treturn \"string\"\n\tdefault:\n\t\treturn \"other\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(kind(1), kind(\"x\"), kind(true))\n}",
+      "expectedOutput": "int string other",
+      "focus": [
+        {
+          "lines": [
+            6,
+            12
+          ],
+          "note": "switch v.(type) tests the type inside v against each case in order."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "2.5 matches neither int nor string. Predict the returned word.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc kind(v any) string {\n\tswitch v.(type) {\n\tcase int:\n\t\treturn \"int\"\n\tcase string:\n\t\treturn \"string\"\n\tdefault:\n\t\treturn \"other\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(kind(2.5))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "other",
+        "float64",
+        "int"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "No case matches a float64, so default returns other.",
+      "whyOthers": [
+        "The function returns the word other, not the type name float64.",
+        "int would require an int dynamic type."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on type switches before you complete one.",
+      "question": "In switch v.(type), what is being switched on?",
+      "choices": [
+        "The dynamic type stored in v",
+        "The declared type of v",
+        "The value of v converted"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A type switch inspects the concrete type actually held inside.",
+      "whyOthers": [
+        "Static type information does not decide the cases.",
+        "No conversion happens; the stored type is examined."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the type-switch header.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc kind(v any) string {\n\tswitch v.{{blank1}} {\n\tcase int:\n\t\treturn \"int\"\n\tdefault:\n\t\treturn \"other\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(kind(1))\n}",
+      "expectedOutput": "int",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "(type)",
+            "(int)",
+            "type"
+          ],
+          "answerIndex": 0,
+          "why": "v.(type) is the type-switch form. (int) asserts one type, and bare type is not an assertion."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a type switch over bool and int. Each call lands in its own case.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc label(v any) string {\n\tswitch v.(type) {\n\tcase bool:\n\t\treturn \"flag\"\n\tcase int:\n\t\treturn \"count\"\n\tdefault:\n\t\treturn \"thing\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(label(true), label(9))\n}",
+      "expectedOutput": "flag count",
+      "note": "Press Run. true is a flag, 9 is a count."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "switch v.(type) branches on dynamic type.",
+        "Cases match in order; default catches the rest.",
+        "Use it instead of chained assertions."
+      ],
+      "nextConcept": "empty-interface"
+    }
+  ]
+}

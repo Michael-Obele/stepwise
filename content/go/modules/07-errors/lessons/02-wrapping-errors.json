@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "02-wrapping-errors",
+  "title": "Wrapping with %w",
+  "concept": "wrapping-errors",
+  "prerequisites": [
+    "error-values"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://pkg.go.dev/errors",
+    "https://pkg.go.dev/fmt"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Wrapping adds context while keeping the original error reachable in the chain."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "%w wraps base inside a new message. The printed text is load: db down.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tbase := errors.New(\"db down\")\n\terr := fmt.Errorf(\"load: %w\", base)\n\tfmt.Println(err)\n}",
+      "expectedOutput": "load: db down",
+      "focus": [
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "note": "Errorf builds load: plus the wrapped error's message."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "%w inserts the wrapped error's message after step:. Predict the line.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\terr := fmt.Errorf(\"step: %w\", errors.New(\"fail\"))\n\tfmt.Println(err)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "step: fail",
+        "fail",
+        "step: %w"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The message is step: fail.",
+      "whyOthers": [
+        "fail alone drops the step: context prefix.",
+        "%w is a verb; it is replaced by the wrapped message."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on wrapping verbs before you wrap one yourself.",
+      "question": "What does %w do that %v does not?",
+      "choices": [
+        "Preserves the error chain for Is and As",
+        "Prints errors prettier",
+        "Creates nil errors"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "%w links the new error to the original in a chain.%v only formats text.",
+      "whyOthers": [
+        "Both format; only %w keeps the chain.",
+        "%w never creates a nil error."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pick the verb that wraps. The Is check should print true.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tbase := errors.New(\"db down\")\n\terr := fmt.Errorf(\"load: {{blank1}}\", base)\n\tfmt.Println(errors.Is(err, base))\n}",
+      "expectedOutput": "true",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "%w",
+            "%v",
+            "%s"
+          ],
+          "answerIndex": 0,
+          "why": "%w wraps base so the chain reaches it and Is is true. %v and %s only format text, so Is is false."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Wrap twice: each layer adds its prefix while keeping the chain.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tinner := errors.New(\"disk full\")\n\tmid := fmt.Errorf(\"save: %w\", inner)\n\touter := fmt.Errorf(\"sync: %w\", mid)\n\tfmt.Println(outer)\n}",
+      "expectedOutput": "sync: save: disk full",
+      "note": "Press Run. The message reads sync: save: disk full."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "fmt.Errorf with %w adds context and wraps.",
+        "%v formats but breaks the chain.",
+        "Chains print outermost context first."
+      ],
+      "nextConcept": "errors-is-as"
+    }
+  ]
+}

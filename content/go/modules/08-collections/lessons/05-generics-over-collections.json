@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "05-generics-over-collections",
+  "title": "Generics over collections",
+  "concept": "generics-over-collections",
+  "prerequisites": [
+    "range"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/generics/1",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Generic functions abstract over element types. A constraint like int|float64 limits the allowed types."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "max is generic over T. Called with []int, T is int and the result is 9.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc max[T int | float64](xs []T) T {\n\tbest := xs[0]\n\tfor _, v := range xs[1:] {\n\t\tif v > best {\n\t\t\tbest = v\n\t\t}\n\t}\n\treturn best\n}\n\nfunc main() {\n\tfmt.Println(max([]int{1, 9, 3}))\n}",
+      "expectedOutput": "9",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "[T int | float64] declares the type parameter and its constraint."
+        },
+        {
+          "lines": [
+            16,
+            16
+          ],
+          "note": "The compiler infers T as int from the []int argument."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "first returns element zero of its slice argument. Predict the printout.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first[T any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]string{\"a\", \"b\"}))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "a",
+        "b",
+        "string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "xs[0] is a, inferred as the string element.",
+      "whyOthers": [
+        "b is index 1; first takes index 0.",
+        "The result is the value a, not its type name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on type inference before you complete a generic call.",
+      "question": "How does Go know T in max([]int{1})?",
+      "choices": [
+        "It infers T from the argument types",
+        "T defaults to int always",
+        "You must write max[int]"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Arguments determine T unless inference cannot decide.",
+      "whyOthers": [
+        "T follows the argument here: []int makes T int.",
+        "Explicit instantiation exists but is rarely needed."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Declare the type parameter the signature uses.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc both[{{blank1}} any](a T, b T) []T {\n\treturn []T{a, b}\n}\n\nfunc main() {\n\tfmt.Println(both(1, 2))\n}",
+      "expectedOutput": "[1 2]",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "T",
+            "int",
+            "A"
+          ],
+          "answerIndex": 0,
+          "why": "T names the type parameter the body uses. int would fix the type, and A is never used in the body."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a generic contains. The string slice includes b, so it returns true.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc contains[T comparable](xs []T, target T) bool {\n\tfor _, v := range xs {\n\t\tif v == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}\n\nfunc main() {\n\tfmt.Println(contains([]string{\"a\", \"b\"}, \"b\"))\n}",
+      "expectedOutput": "true",
+      "note": "Press Run. Generic code works for strings here."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Implement the loop in sum. The starter returns the zero value without adding.",
+      "starter": "package main\n\nfunc sum[T int | float64](xs []T) T {\n\tvar zero T\n\treturn zero\n}\n\nfunc main() {}\n",
+      "task": "Make generic sum add up its slice for both int and float64 inputs.",
+      "solution": "package main\n\nfunc sum[T int | float64](xs []T) T {\n\tvar total T\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestSum(t *testing.T) {\n\tif got := sum([]int{1, 2, 3}); got != 6 {\n\t\tt.Errorf(\"sum ints = %v, want 6\", got)\n\t}\n\tif got := sum([]float64{1.5, 2.5}); got != 4.0 {\n\t\tt.Errorf(\"sum floats = %v, want 4.0\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Type parameters abstract over element types.",
+        "Constraints limit allowed types like int | float64.",
+        "Callers usually get T inferred from arguments."
+      ],
+      "nextConcept": "goroutines"
+    }
+  ]
+}

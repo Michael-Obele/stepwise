@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "04-functions",
+  "title": "Functions",
+  "outcome": "You can write functions with clear signatures, multiple and named results, variadic parameters, and closures.",
+  "concepts": [
+    {
+      "id": "function-signatures",
+      "title": "Function signatures",
+      "prerequisites": [
+        "defer"
+      ]
+    },
+    {
+      "id": "multiple-returns",
+      "title": "Multiple returns",
+      "prerequisites": [
+        "function-signatures"
+      ]
+    },
+    {
+      "id": "named-results",
+      "title": "Named results",
+      "prerequisites": [
+        "multiple-returns"
+      ]
+    },
+    {
+      "id": "variadic-parameters",
+      "title": "Variadic parameters",
+      "prerequisites": [
+        "named-results"
+      ]
+    },
+    {
+      "id": "closures",
+      "title": "Closures",
+      "prerequisites": [
+        "variadic-parameters"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-function-signatures",
+    "02-multiple-returns",
+    "03-named-results",
+    "04-variadic-parameters",
+    "05-closures"
+  ]
+}

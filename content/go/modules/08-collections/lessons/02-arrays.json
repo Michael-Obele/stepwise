@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "02-arrays",
+  "title": "Arrays",
+  "concept": "arrays",
+  "prerequisites": [
+    "slices"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/moretypes/15",
+    "https://go.dev/ref/spec"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An array has a fixed length that is part of its type. [3]int and [4]int are different types."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "a holds 3 ints starting at zero. Setting a[0] to 7 prints [7 0 0].",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar a [3]int\n\ta[0] = 7\n\tfmt.Println(a)\n}",
+      "expectedOutput": "[7 0 0]",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "[3]int fixes the length at 3; elements start at the zero value 0."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The literal declares exactly two elements. Predict len(arr).",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tarr := [2]string{\"a\", \"b\"}\n\tfmt.Println(len(arr))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "len of [2]string is 2.",
+      "whyOthers": [
+        "Both elements are present, so len is 2.",
+        "0 would be an empty array; this one has two entries."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on arrays before you declare one yourself.",
+      "question": "Can an array grow with append?",
+      "choices": [
+        "No; arrays have fixed length",
+        "Yes, append works on arrays",
+        "Only with a pointer"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Fixed length means no append; use a slice to grow.",
+      "whyOthers": [
+        "append needs a slice header to grow into.",
+        "Pointers do not change an array's fixed length."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the array type so it matches the 3-element literal.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar a [{{blank1}}]int = [3]int{1, 2, 3}\n\tfmt.Println(len(a))\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "3",
+            "0",
+            "n"
+          ],
+          "answerIndex": 0,
+          "why": "The literal has 3 elements, so the type is [3]int. [0]int and [n]int do not match this literal."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run an array loop. 1 plus 2 plus 3 sums to 6.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta := [3]int{1, 2, 3}\n\tsum := 0\n\tfor _, v := range a {\n\t\tsum += v\n\t}\n\tfmt.Println(sum)\n}",
+      "expectedOutput": "6",
+      "note": "Press Run. The loop adds each element."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Array length is fixed and part of the type.",
+        "Elements start at zero values.",
+        "Use slices when the size can grow."
+      ],
+      "nextConcept": "maps"
+    }
+  ]
+}

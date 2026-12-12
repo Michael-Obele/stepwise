@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "04-empty-interface",
+  "title": "The empty interface",
+  "concept": "empty-interface",
+  "prerequisites": [
+    "type-switches"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://go.dev/tour/methods/9",
+    "https://go.dev/doc/go1.18"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "The empty interface any accepts every type. Values store their dynamic type inside it."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Mixed values live in one []any slice. %T reports each dynamic type: int, string, bool.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvals := []any{1, \"x\", true}\n\tfor _, v := range vals {\n\t\tfmt.Printf(\"%T \", v)\n\t}\n\tfmt.Println()\n}",
+      "expectedOutput": "int string bool",
+      "focus": [
+        {
+          "lines": [
+            6,
+            9
+          ],
+          "note": "[]any mixes types; each element keeps its own dynamic type."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "%T prints int, then string, then bool."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The dynamic type inside any is what %T reports. Predict it for 3.5.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar i any = 3.5\n\tfmt.Printf(\"%T\", i)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "float64",
+        "any",
+        "float32"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The literal 3.5 stored in any is a float64.",
+      "whyOthers": [
+        "any is the static type; %T shows the dynamic one.",
+        "Untyped float literals default to float64, not float32."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on any before you fill a slice yourself.",
+      "question": "Why can []any hold an int and a string?",
+      "choices": [
+        "Every type satisfies the empty interface",
+        "Slices convert elements to one type",
+        "any means untyped"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The empty interface has no methods, so every type satisfies it.",
+      "whyOthers": [
+        "Elements keep their own types; no conversion happens.",
+        "any is a real interface type, alias for interface{}."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Choose the slice element type that mixes int and string.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvals := []{{blank1}}{1, \"x\"}\n\tfmt.Println(len(vals))\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "any",
+            "int",
+            "string"
+          ],
+          "answerIndex": 0,
+          "why": "[]any mixes int and string. []int or []string would reject one of the values."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run together: %T shows the type and %v shows the value inside any.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar v any = \"box\"\n\tfmt.Printf(\"%T %v\\n\", v, v)\n}",
+      "expectedOutput": "string box",
+      "note": "Press Run. The dynamic type is string and the value is box."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "any is the empty interface: every type fits.",
+        "Dynamic type travels with the stored value.",
+        "Assert or type-switch to get values back."
+      ],
+      "nextConcept": "stringer"
+    }
+  ]
+}

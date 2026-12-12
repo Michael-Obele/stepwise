@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "id": "01-slices",
+  "title": "Slices and growth",
+  "concept": "slices",
+  "prerequisites": [
+    "custom-errors"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://go.dev/tour/moretypes/15",
+    "https://go.dev/blog/slices-intro"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A slice is a window over an array: pointer, length, and capacity. Append may grow a new backing array."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The literal makes a slice of length 3. append adds 4, and len becomes 4.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := []int{1, 2, 3}\n\ts = append(s, 4)\n\tfmt.Println(s, len(s))\n}",
+      "expectedOutput": "[1 2 3 4] 4",
+      "focus": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "[]int{1, 2, 3} builds a slice; append extends it with 4."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the growth: a full slice triggers a new backing array, then the append lands.",
+      "caption": "When append outgrows capacity, Go allocates a bigger array and copies",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "before",
+            "label": "[1 2 3]",
+            "sub": "len 3 cap 3"
+          },
+          {
+            "id": "append",
+            "label": "append 4",
+            "sub": "no room left"
+          },
+          {
+            "id": "grow",
+            "label": "new array",
+            "sub": "copy elements"
+          },
+          {
+            "id": "after",
+            "label": "[1 2 3 4]",
+            "sub": "len 4 cap grows"
+          }
+        ],
+        "edges": [
+          {
+            "from": "before",
+            "to": "append"
+          },
+          {
+            "from": "append",
+            "to": "grow",
+            "label": "full"
+          },
+          {
+            "from": "grow",
+            "to": "after"
+          }
+        ],
+        "start": [
+          "before"
+        ],
+        "highlights": [
+          [
+            "before"
+          ],
+          [
+            "append"
+          ],
+          [
+            "grow"
+          ],
+          [
+            "after"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Capacity 2 allows the append inside the same array. Predict len after one append.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := make([]int, 0, 2)\n\ts = append(s, 9)\n\tfmt.Println(len(s))\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1",
+        "0",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "One append to an empty slice makes len 1.",
+      "whyOthers": [
+        "len starts at 0, and one append adds one element.",
+        "2 is the capacity, not the length."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on slice internals before you extend one yourself.",
+      "question": "What are the three parts of a slice header?",
+      "choices": [
+        "Pointer, length, and capacity",
+        "Type, value, and name",
+        "Start, middle, and end"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A slice header points at an array with a length and capacity.",
+      "whyOthers": [
+        "Those are variable parts, not slice header parts.",
+        "Slices have no middle marker in the header."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Append the value that extends the slice to [1 2 3].",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := []int{1, 2}\n\ts = append(s, {{blank1}})\n\tfmt.Println(s)\n}",
+      "expectedOutput": "[1 2 3]",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "3",
+            "s",
+            "len(s)"
+          ],
+          "answerIndex": 0,
+          "why": "Appending 3 gives [1 2 3]. Appending s nests a slice wrongly, and len(s) is 2, giving [1 2 2]."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a slice assignment. Index 0 changes a to z in place.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ts := []string{\"a\", \"b\"}\n\ts[0] = \"z\"\n\tfmt.Println(s)\n}",
+      "expectedOutput": "[z b]",
+      "note": "Press Run. The slice prints [z b]."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix head to index 0. The starter returns the last element instead.",
+      "starter": "package main\n\nfunc head(s []int) int {\n\treturn s[len(s)-1]\n}\n\nfunc main() {}\n",
+      "task": "Make head return the first element of the slice.",
+      "solution": "package main\n\nfunc head(s []int) int {\n\treturn s[0]\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestHead(t *testing.T) {\n\tif got := head([]int{5, 6, 7}); got != 5 {\n\t\tt.Errorf(\"head = %d, want 5\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A slice is pointer, length, capacity.",
+        "Append grows a new array when full.",
+        "len counts elements; cap counts room."
+      ],
+      "nextConcept": "arrays"
+    }
+  ]
+}

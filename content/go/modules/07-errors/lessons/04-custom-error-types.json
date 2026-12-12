@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "04-custom-error-types",
+  "title": "Custom error types",
+  "concept": "custom-errors",
+  "prerequisites": [
+    "errors-is-as"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/tour/methods/15",
+    "https://pkg.go.dev/errors"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Any type with an Error() string method is an error. Struct fields let errors carry data."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "TooSmallError carries a Value field. Its Error method formats the message.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype TooSmallError struct {\n\tValue int\n}\n\nfunc (e *TooSmallError) Error() string {\n\treturn fmt.Sprintf(\"too small: %d\", e.Value)\n}\n\nfunc main() {\n\terr := &TooSmallError{Value: 2}\n\tfmt.Println(err)\n}",
+      "expectedOutput": "too small: 2",
+      "focus": [
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "Error() string on *TooSmallError makes it an error type."
+        },
+        {
+          "lines": [
+            14,
+            16
+          ],
+          "note": "Printing the error uses Error(): too small: 2."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "As binds the *codedError from the chain. Predict ce.Code.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\ntype codedError struct {\n\tCode int\n}\n\nfunc (e *codedError) Error() string {\n\treturn fmt.Sprint(e.Code)\n}\n\nfunc main() {\n\terr := fmt.Errorf(\"open: %w\", &codedError{Code: 9})\n\tvar ce *codedError\n\tif errors.As(err, &ce) {\n\t\tfmt.Println(ce.Code)\n\t}\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "9",
+        "open: 9",
+        "error"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The wrapped codedError holds Code 9, printed after As succeeds.",
+      "whyOthers": [
+        "ce.Code is the field value 9, not the formatted message.",
+        "As found the error, so no error text prints."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on custom errors before you name the method yourself.",
+      "question": "How do callers get the Value out of a TooSmallError?",
+      "choices": [
+        "errors.As into a *TooSmallError variable",
+        "err.(TooSmallError) always works",
+        "Reading err.Value directly"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "As unwraps the chain to the concrete error type safely.",
+      "whyOthers": [
+        "Single assertion panics if the chain holds another type.",
+        "err is the error interface; it has no Value field."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the method that makes TooSmallError an error.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype TooSmallError struct {\n\tValue int\n}\n\nfunc (e *TooSmallError) {{blank1}}() string {\n\treturn fmt.Sprintf(\"too small: %d\", e.Value)\n}\n\nfunc main() {\n\tfmt.Println(&TooSmallError{Value: 1})\n}",
+      "expectedOutput": "too small: 1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Error",
+            "String",
+            "Msg"
+          ],
+          "answerIndex": 0,
+          "why": "Error() string is the error interface method. String would make a Stringer, and Msg does not exist."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run a function returning the custom error. need(3) is too small by its rule.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype TooSmallError struct {\n\tValue int\n}\n\nfunc (e *TooSmallError) Error() string {\n\treturn fmt.Sprintf(\"too small: %d\", e.Value)\n}\n\nfunc need(n int) error {\n\tif n < 10 {\n\t\treturn &TooSmallError{Value: n}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\tfmt.Println(need(3))\n}",
+      "expectedOutput": "too small: 3",
+      "note": "Press Run. The returned error prints too small: 3."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "A type with Error() string is an error.",
+        "Struct fields carry data on errors.",
+        "errors.As extracts custom errors safely."
+      ],
+      "nextConcept": "custom-errors"
+    }
+  ]
+}

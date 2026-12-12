@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "05-race-detector",
+  "title": "Race detector",
+  "concept": "race-detector",
+  "prerequisites": [
+    "sync-basics"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://go.dev/blog/race-detector",
+    "https://pkg.go.dev/sync"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A data race is unsynchronized concurrent access to one variable. The race detector finds it at runtime."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Every increment holds the mutex, so no race exists. The total is 4 and go run -race stays silent.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tn := 0\n\tfor i := 0; i < 4; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tn++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(n)\n}",
+      "expectedOutput": "4",
+      "focus": [
+        {
+          "lines": [
+            13,
+            18
+          ],
+          "note": "Lock around n++ removes the race entirely."
+        },
+        {
+          "lines": [
+            21,
+            22
+          ],
+          "note": "This program is race-free; -race reports nothing for it."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Two mutex-guarded increments always land. Predict the final n.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tn := 0\n\tfor i := 0; i < 2; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tn++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(n)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "0",
+        "1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Synchronized increments cannot be lost, so n is 2.",
+      "whyOthers": [
+        "Both increments happen before Wait returns.",
+        "A lost update needs unsynchronized access; none exists here."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on detector commands before you guard a counter yourself.",
+      "question": "How do you run the race detector on tests?",
+      "choices": [
+        "go test -race ./...",
+        "go test --check ./...",
+        "go vet -race ./..."
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The -race flag instruments the build and reports data races.",
+      "whyOthers": [
+        "--check is not the detector flag.",
+        "go vet has no -race mode for data races."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Take the lock before the shared increment.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tn := 0\n\twg.Add(1)\n\tgo func() {\n\t\tdefer wg.Done()\n\t\tmu.{{blank1}}()\n\t\tn++\n\t\tmu.Unlock()\n\t}()\n\twg.Wait()\n\tfmt.Println(n)\n}",
+      "expectedOutput": "1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Lock",
+            "Wait",
+            "Done"
+          ],
+          "answerIndex": 0,
+          "why": "Lock takes the mutex before the increment. Wait and Done belong to WaitGroup, not Mutex."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Run the race-free counter. In a terminal, go run -race and go test -race report no race here.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tvar mu sync.Mutex\n\tn := 0\n\tfor i := 0; i < 4; i++ {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tmu.Lock()\n\t\t\tn++\n\t\t\tmu.Unlock()\n\t\t}()\n\t}\n\twg.Wait()\n\tfmt.Println(n)\n}",
+      "expectedOutput": "4",
+      "note": "Press Run. The count is 4, and -race would stay silent on this code."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the key facts from this lesson.",
+      "bullets": [
+        "Data races need unsynchronized shared access.",
+        "go test -race detects them at runtime.",
+        "Mutexes and channels remove races."
+      ],
+      "nextConcept": "goroutine-leaks"
+    }
+  ]
+}

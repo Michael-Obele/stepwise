@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "08-collections",
+  "title": "Collections",
+  "outcome": "You can grow slices, fix arrays, key maps, iterate with range, and write generic collection helpers.",
+  "concepts": [
+    {
+      "id": "slices",
+      "title": "Slices and growth",
+      "prerequisites": [
+        "custom-errors"
+      ]
+    },
+    {
+      "id": "arrays",
+      "title": "Arrays",
+      "prerequisites": [
+        "slices"
+      ]
+    },
+    {
+      "id": "maps",
+      "title": "Maps",
+      "prerequisites": [
+        "arrays"
+      ]
+    },
+    {
+      "id": "range",
+      "title": "Range",
+      "prerequisites": [
+        "maps"
+      ]
+    },
+    {
+      "id": "generics-over-collections",
+      "title": "Generics over collections",
+      "prerequisites": [
+        "range"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-slices",
+    "02-arrays",
+    "03-maps",
+    "04-range",
+    "05-generics-over-collections"
+  ]
+}
