@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import SayText from './SayText.svelte';
 	import type { EditStep, Lesson } from '../../content/types';
 	import { buildExerciseFolder } from '../../content/exerciseFolder';
@@ -22,6 +22,8 @@
 		onSkip,
 		onVerified,
 		onAttested,
+		attestedText = '',
+		onCheckPress,
 		examMode = false,
 		onCheckAttempt
 	}: {
@@ -36,7 +38,9 @@
 		onText: (text: string) => void;
 		onSkip: () => void;
 		onVerified: () => void;
-		onAttested: () => void;
+		onAttested: (pasteText: string) => void;
+		attestedText?: string;
+		onCheckPress?: () => void;
 		examMode?: boolean;
 		onCheckAttempt?: (passed: boolean) => void;
 	} = $props();
@@ -58,7 +62,7 @@
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
-	let paste = $state('');
+	let paste = $state(untrack(() => attestedText));
 
 	const noRunner = $derived(runProfileName === null);
 	async function execute(profile: ProfileName | null, testFiles?: Record<string, string>): Promise<RunResult | undefined> {
@@ -99,9 +103,14 @@
 	}
 
 	async function doCheck() {
+		// L5/L6: snapshot the checked text at press time; a change during the
+		// run cannot verify (the editor is also disabled while busy).
+		const snapshot = value;
+		onCheckPress?.();
 		const checked = await execute(testProfileName, mergedTests);
-		onCheckAttempt?.(checked?.kind === 'tests-passed');
-		if (checked?.kind === 'tests-passed') onVerified();
+		const passed = checked?.kind === 'tests-passed' && value === snapshot;
+		onCheckAttempt?.(passed);
+		if (passed) onVerified();
 	}
 
 	function downloadFolder() {
@@ -111,7 +120,7 @@
 
 	function submitAttested() {
 		if (paste.trim().length === 0) return;
-		onAttested();
+		onAttested(paste);
 	}
 
 	async function replaceSelection(insert: string, ta: HTMLTextAreaElement) {
@@ -175,6 +184,7 @@
 	</div>
 	<textarea
 		bind:this={textarea}
+		disabled={busy}
 		{value}
 		oninput={handleInput}
 		onkeydown={handleKeydown}
@@ -242,6 +252,7 @@
 	<label for="manual-paste" class="text-sm font-medium">Manual mode</label>
 	<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">No runner available? Download the exercise folder above, run its check command locally, then paste your final code or test output here.</p>
 	<textarea
+		disabled={busy}
 		id="manual-paste"
 		bind:value={paste}
 		rows={4}

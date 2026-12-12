@@ -5,9 +5,9 @@ export type ChoiceStepLike = {
 	whyOthers: string[];
 };
 
-export type ChoiceVerdict = 'correct' | 'incorrect';
+type ChoiceVerdict = 'correct' | 'incorrect';
 
-export function choiceVerdict(step: ChoiceStepLike, picked: number | undefined): ChoiceVerdict | null {
+function choiceVerdict(step: ChoiceStepLike, picked: number | undefined): ChoiceVerdict | null {
 	if (picked === undefined) return null;
 	return picked === step.answerIndex ? 'correct' : 'incorrect';
 }

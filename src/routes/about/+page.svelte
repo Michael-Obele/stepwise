@@ -1,0 +1,218 @@
+<script lang="ts">
+	import SiteNav from '../../lib/components/landing/SiteNav.svelte';
+	import SiteFooter from '../../lib/components/landing/SiteFooter.svelte';
+	import PixelArt from '../../lib/components/landing/PixelArt.svelte';
+	import DemoCard from '../../lib/components/landing/DemoCard.svelte';
+	import NumberTicker from '../../lib/components/landing/NumberTicker.svelte';
+	import Reveal from '../../lib/components/landing/Reveal.svelte';
+	import TextHighlighter from '../../lib/components/landing/TextHighlighter.svelte';
+	import ScrambleIn from '../../lib/components/landing/ScrambleIn.svelte';
+	import * as Accordion from '../../lib/components/ui/accordion/index.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const totalLessons = $derived(data.catalogLessons.length);
+	const totalModules = $derived(data.tracks.reduce((sum, t) => sum + t.modules.length, 0));
+	const trackNames = $derived(data.tracks.map((t) => t.title).join(', '));
+
+	// FAQ uses the CLI-installed shadcn-svelte Accordion:
+	// bunx shadcn-svelte@latest add accordion
+	// Docs: https://www.shadcn-svelte.com/docs/components/accordion
+	const faqs = [
+		{
+			q: 'Where does my progress go?',
+			a: 'Progress saves in this browser only. There is no account and no server copy. Clearing browser data for this site deletes it. Use Settings on the home page to export one JSON file as a backup.'
+		},
+		{
+			q: 'How does my code run?',
+			a: 'On your machine. Run steps try the local app server first, then the companion if you paired one. Manual exercise folders work with no server at all. See the guide for the three ways.'
+		},
+		{
+			q: 'What happens if a code sample is wrong?',
+			a: 'It does not reach you. A checker compiles and runs every sample before a lesson is published. A sample that fails is fixed or dropped, not shipped.'
+		},
+		{
+			q: 'Which languages ship today?',
+			a: 'Dart, Go, and Rust ship as complete tracks today. Any other language arrives as a generated pack that you import on your dashboard.'
+		}
+	];
+</script>
+
+<svelte:head>
+	<title>About Stepwise: why it exists</title>
+	<meta
+		name="description"
+		content="Stepwise lessons are drafted by AI, compiled and run by a checker before you see them, and run on your machine when you learn. Progress stays in your browser."
+	/>
+</svelte:head>
+
+<SiteNav landing={false} />
+
+<main class="mx-auto w-full max-w-6xl px-4">
+	<section aria-labelledby="about-heading" class="py-14 sm:py-20">
+		<div class="grid items-start gap-10 lg:grid-cols-2">
+			<Reveal>
+				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">About Stepwise</p>
+				<h1 id="about-heading" class="mt-4 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
+					Lessons written by AI. Every code sample <TextHighlighter>compiled</TextHighlighter> before you see it.
+				</h1>
+				<p class="mt-5 max-w-xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+					Stepwise exists for one reason. You learn best by predicting what code does, then running it yourself. So each lesson is short. You see code work first. You guess what it prints. Then you write code and real tests check it.
+				</p>
+				<p class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+					There are {totalLessons} lessons across {data.tracks.length} tracks today ({trackNames}). Dart, Go, and Rust are complete; Python is a starter pack. Progress stays in your browser. Code runs on your machine. There is no account to make and nothing to upload.
+				</p>
+				<div class="mt-8 flex flex-wrap gap-3">
+					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
+					<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the guide</a>
+				</div>
+			</Reveal>
+			<Reveal delay={120}>
+				<PixelArt />
+			</Reveal>
+		</div>
+
+		<Reveal>
+			<dl class="mt-12 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4" aria-label="Stepwise in numbers">
+				<div>
+					<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Lessons</dt>
+					<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={totalLessons} /></dd>
+				</div>
+				<div>
+					<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Modules</dt>
+					<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={totalModules} /></dd>
+				</div>
+				<div>
+					<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Languages</dt>
+					<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={data.tracks.length} /></dd>
+				</div>
+				<div>
+					<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Accounts</dt>
+					<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={0} /></dd>
+				</div>
+			</dl>
+		</Reveal>
+	</section>
+
+	<section aria-labelledby="how-made-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="how-made-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="How a lesson is made" /></h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Four steps happen before a lesson reaches you. Only the last step is yours.</p>
+		</Reveal>
+		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			{#each [
+				{ n: 'Step 1', t: 'AI drafts the lesson', d: 'An AI model writes the lesson as one JSON file. Steps, code, choices, and tests are all data in that file.' },
+				{ n: 'Step 2', t: 'Checker compiles and runs', d: 'A checker compiles every code sample and runs the tests. A sample that fails its own tests is sent back for a fix.' },
+				{ n: 'Step 3', t: 'Preview before publish', d: 'The lesson renders in a preview copy of Stepwise. Broken layout or a missing step stops the publish.' },
+				{ n: 'Step 4', t: 'You learn', d: 'You predict, run, and write code on your machine. Guesses cost nothing. Tests on your machine check the result.' }
+			] as step (step.n)}
+				<Reveal>
+					<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+						<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">{step.n}</p>
+							<h3 class="mt-2 text-lg font-semibold">{step.t}</h3>
+							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{step.d}</p>
+						</div>
+					</div>
+				</Reveal>
+			{/each}
+		</div>
+	</section>
+
+	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="backend-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Your machine is the backend" /></h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Code never runs on a lesson server. There is no lesson server. Lesson steps try three paths on your machine, in this order. You need one of them working.</p>
+		</Reveal>
+		<div class="mt-8 grid gap-4 md:grid-cols-3">
+			<Reveal>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 1</p>
+						<h3 class="mt-2 text-lg font-semibold">App server, locally</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Serve Stepwise from your own machine. That local server runs your code with your toolchains. No pairing step.</p>
+					</div>
+				</div>
+			</Reveal>
+			<Reveal delay={80}>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 2</p>
+						<h3 class="mt-2 text-lg font-semibold">Companion, for a deployed copy</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Open a deployed copy in your browser. Run the companion file on your machine instead. It listens on this machine only and asks for a pairing token.</p>
+					</div>
+				</div>
+			</Reveal>
+			<Reveal delay={160}>
+				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 3</p>
+						<h3 class="mt-2 text-lg font-semibold">Manual exercise folders</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Download an exercise folder, edit the starter file, and run the check command yourself. Paste the result back. No server and no companion needed.</p>
+					</div>
+				</div>
+			</Reveal>
+		</div>
+		<Reveal>
+			<p class="mt-6 text-sm"><a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
+		</Reveal>
+	</section>
+
+	<section id="any-language" aria-labelledby="about-any-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="about-any-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Any language, honestly" /></h2>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				Today, {totalLessons} lessons ship across {data.tracks.length} tracks: {trackNames}. Dart, Go, and Rust are complete. Python is a starter pack (3 lessons) built through the same import path, with a Python runner profile in the app. That is the full list.
+			</p>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				The next language works differently. You hand any AI the <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build curriculum skill</a>, it drafts a pack in the same JSON shape, the checker compiles it, and you import it on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Reading steps work on import. Code steps need one runner profile for that toolchain, added once. Details are on the <a href="/#any-language" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">home page</a>.
+			</p>
+		</Reveal>
+	</section>
+
+	<section aria-labelledby="about-demo-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="about-demo-heading" class="text-2xl font-semibold sm:text-3xl">Try one step now</h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">No account and no setup for this one. This is the same predict step every lesson uses.</p>
+		</Reveal>
+		<Reveal class="mt-8 max-w-3xl">
+			<DemoCard />
+		</Reveal>
+	</section>
+
+	<section aria-labelledby="faq-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="faq-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Common questions" /></h2>
+		</Reveal>
+		<Reveal class="mt-6 max-w-3xl">
+			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-2xl bg-neutral-50 p-2 dark:bg-pine-950">
+					<Accordion.Root type="single" value="item-0" class="w-full">
+						{#each faqs as faq, i (faq.q)}
+							<Accordion.Item value={'item-' + i} class="border-b border-neutral-200 last:border-b-0 dark:border-pine-800">
+								<Accordion.Trigger>{faq.q}</Accordion.Trigger>
+								<Accordion.Content>
+									<p class="pb-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{faq.a}</p>
+								</Accordion.Content>
+							</Accordion.Item>
+						{/each}
+					</Accordion.Root>
+				</div>
+			</div>
+		</Reveal>
+	</section>
+
+	<section aria-labelledby="about-cta-heading" class="border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="about-cta-heading" class="text-2xl font-semibold sm:text-3xl">Start with one lesson</h2>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Lesson 1 in Go takes a few minutes. Your progress saves in this browser only.</p>
+			<div class="mt-6 flex flex-wrap gap-3">
+				<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
+				<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the guide</a>
+			</div>
+		</Reveal>
+	</section>
+</main>
+
+<SiteFooter tracks={data.tracks} />

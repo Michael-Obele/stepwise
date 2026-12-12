@@ -1,12 +1,12 @@
 import { form, query } from '$app/server';
 import * as v from 'valibot';
+import { assertLoopbackRequest } from '../runner/loopback';
 import { runProfile, statusProfiles } from '../runner/profiles';
 import type { ProfileName } from '../runner/profiles';
 
 const MAX_FILE = 1024 * 1024;
 const MAX_FILES = 50;
 const MAX_TOTAL = 2 * 1024 * 1024;
-// Base64 form of at most 1 MB of code, plus padding slack (~1.4 MB).
 const MAX_CODE_BASE64 = 1_400_000;
 
 function parseTestFiles(text: string): Record<string, string> | null {
@@ -47,7 +47,11 @@ const runInputSchema = v.object({
 });
 
 export const runCode = form(runInputSchema, async (data) => {
+	assertLoopbackRequest();
 	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles });
 });
 
-export const runnerStatus = query(async () => statusProfiles());
+export const runnerStatus = query(async () => {
+	assertLoopbackRequest();
+	return statusProfiles();
+});

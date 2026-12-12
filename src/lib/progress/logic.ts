@@ -1,7 +1,11 @@
 import type { AnswerRecord, FinishedRecord } from './exportImport';
 
-function lessonKey(trackId: string, lessonId: string): string {
+export function lessonKey(trackId: string, lessonId: string): string {
 	return trackId + '/' + lessonId;
+}
+
+export function conceptKey(trackId: string, conceptId: string): string {
+	return trackId + '/' + conceptId;
 }
 
 export interface LessonForProgress {
@@ -11,22 +15,62 @@ export interface LessonForProgress {
 	prerequisites: string[];
 }
 
+// L3: concept identity is track-scoped. Two tracks may reuse a concept id
+// (for example hello in Go and Dart); finished sets carry track/concept keys
+// so finishing a concept in one track never unlocks another track.
 export function finishedConceptIds(
 	lessons: LessonForProgress[],
 	finishedKeys: Set<string>,
 ): Set<string> {
 	const out = new Set<string>();
 	for (const lesson of lessons) {
-		if (finishedKeys.has(lessonKey(lesson.trackId, lesson.lessonId))) out.add(lesson.conceptId);
+		if (finishedKeys.has(lessonKey(lesson.trackId, lesson.lessonId))) out.add(conceptKey(lesson.trackId, lesson.conceptId));
 	}
 	return out;
+}
+
+export function isConceptFinished(finishedConcepts: Set<string>, trackId: string, conceptId: string): boolean {
+	return finishedConcepts.has(conceptKey(trackId, conceptId));
 }
 
 export function missingPrerequisites(
 	lesson: LessonForProgress,
 	finishedConcepts: Set<string>,
 ): string[] {
-	return lesson.prerequisites.filter((p) => !finishedConcepts.has(p));
+	return lesson.prerequisites.filter((p) => !finishedConcepts.has(conceptKey(lesson.trackId, p)));
+}
+
+export function missingConceptPrerequisites(
+	trackId: string,
+	prerequisites: string[],
+	finishedConcepts: Set<string>,
+): string[] {
+	return prerequisites.filter((p) => !finishedConcepts.has(conceptKey(trackId, p)));
+}
+
+export function lessonIsLocked(
+	lesson: LessonForProgress,
+	finishedConcepts: Set<string>,
+	finishedKeys: Set<string>,
+): boolean {
+	return !finishedKeys.has(lessonKey(lesson.trackId, lesson.lessonId)) && missingPrerequisites(lesson, finishedConcepts).length > 0;
+}
+
+export interface ProbeConceptLike {
+	trackId: string;
+	moduleId: string;
+	conceptId: string;
+	probeLessonId?: string;
+}
+
+export function unfinishedProbeConcepts<T extends ProbeConceptLike>(
+	concepts: T[],
+	finishedConcepts: Set<string>,
+	moduleId?: string,
+): T[] {
+	return concepts.filter(
+		(c) => c.probeLessonId !== undefined && (moduleId === undefined || c.moduleId === moduleId) && !isConceptFinished(finishedConcepts, c.trackId, c.conceptId),
+	);
 }
 
 export function activityByLesson(
@@ -48,16 +92,43 @@ export function activityByLesson(
 	return out;
 }
 
+export function recentFinishedLessons<T extends LessonForProgress>(
+	finished: FinishedRecord[],
+	lessons: T[],
+	limit = 5,
+): T[] {
+	return [...finished]
+		.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
+		.map((f) => lessons.find((l) => lessonKey(l.trackId, l.lessonId) === f.id))
+		.filter((l): l is T => l !== undefined)
+		.slice(0, limit);
+}
+
+export function reviewDueLessons<T extends LessonForProgress>(
+	finished: FinishedRecord[],
+	lessons: T[],
+	now = Date.now(),
+	limit = 10,
+): T[] {
+	const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+	return [...finished]
+		.filter((f) => {
+			const t = Date.parse(f.finishedAt);
+			return !Number.isNaN(t) && now - t > sevenDaysMs;
+		})
+		.sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt) || a.id.localeCompare(b.id))
+		.map((f) => lessons.find((l) => lessonKey(l.trackId, l.lessonId) === f.id))
+		.filter((l): l is T => l !== undefined)
+		.slice(0, limit);
+}
+
 export function pickContinueLesson<T extends LessonForProgress>(
 	orderedLessons: T[],
 	finishedKeys: Set<string>,
 	activity: Map<string, number>,
 ): T | undefined {
 	const finishedConcepts = finishedConceptIds(orderedLessons, finishedKeys);
-	const isCandidate = (lesson: T) => {
-		const key = lessonKey(lesson.trackId, lesson.lessonId);
-		return !finishedKeys.has(key) && missingPrerequisites(lesson, finishedConcepts).length === 0;
-	};
+	const isCandidate = (lesson: T) => lessonIsLocked(lesson, finishedConcepts, finishedKeys) === false && !finishedKeys.has(lessonKey(lesson.trackId, lesson.lessonId));
 	let best: T | undefined;
 	let bestActivity = -1;
 	for (const lesson of orderedLessons) {

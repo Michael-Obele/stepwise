@@ -1,8 +1,8 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { runProfile } from '../src/lib/runner/profiles';
 import type { ProfileName } from '../src/lib/runner/profiles';
 
@@ -33,6 +33,14 @@ async function loadOrCreateConfig(path: string): Promise<{ config: CompanionConf
 			token: typeof parsed.token === 'string' && parsed.token.length > 0 ? parsed.token : randomBytes(16).toString('hex'),
 			allowedOrigins: Array.isArray(parsed.allowedOrigins) ? parsed.allowedOrigins.filter((o) => typeof o === 'string') : [],
 		};
+		// S1: tighten permissions on an existing config that is group/world accessible.
+		try {
+			const st = await stat(path);
+			if ((st.mode & 0o077) !== 0) {
+				await chmod(path, 0o600);
+				console.warn('Warning: companion config ' + path + ' had loose permissions; tightened to 0o600.');
+			}
+		} catch { /* best effort */ }
 		return { config, created: false };
 	}
 	const config: CompanionConfig = {
@@ -40,13 +48,42 @@ async function loadOrCreateConfig(path: string): Promise<{ config: CompanionConf
 		token: randomBytes(16).toString('hex'),
 		allowedOrigins: [],
 	};
-	await mkdir(dirname(path), { recursive: true });
-	await writeFile(path, JSON.stringify(config, null, 2) + '\n');
+	await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+	await writeFile(path, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
 	return { config, created: true };
 }
 
 function capOutput(text: string): string {
 	return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + '\n[truncated at 100 KB]' : text;
+}
+
+type BunProc = { pid: number; kill: () => void };
+function killBunProc(proc: BunProc): void {
+	try { process.kill(-proc.pid, 'SIGKILL'); } catch { try { proc.kill(); } catch { /* already gone */ } }
+}
+
+async function collectCapped(
+	stream: ReadableStream<Uint8Array>,
+	state: { total: number; overflow: boolean },
+	kill: () => void,
+): Promise<string> {
+	const reader = stream.getReader();
+	const chunks: Uint8Array[] = [];
+	let captured = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		state.total += value.byteLength;
+		if (state.total > 5_000_000 && !state.overflow) { state.overflow = true; kill(); }
+		if (captured >= OUTPUT_CAP) continue;
+		const keep = value.subarray(0, OUTPUT_CAP - captured);
+		chunks.push(keep);
+		captured += keep.byteLength;
+	}
+	const all = new Uint8Array(captured);
+	let off = 0;
+	for (const c of chunks) { all.set(c, off); off += c.byteLength; }
+	return new TextDecoder().decode(all);
 }
 
 async function binaryExists(name: string): Promise<boolean> {
@@ -74,6 +111,9 @@ function isValidTestFiles(value: unknown): value is Record<string, string> {
 
 const configFile = configPath();
 const { config, created } = await loadOrCreateConfig(configFile);
+if (config.token.length < 16) {
+	console.warn('Warning: companion token is shorter than 16 characters (' + config.token.length + '). Consider rotating it in ' + configFile + '.');
+}
 const port = envPort() ?? config.port;
 const allowedOrigins = config.allowedOrigins;
 
@@ -103,7 +143,11 @@ function originRejected(req: Request): Response | null {
 }
 
 function tokenRejected(req: Request): Response | null {
-	if (req.headers.get('x-stepwise-token') !== config.token) {
+	const provided = req.headers.get('x-stepwise-token') ?? '';
+	const a = Buffer.from(provided);
+	const b = Buffer.from(config.token);
+	const tokenOk = a.length === b.length && timingSafeEqual(a, b);
+	if (!tokenOk) {
 		return jsonResponse({ error: 'unauthorized', message: 'Missing or wrong x-stepwise-token header.' }, 401, req.headers.get('origin'));
 	}
 	return null;
@@ -185,12 +229,15 @@ const server = Bun.serve({
 				return jsonResponse({ kind: 'error', detail: 'Tool missing: ' + plan.binary + ' is not on PATH.' }, 200, origin);
 			}
 			const start = Date.now();
-			const proc = Bun.spawn(plan.argv, { cwd: resolvedFolder, stdout: 'pipe', stderr: 'pipe' });
-			const timer = setTimeout(() => proc.kill(), plan.timeoutMs);
+			const spawnOpts: Record<string, unknown> = { cwd: resolvedFolder, stdout: 'pipe', stderr: 'pipe', detached: true };
+			const proc = Bun.spawn(plan.argv, spawnOpts as never);
+			const kill = () => killBunProc(proc as unknown as BunProc);
+			const timer = setTimeout(kill, plan.timeoutMs);
+			const streamState = { total: 0, overflow: false };
 			const [exitCode, stdout, stderr] = await Promise.all([
 				proc.exited,
-				new Response(proc.stdout).text(),
-				new Response(proc.stderr).text(),
+				collectCapped(proc.stdout as ReadableStream<Uint8Array>, streamState, kill),
+				collectCapped(proc.stderr as ReadableStream<Uint8Array>, streamState, kill),
 			]);
 			clearTimeout(timer);
 			const detail = capOutput(stdout + stderr);
@@ -240,6 +287,12 @@ const server = Bun.serve({
 				if (!target.startsWith(contentRoot + '/')) { rejected.push({ path: rawPath, reason: 'Path escapes the content folder.' }); continue; }
 				try {
 					await mkdir(dirname(target), { recursive: true });
+					const parentReal = await realpath(dirname(target));
+					const rootReal = await realpath(contentRoot);
+					if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep)) {
+						rejected.push({ path: rawPath, reason: 'Path escapes the content folder through a symlink.' });
+						continue;
+					}
 					await writeFile(target, value, 'utf8');
 					written.push(normalized);
 				} catch (err) {

@@ -54,23 +54,49 @@ function capOutput(text: string): string {
 	return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + '\n[truncated at 100 KB]' : text;
 }
 
-// Concurrency cap of 4; a fifth run waits here.
+// Concurrency cap of 4; a fifth run waits here (S10: bounded handoff queue).
+const MAX_ACTIVE_RUNS = 4;
+const MAX_RUN_WAITERS = 16;
+const RUN_WAITER_TIMEOUT_MS = 60_000;
 let activeRuns = 0;
-const runWaiters: Array<() => void> = [];
+interface RunWaiter { resolve: (acquired: boolean) => void; timer: ReturnType<typeof setTimeout>; settled: boolean }
+const runWaiters: RunWaiter[] = [];
 
-async function acquireRunSlot(): Promise<void> {
-	if (activeRuns < 4) {
+async function acquireRunSlot(): Promise<boolean> {
+	if (activeRuns < MAX_ACTIVE_RUNS && runWaiters.length === 0) {
 		activeRuns++;
-		return;
+		return true;
 	}
-	await new Promise<void>((resolve) => runWaiters.push(resolve));
-	activeRuns++;
+	if (runWaiters.length >= MAX_RUN_WAITERS) return false;
+	return new Promise<boolean>((resolve) => {
+		const waiter: RunWaiter = {
+			resolve,
+			timer: setTimeout(() => {
+				if (waiter.settled) return;
+				waiter.settled = true;
+				const idx = runWaiters.indexOf(waiter);
+				if (idx >= 0) runWaiters.splice(idx, 1);
+				resolve(false);
+			}, RUN_WAITER_TIMEOUT_MS),
+			settled: false,
+		};
+		runWaiters.push(waiter);
+	});
 }
 
 function releaseRunSlot(): void {
+	// S10 increment-before-wake handoff: transfer the slot directly to the
+	// next waiter without a decrement gap a new arrival could jump into.
+	while (runWaiters.length > 0) {
+		const next = runWaiters.shift() as RunWaiter;
+		if (next.settled) continue;
+		next.settled = true;
+		clearTimeout(next.timer);
+		next.resolve(true);
+		return;
+	}
 	activeRuns--;
-	const next = runWaiters.shift();
-	if (next) next();
+	if (activeRuns < 0) activeRuns = 0;
 }
 
 async function binaryExists(name: string): Promise<boolean> {
@@ -83,6 +109,19 @@ async function binaryExists(name: string): Promise<boolean> {
 
 type CmdOut = { code: number; stdout: string; stderr: string; ms: number; timedOut: boolean };
 
+const STREAM_CAPTURE_CAP = 100_000;
+const TOTAL_OUTPUT_CAP = 5 * 1024 * 1024;
+
+function killProcessGroup(proc: ReturnType<typeof spawn>): void {
+	// S8: prefer killing the whole detached process group so grandchildren
+	// (for example go run children and test runners) cannot outlive the timeout.
+	try {
+		if (proc.pid !== undefined) process.kill(-proc.pid, 'SIGKILL');
+	} catch {
+		try { proc.kill('SIGKILL'); } catch { /* already gone */ }
+	}
+}
+
 async function runCmd(
 	argv: string[],
 	cwd: string,
@@ -94,23 +133,44 @@ async function runCmd(
 		const proc = spawn(argv[0], argv.slice(1), {
 			cwd,
 			env: env ? { ...process.env, ...env } : process.env,
+			detached: process.platform !== 'win32',
 		});
-		let stdout = '';
-		let stderr = '';
+		const stdoutChunks: Buffer[] = [];
+		const stderrChunks: Buffer[] = [];
+		let stdoutCaptured = 0;
+		let stderrCaptured = 0;
+		let totalReceived = 0;
+		let overflowKilled = false;
+		const onData = (isStdout: boolean) => (d: Buffer) => {
+			totalReceived += d.length;
+			if (totalReceived > TOTAL_OUTPUT_CAP && !overflowKilled) {
+				overflowKilled = true;
+				killProcessGroup(proc);
+			}
+			const captured = isStdout ? stdoutCaptured : stderrCaptured;
+			if (captured >= STREAM_CAPTURE_CAP) return;
+			const keep = d.subarray(0, STREAM_CAPTURE_CAP - captured);
+			if (isStdout) { stdoutChunks.push(keep); stdoutCaptured += keep.length; }
+			else { stderrChunks.push(keep); stderrCaptured += keep.length; }
+		};
 		let timedOut = false;
 		const timer = setTimeout(() => {
 			timedOut = true;
-			proc.kill('SIGKILL');
+			killProcessGroup(proc);
 		}, timeoutMs);
-		proc.stdout.on('data', (d) => (stdout += d.toString()));
-		proc.stderr.on('data', (d) => (stderr += d.toString()));
+		proc.stdout.on('data', onData(true));
+		proc.stderr.on('data', onData(false));
 		proc.on('error', (err) => {
 			clearTimeout(timer);
+			const stdout = Buffer.concat(stdoutChunks).toString();
+			const stderr = Buffer.concat(stderrChunks).toString();
 			resolve({ code: 127, stdout: capOutput(stdout), stderr: capOutput(stderr + String(err)), ms: Date.now() - start, timedOut: false });
 		});
 		proc.on('close', (code) => {
 			clearTimeout(timer);
-			resolve({ code: code ?? 0, stdout: capOutput(stdout), stderr: capOutput(stderr), ms: Date.now() - start, timedOut });
+			const stdout = Buffer.concat(stdoutChunks).toString();
+			const stderr = Buffer.concat(stderrChunks).toString();
+			resolve({ code: code === null ? 1 : code, stdout: capOutput(stdout), stderr: capOutput(stderr), ms: Date.now() - start, timedOut });
 		});
 	});
 }
@@ -152,9 +212,10 @@ const PUBSPEC =
 async function runProfileInner(
 	profile: ProfileName,
 	input: { code: string; testFiles?: Record<string, string> },
+	timeoutOverrideMs?: number,
 ): Promise<RunResult> {
 	const dir = await mkdtemp(join(tmpdir(), 'stepwise-'));
-	const timeoutMs = TIMEOUTS[profile];
+	const timeoutMs = timeoutOverrideMs ?? TIMEOUTS[profile];
 	try {
 		let out: CmdOut;
 		if (profile === 'go-run') {
@@ -197,6 +258,7 @@ async function runProfileInner(
 		} else {
 			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...(input.testFiles ?? {}) });
 			const pub = await runCmd(['dart', 'pub', 'get'], dir, timeoutMs);
+			if (pub.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			if (pub.code !== 0) {
 				return { kind: 'tests-failed', detail: 'dart pub get failed: ' + pub.stderr, ms: pub.ms };
 			}
@@ -219,19 +281,35 @@ export function isKnownProfile(name: string): name is ProfileName {
 	return (KNOWN_PROFILES as string[]).includes(name);
 }
 
+export const MAX_INPUT_BYTES = 8 * 1024 * 1024;
+
 export async function runProfile(
 	profile: string,
 	input: { code: string; testFiles?: Record<string, string> },
+	options?: { timeoutMs?: number },
 ): Promise<RunResult> {
 	if (!isKnownProfile(profile)) {
 		return { kind: 'tool-missing', profile, installUrl: '' };
 	}
+	// S7: total input cap, checked before any temp writes.
+	let inputBytes = Buffer.byteLength(input.code ?? '', 'utf8');
+	if (input.testFiles) {
+		for (const [name, content] of Object.entries(input.testFiles)) {
+			inputBytes += Buffer.byteLength(name, 'utf8') + Buffer.byteLength(content ?? '', 'utf8');
+		}
+	}
+	if (inputBytes > MAX_INPUT_BYTES) {
+		return { kind: 'skipped', reason: 'Input too large: code plus test files exceed 8 MB.' };
+	}
 	if (!(await binaryExists(BINARIES[profile]))) {
 		return { kind: 'tool-missing', profile, installUrl: INSTALL_URLS[profile] };
 	}
-	await acquireRunSlot();
+	const acquired = await acquireRunSlot();
+	if (!acquired) {
+		return { kind: 'skipped', reason: 'Runner busy: all run slots are in use and the wait queue is full or timed out. Try again shortly.' };
+	}
 	try {
-		return await runProfileInner(profile, input);
+		return await runProfileInner(profile, input, options?.timeoutMs);
 	} finally {
 		releaseRunSlot();
 	}

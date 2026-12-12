@@ -10,6 +10,9 @@ const failures: string[] = [];
 const skips: string[] = [];
 const warnings: string[] = [];
 const pendingRecallNextConcept: { at: string; nextConcept: string | null }[] = [];
+const pendingRecapNextConcept: { at: string; nextConcept: string | null }[] = [];
+const pendingLessonPrerequisites: { at: string; prerequisites: string[] }[] = [];
+const KEBAB_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 let focusWithoutGoal = 0;
 const sizes: { path: string; bytes: number }[] = [];
 let lessonsChecked = 0;
@@ -243,6 +246,9 @@ function traceProbeLine(profileName: string, frameIndex: number, name: string, e
 	if (profileName === 'dart-run') {
 		return indent + "print('" + escapeForSingleQuoted(label) + "' + (" + expr + ").toString());";
 	}
+	if (profileName === 'python-run') {
+		return indent + 'print("' + label + '" + str(' + expr + '))';
+	}
 	// rust-run
 	return indent + 'println!("' + escapeForDoubleQuoted(label) + '{}", ' + expr + ');';
 }
@@ -254,7 +260,7 @@ function synthesizeTraceProbe(
 	frames: { afterLine: number; vars: { name: string; expr?: string }[] }[],
 ): string | null {
 	const profileName = track.profile;
-	if (profileName !== 'go-run' && profileName !== 'dart-run' && profileName !== 'rust-run') return null;
+	if (profileName !== 'go-run' && profileName !== 'dart-run' && profileName !== 'rust-run' && profileName !== 'python-run') return null;
 	const lines = code.split('\n');
 	const order = frames.map((f, i) => ({ f, i })).sort((a, b) => b.f.afterLine - a.f.afterLine);
 	for (const { f, i } of order) {
@@ -344,7 +350,7 @@ async function checkTraceProbe(
 	});
 }
 
-async function checkSpotbugBuGGy(
+async function checkSpotbugBuggy(
 	track: Track,
 	sat: string,
 	code: string,
@@ -427,7 +433,7 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			await checkTraceProbe(track, sat, step);
 		} else if (step.type === 'spotbug') {
 			await runAndCompare(track, sat, step.fixedCode, step.expectedOutput, step.normalize, 'spotbug fixedCode');
-			await checkSpotbugBuGGy(track, sat, step.code, step.expectedOutput, step.normalize);
+			await checkSpotbugBuggy(track, sat, step.code, step.expectedOutput, step.normalize);
 		} else if (step.type === 'edit') {
 			const testProfile = profileForTest(track.profile);
 			if (!testProfile) {
@@ -459,6 +465,7 @@ async function main(): Promise<void> {
 		.map((d) => d.name)
 		.sort();
 	for (const trackId of trackIds) {
+		if (!KEBAB_ID_RE.test(trackId)) { fail('content/' + trackId + '/track.json', 'track id must be kebab-case: ' + trackId); continue; }
 		const trackAt = 'content/' + trackId + '/track.json';
 		const track = parseWith(trackSchema, await readJson(join(root, trackId, 'track.json')), trackAt);
 		if (!track) continue;
@@ -466,12 +473,14 @@ async function main(): Promise<void> {
 		const allConcepts: { id: string; prerequisites: string[]; probeLessonId?: string; at: string }[] = [];
 		const trackLessonProbes: { id: string; concept: string; probe?: boolean; at: string }[] = [];
 		for (const moduleId of track.modules) {
+			if (!KEBAB_ID_RE.test(moduleId)) { fail('content/' + trackId + '/' + moduleId + '/module.json', 'module id must be kebab-case: ' + moduleId); continue; }
 			const moduleAt = 'content/' + trackId + '/' + moduleId + '/module.json';
 			const mod = parseWith(moduleSchema, await readJson(join(root, trackId, 'modules', moduleId, 'module.json')), moduleAt) as Module | null;
 			if (!mod) continue;
 			if (mod.id !== moduleId) fail(moduleAt, 'id must match folder name ' + moduleId);
 			for (const c of mod.concepts) allConcepts.push({ id: c.id, prerequisites: c.prerequisites, probeLessonId: c.probeLessonId, at: moduleAt });
 			for (const lessonId of mod.lessons) {
+				if (!KEBAB_ID_RE.test(lessonId)) { fail('content/' + trackId + '/' + moduleId + '/' + lessonId + '.json', 'lesson id must be kebab-case: ' + lessonId); continue; }
 				const lessonPath = join(root, trackId, 'modules', moduleId, 'lessons', lessonId + '.json');
 				const at = lessonPath.replace(process.cwd() + '/', '');
 				const st = await stat(lessonPath).catch(() => null);
@@ -494,7 +503,18 @@ async function main(): Promise<void> {
 					if (s.type === 'predict' || s.type === 'quiz') checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
 					if (s.type === 'fill') {
 						for (const b of s.blanks) checkChoices(at + ' step[' + i + ']', b.choices, b.answerIndex, [b.why].slice(0, Math.max(0, b.choices.length - 1)).concat(Array(Math.max(0, b.choices.length - 2)).fill('')));
+						const satFill = at + ' step[' + i + ']';
+						const fillBlankIds = s.blanks.map((b) => b.id);
+						if (new Set(fillBlankIds).size !== fillBlankIds.length) fail(satFill, 'fill blank ids must be unique');
+						const fillMarkers = [...s.code.matchAll(/\{\{([^{}]+)\}\}/g)].map((m) => m[1]);
+						if (fillMarkers.length !== fillBlankIds.length || !sameSet(fillMarkers, fillBlankIds)) {
+							fail(satFill, 'fill markers ' + JSON.stringify(fillMarkers) + ' must equal blank ids ' + JSON.stringify(fillBlankIds) + ', each exactly once');
+						}
 					}
+					if (s.type === 'recap') {
+						pendingRecapNextConcept.push({ at: at + ' step[' + i + ']', nextConcept: s.nextConcept });
+					}
+					pendingLessonPrerequisites.push({ at, prerequisites: [...lesson.prerequisites] });
 					if (s.type === 'showCode') {
 						const lineCount = s.code.split('\n').length;
 						for (const f of s.focus) {
@@ -633,6 +653,9 @@ async function main(): Promise<void> {
 						for (const e of s.visual.edges) {
 							if (!ids.has(e.from) || !ids.has(e.to)) fail(at + ' step[' + i + ']', 'diagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
 						}
+						for (const sid of s.visual.start) {
+							if (!ids.has(sid)) fail(at + ' step[' + i + ']', 'diagram start id missing: ' + sid);
+						}
 						for (const h of s.visual.highlights) {
 							for (const hid of h) if (!ids.has(hid)) fail(at + ' step[' + i + ']', 'diagram highlight id missing: ' + hid);
 						}
@@ -684,6 +707,18 @@ async function main(): Promise<void> {
 			}
 		}
 		pendingRecallNextConcept.length = 0;
+		for (const pending of pendingRecapNextConcept) {
+			if (pending.nextConcept !== null && !conceptIds.has(pending.nextConcept)) {
+				fail(pending.at, 'recap nextConcept missing from track concepts: ' + pending.nextConcept);
+			}
+		}
+		pendingRecapNextConcept.length = 0;
+		for (const pending of pendingLessonPrerequisites) {
+			for (const pre of pending.prerequisites) {
+				if (!conceptIds.has(pre)) fail(pending.at, 'lesson prerequisite missing from track concepts: ' + pre);
+			}
+		}
+		pendingLessonPrerequisites.length = 0;
 		checkAcyclic(allConcepts, 'content/' + trackId);
 	}
 	sizes.sort((a, b) => b.bytes - a.bytes);

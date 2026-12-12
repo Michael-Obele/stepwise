@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import ThemeToggle from '../../lib/components/ThemeToggle.svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
-	import { activityByLesson, pickContinueLesson } from '../../lib/progress/logic';
+	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
@@ -23,26 +23,8 @@
 	);
 	// Spaced review queue: finished lessons older than 7 days, oldest first, max 10.
 	// Deterministic: sorted by finishedAt, ties broken by lesson key. No randomness.
-	const reviewDue = $derived.by(() => {
-		const now = Date.now();
-		const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-		return [...finishedRecords]
-			.filter((f) => {
-				const t = Date.parse(f.finishedAt);
-				return !Number.isNaN(t) && now - t > sevenDaysMs;
-			})
-			.sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt) || a.id.localeCompare(b.id))
-			.map((f) => data.catalogLessons.find((l) => l.trackId + '/' + l.lessonId === f.id))
-			.filter((l) => l !== undefined)
-			.slice(0, 10);
-	});
-	const recentFinished = $derived.by(() => {
-		return [...finishedRecords]
-			.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
-			.map((f) => data.catalogLessons.find((l) => l.trackId + '/' + l.lessonId === f.id))
-			.filter((l) => l !== undefined)
-			.slice(0, 8);
-	});
+	const reviewDue = $derived(reviewDueLessons(finishedRecords, data.catalogLessons));
+	const recentFinished = $derived(recentFinishedLessons(finishedRecords, data.catalogLessons, 8));
 
 	function trackOf(trackId: string): string {
 		return data.tracks.find((t) => t.id === trackId)?.title ?? trackId;

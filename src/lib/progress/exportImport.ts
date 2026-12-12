@@ -22,6 +22,14 @@ export interface AnswerValue {
 	recallChoice?: Record<string, number>;
 	recallText?: Record<string, string>;
 	revealed?: boolean;
+	skipped?: boolean;
+	checked?: boolean;
+	attested?: boolean;
+	verified?: boolean;
+	attestedText?: string;
+	verifiedText?: string;
+	examFirstAttempt?: boolean;
+	examDeadlineEpochMs?: number;
 	updatedAt: string;
 }
 
@@ -75,6 +83,14 @@ const answerValueSchema = v.object({
 	recallChoice: v.optional(v.record(v.string(), stepIndex)),
 	recallText: v.optional(v.record(v.string(), v.string())),
 	revealed: v.optional(v.boolean()),
+	skipped: v.optional(v.boolean()),
+	checked: v.optional(v.boolean()),
+	attested: v.optional(v.boolean()),
+	verified: v.optional(v.boolean()),
+	attestedText: v.optional(v.string()),
+	verifiedText: v.optional(v.string()),
+	examFirstAttempt: v.optional(v.boolean()),
+	examDeadlineEpochMs: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
 	updatedAt: isoString,
 });
 
@@ -135,6 +151,14 @@ export function serializeProgress(input: {
 				if (r.recallChoice !== undefined) value.recallChoice = r.recallChoice;
 				if (r.recallText !== undefined) value.recallText = r.recallText;
 				if (r.revealed !== undefined) value.revealed = r.revealed;
+				if (r.skipped !== undefined) value.skipped = r.skipped;
+				if (r.checked !== undefined) value.checked = r.checked;
+				if (r.attested !== undefined) value.attested = r.attested;
+				if (r.verified !== undefined) value.verified = r.verified;
+				if (r.attestedText !== undefined) value.attestedText = r.attestedText;
+				if (r.verifiedText !== undefined) value.verifiedText = r.verifiedText;
+				if (r.examFirstAttempt !== undefined) value.examFirstAttempt = r.examFirstAttempt;
+				if (r.examDeadlineEpochMs !== undefined) value.examDeadlineEpochMs = r.examDeadlineEpochMs;
 				return [r.id, value] as [string, AnswerValue];
 			}),
 		),

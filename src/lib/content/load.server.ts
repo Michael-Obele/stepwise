@@ -1,5 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile, realpath } from 'node:fs/promises';
+import { dirname, join, sep } from 'node:path';
 import type { Lesson, Module, Track } from './types';
 
 const root = () => join(process.cwd(), 'content');
@@ -10,7 +10,16 @@ export function assertValidId(id: string, label: string): void {
 	if (!ID_PATTERN.test(id)) throw new Error('invalid ' + label + ' id: ' + id);
 }
 
+async function assertInsideContentRoot(path: string): Promise<void> {
+	const rootReal = await realpath(root());
+	const parentReal = await realpath(dirname(path));
+	if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep)) {
+		throw new Error('path escapes content root: ' + path);
+	}
+}
+
 async function readJson<T>(path: string): Promise<T> {
+	await assertInsideContentRoot(path);
 	const text = await readFile(path, 'utf8');
 	return JSON.parse(text) as T;
 }
@@ -47,6 +56,7 @@ export async function getRawLesson(
 		if (mod.lessons.includes(lessonId)) {
 			const filePath = join(root(), trackId, 'modules', moduleId, 'lessons', lessonId + '.json');
 			try {
+				await assertInsideContentRoot(filePath);
 				const text = await readFile(filePath, 'utf8');
 				return { raw: JSON.parse(text) as unknown, parseError: null };
 			} catch (err) {

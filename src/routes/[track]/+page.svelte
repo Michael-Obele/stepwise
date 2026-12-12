@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, missingPrerequisites } from '../../lib/progress/logic';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, unfinishedProbeConcepts } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
 	import type { PageProps } from './$types';
 
@@ -57,17 +57,13 @@
 						· {doneCount} finished{/if}
 				</p>
 				{#if mounted}
-					{@const probeConcepts = data.concepts.filter(
-						(c) => c.moduleId === mod.id && c.probeLessonId && !finishedConcepts.has(c.conceptId)
-					)}
+					{@const probeConcepts = unfinishedProbeConcepts(data.concepts, finishedConcepts, mod.id)}
 					{#if probeConcepts.length > 0}
 						<div class="mt-3">
 							<p class="text-xs font-bold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Test out</p>
 							<ul class="mt-1 flex flex-col gap-1">
 								{#each probeConcepts as concept}
-									{@const missingConcept = concept.prerequisites
-										.filter((p) => !finishedConcepts.has(p))
-										.map(conceptTitle)}
+									{@const missingConcept = missingConceptPrerequisites(data.track.id, concept.prerequisites, finishedConcepts).map(conceptTitle)}
 									<li class="text-sm">
 										{#if missingConcept.length > 0}
 											<button
@@ -91,7 +87,7 @@
 				<ul class="mt-3 flex flex-col gap-2">
 					{#each moduleLessons as lesson}
 						{@const missing = missingTitles(lesson)}
-						{@const locked = mounted && missing.length > 0 && !isFinished(lesson.lessonId)}
+						{@const locked = mounted && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 						<li class="flex flex-wrap items-center gap-2 text-sm">
 							{#if locked}
 								<span class="text-neutral-500 dark:text-neutral-400">

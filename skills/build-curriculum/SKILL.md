@@ -116,7 +116,7 @@ Every lesson, in order:
 3. At least one `fill` or `edit` step.
 4. `recap` as the last step.
 
-Every `say` is at most 60 words, one idea, plain words. The checker counts words and fails over 60. Every lesson file stays under 100 KB.
+Every `say`: aim for at most 60 visible words, one idea, plain words. The checker sets no word-count limit; the schema allows up to 4000 characters as a sanity bound only. Aim to keep every lesson file under 100 KB.
 
 Prerequisites: for the first lesson of a concept use that concept's prerequisites from `module.json`; for a later lesson in a concept an earlier lesson already teaches, use `[concept]`. Empty only for the first lesson of a track. Never require the concept this same lesson first teaches.
 

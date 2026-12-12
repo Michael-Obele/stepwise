@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import ThemeToggle from '../lib/components/ThemeToggle.svelte';
 	import DemoCard from '../lib/components/landing/DemoCard.svelte';
+	import SiteNav from '../lib/components/landing/SiteNav.svelte';
+	import SiteFooter from '../lib/components/landing/SiteFooter.svelte';
+	import PixelArt from '../lib/components/landing/PixelArt.svelte';
+	import TextHighlighter from '../lib/components/landing/TextHighlighter.svelte';
+	import ScrambleIn from '../lib/components/landing/ScrambleIn.svelte';
 	import Reveal from '../lib/components/landing/Reveal.svelte';
 	import NumberTicker from '../lib/components/landing/NumberTicker.svelte';
 	import CurriculumChart from '../lib/components/landing/CurriculumChart.svelte';
-	import { activityByLesson, pickContinueLesson } from '../lib/progress/logic';
+	import { activityByLesson, pickContinueLesson, recentFinishedLessons } from '../lib/progress/logic';
 	import {
 		parseProgress,
 		progressCounts,
@@ -65,13 +69,7 @@
 	const continueLesson = $derived(
 		mounted ? pickContinueLesson(data.catalogLessons, finishedKeys, activity) : undefined
 	);
-	const recentFinished = $derived.by(() => {
-		return [...finishedRecords]
-			.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
-			.map((f) => data.catalogLessons.find((l) => l.trackId + '/' + l.lessonId === f.id))
-			.filter((l) => l !== undefined)
-			.slice(0, 5);
-	});
+	const recentFinished = $derived(recentFinishedLessons(finishedRecords, data.catalogLessons, 5));
 	const searchResults = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
 		if (!q) return [];
@@ -219,26 +217,7 @@
 	/>
 </svelte:head>
 
-<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80">
-	<div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-2">
-		<a href="/" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" aria-current="page">
-			<span aria-hidden="true" class="inline-flex size-6 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white">S</span>
-			Stepwise
-		</a>
-		<nav aria-label="Page sections" class="ml-2 flex gap-1 overflow-x-auto whitespace-nowrap">
-			<a href="#how" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">How it works</a>
-			<a href="#curriculum" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Curriculum</a>
-			<a href="#any-language" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Any language</a>
-			<a href="#install" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Install</a>
-			<a href="/guide" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Guide</a>
-			<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Dashboard</a>
-		</nav>
-		<div class="ml-auto flex shrink-0 items-center">
-			<ThemeToggle />
-		</div>
-	</div>
-</header>
-
+<SiteNav landing={true} />
 <main class="mx-auto w-full max-w-6xl px-4">
 	{#if storageError}
 		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
@@ -252,7 +231,7 @@
 			<div class="relative max-w-3xl">
 				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Dart · Go · Rust · any language</p>
 				<h1 id="hero-heading" class="mt-4 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-					Learn Dart, Go, and Rust by clicking through working code.
+					Learn Dart, Go, and Rust by clicking through <TextHighlighter>working code</TextHighlighter>.
 				</h1>
 				<p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 					{totalLessons} lessons in complete Dart, Go, and Rust tracks today. Stepwise can learn any language next. Your machine runs the code; we never see it.
@@ -287,6 +266,14 @@
 		</Reveal>
 		<Reveal delay={120} class="relative mt-12 max-w-3xl">
 			<DemoCard />
+		</Reveal>
+	</section>
+
+	<section aria-label="Pixel artwork" class="border-t border-neutral-200 py-10 dark:border-pine-800">
+		<Reveal>
+			<div class="mx-auto max-w-3xl">
+				<PixelArt />
+			</div>
 		</Reveal>
 	</section>
 
@@ -332,7 +319,7 @@
 
 	<section id="how" aria-labelledby="how-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
-			<h2 id="how-heading" class="text-2xl font-semibold sm:text-3xl">How a lesson works</h2>
+			<h2 id="how-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="How a lesson works" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Three moves, in this order, every time. Short steps. No long pages to skim.</p>
 		</Reveal>
 		<div class="mt-8 grid gap-4 md:grid-cols-3">
@@ -369,7 +356,7 @@
 
 	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
-			<h2 id="curriculum-heading" class="text-2xl font-semibold sm:text-3xl">What is in the plan</h2>
+			<h2 id="curriculum-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="What is in the plan" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				{totalLessons} lessons across {data.tracks.length} tracks. Go has the most lessons because it spreads testing and tooling across its own module.
 			</p>
@@ -484,7 +471,7 @@
 
 	<section id="install" aria-labelledby="install-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
-			<h2 id="install-heading" class="text-2xl font-semibold sm:text-3xl">Run code on your machine</h2>
+			<h2 id="install-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Run code on your machine" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				Code never runs on a lesson server. Install one toolchain to start. Each card links to the official install page and the check command for a terminal.
 			</p>
@@ -639,11 +626,4 @@
 	</section>
 </main>
 
-<footer class="border-t border-neutral-200 dark:border-pine-800">
-	<div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-6 text-sm text-neutral-600 dark:text-neutral-400">
-		<span class="font-semibold text-neutral-900 dark:text-neutral-100">Stepwise</span>
-		<a href="/guide" class="inline-flex min-h-11 items-center rounded-lg px-2 text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide</a>
-		<a href="https://github.com/Michael-Obele/stepwise" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-lg px-2 text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">GitHub repo</a>
-		<span class="w-full text-xs text-neutral-500 dark:text-neutral-400 sm:w-auto sm:flex-1 sm:text-right">Progress stays in your browser. No accounts.</span>
-	</div>
-</footer>
+<SiteFooter tracks={data.tracks} />

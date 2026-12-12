@@ -317,7 +317,7 @@ export const trackSchema = v.object({
 		v.minLength(3, 'profile must look like dart-run or python-run'),
 		v.regex(/^[a-z0-9][a-z0-9-]*$/, 'profile must use lowercase letters, digits, and hyphens, like dart-run or python-run'),
 	),
-	modules: v.array(id),
+	modules: v.array(kebabId),
 });
 
 export const moduleSchema = v.object({
@@ -334,7 +334,7 @@ export const moduleSchema = v.object({
 			probeLessonId: v.optional(id),
 		}),
 	),
-	lessons: v.array(id),
+	lessons: v.array(kebabId),
 });
 
 export const lessonSchema = v.object({

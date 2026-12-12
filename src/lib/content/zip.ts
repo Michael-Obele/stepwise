@@ -30,6 +30,15 @@ function u32(view: DataView, offset: number, value: number): void {
 	view.setUint32(offset, value >>> 0, true);
 }
 
+function assertSafeEntryName(name: string): void {
+	const unsafe =
+		name.includes('\\') ||
+		name.startsWith('/') ||
+		/^[a-zA-Z]:/.test(name) ||
+		name.split('/').includes('..');
+	if (unsafe) throw new Error('unsafe zip entry name: ' + name);
+}
+
 export function createZipBlob(files: Record<string, string>): Blob {
 	const encoder = new TextEncoder();
 	const names = Object.keys(files).sort();
@@ -37,6 +46,7 @@ export function createZipBlob(files: Record<string, string>): Blob {
 	const central: Array<{ name: Uint8Array; crc: number; size: number; offset: number }> = [];
 	let offset = 0;
 	for (const name of names) {
+		assertSafeEntryName(name);
 		const nameBytes = encoder.encode(name);
 		const data = encoder.encode(files[name]);
 		const crc = crc32(data);

@@ -123,10 +123,7 @@ export async function clearProgress(): Promise<void> {
 	await db.settings.clear();
 }
 
-export async function replaceProgress(data: ProgressExport): Promise<void> {
-	const db = getDb();
-	if (!db) return;
-	await clearProgress();
+async function writeProgressData(data: ProgressExport): Promise<void> {
 	for (const [id, value] of Object.entries(data.finished)) {
 		await putFinishedRecord({ id, ...value });
 	}
@@ -135,5 +132,42 @@ export async function replaceProgress(data: ProgressExport): Promise<void> {
 	}
 	if (data.settings.reducedMotion !== undefined) {
 		await putReducedMotion(data.settings.reducedMotion);
+	}
+}
+
+function loadedToExport(loaded: LoadedProgress): ProgressExport {
+	const finished: ProgressExport['finished'] = {};
+	for (const r of loaded.finished) {
+		const { id, ...value } = r;
+		finished[id] = value;
+	}
+	const answers: ProgressExport['answers'] = {};
+	for (const r of loaded.answers) {
+		const { id, ...value } = r;
+		answers[id] = value;
+	}
+	const settings: ProgressExport['settings'] = {};
+	const motion = loaded.settings.find((s) => s.id === REDUCED_MOTION_KEY)?.reducedMotion;
+	if (motion !== undefined) settings.reducedMotion = motion;
+	return { schema: 1, exportedAt: new Date().toISOString(), finished, answers, settings };
+}
+
+export async function replaceProgress(data: ProgressExport): Promise<void> {
+	const db = getDb();
+	if (!db) return;
+	// L13: snapshot current stores in memory first. On any write failure,
+	// attempt a best-effort rollback to the snapshot, then throw a named error.
+	// IndexedDB has no cross-store transaction here, so rollback is best effort
+	// and documented as such; the thrown error names replaceProgress.
+	const snapshot = loadedToExport(await loadProgress());
+	try {
+		await clearProgress();
+		await writeProgressData(data);
+	} catch (err) {
+		try {
+			await clearProgress();
+			await writeProgressData(snapshot);
+		} catch { /* best-effort rollback failed too; original error still reported */ }
+		throw new Error('replaceProgress failed; attempted rollback to previous progress: ' + (err instanceof Error ? err.message : String(err)));
 	}
 }

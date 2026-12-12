@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, missingPrerequisites } from '../../../lib/progress/logic';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, unfinishedProbeConcepts } from '../../../lib/progress/logic';
 	import { loadProgress } from '../../../lib/progress/store';
 	import type { PageProps } from './$types';
 
@@ -22,7 +22,7 @@
 		return finishedKeys.has(data.track.id + '/' + lessonId);
 	}
 	function missingConceptTitles(prerequisites: string[]): string[] {
-		return prerequisites.filter((p) => !finishedConcepts.has(p)).map(conceptTitle);
+		return missingConceptPrerequisites(data.track.id, prerequisites, finishedConcepts).map(conceptTitle);
 	}
 	function missingFor(lessonId: string, prerequisites: string[]): string[] {
 		return missingPrerequisites(
@@ -54,9 +54,7 @@
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>
 	{#if mounted}
-		{@const probeConcepts = data.concepts.filter(
-			(c) => c.moduleId === data.mod.id && c.probeLessonId && !finishedConcepts.has(c.conceptId)
-		)}
+		{@const probeConcepts = unfinishedProbeConcepts(data.concepts, finishedConcepts, data.mod.id)}
 		{#if probeConcepts.length > 0}
 			<section aria-labelledby="test-out-heading" class="mt-8 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 				<h2 id="test-out-heading" class="text-base font-semibold">Already know a concept?</h2>
@@ -87,7 +85,7 @@
 	<ol class="mt-8 flex flex-col gap-3">
 		{#each data.lessonMetas as lesson}
 			{@const missing = missingFor(lesson.lessonId, lesson.prerequisites)}
-			{@const locked = mounted && missing.length > 0 && !isFinished(lesson.lessonId)}
+			{@const locked = mounted && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 			<li>
 				{#if locked}
 					<span

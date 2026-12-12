@@ -19,7 +19,19 @@ function checkCommandFor(language: 'go' | 'rust' | 'dart'): string {
 	return 'dart test';
 }
 
+function isUnsafeEntryPath(path: string): boolean {
+	return (
+		path.includes('\\') ||
+		path.startsWith('/') ||
+		/^[a-zA-Z]:/.test(path) ||
+		path.split('/').includes('..')
+	);
+}
+
 function visibleTestPath(language: 'go' | 'rust' | 'dart', path: string): string {
+	if (isUnsafeEntryPath(path)) {
+		throw new Error('unsafe test file path in exercise folder: ' + path);
+	}
 	let clean = path;
 	while (clean.startsWith('../') || clean.startsWith('/') || clean === '..') {
 		if (clean.startsWith('../')) clean = clean.slice(3);
