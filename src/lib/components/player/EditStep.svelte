@@ -7,6 +7,7 @@
 	import { downloadZip } from '../../content/zip';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
+	import { hasEntrypoint } from '../../runner/entrypoint';
 	import type { ProfileName, RunResult } from '../../runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
@@ -78,6 +79,12 @@
 	let paste = $state(untrack(() => attestedText));
 
 	const noRunner = $derived(runProfileName === null);
+	// Run needs an entrypoint in the current editor text; library-code lessons
+	// (e.g. a rust `pub fn` with no `main`) can only be checked, not run.
+	const runnable = $derived.by(() => {
+		if (filesMode) return Object.values(valueFiles ?? {}).some((text) => hasEntrypoint(step.lang, text));
+		return hasEntrypoint(step.lang, value);
+	});
 	async function execute(profile: ProfileName | null, testFiles?: Record<string, string>): Promise<RunResult | undefined> {
 		if (!profile) { result = { kind: 'skipped', reason: 'No runner for this language yet. You can still download the exercise folder, run the tests yourself, and submit as learner-attested.' }; via = 'No runner'; return result; }
 		busy = true;
@@ -292,12 +299,16 @@
 		onclick={resetStarter}
 		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Reset starter</button>
-	{#if !noRunner}<button
-		type="button"
-		disabled={busy}
-		onclick={() => void execute(runProfileName)}
-		class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>{busy ? 'Running…' : 'Run'}</button>
+	{#if !noRunner}<div class="flex flex-col items-start gap-1">
+		<button
+			type="button"
+			disabled={busy || !runnable}
+			aria-describedby={!runnable ? 'edit-run-hint' : undefined}
+			onclick={() => void execute(runProfileName)}
+			class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		>{busy ? 'Running…' : 'Run'}</button>
+		{#if !runnable}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">No main function to run in this lesson. Check runs the tests for this code.</p>{/if}
+	</div>
 	<button
 		type="button"
 		data-primary-action="check"
@@ -320,9 +331,12 @@
 </div>
 
 {#if !examMode}
-<div class="mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<label for="manual-paste" class="text-sm font-medium">Manual mode</label>
-	<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">No runner available? Download the exercise folder above, run its check command locally, then paste your final code or test output here.</p>
+<details open={attested} class="mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
+	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+		Manual mode
+		{#if attested}<span class="ml-2 rounded-full bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span>{/if}
+		<span class="mt-1 block text-xs font-normal text-neutral-600 dark:text-neutral-400">Download the exercise folder, run its check locally, then paste the result here.</span>
+	</summary>
 	<textarea
 		disabled={busy}
 		id="manual-paste"
@@ -340,7 +354,7 @@
 		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 min-h-11 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Submit as learner-attested</button>
 	{#if paste.trim().length === 0}<p id="edit-attested-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Paste your local test output or final code first.</p>{/if}
-</div>
+</details>
 {/if}
 
 <CompanionPairing />
