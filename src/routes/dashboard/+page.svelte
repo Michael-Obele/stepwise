@@ -7,6 +7,7 @@
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
+	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -54,6 +55,7 @@
 	}
 
 	onMount(async () => {
+		ensureCompanionStatusPolling();
 		try {
 			const progress = await loadProgress();
 			finishedRecords = progress.finished;
@@ -364,6 +366,18 @@
 				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/guide#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide companion section</a> for the full steps.
 			</p>
 		{/if}
+		<h3 id="companion-settings" class="mt-6 scroll-mt-24 text-base font-medium">Companion settings</h3>
+		<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+			<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
+			<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
+			<button
+				type="button"
+				onclick={() => void refreshCompanionStatus()}
+				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+			>
+				Retry check
+			</button>
+		</p>
 		<CompanionPairing
 			onTokenSaved={() => {
 				tokenSaved = !!getCompanionToken();

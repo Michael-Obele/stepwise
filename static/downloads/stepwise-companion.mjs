@@ -677,7 +677,7 @@ if (!isLoopbackHost(boundHost)) {
 }
 console.log("Config: " + configFile);
 console.log("Content root: " + contentRoot);
+console.log("To allow a browser origin, add it to allowedOrigins in " + configFile + ", then restart.");
 if (created) {
   console.log("First run: pairing token (paste into the player Companion box): " + config.token);
-  console.log("To allow a web origin, edit allowedOrigins in the config file, then restart the companion.");
 }

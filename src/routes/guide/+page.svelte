@@ -347,6 +347,9 @@ bun install</code></pre>
 			<li>Choose Check connection in the Companion section. It should say the companion is reachable and list its profiles.</li>
 			<li>With a token saved, Run and Check try the companion first and fall back to the app server.</li>
 		</ol>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			The companion pill in the site navigation shows the live companion state, so you can tell at a glance whether it is connected. The pairing box lives on the dashboard, where it is always visible, and in the Companion section of lesson steps that run code. Every companion start also prints the config file path and a reminder to add browser origins to allowedOrigins in that file, then restart.
+		</p>
 		<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 			To use another config file, set <code class="font-mono">STEPWISE_COMPANION_CONFIG</code> before starting the companion; to send imports to another content folder, set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder.
 		</p>

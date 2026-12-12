@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import ThemeToggle from '../ThemeToggle.svelte';
+	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling } from '../../runner/companionStatus.svelte';
 	import * as NavigationMenu from '../ui/navigation-menu/index.js';
 	import { navigationMenuTriggerStyle } from '../ui/navigation-menu/navigation-menu-trigger.svelte';
 	import * as Sheet from '../ui/sheet/index.js';
@@ -20,6 +21,11 @@
 	const pathname = $derived(page.url.pathname);
 	const landing = $derived(pathname === '/');
 	const onGuide = $derived(pathname === '/guide' || pathname.startsWith('/guide/'));
+	const companionAriaLabel = $derived(
+		companionStatus.kind === 'ok'
+			? 'Companion connected. Open companion settings'
+			: 'Companion not connected. Open companion settings'
+	);
 
 	const sectionLinks = [
 		{ label: 'How it works', href: '/#how' },
@@ -37,9 +43,12 @@
 		{ label: 'Build with AI', href: '/guide#build-with-ai' },
 		{ label: 'Troubleshooting', href: '/guide#troubleshooting' }
 	];
-	const learnLinks = [
-		{ label: 'Install', href: '/guide#install' },
+	// Top-level pages, in the same order on desktop and in the sheet.
+	// Guide replaces the old Install entry: Install is a section of
+	// the guide; Guide is the page itself.
+	const pageLinks = [
 		{ label: 'About', href: '/about' },
+		{ label: 'Guide', href: '/guide' },
 		{ label: 'Dashboard', href: '/dashboard' }
 	];
 
@@ -71,6 +80,11 @@
 			pathname === '/dashboard' ||
 			tracks.some((track) => pathname === '/' + track.id)
 	);
+	// At lg the trigger reads Tracks and holds track links only, so it
+	// counts active only on a track page; the visible page links carry
+	// their own pill there. Below lg the Learn trigger (see desktop
+	// menu) keeps the wider learnActive above.
+	const tracksActive = $derived(tracks.some((track) => pathname === '/' + track.id));
 
 	function sectionIdFromHref(href: string): string {
 		return href.split('#')[1] ?? '';
@@ -164,6 +178,7 @@
 	let sheetOpen = $state(false);
 
 	onMount(() => {
+		ensureCompanionStatusPolling();
 		const onScroll = () => {
 			scrolled = window.scrollY > 8;
 		};
@@ -205,7 +220,8 @@
 		>
 			<NavigationMenu.List class="gap-1">
 				{#each sectionLinks as link (link.href)}
-					<NavigationMenu.Item>
+					<!-- Any language joins the visible anchors at lg; below lg it lives in the Learn menu (width math in the report). -->
+					<NavigationMenu.Item class={link.href === '/#any-language' ? 'hidden lg:block' : undefined}>
 						<NavigationMenu.Link
 							href={link.href}
 							aria-current={isAnchorActive(link.href) ? 'true' : undefined}
@@ -213,17 +229,34 @@
 								activeAnchor = sectionIdFromHref(link.href);
 							}}
 							class={navigationMenuTriggerStyle({
-								class: cn('min-h-11 px-2.5', isAnchorActive(link.href) && ACTIVE_PILL)
+								class: cn('min-h-11 px-2', isAnchorActive(link.href) && ACTIVE_PILL)
 							})}
 						>
 							{link.label}
 						</NavigationMenu.Link>
 					</NavigationMenu.Item>
 				{/each}
-				<NavigationMenu.Item>
-					<NavigationMenu.Trigger class={cn('min-h-11 px-2.5', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
+				<!-- Below lg (md only): one Learn menu holds every destination the
+				     bar cannot show at this width, in labelled groups. -->
+				<NavigationMenu.Item class="lg:hidden">
+					<NavigationMenu.Trigger class={cn('min-h-11 px-2', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
 					<NavigationMenu.Content class="z-50 md:w-56">
 						<ul class="flex flex-col gap-0.5">
+							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">On this page</li>
+							<li>
+								<NavigationMenu.Link
+									href="/#any-language"
+									aria-current={isAnchorActive('/#any-language') ? 'true' : undefined}
+									onclick={() => {
+										activeAnchor = sectionIdFromHref('/#any-language');
+									}}
+									class={cn('w-full px-2 py-1.5', isAnchorActive('/#any-language') && ACTIVE_PILL)}
+								>
+									Any language
+								</NavigationMenu.Link>
+							</li>
+							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
+							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Tracks</li>
 							{#each tracks as track (track.id)}
 								<li>
 									<NavigationMenu.Link
@@ -236,7 +269,8 @@
 								</li>
 							{/each}
 							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
-							{#each learnLinks as link (link.href)}
+							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Pages</li>
+							{#each pageLinks as link (link.href)}
 								<li>
 									<NavigationMenu.Link
 										href={link.href}
@@ -250,10 +284,50 @@
 						</ul>
 					</NavigationMenu.Content>
 				</NavigationMenu.Item>
+				<!-- At lg: Tracks holds track links only; the top-level pages are visible links, so no destination is buried. -->
+				<NavigationMenu.Item class="hidden lg:block">
+					<NavigationMenu.Trigger class={cn('min-h-11 px-2', tracksActive && ACTIVE_PILL)}>Tracks</NavigationMenu.Trigger>
+					<NavigationMenu.Content class="z-50 md:w-56">
+						<ul class="flex flex-col gap-0.5">
+							{#each tracks as track (track.id)}
+								<li>
+									<NavigationMenu.Link
+										href={'/' + track.id}
+										aria-current={pathname === '/' + track.id ? 'page' : undefined}
+										class={cn('w-full px-2 py-1.5', pathname === '/' + track.id && ACTIVE_PILL)}
+									>
+										{track.title}
+									</NavigationMenu.Link>
+								</li>
+							{/each}
+						</ul>
+					</NavigationMenu.Content>
+				</NavigationMenu.Item>
+				{#each pageLinks as link (link.href)}
+					<NavigationMenu.Item class="hidden lg:block">
+						<NavigationMenu.Link
+							href={link.href}
+							aria-current={isExactRouteActive(link.href) ? 'page' : undefined}
+							class={navigationMenuTriggerStyle({
+								class: cn('min-h-11 px-2', isExactRouteActive(link.href) && ACTIVE_PILL)
+							})}
+						>
+							{link.label}
+						</NavigationMenu.Link>
+					</NavigationMenu.Item>
+				{/each}
 			</NavigationMenu.List>
 		</NavigationMenu.Root>
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
+			<a
+				href="/dashboard#companion-settings"
+				aria-label={companionAriaLabel}
+				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
+			>
+				<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
+				<span class="hidden sm:inline">Companion</span>
+			</a>
 			<span class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5">
 				<ThemeToggle />
 			</span>
@@ -283,6 +357,15 @@
 						aria-label="Site mobile"
 						class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-3"
 					>
+						<a
+							href="/dashboard#companion-settings"
+							aria-label={companionAriaLabel}
+							onclick={() => (sheetOpen = false)}
+							class={`${sheetLinkClass(false)} gap-2`}
+						>
+							<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
+							<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
+						</a>
 						{#each sectionLinks as link (link.href)}
 							<a
 								href={link.href}
@@ -318,9 +401,9 @@
 						<p
 							class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
 						>
-							Learn
+							Pages
 						</p>
-						{#each learnLinks as link (link.href)}
+						{#each pageLinks as link (link.href)}
 							<a
 								href={link.href}
 								aria-current={isExactRouteActive(link.href) ? 'page' : undefined}

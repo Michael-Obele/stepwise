@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { companionBaseUrl, companionHealth, getCompanionHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
+	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	let { onTokenSaved }: { onTokenSaved?: () => void } = $props();
 	let draft = $state('');
 	let draftHost = $state('127.0.0.1');
@@ -18,6 +19,7 @@
 			status = 'Companion token saved in this browser.';
 			await checkConnection();
 		}
+		ensureCompanionStatusPolling();
 	});
 	function unreachableStatus(): string {
 		return (
@@ -31,6 +33,7 @@
 		if (health.kind === 'ok') {
 			originProblem = null;
 			const verify = await verifyCompanionToken();
+			setCompanionStatusFromChecks(health.kind, verify.kind);
 			if (verify.kind === 'ok') {
 				tokenProblem = false;
 				outdatedProblem = false;
@@ -58,11 +61,13 @@
 				status = 'Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.';
 			}
 		} else if (health.kind === 'origin-not-allowed') {
+			setCompanionStatusFromChecks(health.kind);
 			tokenProblem = false;
 			outdatedProblem = false;
 			originProblem = { origin: health.origin, configPath: health.configPath };
 			status = 'Companion refused this page origin.';
 		} else {
+			setCompanionStatusFromChecks(health.kind);
 			tokenProblem = false;
 			outdatedProblem = false;
 			originProblem = null;
@@ -87,7 +92,7 @@
 </script>
 
 <details class="mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Companion</summary>
+	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Companion: {companionStatusPhrase(companionStatus.kind)}</summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
 		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
 		The port defaults to 18923; change it only if your companion config uses another port.

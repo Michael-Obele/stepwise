@@ -244,6 +244,78 @@ export async function verifyCompanionToken(
 	}
 }
 
+export type CompanionStatusKind =
+	| 'unknown'
+	| 'no-token'
+	| 'unreachable'
+	| 'origin-not-allowed'
+	| 'outdated'
+	| 'token-rejected'
+	| 'ok';
+
+export type CompanionHealthKind = CompanionHealthResult['kind'];
+export type CompanionVerifyKind = CompanionVerifyResult['kind'];
+
+/**
+ * Pure mapping from the discriminated health/verify results to the single
+ * status kind shown in the nav pill, dashboard, and lesson summaries.
+ * Health failure takes precedence: a refused origin or an unreachable
+ * companion is reported as-is and verify is not consulted (pass null).
+ * Only when health is ok does the verify kind decide: ok stays ok,
+ * unauthorized becomes token-rejected, and the rest map 1:1. A null verify
+ * kind with ok health (verify never ran) maps to unknown.
+ */
+export function mapCompanionStatusKind(
+	healthKind: CompanionHealthKind,
+	verifyKind: CompanionVerifyKind | null = null,
+): CompanionStatusKind {
+	if (healthKind === 'origin-not-allowed') return 'origin-not-allowed';
+	if (healthKind === 'unreachable') return 'unreachable';
+	switch (verifyKind) {
+		case 'ok':
+			return 'ok';
+		case 'unauthorized':
+			return 'token-rejected';
+		case 'outdated':
+			return 'outdated';
+		case 'no-token':
+			return 'no-token';
+		case 'origin-not-allowed':
+			return 'origin-not-allowed';
+		case 'unreachable':
+			return 'unreachable';
+		default:
+			return 'unknown';
+	}
+}
+
+/** Short phrase for a status kind, at most four words (used after "Companion: "). */
+export function companionStatusPhrase(kind: CompanionStatusKind): string {
+	switch (kind) {
+		case 'ok':
+			return 'connected';
+		case 'no-token':
+			return 'no token saved';
+		case 'unreachable':
+			return 'not reachable';
+		case 'origin-not-allowed':
+			return 'origin blocked';
+		case 'outdated':
+			return 'update needed';
+		case 'token-rejected':
+			return 'token rejected';
+		case 'unknown':
+			return 'checking\u2026';
+	}
+}
+
+/** Tailwind dot colour for a status kind: emerald when ok, neutral while unknown, amber otherwise. */
+export function companionStatusDotClass(kind: CompanionStatusKind): string {
+	if (kind === 'ok') return 'bg-emerald-500';
+	if (kind === 'unknown') return 'bg-neutral-400';
+	return 'bg-amber-500';
+}
+
 /**
  * Try the loopback companion first. Returns null when no token is stored or
  * the companion does not answer (network failure falls through to the
