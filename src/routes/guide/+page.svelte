@@ -209,6 +209,15 @@ Do not start generating. Begin with STEP 0: ask the seven intake questions in on
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Stepwise companion (single file)</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">A small program that runs lesson code on your machine for a deployed copy of this site. Needs the Bun runtime. Run it, copy the pairing token it prints, and paste that token into a lesson Companion section.</p>
+					<h4 class="mt-4 font-medium">One-command install</h4>
+					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Linux/macOS:</p>
+					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code></pre>
+					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
+					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
+					<p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The installer prints your pairing token and writes the config with mode 0600.</p>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">If your site origin says <code class="font-mono">origin-not-allowed</code>, add that exact origin to <code class="font-mono">allowedOrigins</code> in the config file it prints, then restart the companion.</p>
 					<p class="mt-2 text-sm"><a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download stepwise-companion.mjs</a></p>
 					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun stepwise-companion.mjs</code></pre>
 				</div>

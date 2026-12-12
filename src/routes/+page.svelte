@@ -514,6 +514,8 @@
 							<li>Copy the pairing token and port (default 18923) it prints on the first run.</li>
 							<li>Paste them into the Companion section on any Run or edit step, save, and check the connection.</li>
 						</ul>
+						<p class="mt-4 break-all font-mono text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</p>
+						<p class="mt-1 break-all font-mono text-[11px] leading-relaxed text-neutral-600 dark:text-neutral-400">irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</p>
 						<p class="mt-6">
 							<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup guide</a>
 						</p>
