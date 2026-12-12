@@ -52,10 +52,10 @@ Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fi
 | `say` | none | Markdown-lite and safety checks only (section 2); no word-count limit |
 | `showCode` | `lang`, `code`, `focus` (array of `{lines:[from,to], note, goal?}`, 1-based lines; `goal` names the purpose of the range (aim for at most 80 chars; schema allows 320)) | Always set `expectedOutput`: the checker compiles and runs `code` and compares trimmed stdout. Without `expectedOutput` the checker skips the run, so an unverified example can slip in. The player shows `goal` as the heading above `note` when present. |
 | `predict` | `lang`, `code`, `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (exactly one line per wrong choice) | Runs `code`; `choices[answerIndex]` must equal the actual trimmed stdout. |
-| `run` | `lang`, `code`, `expectedOutput`, `note` | Runs `code`; stdout must match `expectedOutput` under `normalize`. |
+| `run` | `lang`, `code`, `expectedOutput`, `note`, optional `argv` (at most 8 strings), optional `stdin` (at most 10 KB) | Runs `code` with `argv`/`stdin` fed through (no shell); stdout must match `expectedOutput` under `normalize`. The player shows editable argument and stdin inputs when either field is present. |
 | `fill` | `code` with `{{blankId}}` markers, `expectedOutput`, `blanks` (at least 1; each `id`, `choices` at least 2 (aim 2 to 4), `answerIndex`, `why`). No `lang` field on fill. | Substitutes each blank's chosen choice, then compiles, runs, and compares to `expectedOutput`. |
 | `quiz` | `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (one per wrong choice) | Shape only: unique choices, answer in range, `whyOthers` length. No code runs, so every quiz claim must be taught by an earlier step in the same lesson. |
-| `edit` | `lang`, `starter`, `task` (one sentence), `solution`, `tests` (at least one `{name, files}`) | See section 6. `solution` must pass, `starter` must fail. |
+| `edit` | `lang`, `task` (one sentence), `tests` (at least one `{name, files}`), plus exactly one representation: legacy `starter`/`solution`, or files mode `starterFiles`/`solutionFiles` (each a record of path to content, at most 8 files and 20 KB each) | See section 6. The authored code must pass, the starter must fail. The schema XOR rule and the checker both reject both representations or half of either pair, naming the rule. |
 | `diagram` | `caption`, `visual{kind, nodes, edges, start, highlights}`, optional `stageNotes` (one string per highlight advance, parallel to `highlights`), optional `animate` (boolean) | See section 5. |
 | `recap` | `bullets` (at least 3 short lines; aim for 3 to 5), `nextConcept` (concept id in this track, or `null`) | Bullet count; last step in the lesson. |
 | `parsons` | `lang`, `task`, `lines` (at least 3; aim for 3 to 10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (extra full permutations of the solution set; aim for at most 4 extra), `distractors` (any number of `{id, why}`; aim for 0 to 3) | Counts as do-class. See section 4a. |
@@ -153,6 +153,17 @@ Test file naming per language (profiles write learner code to a fixed temp layou
 Python profiles: `python-run` writes learner code to `main.py` and runs `python3 main.py`; `python-test` writes `main.py` plus the test files and runs `python3 -m unittest discover -s . -p "test_*.py" -v`. Test files live at the temp root and import the learner module as `main`.
 
 Test file paths must be relative and contain no `..` segments (the schema rejects them; Dart's `../main.dart` is inside the file *content*, not the path). Keep the function signature in `starter` identical to `solution` except for the body the learner must fix, and make the wrong starter wrong in an instructive way (for example, returns `0` or the wrong branch), not a syntax error, unless the lesson is explicitly about that error.
+
+### Files mode (multi-file edit steps)
+
+A files-mode edit step replaces `starter`/`solution` with `starterFiles`/`solutionFiles` records. Rules:
+
+- Exactly one representation: legacy `starter`+`solution` XOR `starterFiles`+`solutionFiles`. Both, either alone, or a half-pair fails schema validation and the checker with the XOR rule named.
+- At most 8 files per record, at most 20 KB each. Paths follow the same traversal rules as test files: relative, no `..` segments, no leading `/`.
+- The player shows a file-tab editor (one textarea per file, state per path); check runs the learner files as a project overlay written into the runner temp root before the test files. Legacy single-file steps render the old editor unchanged.
+- Checker semantics are the same contract, per file set: `solutionFiles` + tests must pass, `starterFiles` + tests must fail. A files-mode starter that already passes fails validation exactly like a legacy one.
+- Profile scaffolding still lands first (Go `go.mod`, Rust `Cargo.toml`, Dart `pubspec.yaml`), then your files, then test files; a starter file with the skeleton name (for example `main.go`) replaces that skeleton content. Omit `go.mod` from Go starter files: the profile writes its own (`module stepwise-tmp`, `go 1.25`), and the same content in your record is harmless but pointless.
+- Rust files mode means `src/lib.rs` plus the modules it declares (with `mod` lines); Dart means `main.dart` plus relative imports; Python means `main.py` plus the modules it imports. Go multi-file packages are just more `.go` files in `package main`.
 
 ## 7. Acceptance rules: `normalize` and `acceptOutputs`
 
@@ -255,3 +266,42 @@ Mini-game templates (authoring guidance only; no new schema, each is an exam les
 | bug-hunt | exam lesson whose graded chain is `spotbug` steps (find the buggy line under time pressure) |
 
 Every template still obeys the section 3 sequence rule, so each opens with a teach step before the first graded step. Tune `timeLimitMinutes` and `passPercent` to the template (short limits and a 70 to 80 pass mark are sensible starting points, not checker rules).
+
+## 13. Project archetypes (lessons beyond syntax)
+
+Project lessons stretch one idea across a concept arc: each lesson still obeys the section 3 sequence rule on its own (teach, then predict-class, then do, then recap), and the arc carries over through concept prerequisites and through starter files that grow lesson by lesson. Minutes and step counts have no checker maximum (only the 2 MB lesson-file safety bound), so declare honest minutes for a build-along lesson (20 to 30 is normal) instead of compressing it into the usual 15.
+
+| Archetype | Shape | Engine needs |
+| --- | --- | --- |
+| Logic chain | algorithm built across 2 to 4 lessons, an `edit` at the end of each | nothing new; edit plus tests suffice |
+| Mini app build-along | 3+ lessons, each adds one feature; learner code carries over | files-mode edit steps (section 6) |
+| Microservice | HTTP handlers plus an in-memory store, integration tests | in-process tests; files mode for larger services |
+| CLI tool | program with arguments or stdin, output assertions | `argv`/`stdin` on `run` steps (section 4) |
+| Stateful exercise | persistence inside the exercise folder | folder check runs the native command in a real folder; player runs stay in-memory |
+
+### Carry-over between arc lessons
+
+The cumulative trick: lesson N's `solutionFiles` become lesson N+1's `starterFiles`, with only the new feature stubbed out. State that carry-over in the `say` text ("your finished store from lesson one") so the learner edits a known codebase instead of a cold one. Keep each lesson's delta small: one stubbed function or handler per lesson, everything else already working. The checker proves both halves every time, so a carry-over that accidentally already passes the new tests fails validation; stub the new behaviour to fail instructively (a placeholder 404 handler, a no-op `Set`), never a syntax error.
+
+### Service lessons: test in-process, never spawn a server
+
+Spawned-server checks (start the program, curl a port, kill it) are flaky by nature: port races, readiness sleeps, orphan processes. Every shipped service lesson tests in-process instead:
+
+| Language | Pattern |
+| --- | --- |
+| Go | `net/http/httptest`: `httptest.NewRecorder` plus `httptest.NewRequest` driven through `ServeHTTP`. No listener, no port. |
+| Dart | tests start a `dart:io` `HttpServer` on an ephemeral port in `setUp` and close it in `tearDown`, hitting it with a real HTTP client from the same test. |
+| Rust | transport-free handler core: a request struct in, a response struct out, unit-tested with no sockets at all. A thin `main.rs` showing the socket wiring may sit in reading form (`showCode`), but the graded `edit` targets the core. |
+| Python | call the handler callable directly with constructed request objects; no socket. |
+
+Deterministic outputs only: a fixed short code, a seeded generator, injected clocks. If a test would need randomness, a wall clock, or a network, redesign the lesson around a smaller core.
+
+### argv and stdin guidance
+
+- `run.argv`: at most 8 strings, spawned without a shell, so an argument is exactly the string you author (spaces inside one string stay one argument). The player shows the authored arguments in an editable text input (space-separated words, or a JSON array for arguments containing spaces) and the learner can change them before running.
+- `run.stdin`: at most 10 KB of text fed to the program's standard input, shown editable in the player. Prefer short, visible input (one to three lines) that the lesson text explains.
+- Teach the contract before the run: say what the program reads from argv and stdin, then let the run prove the output. The checker feeds the authored `argv`/`stdin` exactly as written and compares stdout to `expectedOutput`, so a program that ignores its input and prints constant text still passes; author the code to genuinely read both, or the lesson teaches nothing.
+
+### Exercise folders for project lessons
+
+A files-mode edit step downloads as a folder containing every `starterFiles` entry, the visible tests, and a README with the native check command (`go test ./...`, `cargo test`, `dart test`). The companion folder-check runs that same native command in the real folder, so multi-file manual mode works locally with no companion change. Keep files small: multi-file snapshots duplicate code per lesson, and the authoring aim stays under 100 KB per lesson file even though the checker bound is 2 MB.

@@ -9,6 +9,29 @@ const MAX_FILES = 50;
 const MAX_TOTAL = 2 * 1024 * 1024;
 const MAX_CODE_BASE64 = 1_400_000;
 
+function parseArgv(text: string): string[] | null {
+	if (text.trim() === '') return [];
+	try {
+		const value: unknown = JSON.parse(text);
+		if (!Array.isArray(value) || value.length > 8) return null;
+		if (!value.every((a) => typeof a === 'string' && a.length <= 4096)) return null;
+		return value as string[];
+	} catch {
+		return null;
+	}
+}
+
+function parseStdin(text: string): string | null {
+	if (text.trim() === '') return '';
+	try {
+		const value: unknown = JSON.parse(text);
+		if (typeof value !== 'string' || value.length > 10 * 1024) return null;
+		return value;
+	} catch {
+		return null;
+	}
+}
+
 function parseTestFiles(text: string): Record<string, string> | null {
 	try {
 		const value: unknown = JSON.parse(text);
@@ -44,11 +67,38 @@ const runInputSchema = v.object({
 			v.transform((text) => parseTestFiles(text) as Record<string, string>),
 		),
 	),
+	// Project-scale additions, same JSON-string encoding as testFiles: files is a
+	// JSON object of learner project files, argv a JSON array of strings (<=8),
+	// stdin a JSON string (<=10 KB) so newlines survive the text form fields.
+	files: v.optional(
+		v.pipe(
+			v.string(),
+			v.maxLength(MAX_TOTAL),
+			v.check((text) => text.trim() === '' || parseTestFiles(text) !== null),
+			v.transform((text) => (text.trim() === '' ? undefined : (parseTestFiles(text) as Record<string, string>))),
+		),
+	),
+	argv: v.optional(
+		v.pipe(
+			v.string(),
+			v.maxLength(64 * 1024),
+			v.check((text) => parseArgv(text) !== null),
+			v.transform((text) => parseArgv(text) as string[]),
+		),
+	),
+	stdin: v.optional(
+		v.pipe(
+			v.string(),
+			v.maxLength(64 * 1024),
+			v.check((text) => parseStdin(text) !== null),
+			v.transform((text) => parseStdin(text) as string),
+		),
+	),
 });
 
 export const runCode = form(runInputSchema, async (data) => {
 	assertLoopbackRequest();
-	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles });
+	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles, files: data.files, argv: data.argv, stdin: data.stdin });
 });
 
 export const runnerStatus = query(async () => {

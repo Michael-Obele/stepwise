@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "id": "03-project-integration",
+  "title": "Project integration: errors and methods",
+  "concept": "shortener-errors",
+  "prerequisites": [
+    "shortener-handlers"
+  ],
+  "minutes": 25,
+  "sources": [
+    "https://pkg.go.dev/net/http",
+    "https://pkg.go.dev/encoding/json"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Last lesson: validation. A missing or empty url and malformed JSON get 400, and the method patterns answer 405 to the wrong verb."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The body `{}` decodes fine but leaves URL empty, so the same guard answers 400 and `main` prints it.",
+      "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", func(w http.ResponseWriter, r *http.Request) {\n\t\tvar in struct {\n\t\t\tURL string `json:\"url\"`\n\t\t}\n\t\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.URL == \"\" {\n\t\t\thttp.Error(w, \"bad request\", http.StatusBadRequest)\n\t\t\treturn\n\t\t}\n\t\tfmt.Fprintln(w, \"saved\")\n\t})\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{}\"))\n\tmux.ServeHTTP(rec, req)\n\tfmt.Println(rec.Code)\n}",
+      "expectedOutput": "400",
+      "focus": [
+        {
+          "lines": [
+            17,
+            18
+          ],
+          "note": "One guard catches decode errors and the empty url together.",
+          "goal": "Guard bad input"
+        },
+        {
+          "lines": [
+            25,
+            26
+          ],
+          "note": "The recorder shows the 400 the handler wrote.",
+          "goal": "Read the status"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The body is `{bad json`, which cannot decode. Predict the printed status.",
+      "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", func(w http.ResponseWriter, r *http.Request) {\n\t\tvar in struct {\n\t\t\tURL string `json:\"url\"`\n\t\t}\n\t\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.URL == \"\" {\n\t\t\thttp.Error(w, \"bad request\", http.StatusBadRequest)\n\t\t\treturn\n\t\t}\n\t\tfmt.Fprintln(w, \"saved\")\n\t})\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{bad json\"))\n\tmux.ServeHTTP(rec, req)\n\tfmt.Println(rec.Code)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "400",
+        "200"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Decode fails on malformed JSON, so the guard writes 400 before anything is saved.",
+      "whyOthers": [
+        "The saved path is never reached; bad JSON stops at the guard."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on method patterns before you finish the handler.",
+      "question": "With only POST /shorten registered, what status does PUT /shorten get?",
+      "choices": [
+        "405 Method Not Allowed",
+        "404 Not Found",
+        "200 with the shorten body"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The path matches but the method does not, so the mux answers 405.",
+      "whyOthers": [
+        "404 is for paths nothing matches; this path matches.",
+        "The handler runs only for its registered method."
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Everything from lesson two carries over. Your edit is the validation guard in `shorten`; routes and `resolve` stay as they are.",
+      "task": "Make shorten reject malformed JSON, a missing url, and an empty url with 400, keeping the method routes and the happy path unchanged.",
+      "starterFiles": {
+        "main.go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\tvar in struct {\n\t\tURL string `json:\"url\"`\n\t}\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil {\n\t\thttp.Error(w, \"bad json\", http.StatusBadRequest)\n\t\treturn\n\t}\n\ts.Set(\"abc123\", in.URL)\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\turl, ok := s.Get(r.PathValue(\"code\"))\n\tif !ok {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\thttp.Redirect(w, r, url, http.StatusFound)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n"
+      },
+      "solutionFiles": {
+        "main.go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\tvar in struct {\n\t\tURL string `json:\"url\"`\n\t}\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.URL == \"\" {\n\t\thttp.Error(w, \"url required\", http.StatusBadRequest)\n\t\treturn\n\t}\n\ts.Set(\"abc123\", in.URL)\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\turl, ok := s.Get(r.PathValue(\"code\"))\n\tif !ok {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\thttp.Redirect(w, r, url, http.StatusFound)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n"
+      },
+      "tests": [
+        {
+          "name": "integration",
+          "files": {
+            "main_test.go": "package main\n\nimport (\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc doRequest(h http.Handler, method string, path string, body string) *httptest.ResponseRecorder {\n\trec := httptest.NewRecorder()\n\tvar req *http.Request\n\tif body != \"\" {\n\t\treq = httptest.NewRequest(method, path, strings.NewReader(body))\n\t} else {\n\t\treq = httptest.NewRequest(method, path, nil)\n\t}\n\th.ServeHTTP(rec, req)\n\treturn rec\n}\n\nfunc TestShortenThenResolve(t *testing.T) {\n\th := newStore().routes()\n\trec := doRequest(h, http.MethodPost, \"/shorten\", \"{\\\"url\\\":\\\"https://example.com\\\"}\")\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"POST /shorten status = %d, want 200\", rec.Code)\n\t}\n\trec2 := doRequest(h, http.MethodGet, \"/abc123\", \"\")\n\tif rec2.Code != http.StatusFound || rec2.Header().Get(\"Location\") != \"https://example.com\" {\n\t\tt.Errorf(\"GET /abc123 = %d loc %q, want 302 to https://example.com\", rec2.Code, rec2.Header().Get(\"Location\"))\n\t}\n\tif rec3 := doRequest(h, http.MethodGet, \"/missing\", \"\"); rec3.Code != http.StatusNotFound {\n\t\tt.Errorf(\"GET /missing status = %d, want 404\", rec3.Code)\n\t}\n}\n\nfunc TestShortenValidation(t *testing.T) {\n\th := newStore().routes()\n\tfor _, body := range []string{\"{}\", \"{\\\"url\\\":\\\"\\\"}\", \"{bad json\"} {\n\t\trec := doRequest(h, http.MethodPost, \"/shorten\", body)\n\t\tif rec.Code != http.StatusBadRequest {\n\t\t\tt.Errorf(\"POST /shorten body %q status = %d, want 400\", body, rec.Code)\n\t\t}\n\t}\n}\n\nfunc TestMethodHandling(t *testing.T) {\n\th := newStore().routes()\n\tif rec := doRequest(h, http.MethodPut, \"/shorten\", \"{}\"); rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Errorf(\"PUT /shorten status = %d, want 405\", rec.Code)\n\t}\n\tif rec := doRequest(h, http.MethodDelete, \"/abc123\", \"\"); rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Errorf(\"DELETE /abc123 status = %d, want 405\", rec.Code)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "The shortener is complete: store, handlers, and honest errors, all proven in-process.",
+      "bullets": [
+        "Decode errors and an empty url share one 400 guard.",
+        "Method patterns give 405 for the wrong verb automatically.",
+        "The full httptest suite covers happy path and errors together."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

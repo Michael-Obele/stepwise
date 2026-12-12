@@ -127,6 +127,7 @@ async function runCmd(
 	cwd: string,
 	timeoutMs: number,
 	env?: Record<string, string>,
+	stdin?: string,
 ): Promise<CmdOut> {
 	const start = Date.now();
 	return new Promise((resolve) => {
@@ -160,6 +161,12 @@ async function runCmd(
 		}, timeoutMs);
 		proc.stdout.on('data', onData(true));
 		proc.stderr.on('data', onData(false));
+		// Feed stdin when given, then close it in all cases so a program reading
+		// stdin sees EOF instead of hanging on an open pipe.
+		if (proc.stdin) {
+			proc.stdin.on('error', () => { /* child may exit before reading all input */ });
+			try { proc.stdin.end(stdin ?? ''); } catch { /* already gone */ }
+		}
 		proc.on('error', (err) => {
 			clearTimeout(timer);
 			const stdout = Buffer.concat(stdoutChunks).toString();
@@ -209,32 +216,47 @@ const CARGO_TOML =
 const PUBSPEC =
 	'name: stepwise_tmp\ndescription: temp lesson package\nenvironment:\n  sdk: ">=3.0.0 <4.0.0"\ndev_dependencies:\n  test: any\n';
 
+export interface RunProfileInput {
+	code: string;
+	testFiles?: Record<string, string>;
+	// Multi-file learner overlay (project-scale lessons): written into the temp
+	// root after the profile skeleton files and before testFiles, so overlay
+	// files win over the skeleton (for example main.go) and test files win last.
+	// Paths pass the same writeFiles root guard as test files.
+	files?: Record<string, string>;
+	// Run-step inputs (only the *-run profiles use them; test runs ignore them).
+	argv?: string[];
+	stdin?: string;
+}
+
 async function runProfileInner(
 	profile: ProfileName,
-	input: { code: string; testFiles?: Record<string, string> },
+	input: RunProfileInput,
 	timeoutOverrideMs?: number,
 ): Promise<RunResult> {
 	const dir = await mkdtemp(join(tmpdir(), 'stepwise-'));
 	const timeoutMs = timeoutOverrideMs ?? TIMEOUTS[profile];
+	const overlay = input.files ?? {};
+	const runArgv = input.argv ?? [];
 	try {
 		let out: CmdOut;
 		if (profile === 'go-run') {
-			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code });
-			out = await runCmd(['go', 'run', '.'], dir, timeoutMs);
+			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...overlay });
+			out = await runCmd(['go', 'run', '.', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'go-test') {
-			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...(input.testFiles ?? {}) });
+			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...overlay, ...(input.testFiles ?? {}) });
 			out = await runCmd(['go', 'test', './...'], dir, timeoutMs);
 			if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			return out.code === 0
 				? { kind: 'tests-passed', detail: out.stdout, ms: out.ms }
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else if (profile === 'rust-run') {
-			const files = { 'Cargo.toml': CARGO_TOML, 'src/main.rs': input.code };
+			const files = { 'Cargo.toml': CARGO_TOML, 'src/main.rs': input.code, ...overlay };
 			const cacheDir = await rustCacheDir(profile, files);
 			await writeFiles(dir, files);
-			out = await runCmd(['cargo', 'run', '--quiet'], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir });
+			out = await runCmd(['cargo', 'run', '--quiet', ...(runArgv.length > 0 ? ['--', ...runArgv] : [])], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir }, input.stdin);
 		} else if (profile === 'rust-test') {
-			const files = { 'Cargo.toml': CARGO_TOML, 'src/lib.rs': input.code, ...(input.testFiles ?? {}) };
+			const files = { 'Cargo.toml': CARGO_TOML, 'src/lib.rs': input.code, ...overlay, ...(input.testFiles ?? {}) };
 			const cacheDir = await rustCacheDir(profile, files);
 			await writeFiles(dir, files);
 			out = await runCmd(['cargo', 'test', '--quiet'], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir });
@@ -243,20 +265,20 @@ async function runProfileInner(
 				? { kind: 'tests-passed', detail: out.stdout, ms: out.ms }
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else if (profile === 'dart-run') {
-			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code });
-			out = await runCmd(['dart', 'main.dart'], dir, timeoutMs);
+			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...overlay });
+			out = await runCmd(['dart', 'main.dart', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-run') {
-			await writeFiles(dir, { 'main.py': input.code, ...(input.testFiles ?? {}) });
-			out = await runCmd(['python3', 'main.py'], dir, timeoutMs);
+			await writeFiles(dir, { 'main.py': input.code, ...overlay, ...(input.testFiles ?? {}) });
+			out = await runCmd(['python3', 'main.py', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-test') {
-			await writeFiles(dir, { 'main.py': input.code, ...(input.testFiles ?? {}) });
+			await writeFiles(dir, { 'main.py': input.code, ...overlay, ...(input.testFiles ?? {}) });
 			out = await runCmd(['python3', '-m', 'unittest', 'discover', '-s', '.', '-p', 'test_*.py', '-v'], dir, timeoutMs);
 			if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			return out.code === 0
 				? { kind: 'tests-passed', detail: out.stdout + out.stderr, ms: out.ms }
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else {
-			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...(input.testFiles ?? {}) });
+			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...overlay, ...(input.testFiles ?? {}) });
 			const pub = await runCmd(['dart', 'pub', 'get'], dir, timeoutMs);
 			if (pub.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			if (pub.code !== 0) {
@@ -285,7 +307,7 @@ export const MAX_INPUT_BYTES = 8 * 1024 * 1024;
 
 export async function runProfile(
 	profile: string,
-	input: { code: string; testFiles?: Record<string, string> },
+	input: RunProfileInput,
 	options?: { timeoutMs?: number },
 ): Promise<RunResult> {
 	if (!isKnownProfile(profile)) {
@@ -298,6 +320,18 @@ export async function runProfile(
 			inputBytes += Buffer.byteLength(name, 'utf8') + Buffer.byteLength(content ?? '', 'utf8');
 		}
 	}
+	if (input.files) {
+		for (const [name, content] of Object.entries(input.files)) {
+			inputBytes += Buffer.byteLength(name, 'utf8') + Buffer.byteLength(content ?? '', 'utf8');
+		}
+	}
+	if (input.argv !== undefined && (input.argv.length > 8 || input.argv.some((a) => typeof a !== 'string' || a.length > 4096))) {
+		return { kind: 'skipped', reason: 'argv must be at most 8 strings of at most 4096 characters each.' };
+	}
+	if (input.stdin !== undefined && input.stdin.length > 10 * 1024) {
+		return { kind: 'skipped', reason: 'stdin must be at most 10 KB.' };
+	}
+	if (input.stdin) inputBytes += Buffer.byteLength(input.stdin, 'utf8');
 	if (inputBytes > MAX_INPUT_BYTES) {
 		return { kind: 'skipped', reason: 'Input too large: code plus test files exceed 8 MB.' };
 	}

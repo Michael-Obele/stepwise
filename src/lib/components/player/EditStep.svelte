@@ -2,6 +2,7 @@
 	import { tick, untrack } from 'svelte';
 	import SayText from './SayText.svelte';
 	import type { EditStep, Lesson } from '../../content/types';
+	import { isFilesEdit } from '../../content/types';
 	import { buildExerciseFolder } from '../../content/exerciseFolder';
 	import { downloadZip } from '../../content/zip';
 	import { runCode } from '../../remote/index';
@@ -19,6 +20,8 @@
 		lesson,
 		stepIndex,
 		onText,
+		valueFiles = undefined,
+		onFilesText = undefined,
 		onSkip,
 		onVerified,
 		onAttested,
@@ -29,6 +32,8 @@
 	}: {
 		step: EditStep;
 		value: string;
+		valueFiles?: Record<string, string>;
+		onFilesText?: (path: string, text: string) => void;
 		skipped: boolean;
 		verified: boolean;
 		attested: boolean;
@@ -46,7 +51,15 @@
 	} = $props();
 
 	let textarea = $state<HTMLTextAreaElement | undefined>(undefined);
-	const lineCount = $derived(value.split('\n').length);
+	// Files mode (project-scale lessons): file-tab editor state per path. The
+	// legacy single-textarea path below stays byte-identical for starter steps.
+	const filesMode = $derived(isFilesEdit(step));
+	const filePaths = $derived(isFilesEdit(step) ? Object.keys(step.starterFiles) : []);
+	let activePath = $state<string | undefined>(
+		untrack(() => (isFilesEdit(step) ? Object.keys(step.starterFiles)[0] : undefined)),
+	);
+	const activeText = $derived(filesMode && activePath ? (valueFiles?.[activePath] ?? '') : '');
+	const lineCount = $derived((filesMode ? activeText : value).split('\n').length);
 	const gutterLines = $derived.by(() => {
 		const out: number[] = [];
 		for (let i = 1; i <= Math.max(lineCount, 6); i++) out.push(i);
@@ -71,15 +84,18 @@
 		result = undefined;
 		via = undefined;
 		try {
-			const companion = await tryCompanionRun(profile, value, testFiles);
+			const snapshotFiles = filesMode ? { ...(valueFiles ?? {}) } : undefined;
+			const codeText = filesMode ? '' : value;
+			const companion = await tryCompanionRun(profile, codeText, testFiles, snapshotFiles ? { files: snapshotFiles } : undefined);
 			if (companion) {
 				result = companion;
 				via = 'Ran via companion (127.0.0.1)';
 				return companion;
 			}
 			runCode.fields.profile.set(profile);
-			runCode.fields.code.set(encodeRunnerCode(value));
+			runCode.fields.code.set(encodeRunnerCode(filesMode ? '' : value));
 			runCode.fields.testFiles.set(JSON.stringify(testFiles ?? {}));
+			runCode.fields.files.set(JSON.stringify(filesMode ? (valueFiles ?? {}) : {}));
 			await tick();
 			try {
 				await runCode.submit();
@@ -106,9 +122,12 @@
 		// L5/L6: snapshot the checked text at press time; a change during the
 		// run cannot verify (the editor is also disabled while busy).
 		const snapshot = value;
+		const snapshotFiles = filesMode ? { ...(valueFiles ?? {}) } : undefined;
 		onCheckPress?.();
 		const checked = await execute(testProfileName, mergedTests);
-		const passed = checked?.kind === 'tests-passed' && value === snapshot;
+		const passed =
+			checked?.kind === 'tests-passed' &&
+			(filesMode ? JSON.stringify(valueFiles ?? {}) === JSON.stringify(snapshotFiles) : value === snapshot);
 		onCheckAttempt?.(passed);
 		if (passed) onVerified();
 	}
@@ -123,11 +142,12 @@
 		onAttested(paste);
 	}
 
-	async function replaceSelection(insert: string, ta: HTMLTextAreaElement) {
+	async function replaceSelection(insert: string, ta: HTMLTextAreaElement, path?: string) {
 		const start = ta.selectionStart ?? ta.value.length;
 		const end = ta.selectionEnd ?? start;
 		const next = ta.value.slice(0, start) + insert + ta.value.slice(end);
-		onText(next);
+		if (filesMode && path && onFilesText) onFilesText(path, next);
+		else onText(next);
 		await tick();
 		if (textarea) {
 			const pos = start + insert.length;
@@ -136,12 +156,12 @@
 		}
 	}
 
-	function handleKeydown(event: KeyboardEvent) {
+	function handleKeydown(event: KeyboardEvent, path?: string) {
 		const ta = event.currentTarget as HTMLTextAreaElement;
 		textarea = ta;
 		if (event.key === 'Tab') {
 			event.preventDefault();
-			void replaceSelection('    ', ta);
+			void replaceSelection('    ', ta, path);
 		} else if (event.key === 'Enter') {
 			event.preventDefault();
 			const start = ta.selectionStart ?? 0;
@@ -152,19 +172,31 @@
 			const indent = match ? match[0] : '';
 			const trimmed = currentLine.trimEnd();
 			const extra = trimmed.endsWith('{') || trimmed.endsWith(':') ? '    ' : '';
-			void replaceSelection('\n' + indent + extra, ta);
+			void replaceSelection('\n' + indent + extra, ta, path);
 		} else if (event.key === 'Escape') {
 			event.preventDefault();
 			ta.blur();
 		}
 	}
 
-	function handleInput(event: Event) {
-		onText((event.currentTarget as HTMLTextAreaElement).value);
+	function handleInput(event: Event, path?: string) {
+		const text = (event.currentTarget as HTMLTextAreaElement).value;
+		if (filesMode && path && onFilesText) onFilesText(path, text);
+		else onText(text);
+	}
+
+	async function selectFile(path: string) {
+		activePath = path;
+		await tick();
+		textarea?.focus();
 	}
 
 	async function resetStarter() {
-		onText(step.starter);
+		if (isFilesEdit(step) && onFilesText) {
+			for (const path of filePaths) onFilesText(path, step.starterFiles[path]);
+		} else if ('starter' in step) {
+			onText(step.starter);
+		}
 		await tick();
 		textarea?.focus();
 	}
@@ -178,6 +210,39 @@
 	<p class="mb-3"><span class="rounded-full bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span></p>
 {/if}
 
+{#if filesMode}
+	<div role="tablist" aria-label="Files" class="mb-2 flex flex-wrap gap-2">
+		{#each filePaths as path}
+			<button
+				type="button"
+				role="tab"
+				id={'edit-tab-' + path}
+				aria-selected={path === activePath}
+				aria-controls="edit-file-panel"
+				disabled={busy}
+				onclick={() => void selectFile(path)}
+				class="rounded-lg border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white' : 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100'}"
+			>{path}</button>
+		{/each}
+	</div>
+	<div id="edit-file-panel" role="tabpanel" aria-labelledby={activePath ? 'edit-tab-' + activePath : undefined} class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
+		<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
+			{#each gutterLines as n}<div>{n}</div>{/each}
+		</div>
+		<textarea
+			bind:this={textarea}
+			disabled={busy}
+			value={activeText}
+			oninput={(event) => handleInput(event, activePath)}
+			onkeydown={(event) => handleKeydown(event, activePath)}
+			wrap="off"
+			spellcheck="false"
+			rows={Math.max(lineCount, 6)}
+			aria-label={'Code editor: ' + (activePath ?? '')}
+			class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
+		></textarea>
+	</div>
+{:else}
 <div class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
 	<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
 		{#each gutterLines as n}<div>{n}</div>{/each}
@@ -195,11 +260,15 @@
 		class="min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
 	></textarea>
 </div>
+{/if}
 
 <form {...runCode} class="hidden" aria-hidden="true">
 	<input {...runCode.fields.profile.as('text', 'go-run')} />
 	<input {...runCode.fields.code.as('text', '')} />
 	<input {...runCode.fields.testFiles.as('text', '{}')} />
+	<input {...runCode.fields.files.as('text', '{}')} />
+	<input {...runCode.fields.argv.as('text', '[]')} />
+	<input {...runCode.fields.stdin.as('text', '')} />
 </form>
 
 {#if noRunner}

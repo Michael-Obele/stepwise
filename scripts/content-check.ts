@@ -167,13 +167,14 @@ async function runAndCompare(
 	normalize: Normalize | undefined,
 	what: string,
 	accepts?: string[],
+	runInput?: { argv?: string[]; stdin?: string },
 ): Promise<void> {
 	const profile = profileForRun(track.profile);
 	if (!profile) {
 		skips.push(at + ': ' + what + ' compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
 		return;
 	}
-	const r = await runProfile(profile, { code });
+	const r = await runProfile(profile, { code, argv: runInput?.argv, stdin: runInput?.stdin });
 	if (r.kind === 'tool-missing') {
 		skips.push(at + ': ' + what + ' compile-run SKIPPED (tool missing: ' + profile + ', reinstall recorded at M4)');
 		return;
@@ -401,7 +402,7 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			}
 			await runAndCompare(track, sat, step.code, correct, step.normalize, 'predict');
 		} else if (step.type === 'run') {
-			await runAndCompare(track, sat, step.code, step.expectedOutput, step.normalize, 'run', step.acceptOutputs);
+			await runAndCompare(track, sat, step.code, step.expectedOutput, step.normalize, 'run', step.acceptOutputs, { argv: step.argv, stdin: step.stdin });
 		} else if (step.type === 'fill') {
 			let completed = step.code;
 			for (const blank of step.blanks) {
@@ -435,6 +436,18 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			await runAndCompare(track, sat, step.fixedCode, step.expectedOutput, step.normalize, 'spotbug fixedCode');
 			await checkSpotbugBuggy(track, sat, step.code, step.expectedOutput, step.normalize);
 		} else if (step.type === 'edit') {
+			// XOR rule (schema also enforces it; named here too so a hand-built
+			// lesson that slips the schema still fails with the rule named):
+			// exactly one representation, legacy starter/solution XOR files mode.
+			const raw = step as unknown as Record<string, unknown>;
+			const hasLegacy = raw.starter !== undefined || raw.solution !== undefined;
+			const hasFiles = raw.starterFiles !== undefined || raw.solutionFiles !== undefined;
+			const legacyPair = raw.starter !== undefined && raw.solution !== undefined && !hasFiles;
+			const filesPair = raw.starterFiles !== undefined && raw.solutionFiles !== undefined && !hasLegacy;
+			if (!legacyPair && !filesPair) {
+				fail(sat, 'edit XOR rule: exactly one representation required, legacy starter/solution XOR starterFiles/solutionFiles; got starter=' + (raw.starter !== undefined) + ' solution=' + (raw.solution !== undefined) + ' starterFiles=' + (raw.starterFiles !== undefined) + ' solutionFiles=' + (raw.solutionFiles !== undefined));
+				continue;
+			}
 			const testProfile = profileForTest(track.profile);
 			if (!testProfile) {
 				skips.push(sat + ': edit compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
@@ -443,17 +456,41 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			const profile = testProfile;
 			const merged: Record<string, string> = {};
 			for (const t of step.tests) Object.assign(merged, t.files);
-			const sol = await runProfile(profile, { code: step.solution, testFiles: merged });
-			if (sol.kind === 'tool-missing') {
-				skips.push(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
-			} else if (sol.kind !== 'tests-passed') {
-				fail(sat, 'edit solution must pass tests, got ' + sol.kind + (sol.kind === 'tests-failed' ? ': ' + sol.detail.slice(0, 300) : ''));
-			}
-			const start = await runProfile(profile, { code: step.starter, testFiles: merged });
-			if (start.kind === 'tool-missing') {
-				skips.push(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
-			} else if (start.kind === 'tests-passed') {
-				fail(sat, 'edit starter already passes tests; the task proves nothing');
+			if ('starterFiles' in step) {
+				for (const [label, rec] of [['starterFiles', step.starterFiles], ['solutionFiles', step.solutionFiles]] as const) {
+					const entries = Object.entries(rec);
+					if (entries.length < 1 || entries.length > 8) fail(sat, 'edit files mode: ' + label + ' must hold 1 to 8 files, got ' + entries.length);
+					for (const [p, content] of entries) {
+						if (p.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(p) || p.split(/[\\/]/).includes('..')) fail(sat, 'edit files mode: ' + label + ' path must be relative with no \'..\' segments: ' + p);
+						if (content.length > 20 * 1024) fail(sat, 'edit files mode: ' + label + ' file ' + p + ' exceeds 20 KB (' + content.length + ' chars)');
+						if (p in merged) fail(sat, 'edit files mode: ' + label + ' path ' + p + ' collides with a test file path');
+					}
+				}
+				const sol = await runProfile(profile, { code: '', files: step.solutionFiles, testFiles: merged });
+				if (sol.kind === 'tool-missing') {
+					skips.push(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
+				} else if (sol.kind !== 'tests-passed') {
+					fail(sat, 'edit solutionFiles must pass tests, got ' + sol.kind + (sol.kind === 'tests-failed' ? ': ' + sol.detail.slice(0, 300) : ''));
+				}
+				const start = await runProfile(profile, { code: '', files: step.starterFiles, testFiles: merged });
+				if (start.kind === 'tool-missing') {
+					skips.push(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
+				} else if (start.kind === 'tests-passed') {
+					fail(sat, 'edit starterFiles already passes tests; the task proves nothing');
+				}
+			} else {
+				const sol = await runProfile(profile, { code: step.solution, testFiles: merged });
+				if (sol.kind === 'tool-missing') {
+					skips.push(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
+				} else if (sol.kind !== 'tests-passed') {
+					fail(sat, 'edit solution must pass tests, got ' + sol.kind + (sol.kind === 'tests-failed' ? ': ' + sol.detail.slice(0, 300) : ''));
+				}
+				const start = await runProfile(profile, { code: step.starter, testFiles: merged });
+				if (start.kind === 'tool-missing') {
+					skips.push(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
+				} else if (start.kind === 'tests-passed') {
+					fail(sat, 'edit starter already passes tests; the task proves nothing');
+				}
 			}
 		}
 	}

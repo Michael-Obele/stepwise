@@ -57,6 +57,7 @@
 		const s = lesson.steps[stepIndex];
 		if (s?.type === 'fill' && fillAnswers[stepIndex]) record.fill = { ...fillAnswers[stepIndex] };
 		if (s?.type === 'edit' && editText[stepIndex] !== undefined) record.editorText = editText[stepIndex];
+		if (s?.type === 'edit' && 'starterFiles' in s && editFilesByStep[stepIndex] !== undefined) record.files = { ...editFilesByStep[stepIndex] };
 		if ((s?.type === 'parsons' || s?.type === 'order') && placedByStep[stepIndex] !== undefined) record.order = [...placedByStep[stepIndex]];
 		if ((s?.type === 'parsons' || s?.type === 'order') && reorderRevealed[stepIndex]) record.revealed = true;
 		if (s?.type === 'match' && matchSelections[stepIndex] && Object.keys(matchSelections[stepIndex]).length > 0) record.pairs = { ...matchSelections[stepIndex] };
@@ -173,6 +174,14 @@
 					if (Object.keys(clean).length > 0) fillAnswers[i] = clean;
 				}
 				if (rec.editorText !== undefined && hs?.type === 'edit') editText[i] = rec.editorText;
+				if (rec.files !== undefined && hs?.type === 'edit' && 'starterFiles' in hs) {
+					const cleanFiles: Record<string, string> = {};
+					for (const p of Object.keys(hs.starterFiles)) {
+						const v = rec.files[p];
+						if (typeof v === 'string') cleanFiles[p] = v;
+					}
+					if (Object.keys(cleanFiles).length > 0) editFilesByStep[i] = cleanFiles;
+				}
 				if (rec.order !== undefined && hs && (hs.type === 'parsons' || hs.type === 'order')) {
 					const known = new Set(hs.type === 'parsons' ? hs.lines.map((l) => l.id) : hs.items.map((it) => it.id));
 					const seen = new Set<string>();
@@ -281,6 +290,7 @@
 	let editVerified = $state<Record<number, boolean>>({});
 	let editAttested = $state<Record<number, boolean>>({});
 	let editText = $state<Record<number, string>>({});
+	let editFilesByStep = $state<Record<number, Record<string, string>>>({});
 	let editAttestedText = $state<Record<number, string>>({});
 	let editVerifiedText = $state<Record<number, string>>({});
 	let placedByStep = $state<Record<number, string[]>>({});
@@ -431,6 +441,7 @@
 		editAttestedText = {};
 		editVerifiedText = {};
 		editText = {};
+		editFilesByStep = {};
 		placedByStep = {};
 		reorderChecked = {};
 		reorderRevealed = {};
@@ -696,6 +707,30 @@
 		fillAnswers[stepIndex][blankId] = choiceIndex;
 		schedulePersist(stepIndex);
 	}
+	function editSingleValue(s: Lesson['steps'][number], i: number): string {
+		return s.type === 'edit' && 'starter' in s ? (editText[i] ?? s.starter) : '';
+	}
+	function editFilesValue(s: Lesson['steps'][number], i: number): Record<string, string> | undefined {
+		return s.type === 'edit' && 'starterFiles' in s ? (editFilesByStep[i] ?? s.starterFiles) : undefined;
+	}
+	function editVerifiedSnapshot(s: Lesson['steps'][number], i: number): string {
+		return s.type === 'edit' && 'starterFiles' in s
+			? JSON.stringify(editFilesByStep[i] ?? s.starterFiles)
+			: editSingleValue(s, i);
+	}
+	function setEditFiles(stepIndex: number, path: string, text: string) {
+		const prev = editFilesByStep[stepIndex]?.[path];
+		const starter = lesson.steps[stepIndex];
+		const baseFiles =
+			editFilesByStep[stepIndex] ??
+			(starter?.type === 'edit' && 'starterFiles' in starter ? { ...starter.starterFiles } : {});
+		editFilesByStep[stepIndex] = { ...baseFiles, [path]: text };
+		if (prev !== undefined && prev !== text) {
+			editVerified[stepIndex] = false;
+			editAttested[stepIndex] = false;
+		}
+		schedulePersist(stepIndex);
+	}
 	function setEditText(stepIndex: number, text: string) {
 		const prev = editText[stepIndex];
 		editText[stepIndex] = text;
@@ -803,7 +838,9 @@
 				{:else if step.type === 'edit'}
 					<EditStep examMode onCheckPress={() => beginExamCheck(index)} onCheckAttempt={(passed) => settleExamCheck(index, passed)}
 						{step}
-						value={editText[index] ?? step.starter}
+						value={editSingleValue(step, index)}
+						valueFiles={editFilesValue(step, index)}
+						onFilesText={(path, text) => setEditFiles(index, path, text)}
 						skipped={Boolean(editSkipped[index])}
 						verified={Boolean(editVerified[index])}
 						attested={Boolean(editAttested[index])}
@@ -818,7 +855,7 @@
 						}}
 						onVerified={() => {
 							editVerified[index] = true;
-							editVerifiedText[index] = editText[index] ?? step.starter;
+							editVerifiedText[index] = editVerifiedSnapshot(step, index);
 							flushPersist(index);
 						}}
 						onAttested={(pasteText) => {

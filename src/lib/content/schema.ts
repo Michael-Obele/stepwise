@@ -31,6 +31,45 @@ const choicesSchema = v.pipe(v.array(v.string()), v.minLength(2));
 // D12 acceptance: optional on run/predict/fill only (not showCode/quiz/edit); at least 1 entry when present.
 const acceptOutputs = v.optional(v.pipe(v.array(v.string()), v.minLength(1)));
 
+// Project-scale lessons (additive, schema stays 1): multi-file edit payloads and
+// run-step argv/stdin. File paths pass the same traversal rules as test files.
+const safeFilePath = v.pipe(
+	v.string(),
+	v.check(
+		(key) =>
+			!key.startsWith('/') &&
+			!/^[a-zA-Z]:[\\/]/.test(key) &&
+			!key.split(/[\\/]/).includes('..'),
+		'file path must be relative and must not contain \'..\' segments',
+	),
+);
+const projectFiles = v.optional(
+	v.pipe(
+		v.record(safeFilePath, v.pipe(v.string(), v.maxLength(20 * 1024))),
+		v.check(
+			(rec) => Object.keys(rec).length >= 1 && Object.keys(rec).length <= 8,
+			'project files must hold between 1 and 8 files, each at most 20 KB',
+		),
+	),
+);
+// XOR rule for edit steps: exactly one representation, legacy starter/solution
+// OR starterFiles/solutionFiles, never both and never a half of either pair.
+function editRepresentationOk(s: {
+	type: 'edit';
+	say: string;
+	lang: string;
+	starter?: string;
+	task: string;
+	solution?: string;
+	starterFiles?: Record<string, string>;
+	solutionFiles?: Record<string, string>;
+	tests: { name: string; files: Record<string, string> }[];
+}): boolean {
+	const legacy = s.starter !== undefined && s.solution !== undefined && s.starterFiles === undefined && s.solutionFiles === undefined;
+	const files = s.starterFiles !== undefined && s.solutionFiles !== undefined && s.starter === undefined && s.solution === undefined;
+	return legacy !== files;
+}
+
 export const stepSchema = v.variant('type', [
 	v.object({ type: v.literal('say'), say }),
 	v.object({
@@ -71,6 +110,8 @@ export const stepSchema = v.variant('type', [
 		code: str,
 		expectedOutput: v.string(),
 		note: v.string(),
+		argv: v.optional(v.pipe(v.array(v.pipe(v.string(), v.maxLength(4096))), v.maxLength(8))),
+		stdin: v.optional(v.pipe(v.string(), v.maxLength(10 * 1024))),
 		acceptOutputs,
 		normalize: v.optional(normalizeSchema),
 	}),
@@ -93,13 +134,15 @@ export const stepSchema = v.variant('type', [
 		acceptOutputs,
 		normalize: v.optional(normalizeSchema),
 	}),
-	v.object({
+	v.pipe(v.object({
 		type: v.literal('edit'),
 		say,
 		lang: str,
-		starter: str,
+		starter: v.optional(str),
 		task: str,
-		solution: str,
+		solution: v.optional(str),
+		starterFiles: projectFiles,
+		solutionFiles: projectFiles,
 		tests: v.pipe(
 			v.array(
 				v.object({
@@ -121,7 +164,7 @@ export const stepSchema = v.variant('type', [
 			),
 			v.minLength(1),
 		),
-	}),
+	}), v.check(editRepresentationOk, 'XOR rule: edit step must carry exactly one representation, legacy starter/solution XOR starterFiles/solutionFiles (never both, never half of a pair)')),
 	v.object({
 		type: v.literal('diagram'),
 		say,

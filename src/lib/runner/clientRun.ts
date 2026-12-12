@@ -83,10 +83,17 @@ export async function companionHealth(): Promise<{ ok: boolean; profiles: string
  * the companion does not answer (network failure falls through to the
  * server remote form in the caller).
  */
+export interface CompanionRunExtras {
+	files?: Record<string, string>;
+	argv?: string[];
+	stdin?: string;
+}
+
 export async function tryCompanionRun(
 	profile: ProfileName | null,
 	code: string,
 	testFiles?: Record<string, string>,
+	extras?: CompanionRunExtras,
 ): Promise<RunResult | null> {
 	if (!profile) return null;
 	const token = getCompanionToken();
@@ -95,7 +102,14 @@ export async function tryCompanionRun(
 		const response = await fetch(companionBaseUrl() + '/run', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'x-stepwise-token': token },
-			body: JSON.stringify({ profile, code, ...(testFiles ? { testFiles } : {}) }),
+			body: JSON.stringify({
+				profile,
+				code,
+				...(testFiles ? { testFiles } : {}),
+				...(extras?.files ? { files: extras.files } : {}),
+				...(extras?.argv ? { argv: extras.argv } : {}),
+				...(extras?.stdin !== undefined ? { stdin: extras.stdin } : {}),
+			}),
 		});
 		if (!response.ok) return null;
 		return (await response.json()) as RunResult;

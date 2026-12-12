@@ -1,4 +1,5 @@
 import type { Lesson } from './types';
+import { isFilesEdit } from './types';
 
 const GO_MOD = 'module stepwise-exercise\n\ngo 1.25\n';
 const CARGO_TOML =
@@ -62,21 +63,32 @@ export function buildExerciseFolder(
 	const language = languageFor(trackId, step.lang);
 	const checkCommand = checkCommandFor(language);
 	const files: Record<string, string> = {};
+	const filesMode = isFilesEdit(step);
 	files['README.md'] =
 		'# ' + lesson.title + ' — exercise\n\n' +
 		'Task: ' + step.task + '\n\n' +
-		'Edit the starter file, then run the check command in this folder:\n\n' +
+		'Edit the starter ' + (filesMode ? 'files' : 'file') + ', then run the check command in this folder:\n\n' +
 		'    ' + checkCommand + '\n\n' +
 		'The visible tests are included. Passing them here is the same check the player runs.\n';
+	if (filesMode) {
+		// Project-scale lessons: starterFiles are copied through verbatim (paths
+		// guarded like test paths). The language scaffold below still lands (a Go
+		// go.mod beside starterFiles, a Cargo.toml for Rust), so the native check
+		// command in this folder works with no companion change.
+		for (const path of Object.keys(step.starterFiles).sort()) {
+			if (isUnsafeEntryPath(path)) throw new Error('unsafe starter file path in exercise folder: ' + path);
+			files[path] = step.starterFiles[path];
+		}
+	}
 	if (language === 'go') {
 		files['go.mod'] = GO_MOD;
-		files['main.go'] = step.starter;
+		if (!filesMode) files['main.go'] = step.starter;
 	} else if (language === 'rust') {
 		files['Cargo.toml'] = CARGO_TOML;
-		files['src/lib.rs'] = step.starter; // matches the rust-test profile convention (learner code lives in the library crate)
+		if (!filesMode) files['src/lib.rs'] = step.starter; // matches the rust-test profile convention (learner code lives in the library crate)
 	} else {
 		files['pubspec.yaml'] = PUBSPEC;
-		files['main.dart'] = step.starter;
+		if (!filesMode) files['main.dart'] = step.starter;
 	}
 	const visible = step.tests[0]?.files ?? {};
 	for (const path of Object.keys(visible).sort()) {

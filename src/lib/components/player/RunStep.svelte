@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import SayText from './SayText.svelte';
 	import type { RunStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
@@ -14,13 +14,49 @@
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
 	const noRunner = $derived(profile === null);
+	// argv/stdin inputs (project-scale lessons): authored defaults, editable.
+	// Shown only when the step authors them, so plain run steps render unchanged.
+	const hasRunInputs = $derived(step.argv !== undefined || step.stdin !== undefined);
+	let argvText = $state(untrack(() => (step.argv ?? []).join(' ')));
+	let stdinText = $state(untrack(() => step.stdin ?? ''));
+	function parseArgvInput(text: string): string[] | null {
+		const trimmed = text.trim();
+		if (trimmed === '') return [];
+		if (trimmed.startsWith('[')) {
+			try {
+				const value: unknown = JSON.parse(trimmed);
+				if (Array.isArray(value) && value.every((a) => typeof a === 'string')) return value as string[];
+			} catch { /* fall through to the error below */ }
+			return null;
+		}
+		return trimmed.split(/\s+/);
+	}
 	async function execute() {
 		if (!profile) return;
 		busy = true;
 		result = undefined;
 		via = undefined;
+		const argv = parseArgvInput(argvText);
+		if (argv === null) {
+			result = { kind: 'skipped', reason: 'Arguments input is not valid: use plain space-separated words or a JSON array of strings.' };
+			via = 'Runner unavailable';
+			busy = false;
+			return;
+		}
+		if (argv.length > 8) {
+			result = { kind: 'skipped', reason: 'At most 8 arguments are allowed.' };
+			via = 'Runner unavailable';
+			busy = false;
+			return;
+		}
+		if (stdinText.length > 10 * 1024) {
+			result = { kind: 'skipped', reason: 'Standard input must be at most 10 KB.' };
+			via = 'Runner unavailable';
+			busy = false;
+			return;
+		}
 		try {
-			const companion = await tryCompanionRun(profile, step.code);
+			const companion = await tryCompanionRun(profile, step.code, undefined, hasRunInputs ? { argv, stdin: stdinText } : undefined);
 			if (companion) {
 				result = companion;
 				via = 'Ran via companion (127.0.0.1)';
@@ -29,6 +65,9 @@
 			runCode.fields.profile.set(profile);
 			runCode.fields.code.set(encodeRunnerCode(step.code));
 			runCode.fields.testFiles.set('{}');
+			runCode.fields.files.set('{}');
+			runCode.fields.argv.set(JSON.stringify(argv));
+			runCode.fields.stdin.set(JSON.stringify(stdinText));
 			await tick();
 			try {
 				await runCode.submit();
@@ -60,7 +99,33 @@
 	<input {...runCode.fields.profile.as('text', 'go-run')} />
 	<input {...runCode.fields.code.as('text', '')} />
 	<input {...runCode.fields.testFiles.as('text', '{}')} />
+	<input {...runCode.fields.files.as('text', '{}')} />
+	<input {...runCode.fields.argv.as('text', '[]')} />
+	<input {...runCode.fields.stdin.as('text', '')} />
 </form>
+{#if hasRunInputs}
+	<div class="mb-3 grid gap-2">
+		<label class="grid gap-1 text-sm font-medium">Arguments
+			<input
+				bind:value={argvText}
+				disabled={busy}
+			type="text"
+			placeholder="space-separated words, or a JSON array"
+			aria-label="Program arguments"
+			class="rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			/>
+		</label>
+		<label class="grid gap-1 text-sm font-medium">Standard input
+			<textarea
+				bind:value={stdinText}
+				disabled={busy}
+			rows={3}
+			aria-label="Standard input"
+			class="rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			></textarea>
+		</label>
+	</div>
+{/if}
 <div class="mb-3">
 	<button
 		type="button"

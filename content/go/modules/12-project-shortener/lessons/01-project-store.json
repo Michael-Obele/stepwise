@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "01-project-store",
+  "title": "Project store: map and mutex",
+  "concept": "shortener-store",
+  "prerequisites": [
+    "modules-and-gomod"
+  ],
+  "minutes": 24,
+  "sources": [
+    "https://go.dev/tour/moretypes/12",
+    "https://pkg.go.dev/sync"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "This project builds a URL shortener over three lessons. First the store: a map from short code to URL, guarded by a mutex for concurrent requests."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "The lock wraps only the map touch. The second lookup prints true for the empty zero value, then false for not found.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc main() {\n\ts := &store{m: map[string]string{}}\n\ts.mu.Lock()\n\ts.m[\"abc123\"] = \"https://example.com\"\n\ts.mu.Unlock()\n\turl, ok := s.m[\"abc123\"]\n\tfmt.Println(url, ok)\n\tmissing, found := s.m[\"nope\"]\n\tfmt.Println(missing == \"\", found)\n}",
+      "expectedOutput": "https://example.com true\ntrue false",
+      "focus": [
+        {
+          "lines": [
+            15,
+            16
+          ],
+          "note": "Lock, write one map entry, unlock: the whole critical section.",
+          "goal": "Guard the map write"
+        },
+        {
+          "lines": [
+            18,
+            20
+          ],
+          "note": "Comma-ok lookup reports present and missing keys apart.",
+          "goal": "Read with comma-ok"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Key `b` is not in the map. Predict both printed lines.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]string{\"a\": \"one\"}\n\tv, ok := m[\"b\"]\n\tfmt.Println(v == \"\", ok)\n\tfmt.Println(m[\"a\"])\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "true false\none",
+        "false false\none",
+        "true false\ntwo"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A missing key yields the zero value empty string and `ok` false; key `a` holds one.",
+      "whyOthers": [
+        "The first line tests v == empty, which is true for a missing key.",
+        "Key a was set to one, not two."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the lock before you write the store.",
+      "question": "Why must every map access in the store take the mutex?",
+      "choices": [
+        "Handlers run concurrently and a map is not safe for parallel use",
+        "The lock makes the map sort its keys",
+        "The compiler requires a lock before any map literal"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Many requests run at once; unlocked parallel map access can crash or corrupt data, so Set and Get both lock.",
+      "whyOthers": [
+        "Locking does not sort anything; it only serializes access.",
+        "Maps need no lock to be created; they need one for concurrent use."
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "`main.go` is a stub that stays as is. Finish `store.go`; the visible tests call `Set` then `Get` directly.",
+      "task": "Finish Set and Get in store.go so a saved short code returns its URL and a missing code reports not found.",
+      "starterFiles": {
+        "main.go": "package main\n\nfunc main() {}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\t// Lock s.mu, then save url in s.m under code.\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\treturn \"\", false\n}\n"
+      },
+      "solutionFiles": {
+        "main.go": "package main\n\nfunc main() {}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n"
+      },
+      "tests": [
+        {
+          "name": "store",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestStoreRoundtrip(t *testing.T) {\n\ts := newStore()\n\ts.Set(\"abc123\", \"https://example.com\")\n\tgot, ok := s.Get(\"abc123\")\n\tif !ok {\n\t\tt.Fatal(\"Get abc123: ok = false, want true\")\n\t}\n\tif got != \"https://example.com\" {\n\t\tt.Errorf(\"Get abc123 = %q, want https://example.com\", got)\n\t}\n}\n\nfunc TestStoreMissing(t *testing.T) {\n\ts := newStore()\n\tif got, ok := s.Get(\"nope\"); ok {\n\t\tt.Errorf(\"Get nope = %q, %v; want empty, false\", got, ok)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "The store is the project foundation. Next it gets HTTP handlers on top.",
+      "bullets": [
+        "A map stores code to URL; comma-ok separates missing from empty.",
+        "Lock around every map access, in Set and in Get.",
+        "The stub main.go stays put until handlers arrive."
+      ],
+      "nextConcept": "shortener-handlers"
+    }
+  ]
+}

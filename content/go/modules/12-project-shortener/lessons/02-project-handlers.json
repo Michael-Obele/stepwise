@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "02-project-handlers",
+  "title": "Project handlers: shorten and resolve",
+  "concept": "shortener-handlers",
+  "prerequisites": [
+    "shortener-store"
+  ],
+  "minutes": 27,
+  "sources": [
+    "https://pkg.go.dev/net/http",
+    "https://pkg.go.dev/net/http/httptest"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Now the HTTP layer: POST /shorten saves a URL, GET /{code} redirects to it. Tests drive the handler in-process with httptest, no server port."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "One mux serves both routes. `main` plays client with recorders: POST prints 200, then GET prints 302 and the saved Location.",
+      "code": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n)\n\nfunc main() {\n\tsaved := map[string]string{}\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", func(w http.ResponseWriter, r *http.Request) {\n\t\tvar in struct {\n\t\t\tURL string `json:\"url\"`\n\t\t}\n\t\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil {\n\t\t\thttp.Error(w, \"bad json\", http.StatusBadRequest)\n\t\t\treturn\n\t\t}\n\t\tsaved[\"abc123\"] = in.URL\n\t\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n\t})\n\tmux.HandleFunc(\"GET /{code}\", func(w http.ResponseWriter, r *http.Request) {\n\t\turl, ok := saved[r.PathValue(\"code\")]\n\t\tif !ok {\n\t\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\t\treturn\n\t\t}\n\t\thttp.Redirect(w, r, url, http.StatusFound)\n\t})\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{\\\"url\\\":\\\"https://example.com\\\"}\"))\n\tmux.ServeHTTP(rec, req)\n\tfmt.Println(rec.Code)\n\trec2 := httptest.NewRecorder()\n\treq2 := httptest.NewRequest(http.MethodGet, \"/abc123\", nil)\n\tmux.ServeHTTP(rec2, req2)\n\tfmt.Println(rec2.Code, rec2.Header().Get(\"Location\"))\n}",
+      "expectedOutput": "200\n302 https://example.com",
+      "focus": [
+        {
+          "lines": [
+            14,
+            22
+          ],
+          "note": "Decode the JSON body and save the URL under the fixed code abc123.",
+          "goal": "Save on POST"
+        },
+        {
+          "lines": [
+            26,
+            32
+          ],
+          "note": "PathValue reads the code; a hit redirects, a miss is 404.",
+          "goal": "Redirect or 404"
+        },
+        {
+          "lines": [
+            36,
+            37
+          ],
+          "note": "ServeHTTP runs the handler against the recorder, no socket needed.",
+          "goal": "In-process call"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "This handler only answers NotFound. Predict the status `main` prints for GET /nope.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"GET /{code}\", func(w http.ResponseWriter, r *http.Request) {\n\t\thttp.NotFound(w, r)\n\t})\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/nope\", nil)\n\tmux.ServeHTTP(rec, req)\n\tfmt.Println(rec.Code)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "404",
+        "200",
+        "302"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The handler writes NotFound, so the recorder code is 404.",
+      "whyOthers": [
+        "Nothing saves a code here, so there is no 200 success path.",
+        "302 is only for a found code that redirects."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on routing before you write the handlers.",
+      "question": "For GET /abc123, what does r.PathValue(\"code\") return with the pattern GET /{code}?",
+      "choices": [
+        "abc123",
+        "shorten",
+        "the full path /abc123"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The wildcard segment {code} captures abc123 from the path.",
+      "whyOthers": [
+        "shorten is the other route, not this capture.",
+        "PathValue gives only the captured segment, not the slashes."
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "`store.go` is your finished store from lesson one. Routes are registered for you; implement both handlers. The fixed code abc123 keeps tests stable this lesson.",
+      "task": "Implement shorten and resolve in main.go so a POST saves the URL and returns its code, a GET redirects to the saved URL, and an unknown code is 404.",
+      "starterFiles": {
+        "main.go": "package main\n\nimport \"net/http\"\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\thttp.NotFound(w, r)\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\thttp.NotFound(w, r)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n"
+      },
+      "solutionFiles": {
+        "main.go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\tvar in struct {\n\t\tURL string `json:\"url\"`\n\t}\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil {\n\t\thttp.Error(w, \"bad json\", http.StatusBadRequest)\n\t\treturn\n\t}\n\ts.Set(\"abc123\", in.URL)\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\turl, ok := s.Get(r.PathValue(\"code\"))\n\tif !ok {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\thttp.Redirect(w, r, url, http.StatusFound)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n"
+      },
+      "tests": [
+        {
+          "name": "handlers",
+          "files": {
+            "main_test.go": "package main\n\nimport (\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestShortenThenResolve(t *testing.T) {\n\th := newStore().routes()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{\\\"url\\\":\\\"https://example.com\\\"}\"))\n\th.ServeHTTP(rec, req)\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"POST /shorten status = %d, want 200\", rec.Code)\n\t}\n\tif !strings.Contains(rec.Body.String(), \"abc123\") {\n\t\tt.Errorf(\"POST /shorten body = %q, want it to name code abc123\", rec.Body.String())\n\t}\n\trec2 := httptest.NewRecorder()\n\treq2 := httptest.NewRequest(http.MethodGet, \"/abc123\", nil)\n\th.ServeHTTP(rec2, req2)\n\tif rec2.Code != http.StatusFound {\n\t\tt.Fatalf(\"GET /abc123 status = %d, want 302\", rec2.Code)\n\t}\n\tif loc := rec2.Header().Get(\"Location\"); loc != \"https://example.com\" {\n\t\tt.Errorf(\"GET /abc123 Location = %q, want https://example.com\", loc)\n\t}\n}\n\nfunc TestResolveMissing(t *testing.T) {\n\th := newStore().routes()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/missing\", nil)\n\th.ServeHTTP(rec, req)\n\tif rec.Code != http.StatusNotFound {\n\t\tt.Errorf(\"GET /missing status = %d, want 404\", rec.Code)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Handlers turn requests into store calls. The last lesson hardens the errors.",
+      "bullets": [
+        "POST /shorten decodes JSON, saves, and answers the code.",
+        "GET /{code} reads PathValue, then redirects or returns 404.",
+        "httptest recorders test the whole mux in-process."
+      ],
+      "nextConcept": "shortener-errors"
+    }
+  ]
+}

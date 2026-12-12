@@ -15,6 +15,7 @@
     "08-collections",
     "09-concurrency",
     "10-generics",
-    "11-testing-and-tooling"
+    "11-testing-and-tooling",
+    "12-project-shortener"
   ]
 }

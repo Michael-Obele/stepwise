@@ -5,10 +5,18 @@ export type FocusRange = { lines: [number, number]; note: string; goal?: string 
 export type ShowCodeStep = StepBase & { type: 'showCode'; lang: string; code: string; expectedOutput?: string; normalize?: Normalize; focus: FocusRange[] };
 export type PredictStep = StepBase & { type: 'predict'; lang: string; code: string; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; acceptOutputs?: string[]; normalize?: Normalize };
 export type QuizStep = StepBase & { type: 'quiz'; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[] };
-export type RunStep = StepBase & { type: 'run'; lang: string; code: string; expectedOutput: string; note: string; acceptOutputs?: string[]; normalize?: Normalize };
+export type RunStep = StepBase & { type: 'run'; lang: string; code: string; expectedOutput: string; note: string; acceptOutputs?: string[]; normalize?: Normalize; argv?: string[]; stdin?: string };
 export type Normalize = { trim?: boolean; sortLines?: boolean; numericTolerance?: number | null };
 export type FillStep = StepBase & { type: 'fill'; code: string; expectedOutput: string; acceptOutputs?: string[]; normalize?: Normalize; blanks: { id: string; choices: string[]; answerIndex: number; why: string }[] };
-export type EditStep = StepBase & { type: 'edit'; lang: string; starter: string; task: string; solution: string; tests: { name: string; files: Record<string, string> }[] };
+export type EditTestGroup = { name: string; files: Record<string, string> };
+// Exactly one representation per edit step (schema XOR rule + checker): legacy
+// single-file starter/solution, or files-mode starterFiles/solutionFiles.
+export type EditLegacyStep = StepBase & { type: 'edit'; lang: string; starter: string; task: string; solution: string; tests: EditTestGroup[] };
+export type EditFilesStep = StepBase & { type: 'edit'; lang: string; starterFiles: Record<string, string>; solutionFiles: Record<string, string>; task: string; tests: EditTestGroup[] };
+export type EditStep = EditLegacyStep | EditFilesStep;
+export function isFilesEdit(step: EditStep): step is EditFilesStep {
+	return 'starterFiles' in step;
+}
 export type DiagramStep = StepBase & { type: 'diagram'; caption: string; stageNotes?: string[]; animate?: boolean; visual: { kind: string; nodes: { id: string; label: string; sub?: string }[]; edges: { from: string; to: string; label?: string }[]; start: string[]; highlights: string[][] } };
 export type ParsonsStep = StepBase & { type: 'parsons'; lang: string; task: string; lines: { id: string; code: string }[]; solutionOrder: string[]; expectedOutput: string; normalize?: Normalize; acceptOrders?: string[][]; distractors?: { id: string; why: string }[]; explanation: string };
 export type OrderStep = StepBase & { type: 'order'; question: string; items: { id: string; text: string }[]; solutionOrder: string[]; explanation: string };

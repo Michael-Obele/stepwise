@@ -13,6 +13,9 @@ export interface AnswerValue {
 	picked?: number;
 	fill?: Record<string, number>;
 	editorText?: string;
+	// Project-scale lessons (additive, schema stays 1): per-path learner text for
+	// files-mode edit steps. Absent on pre-existing exports, which still parse.
+	files?: Record<string, string>;
 	// Capability slice 1 (additive, schema stays 1): parsons/order learner sequence (line/item ids),
 	// match selections (pair id -> chosen right text), and whether Reveal was used on that step.
 	// All optional, so pre-slice exports still parse unchanged.
@@ -77,6 +80,7 @@ const answerValueSchema = v.object({
 	picked: v.optional(stepIndex),
 	fill: v.optional(v.record(v.string(), stepIndex)),
 	editorText: v.optional(v.string()),
+	files: v.optional(v.record(v.string(), v.string())),
 	order: v.optional(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(80)))),
 	pairs: v.optional(v.record(v.string(), v.string())),
 	spotLine: v.optional(stepIndex),
@@ -145,6 +149,7 @@ export function serializeProgress(input: {
 				if (r.picked !== undefined) value.picked = r.picked;
 				if (r.fill !== undefined) value.fill = r.fill;
 				if (r.editorText !== undefined) value.editorText = r.editorText;
+				if (r.files !== undefined) value.files = r.files;
 				if (r.order !== undefined) value.order = r.order;
 				if (r.pairs !== undefined) value.pairs = r.pairs;
 				if (r.spotLine !== undefined) value.spotLine = r.spotLine;
