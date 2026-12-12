@@ -47,10 +47,10 @@
 	/>
 </svelte:head>
 
-<SiteNav landing={false} />
+<SiteNav landing={false} tracks={data.tracks} />
 
 <main class="mx-auto w-full max-w-6xl px-4">
-	<section aria-labelledby="about-heading" class="py-14 sm:py-20">
+	<section aria-labelledby="about-heading" class="scroll-mt-24 py-14 sm:py-20">
 		<div class="grid items-start gap-10 lg:grid-cols-2">
 			<Reveal>
 				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">About Stepwise</p>
@@ -95,58 +95,63 @@
 		</Reveal>
 	</section>
 
-	<section aria-labelledby="how-made-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
-		<Reveal>
-			<h2 id="how-made-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="How a lesson is made" /></h2>
-			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Four steps happen before a lesson reaches you. Only the last step is yours.</p>
-		</Reveal>
-		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			{#each [
-				{ n: 'Step 1', t: 'AI drafts the lesson', d: 'An AI model writes the lesson as one JSON file. Steps, code, choices, and tests are all data in that file.' },
-				{ n: 'Step 2', t: 'Checker compiles and runs', d: 'A checker compiles every code sample and runs the tests. A sample that fails its own tests is sent back for a fix.' },
-				{ n: 'Step 3', t: 'Preview before publish', d: 'The lesson renders in a preview copy of Stepwise. Broken layout or a missing step stops the publish.' },
-				{ n: 'Step 4', t: 'You learn', d: 'You predict, run, and write code on your machine. Guesses cost nothing. Tests on your machine check the result.' }
-			] as step (step.n)}
+	<section aria-labelledby="how-made-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+		<div class="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20">
+			<div class="lg:sticky lg:top-28 lg:self-start">
 				<Reveal>
-					<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-						<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">{step.n}</p>
-							<h3 class="mt-2 text-lg font-semibold">{step.t}</h3>
-							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{step.d}</p>
-						</div>
-					</div>
+					<h2 id="how-made-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="How a lesson is made" /></h2>
+					<p class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400">Four steps happen before a lesson reaches you. Only the last step is yours.</p>
 				</Reveal>
-			{/each}
+			</div>
+			<div class="border-b border-neutral-200 dark:border-pine-800">
+				{#each [
+					{ n: 'Step 1', t: 'AI drafts the lesson', d: 'An AI model writes the lesson as one JSON file. Steps, code, choices, and tests are all data in that file.' },
+					{ n: 'Step 2', t: 'Checker compiles and runs', d: 'A checker compiles every code sample and runs the tests. A sample that fails its own tests is sent back for a fix.' },
+					{ n: 'Step 3', t: 'Preview before publish', d: 'The lesson renders in a preview copy of Stepwise. Broken layout or a missing step stops the publish.' },
+					{ n: 'Step 4', t: 'You learn', d: 'You predict, run, and write code on your machine. Guesses cost nothing. Tests on your machine check the result.' }
+				] as step, i (step.n)}
+					<Reveal delay={i * 60}>
+						<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
+							<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">0{i + 1}</span>
+							<div>
+								<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">{step.n}</p>
+								<h3 class="mt-2 text-xl font-semibold sm:text-2xl">{step.t}</h3>
+								<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">{step.d}</p>
+							</div>
+						</div>
+					</Reveal>
+				{/each}
+			</div>
 		</div>
 	</section>
 
-	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
 		<Reveal>
-			<h2 id="backend-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Your machine is the backend" /></h2>
-			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Code never runs on a lesson server. There is no lesson server. Lesson steps try three paths on your machine, in this order. You need one of them working.</p>
+			<h2 id="backend-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="Your machine is the backend" /></h2>
+			<p class="mt-4 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">Code never runs on a lesson server. There is no lesson server. Lesson steps try three paths on your machine, in this order. You need one of them working.</p>
 		</Reveal>
-		<div class="mt-8 grid gap-4 md:grid-cols-3">
-			<Reveal>
+		<div class="mt-10 grid gap-4 md:grid-cols-3 lg:mt-12">
+			<Reveal class="h-full md:col-span-2 md:row-span-2">
 				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+					<div class="flex h-full flex-col justify-end rounded-2xl bg-neutral-50 p-6 sm:p-10 dark:bg-pine-950">
 						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 1</p>
-						<h3 class="mt-2 text-lg font-semibold">App server, locally</h3>
-						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Serve Stepwise from your own machine. That local server runs your code with your toolchains. No pairing step.</p>
+						<h3 class="mt-3 text-2xl font-semibold sm:text-3xl">App server, locally</h3>
+						<p class="mt-3 max-w-lg leading-relaxed text-neutral-600 dark:text-neutral-400">Serve Stepwise from your own machine. That local server runs your code with your toolchains. No pairing step.</p>
 					</div>
 				</div>
 			</Reveal>
-			<Reveal delay={80}>
+			<Reveal delay={80} class="h-full">
 				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+					<div class="h-full rounded-2xl bg-neutral-50 p-6 dark:bg-pine-950">
 						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 2</p>
 						<h3 class="mt-2 text-lg font-semibold">Companion, for a deployed copy</h3>
 						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Open a deployed copy in your browser. Run the companion file on your machine instead. It listens on this machine only and asks for a pairing token.</p>
 					</div>
 				</div>
 			</Reveal>
-			<Reveal delay={160}>
+			<Reveal delay={160} class="h-full">
 				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="h-full rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
+					<div class="h-full rounded-2xl bg-neutral-50 p-6 dark:bg-pine-950">
 						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 3</p>
 						<h3 class="mt-2 text-lg font-semibold">Manual exercise folders</h3>
 						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Download an exercise folder, edit the starter file, and run the check command yourself. Paste the result back. No server and no companion needed.</p>
@@ -155,7 +160,7 @@
 			</Reveal>
 		</div>
 		<Reveal>
-			<p class="mt-6 text-sm"><a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
+			<p class="mt-8 text-sm"><a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
 		</Reveal>
 	</section>
 
@@ -203,7 +208,7 @@
 		</Reveal>
 	</section>
 
-	<section aria-labelledby="about-cta-heading" class="border-t border-neutral-200 py-14 dark:border-pine-800">
+	<section aria-labelledby="about-cta-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
 			<h2 id="about-cta-heading" class="text-2xl font-semibold sm:text-3xl">Start with one lesson</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Lesson 1 in Go takes a few minutes. Your progress saves in this browser only.</p>
