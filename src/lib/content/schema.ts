@@ -344,6 +344,13 @@ export const lessonSchema = v.object({
 	concept: id,
 	// Additive (schema stays 1): true when this lesson is a concept test-out probe.
 	probe: v.optional(v.boolean()),
+	// Additive (schema stays 1): present when this lesson runs as a timed exam (see AUTHORING.md section 12).
+	exam: v.optional(
+		v.object({
+			timeLimitMinutes: v.pipe(v.number(), v.minValue(1), v.maxValue(180)),
+			passPercent: v.pipe(v.number(), v.minValue(1), v.maxValue(100)),
+		}),
+	),
 	prerequisites: v.array(id),
 	// Authored-content caps removed: no maximum on minutes or steps. Minimums and the checker sequence rules still apply.
 	minutes: v.pipe(v.number(), v.minValue(1)),

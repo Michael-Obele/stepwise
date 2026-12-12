@@ -9,6 +9,8 @@
 		checked,
 		revealed,
 		skipped,
+		examMode = false,
+		submitted = false,
 		closing = false,
 		finished = false,
 		probe = false,
@@ -26,6 +28,8 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		examMode?: boolean;
+		submitted?: boolean;
 		closing?: boolean;
 		finished?: boolean;
 		probe?: boolean;
@@ -62,7 +66,7 @@
 			? step.blanks.every((b) => choiceAnswers[b.id] !== undefined)
 			: step.blanks.every((b) => (textAnswers[b.id] ?? '').trim() !== '')
 	);
-	const done = $derived(revealed || skipped || (checked && allCorrect));
+	const done = $derived(revealed || skipped || (checked && allCorrect && !examMode) || (closing && examMode && checked));
 	const locked = $derived(revealed || skipped);
 	function selectWidth(id: string): number {
 		if (step.mode !== 'choice') return 16;
@@ -133,17 +137,17 @@
 						value={textAnswers[blankId] ?? ''}
 						disabled={locked}
 						oninput={(e) => handleText(blankId, e)}
-						aria-describedby={tblank && tblank.hint ? 'recall-hint-' + blankId : undefined}
+						aria-describedby={tblank && tblank.hint && !examMode ? 'recall-hint-' + blankId : undefined}
 						class="mx-1 inline-block w-40 max-w-full rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-2 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 					/>
-					{#if tblank && tblank.hint}<span id={'recall-hint-' + blankId} class="text-sm text-neutral-600 dark:text-neutral-400">{tblank.hint}</span>{/if}
+					{#if tblank && tblank.hint && !examMode}<span id={'recall-hint-' + blankId} class="text-sm text-neutral-600 dark:text-neutral-400">{tblank.hint}</span>{/if}
 				{/if}
 			{:else}<span>{part}</span>{/if}
 		{/each}
 	</p>
 
 	<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-		{#if checked || revealed}
+		{#if !examMode && (checked || revealed)}
 			<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 				{#each step.blanks as blank, bi}
 					{#if revealed}
@@ -156,7 +160,7 @@
 				{/each}
 				{#if allCorrect}<li class="font-medium">All blanks correct.</li>{/if}
 			</ul>
-		{:else if skipped}
+		{:else if skipped && !examMode}
 			<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue.</p>
 		{/if}
 	</div>
@@ -169,18 +173,20 @@
 				disabled={!allAnswered}
 				class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>Check</button>
-			{#if checked}
+			{#if checked && !examMode}
 				<button
 					type="button"
 					onclick={reveal}
 					class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>Reveal</button>
 			{/if}
+			{#if !examMode}
 			<button
 				type="button"
 				onclick={onSkip}
 				class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>Skip task</button>
+			{/if}
 		</div>
 	{/if}
 </form>
@@ -200,7 +206,9 @@
 		</div>
 	{/if}
 	<div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
-		{#if finished}
+		{#if submitted}
+			<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Exam submitted.</p>
+		{:else if finished}
 			<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 		{:else}
 			<button
@@ -208,8 +216,8 @@
 				disabled={!done}
 				onclick={onFinish}
 				class="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-			>Finish lesson</button>
-			{#if !done}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Check your recall, reveal it, or skip the task to finish.</p>{/if}
+			>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
+			{#if !done}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall, reveal it, or skip the task to finish.'}</p>{/if}
 		{/if}
 	</div>
 {/if}

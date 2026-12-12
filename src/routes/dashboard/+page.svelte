@@ -351,7 +351,7 @@
 	<section id="import-curriculum" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
 		<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file.
+			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
 		</p>
 
 		<div class="mt-4 flex flex-wrap gap-2">

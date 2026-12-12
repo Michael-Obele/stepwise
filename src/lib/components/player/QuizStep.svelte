@@ -7,9 +7,10 @@
 		step,
 		picked,
 		name,
-		onPick
-	}: { step: QuizStep; picked: number | undefined; name: string; onPick: (index: number) => void } = $props();
-	const feedback = $derived(choiceFeedback(step, picked));
+		onPick,
+		examMode = false
+	}: { step: QuizStep; picked: number | undefined; name: string; onPick: (index: number) => void; examMode?: boolean } = $props();
+	const feedback = $derived(examMode ? '' : choiceFeedback(step, picked));
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />

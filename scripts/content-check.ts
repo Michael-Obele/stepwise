@@ -129,6 +129,25 @@ function checkSequence(lesson: Lesson, at: string): void {
 	if (lastType !== 'recap' && lastType !== 'recall') fail(at, 'sequence: last step must be recap, or recall as the closing step');
 }
 
+// Exam lessons (additive, schema stays 1): a timed lesson with deferred feedback.
+// The schema enforces the exam field ranges; this rule is the graded-step minimum.
+// Exam lessons still compile-verify exactly like normal lessons (no exemption anywhere below).
+const EXAM_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall']);
+function checkExam(lesson: Lesson, at: string): void {
+	if (!lesson.exam) return;
+	const e = lesson.exam;
+	if (!(e.timeLimitMinutes >= 1 && e.timeLimitMinutes <= 180)) {
+		fail(at, 'exam rule: exam.timeLimitMinutes must be between 1 and 180, got ' + e.timeLimitMinutes);
+	}
+	if (!(e.passPercent >= 1 && e.passPercent <= 100)) {
+		fail(at, 'exam rule: exam.passPercent must be between 1 and 100, got ' + e.passPercent);
+	}
+	const graded = lesson.steps.filter((s) => EXAM_GRADED_TYPES.has(s.type)).length;
+	if (graded < 3) {
+		fail(at, 'exam rule: exam lesson must contain at least 3 graded steps (predict, quiz, fill, edit, parsons, order, match, trace, spotbug, or recall), got ' + graded);
+	}
+}
+
 function checkChoices(at: string, choices: string[], answerIndex: number, whyOthers: string[]): void {
 	if (new Set(choices).size !== choices.length) fail(at, 'choices must be unique');
 	if (answerIndex < 0 || answerIndex >= choices.length) fail(at, 'answerIndex out of range: ' + answerIndex);
@@ -628,6 +647,7 @@ async function main(): Promise<void> {
 					}
 				});
 				checkSequence(lesson, at);
+				checkExam(lesson, at);
 				await checkLessonCode(track, lesson, at);
 			}
 		}

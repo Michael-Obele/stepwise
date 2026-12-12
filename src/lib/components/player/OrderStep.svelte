@@ -8,6 +8,7 @@
 		checked,
 		revealed,
 		skipped,
+		examMode = false,
 		onPlacedChange,
 		onCheck,
 		onReveal,
@@ -18,6 +19,7 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		examMode?: boolean;
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
@@ -36,6 +38,7 @@
 	{checked}
 	{revealed}
 	{skipped}
+	{examMode}
 	{onPlacedChange}
 	{onCheck}
 	{onReveal}

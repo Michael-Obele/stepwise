@@ -45,6 +45,7 @@
     "02-mutable-references",
     "03-dangling-references",
     "04-slices",
-    "05-borrow-rules"
+    "05-borrow-rules",
+    "06-disjoint-field-borrows"
   ]
 }

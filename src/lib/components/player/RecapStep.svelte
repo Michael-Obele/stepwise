@@ -4,10 +4,12 @@
 	let {
 		step,
 		finished,
+		examMode = false,
+		submitted = false,
 		probe = false,
 		sources = [],
 		onFinish
-	}: { step: RecapStep; finished: boolean; probe?: boolean; sources?: string[]; onFinish: () => void } = $props();
+	}: { step: RecapStep; finished: boolean; examMode?: boolean; submitted?: boolean; probe?: boolean; sources?: string[]; onFinish: () => void } = $props();
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
@@ -28,13 +30,15 @@
 	</div>
 {/if}
 <div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
-	{#if finished}
+	{#if submitted}
+		<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Exam submitted.</p>
+	{:else if finished}
 		<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 	{:else}
 		<button
 			type="button"
 			onclick={onFinish}
 			class="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Finish lesson</button>
+		>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
 	{/if}
 </div>

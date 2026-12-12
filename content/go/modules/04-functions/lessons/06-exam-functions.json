@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "id": "06-exam-functions",
+  "title": "Exam: functions and closures",
+  "concept": "closures",
+  "prerequisites": [
+    "closures"
+  ],
+  "minutes": 10,
+  "exam": {
+    "timeLimitMinutes": 10,
+    "passPercent": 70
+  },
+  "sources": [
+    "https://go.dev/tour/moretypes/14",
+    "https://go.dev/tour/moretypes/13"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "This timed exam checks the functions module: signatures, closures, and captured variables. Feedback waits until you submit."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "stepper returns a closure over n. Each call adds 2 to the same captured variable, starting from start.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc stepper(start int) func() int {\n\tn := start\n\treturn func() int {\n\t\tn += 2\n\t\treturn n\n\t}\n}\n\nfunc main() {\n\ts := stepper(10)\n\tfmt.Println(s())\n\tfmt.Println(s())\n}",
+      "expectedOutput": "12\n14",
+      "focus": [
+        {
+          "lines": [
+            5,
+            11
+          ],
+          "note": "The inner func closes over n from stepper's frame."
+        },
+        {
+          "lines": [
+            14,
+            16
+          ],
+          "note": "s() makes n 12, then the same n becomes 14."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "Two counters, a and b. Predict all three lines before you pick.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc counter() func() int {\n\tn := 0\n\treturn func() int {\n\t\tn++\n\t\treturn n\n\t}\n}\n\nfunc main() {\n\ta := counter()\n\tb := counter()\n\tfmt.Println(a())\n\tfmt.Println(a())\n\tfmt.Println(b())\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "1\n2\n1",
+        "1\n2\n2",
+        "0\n1\n2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "a counts 1 then 2 in its own captured n, and b starts fresh at 1.",
+      "whyOthers": [
+        "b has its own counter() call, so its first call prints 1, not 2.",
+        "counter starts n at 0 and increments before returning, so the first call prints 1."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One question on what each counter() call creates.",
+      "question": "What does each call to counter() create?",
+      "choices": [
+        "A fresh captured n that starts at 0",
+        "One n shared by every counter",
+        "A copy of n that resets after each call"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Every counter() call runs the body again, making a new captured n set to 0.",
+      "whyOthers": [
+        "Counters do not share one n; a and b counted independently above.",
+        "n persists inside one closure between its calls; it does not reset."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the closure so it returns the running total.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc adder() func(int) int {\n\tsum := 0\n\treturn func(x int) int {\n\t\tsum += x\n\t\t{{blank1}}\n\t}\n}\n\nfunc main() {\n\ta := adder()\n\tfmt.Println(a(10))\n\tfmt.Println(a(3))\n}",
+      "expectedOutput": "10\n13",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "return sum",
+            "return x",
+            "return 0"
+          ],
+          "answerIndex": 0,
+          "why": "return sum prints the running total 10 then 13. return x would print 10 then 3."
+        }
+      ]
+    },
+    {
+      "type": "parsons",
+      "lang": "go",
+      "say": "Assemble the stepper program yourself. One tray line does not belong.",
+      "task": "Assemble a program where s() prints 12 then 14.",
+      "lines": [
+        {
+          "id": "print-two",
+          "code": "\tfmt.Println(s())"
+        },
+        {
+          "id": "outer-close",
+          "code": "}"
+        },
+        {
+          "id": "package-line",
+          "code": "package main"
+        },
+        {
+          "id": "add-two",
+          "code": "\t\tn += 2"
+        },
+        {
+          "id": "main-open",
+          "code": "func main() {"
+        },
+        {
+          "id": "extra-print",
+          "code": "\tfmt.Println(\"done\")"
+        },
+        {
+          "id": "stepper-open",
+          "code": "func stepper(start int) func() int {"
+        },
+        {
+          "id": "return-n",
+          "code": "\t\treturn n"
+        },
+        {
+          "id": "import-line",
+          "code": "import \"fmt\""
+        },
+        {
+          "id": "make-s",
+          "code": "\ts := stepper(10)"
+        },
+        {
+          "id": "inner-close",
+          "code": "\t}"
+        },
+        {
+          "id": "init-n",
+          "code": "\tn := start"
+        },
+        {
+          "id": "print-one",
+          "code": "\tfmt.Println(s())"
+        },
+        {
+          "id": "return-open",
+          "code": "\treturn func() int {"
+        },
+        {
+          "id": "main-close",
+          "code": "}"
+        }
+      ],
+      "solutionOrder": [
+        "package-line",
+        "import-line",
+        "stepper-open",
+        "init-n",
+        "return-open",
+        "add-two",
+        "return-n",
+        "inner-close",
+        "outer-close",
+        "main-open",
+        "make-s",
+        "print-one",
+        "print-two",
+        "main-close"
+      ],
+      "acceptOrders": [
+        [
+          "package-line",
+          "import-line",
+          "stepper-open",
+          "init-n",
+          "return-open",
+          "add-two",
+          "return-n",
+          "outer-close",
+          "inner-close",
+          "main-open",
+          "make-s",
+          "print-one",
+          "print-two",
+          "main-close"
+        ]
+      ],
+      "expectedOutput": "12\n14",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "This print is not part of the assembled program. Placing it adds a done line to the output."
+        }
+      ],
+      "explanation": "Package, import, and the stepper signature come first. n starts at start, the returned closure adds 2 and returns n, then main calls s() twice for 12 and 14. The extra print stays in the tray."
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "Fix stepper yourself. The starter returns n without ever changing it.",
+      "starter": "package main\n\nfunc stepper(start int) func() int {\n\tn := start\n\treturn func() int {\n\t\treturn n\n\t}\n}\n\nfunc main() {}\n",
+      "task": "Make the returned closure add 2 to n on every call and return the new value.",
+      "solution": "package main\n\nfunc stepper(start int) func() int {\n\tn := start\n\treturn func() int {\n\t\tn += 2\n\t\treturn n\n\t}\n}\n\nfunc main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestStepper(t *testing.T) {\n\ts := stepper(10)\n\tif got := s(); got != 12 {\n\t\tt.Errorf(\"first call = %d, want 12\", got)\n\t}\n\tif got := s(); got != 14 {\n\t\tt.Errorf(\"second call = %d, want 14\", got)\n\t}\n\tif got := s(); got != 16 {\n\t\tt.Errorf(\"third call = %d, want 16\", got)\n\t}\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Submit when you reach this step. The score counts your first attempt on each graded step.",
+      "bullets": [
+        "Each call to a closure factory makes fresh captured variables.",
+        "Captured variables persist between calls of one closure.",
+        "Independent closures do not share captured variables."
+      ],
+      "nextConcept": "struct-literals"
+    }
+  ]
+}

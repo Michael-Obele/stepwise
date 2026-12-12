@@ -20,6 +20,7 @@ If a needed concept id or prerequisite is missing from `module.json`, stop and f
 | `title` | short learner-facing title |
 | `concept` | exactly one concept id from the parent module |
 | `probe` | optional; `true` when this lesson is a concept test-out probe (see section 4e). Omit it otherwise |
+| `exam` | optional; present only on exam lessons (see section 12): an object with `timeLimitMinutes` (1 to 180) and `passPercent` (1 to 100). Omit it on normal lessons |
 | `prerequisites` | concept ids finished before this lesson unlocks it. For the first lesson of a concept, use that concept's prerequisites from `module.json`; for a later lesson in a concept an earlier lesson already teaches, use `[concept]`. Empty only for the first lesson of a track. Never require the concept this same lesson first teaches (that locks the lesson forever). |
 | `minutes` | number, at least 1. Aim for 3 to 15 minutes; the checker sets no maximum |
 | `steps` | at least 1 step. Aim for 6 to 14 steps; the checker sets no maximum and still enforces the section 3 sequence rule |
@@ -194,3 +195,59 @@ Disposition: omitted from module.json lessons list; module continues without it.
 - Every diagram shows the idea without the caption doing all the work.
 - No copied text from official docs; lessons link to the docs in sources instead.
 - One lesson per module is opened at phone width and completed with keyboard only (Tab, arrows, Enter, Space).
+
+## 11. Custom and deep-dive lessons
+
+A custom lesson goes inside an existing track and module. It imports through the same dashboard import as a whole new track, provided the pack includes the updated parent `module.json` (section 11, step 4). Two shapes exist:
+
+| Shape | Concept field | Prerequisites | Module change |
+| --- | --- | --- | --- |
+| Deep-dive on one subtopic | an existing concept id from the parent module | `[that concept]` (an earlier lesson already teaches it) | register the lesson id only |
+| New concept appended to the module | the new concept id, added to `module.json` first | the new concept's prerequisites from `module.json` for its first lesson; `[concept]` for later lessons in it | add the concept (acyclic, prerequisites are existing concept ids) and register the lesson |
+
+Steps for a deep-dive or custom lesson:
+
+1. Read the track, the parent `module.json`, and the existing lesson(s) for the target concept (section 1). Pick exactly one module and one concept. Scan that concept's lessons so the new lesson goes deeper on one subtopic instead of repeating an example.
+2. Number the file with the next number in the module folder: the highest existing lesson number plus one, two digits (for example `06-...` after `05-...`). The lesson `id` matches the file name without `.json`.
+3. Draft the lesson like any other (sections 2 to 7). A deep-dive proves its one subtopic with a `trace`, `spotbug`, `fill`, `edit`, or `parsons` step; every claim in code must be one the checker compiles and runs. For compiler-rule topics (for example borrow-checker behaviour), claim only what the checker actually ran; if the motivating example will not compile, pick a neighbouring subtopic whose example does compile and name the file for what it teaches.
+4. Register the lesson id in the parent `module.json` `lessons` list, in teaching order: directly after the lessons of its concept (at the end of the module list when the concept is the module's last). **Include the updated `module.json` in the import pack.** Without it the app never learns the lesson exists, and the checker never sees it.
+5. Run `bun run content:check` (section 8). The new lesson passes or the pack does not ship.
+
+An exam lesson (section 12) is a custom lesson with the `exam` field added; the registration steps above are identical. A full new language is not a custom lesson: it is a new track folder and needs a runner profile before its code steps run (see the skill's Toolchain profiles section).
+
+## 12. Exam lessons
+
+An exam lesson is a normal lesson (schema 1, same sequence rule, same compile verification: no exemption anywhere) with one additive field:
+
+| Field | Rule |
+| --- | --- |
+| `exam.timeLimitMinutes` | number, 1 to 180 |
+| `exam.passPercent` | number, 1 to 100 |
+
+Checker rule (in addition to every normal rule): an exam lesson must contain at least 3 graded steps. Graded types: `predict`, `quiz`, `fill`, `edit`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. Aim for 5 or more so one slip does not decide the exam.
+
+Player behaviour (what the learner experiences):
+
+- The header shows an **Exam** badge and a countdown timer (`mm:ss`, updating once a second). At 60 seconds remaining a polite announcement warns once; the visible timer itself is not announced every second.
+- Feedback is deferred until submission. `predict`, `quiz`, `fill`, `match`, `order`, `parsons`, `trace`, `spotbug`, and `recall` steps show no correctness verdict, no explanation, and no hints; Reveal and Skip buttons are hidden. An `edit` step is the exception: its Check still runs the tests and shows the result, because running code is the exam. Its Skip button and learner-attested submit are hidden in exam mode.
+- At the `recap` step (or a closing `recall`) the primary button reads **Submit exam** instead of Finish lesson.
+- The score is first-attempt based. Denominator: every graded step in the lesson. A step counts correct only when its first submitted answer was fully correct:
+  - `predict`, `quiz`, `trace`: the first pick was the correct choice.
+  - `fill`, `match`, `parsons`, `order`, `trace` (check steps), `spotbug`, `recall`: the first Check was fully correct.
+  - `edit`: the first Check passed its tests.
+  - Retrying a step inside the exam never rewrites the first attempt. Steps never submitted count wrong; if the timer expires, current answers are graded the same way as the fallback.
+- Percent is the rounded share correct. At or above `passPercent` the exam passes: a finished record is written exactly like a normal lesson (concept credit works through the existing progress logic) and the primary action becomes Next lesson. Below it, no finished record is written and the primary action is **Retry exam**, which clears the in-session answers for this lesson and restarts the timer. Persisted answer picks from ordinary lesson visits may still be restored on reload; that is accepted behaviour, not a scoring path.
+- Timer expiry auto-submits with the answers as they stand and shows the same score screen.
+- The preview route renders exam lessons in exam mode too (same badge, timer, and deferred feedback), so an author can sit the exam before registering it.
+
+Authoring guidance: teach everything the exam asks about in an earlier step of the same lesson (or a prerequisite lesson), because the learner gets no hint and no second-chance feedback. Design each graded step so the first submitted answer is a meaningful measure; do not rely on retry-until-correct loops.
+
+Mini-game templates (authoring guidance only; no new schema, each is an exam lesson built from existing step types):
+
+| Template | Recipe |
+| --- | --- |
+| trace-race | exam lesson whose graded chain is `trace` and `predict` steps over one program family; short time limit suits the race |
+| reorder-race | exam lesson whose graded chain is `parsons` steps (assemble the program against the clock) |
+| bug-hunt | exam lesson whose graded chain is `spotbug` steps (find the buggy line under time pressure) |
+
+Every template still obeys the section 3 sequence rule, so each opens with a teach step before the first graded step. Tune `timeLimitMinutes` and `passPercent` to the template (short limits and a 70 to 80 pass mark are sensible starting points, not checker rules).

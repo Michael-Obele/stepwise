@@ -21,7 +21,9 @@
 		onText,
 		onSkip,
 		onVerified,
-		onAttested
+		onAttested,
+		examMode = false,
+		onCheckAttempt
 	}: {
 		step: EditStep;
 		value: string;
@@ -35,6 +37,8 @@
 		onSkip: () => void;
 		onVerified: () => void;
 		onAttested: () => void;
+		examMode?: boolean;
+		onCheckAttempt?: (passed: boolean) => void;
 	} = $props();
 
 	let textarea = $state<HTMLTextAreaElement | undefined>(undefined);
@@ -96,6 +100,7 @@
 
 	async function doCheck() {
 		const checked = await execute(testProfileName, mergedTests);
+		onCheckAttempt?.(checked?.kind === 'tests-passed');
 		if (checked?.kind === 'tests-passed') onVerified();
 	}
 
@@ -223,7 +228,7 @@
 		onclick={downloadFolder}
 		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Download exercise folder</button>
-	{#if !skipped}
+	{#if !skipped && !examMode}
 		<button
 			type="button"
 			onclick={onSkip}
@@ -232,6 +237,7 @@
 	{/if}
 </div>
 
+{#if !examMode}
 <div class="mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
 	<label for="manual-paste" class="text-sm font-medium">Manual mode</label>
 	<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">No runner available? Download the exercise folder above, run its check command locally, then paste your final code or test output here.</p>
@@ -250,5 +256,6 @@
 		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Submit as learner-attested</button>
 </div>
+{/if}
 
 <CompanionPairing />

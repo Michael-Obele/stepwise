@@ -15,6 +15,7 @@
 		checked,
 		revealed,
 		skipped,
+		examMode = false,
 		onPlacedChange,
 		onCheck,
 		onReveal,
@@ -31,6 +32,7 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		examMode?: boolean;
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
@@ -44,7 +46,7 @@
 	const correct = $derived(acceptable.some((ord) => ord.length === placed.length && ord.every((id, i) => placed[i] === id)));
 	const misplacedCount = $derived(placed.filter((id, i) => solutionOrder[i] !== undefined && id !== solutionOrder[i]).length);
 	const locked = $derived(revealed || skipped);
-	const doneCorrect = $derived(checked && correct);
+	const doneCorrect = $derived(!examMode && checked && correct);
 
 	let announcement = $state('');
 	function announce(msg: string) {
@@ -177,7 +179,7 @@
 </ol>
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-	{#if revealed}
+	{#if !examMode && revealed}
 		<div class="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-3 text-sm text-emerald-900 dark:text-emerald-100">
 			<p class="font-medium">Revealed. {explanation}</p>
 			{#if mode === 'order'}
@@ -187,7 +189,7 @@
 			{/if}
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
-	{:else if skipped}
+	{:else if skipped && !examMode}
 		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			<p class="font-medium">Task skipped. {explanation}</p>
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
@@ -197,7 +199,7 @@
 			<p class="font-medium">✓ Correct. {explanation}</p>
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
-	{:else if checked}
+	{:else if checked && !examMode}
 		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			{#if mode === 'order'}
 				<li>! Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong.</li>
@@ -227,7 +229,7 @@
 			class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</button>
 	{/if}
-	{#if !locked && !doneCorrect}
+	{#if !examMode && !locked && !doneCorrect}
 		<button
 			type="button"
 			onclick={reveal}

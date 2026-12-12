@@ -45,6 +45,7 @@
     "02-multiple-returns",
     "03-named-results",
     "04-variadic-parameters",
-    "05-closures"
+    "05-closures",
+    "06-exam-functions"
   ]
 }

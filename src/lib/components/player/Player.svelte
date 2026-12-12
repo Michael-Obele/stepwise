@@ -210,7 +210,142 @@
 	let recallChecked = $state<Record<number, boolean>>({});
 	let recallRevealed = $state<Record<number, boolean>>({});
 	let recallSkipped = $state<Record<number, boolean>>({});
-	let finished = $state(false);
+		let finished = $state(false);
+
+	// Exam mode: timed lesson, deferred feedback, first-attempt scoring (AUTHORING.md section 12).
+	// Normal lessons never take these paths: examMode is false and every branch below stays inert.
+	const examMode = $derived(lesson.exam !== undefined);
+	const examTimeLimitSeconds = $derived(lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0);
+	const examGradedIndexes = $derived(
+		lesson.steps.flatMap((s, i) =>
+			['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall'].includes(s.type) ? [i] : []
+		)
+	);
+	let examFirstAttempt = $state<Record<number, boolean>>({});
+	let examResult = $state<{ percent: number; correct: number; total: number; passed: boolean; timeUsedSeconds: number } | null>(null);
+	let remainingSeconds = $state(lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0);
+
+	function formatClock(totalSeconds: number): string {
+		const secs = Math.max(0, Math.floor(totalSeconds));
+		return String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+	}
+
+	function placedForStep(stepIndex: number): string[] {
+		const s = lesson.steps[stepIndex];
+		if (!s || (s.type !== 'parsons' && s.type !== 'order')) return [];
+		const stored = placedByStep[stepIndex];
+		if (stored !== undefined) return stored;
+		return s.type === 'order' ? s.items.map((it) => it.id) : [];
+	}
+
+	function fillStepFullyCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s || s.type !== 'fill') return false;
+		const answers = fillAnswers[stepIndex] ?? {};
+		return s.blanks.every((b) => answers[b.id] === b.answerIndex);
+	}
+
+	function matchStepFullyCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s || s.type !== 'match') return false;
+		const selections = matchSelections[stepIndex] ?? {};
+		return s.pairs.every((pr) => selections[pr.id] === pr.right);
+	}
+
+	// Correctness of the current in-session answer for a graded step.
+	// Used as the fallback when no first attempt was recorded (timer expiry, restored picks).
+	function stepCurrentlyCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s) return false;
+		if (s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') return picked[stepIndex] === s.answerIndex;
+		if (s.type === 'fill') return fillStepFullyCorrect(stepIndex);
+		if (s.type === 'edit') return Boolean(editVerified[stepIndex]);
+		if (s.type === 'parsons') return placedMatches(placedForStep(stepIndex), [s.solutionOrder, ...(s.acceptOrders ?? [])]);
+		if (s.type === 'order') return placedMatches(placedForStep(stepIndex), [s.solutionOrder]);
+		if (s.type === 'match') return matchStepFullyCorrect(stepIndex);
+		if (s.type === 'spotbug') return spotLineByStep[stepIndex] === s.bugLine;
+		if (s.type === 'recall') return recallStepAllCorrect(stepIndex);
+		return false;
+	}
+
+	function recordExamAttempt(stepIndex: number, correct: boolean): void {
+		if (!examMode) return;
+		if (examFirstAttempt[stepIndex] !== undefined) return;
+		examFirstAttempt[stepIndex] = correct;
+	}
+
+	function isExamStepCorrect(stepIndex: number): boolean {
+		const first = examFirstAttempt[stepIndex];
+		return first !== undefined ? first : stepCurrentlyCorrect(stepIndex);
+	}
+
+	async function submitExam(): Promise<void> {
+		if (!examMode || examResult || !lesson.exam) return;
+		const gradedTotal = examGradedIndexes.length;
+		const correct = examGradedIndexes.filter((i) => isExamStepCorrect(i)).length;
+		const percent = gradedTotal > 0 ? Math.round((correct / gradedTotal) * 100) : 0;
+		const passed = percent >= lesson.exam.passPercent;
+		examResult = { percent, correct, total: gradedTotal, passed, timeUsedSeconds: Math.max(0, examTimeLimitSeconds - remainingSeconds) };
+		if (passed) await finishLesson();
+	}
+
+	function retryExam(): void {
+		if (saveTimer) {
+			clearTimeout(saveTimer);
+			saveTimer = undefined;
+		}
+		examResult = null;
+		finished = false;
+		examFirstAttempt = {};
+		picked = {};
+		fillAnswers = {};
+		fillChecked = {};
+		fillSkipped = {};
+		editSkipped = {};
+		editVerified = {};
+		editAttested = {};
+		editText = {};
+		placedByStep = {};
+		reorderChecked = {};
+		reorderRevealed = {};
+		reorderSkipped = {};
+		matchSelections = {};
+		matchChecked = {};
+		matchRevealed = {};
+		matchSkipped = {};
+		spotLineByStep = {};
+		spotChecked = {};
+		spotRevealed = {};
+		spotSkipped = {};
+		recallChoiceByStep = {};
+		recallTextByStep = {};
+		recallChecked = {};
+		recallRevealed = {};
+		recallSkipped = {};
+		index = 0;
+		focusIndex = 0;
+		diagramStage = 0;
+		traceStage = 0;
+		remainingSeconds = examTimeLimitSeconds;
+	}
+
+	$effect(() => {
+		if (!examMode || examResult || finished) return;
+		const id = setInterval(() => {
+			if (examResult) return;
+			remainingSeconds = Math.max(0, remainingSeconds - 1);
+			if (remainingSeconds <= 0) {
+				clearInterval(id);
+				flushPersist(index);
+				index = lesson.steps.length - 1;
+				focusIndex = 0;
+				diagramStage = 0;
+				traceStage = 0;
+				void submitExam();
+			}
+		}, 1000);
+		return () => clearInterval(id);
+	});
 
 	const step = $derived(lesson.steps[index]);
 	const total = $derived(lesson.steps.length);
@@ -259,6 +394,17 @@
 	const canNext = $derived.by(() => {
 		if (finished) return false;
 		if (!step) return false;
+		if (examMode) {
+			if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined;
+			if (step.type === 'fill') return Boolean(fillChecked[index]);
+			if (step.type === 'edit') return examFirstAttempt[index] !== undefined || Boolean(editVerified[index]);
+			if (step.type === 'parsons' || step.type === 'order') return Boolean(reorderChecked[index]);
+			if (step.type === 'match') return Boolean(matchChecked[index]);
+			if (step.type === 'spotbug') return Boolean(spotChecked[index]);
+			if (step.type === 'recall') return Boolean(recallChecked[index]);
+			if (step.type === 'recap') return false;
+			return true;
+		}
 		if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined;
 		if (step.type === 'spotbug') return Boolean(spotSkipped[index]) || Boolean(spotRevealed[index]) || (Boolean(spotChecked[index]) && spotLineByStep[index] === step.bugLine);
 		if (step.type === 'recall') return Boolean(recallSkipped[index]) || Boolean(recallRevealed[index]) || (Boolean(recallChecked[index]) && recallStepAllCorrect(index));
@@ -334,6 +480,7 @@
 	});
 
 	function advance() {
+		if (examResult) return;
 		if (finished || !step) return;
 		if (step.type === 'trace' && traceStage < traceMaxStage) {
 			traceStage++;
@@ -358,6 +505,7 @@
 	}
 
 	function back() {
+		if (examResult) return;
 		if (finished) return;
 		if (step?.type === 'showCode' && focusIndex > 0) {
 			focusIndex--;
@@ -434,12 +582,16 @@
 				<h1 class="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg">
 					<span class="truncate">{lesson.title}</span>
 					{#if lesson.probe}
-						<span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase">Test out</span>
+						<span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase">Test out</span>{/if}{#if lesson.exam}<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase">Exam</span>
 					{/if}
 				</h1>
 				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText} · about {lesson.minutes} minutes</p>
 			</div>
 			<div class="flex shrink-0 items-center gap-2">
+				{#if examMode}
+					<p class="shrink-0 text-sm font-semibold tabular-nums {remainingSeconds <= 60 ? 'text-red-700 dark:text-red-300' : 'text-neutral-800 dark:text-neutral-100'}" aria-hidden="true">{formatClock(remainingSeconds)}</p>
+					<span aria-live="polite" class="sr-only">{remainingSeconds === 60 ? 'One minute remaining.' : ''}</span>
+				{/if}
 				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
 				<ThemeToggle />
 			</div>
@@ -464,27 +616,29 @@
 				{:else if step.type === 'showCode'}
 					<ShowCodeStep {step} {focusIndex} />
 				{:else if step.type === 'predict'}
-					<PredictStep
+					<PredictStep examMode
 						{step}
 						picked={picked[index]}
 						name={'predict-' + index}
 						onPick={(ci) => {
 						picked[index] = ci;
+						recordExamAttempt(index, stepCurrentlyCorrect(index));
 						schedulePersist(index);
 					}}
 					/>
 				{:else if step.type === 'quiz'}
-					<QuizStep
+					<QuizStep examMode
 						{step}
 						picked={picked[index]}
 						name={'quiz-' + index}
 						onPick={(ci) => {
 						picked[index] = ci;
+						recordExamAttempt(index, stepCurrentlyCorrect(index));
 						schedulePersist(index);
 					}}
 					/>
 				{:else if step.type === 'fill'}
-					<FillStep
+					<FillStep examMode
 						{step}
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}
@@ -492,6 +646,7 @@
 						onAnswer={(blankId, ci) => setFillAnswer(index, blankId, ci)}
 						onCheck={() => {
 							fillChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onSkip={() => {
@@ -500,7 +655,7 @@
 						}}
 					/>
 				{:else if step.type === 'edit'}
-					<EditStep
+					<EditStep examMode onCheckAttempt={(passed) => recordExamAttempt(index, passed)}
 						{step}
 						value={editText[index] ?? step.starter}
 						skipped={Boolean(editSkipped[index])}
@@ -528,7 +683,7 @@
 				{:else if step.type === 'diagram'}
 					<DiagramStep {step} stage={diagramStage} onStage={(s) => { diagramStage = s; }} />
 				{:else if step.type === 'parsons'}
-					<ParsonsStep
+					<ParsonsStep examMode
 						{step}
 						placed={placedByStep[index] ?? []}
 						checked={Boolean(reorderChecked[index])}
@@ -540,6 +695,7 @@
 						}}
 						onCheck={() => {
 							reorderChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onReveal={() => {
@@ -552,7 +708,7 @@
 						}}
 					/>
 				{:else if step.type === 'order'}
-					<OrderStep
+					<OrderStep examMode
 						{step}
 						placed={placedByStep[index] ?? step.items.map((it) => it.id)}
 						checked={Boolean(reorderChecked[index])}
@@ -564,6 +720,7 @@
 						}}
 						onCheck={() => {
 							reorderChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onReveal={() => {
@@ -576,7 +733,7 @@
 						}}
 					/>
 				{:else if step.type === 'match'}
-					<MatchStep
+					<MatchStep examMode
 						{step}
 						selections={matchSelections[index] ?? {}}
 						checked={Boolean(matchChecked[index])}
@@ -593,6 +750,7 @@
 						}}
 						onCheck={() => {
 							matchChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onReveal={() => {
@@ -605,18 +763,19 @@
 						}}
 					/>
 				{:else if step.type === 'trace'}
-					<TraceStep
+					<TraceStep examMode
 						{step}
 						picked={picked[index]}
 						name={'trace-' + index}
 						stage={traceStage}
 						onPick={(ci) => {
 							picked[index] = ci;
+						recordExamAttempt(index, stepCurrentlyCorrect(index));
 							schedulePersist(index);
 						}}
 					/>
 				{:else if step.type === 'spotbug'}
-					<SpotbugStep
+					<SpotbugStep examMode
 						{step}
 						pickedLine={spotLineByStep[index]}
 						checked={Boolean(spotChecked[index])}
@@ -628,6 +787,7 @@
 						}}
 						onCheck={() => {
 							spotChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onReveal={() => {
@@ -641,7 +801,7 @@
 						}}
 					/>
 				{:else if step.type === 'recall'}
-					<RecallStep
+					<RecallStep examMode submitted={examResult !== null}
 						{step}
 						choiceAnswers={recallChoiceByStep[index] ?? {}}
 						textAnswers={recallTextByStep[index] ?? {}}
@@ -664,6 +824,7 @@
 						}}
 						onCheck={() => {
 							recallChecked[index] = true;
+							recordExamAttempt(index, stepCurrentlyCorrect(index));
 							flushPersist(index);
 						}}
 						onReveal={() => {
@@ -674,22 +835,35 @@
 							recallSkipped[index] = true;
 							flushPersist(index);
 						}}
-						onFinish={() => void finishLesson()}
+						onFinish={() => void (examMode ? submitExam() : finishLesson())}
 					/>
 				{:else if step.type === 'recap'}
-					<RecapStep {step} {finished} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void finishLesson()} />
+					<RecapStep {step} {finished} examMode submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
 				{/if}
 			{/key}
 		{/if}
 	</div>
 
+	{#if examResult}
+		<section aria-label="Exam result" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm sm:p-5">
+			<h2 class="text-lg font-semibold">{examResult.passed ? 'Exam passed' : 'Exam not passed'}</h2>
+			<p class="mt-2">Score: <span class="font-semibold">{examResult.percent}%</span> ({examResult.correct} of {examResult.total} graded steps correct). Pass mark: {lesson.exam?.passPercent}%.</p>
+			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Time used: {formatClock(examResult.timeUsedSeconds)}</p>
+		</section>
+	{/if}
 	{#if finished}
 	<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
 		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next lesson: {nextLesson.title}{/if}</a>{:else if lesson.probe}<p class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white">Concept tested out</p>{/if}
 		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
 		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
 	</footer>
-	{:else}
+	{:else if examResult && !examResult.passed}
+		<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
+			<button type="button" onclick={retryExam} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry exam</button>
+			<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
+			<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
+		</footer>
+{:else}
 		<footer class="mt-6 flex min-w-0 items-center justify-between gap-3">
 			<button
 				type="button"
@@ -699,18 +873,18 @@
 			>Back</button>
 			{#if step?.type === 'fill' && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
-					{fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
+					{examMode ? 'Press Check to record your answer; feedback comes when you submit the exam.' : fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
 				</p>
 			{:else if step?.type === 'edit' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Check, submit as attested, or skip to unlock Next.</p>
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Run Check to record this attempt.' : 'Check, submit as attested, or skip to unlock Next.'}</p>
 			{:else if (step?.type === 'parsons' || step?.type === 'order') && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Arrange the items, then press Check.</p>
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Arrange the items, then press Check to record your answer.' : 'Arrange the items, then press Check.'}</p>
 			{:else if step?.type === 'match' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose a match for every item, then press Check.</p>
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Choose a match for every item, then press Check to record your answer.' : 'Choose a match for every item, then press Check.'}</p>
 			{:else if step?.type === 'spotbug' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Click the buggy line, then press Check.</p>
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Click the buggy line, then press Check to record your answer.' : 'Click the buggy line, then press Check.'}</p>
 			{:else if step?.type === 'recall' && !canNext}
-				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Fill every blank, then press Check.</p>
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Fill every blank, then press Check to record your answer.' : 'Fill every blank, then press Check.'}</p>
 			{:else if (step?.type === 'predict' || step?.type === 'quiz' || step?.type === 'trace') && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
 			{:else}

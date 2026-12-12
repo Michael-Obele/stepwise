@@ -6,11 +6,13 @@
 		answers,
 		checked,
 		skipped,
+		examMode = false,
 		onAnswer,
 		onCheck,
 		onSkip
 	}: {
 		step: FillStep;
+		examMode?: boolean;
 		answers: Record<string, number>;
 		checked: boolean;
 		skipped: boolean;
@@ -68,7 +70,7 @@
 </div>
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-	{#if checked}
+	{#if checked && !examMode}
 		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			{#each step.blanks as blank, bi}
 				{#if answers[blank.id] === blank.answerIndex}
@@ -81,7 +83,7 @@
 				<li class="font-medium">All blanks correct. Expected output: {step.expectedOutput}</li>
 			{/if}
 		</ul>
-	{:else if skipped}
+	{:else if skipped && !examMode}
 		<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue; expected output was: {step.expectedOutput}</p>
 	{/if}
 </div>
@@ -93,7 +95,7 @@
 		onclick={onCheck}
 		class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Check</button>
-	{#if !skipped}
+	{#if !skipped && !examMode}
 		<button
 			type="button"
 			onclick={onSkip}

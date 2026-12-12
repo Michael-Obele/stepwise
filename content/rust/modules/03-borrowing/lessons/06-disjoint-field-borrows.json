@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "id": "06-disjoint-field-borrows",
+  "title": "Borrow fields separately",
+  "concept": "borrow-rules",
+  "prerequisites": [
+    "borrow-rules"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Two different fields of one struct are two different places. The compiler can allow a mutable borrow of each field at the same time."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "bump_both borrows p.left and p.right mutably in one scope. The fields are disjoint, so the borrows do not clash.",
+      "code": "struct Pair { left: i32, right: i32 }\nfn bump_both(p: &mut Pair) {\n    let left = &mut p.left;\n    *left += 1;\n    let right = &mut p.right;\n    *right += 10;\n}\nfn main() {\n    let mut pair = Pair { left: 1, right: 2 };\n    bump_both(&mut pair);\n    println!(\"{} {}\", pair.left, pair.right);\n}",
+      "expectedOutput": "2 12",
+      "focus": [
+        {
+          "lines": [
+            3,
+            6
+          ],
+          "note": "left and right are borrowed mutably one after the other, field by field."
+        },
+        {
+          "lines": [
+            10,
+            11
+          ],
+          "note": "After the call, left is 2 and right is 12."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict the one line. Each field is borrowed mutably on its own.",
+      "code": "struct Pair { left: i32, right: i32 }\nfn main() {\n    let mut pair = Pair { left: 5, right: 7 };\n    let l = &mut pair.left;\n    *l += 2;\n    let r = &mut pair.right;\n    *r += 3;\n    println!(\"{} {}\", pair.left, pair.right);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "7 10",
+        "5 7",
+        "10 7"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "left grows 5 to 7 through l, and right grows 7 to 10 through r.",
+      "whyOthers": [
+        "Both fields change through their own mutable borrows, so neither stays at its start value.",
+        "The print order is left then right, giving 7 then 10."
+      ]
+    },
+    {
+      "type": "trace",
+      "lang": "rust",
+      "say": "Trace both fields. After line 5 only left has moved; after line 7 right has moved too.",
+      "code": "struct Pair { left: i32, right: i32 }\nfn main() {\n    let mut pair = Pair { left: 3, right: 4 };\n    let total_left = &mut pair.left;\n    *total_left += 5;\n    let total_right = &mut pair.right;\n    *total_right += 6;\n    println!(\"{} {}\", pair.left, pair.right);\n}",
+      "expectedOutput": "8 10",
+      "frames": [
+        {
+          "afterLine": 5,
+          "vars": [
+            {
+              "name": "pair.left",
+              "value": "8"
+            }
+          ],
+          "note": "left is now 3 plus 5."
+        },
+        {
+          "afterLine": 7,
+          "vars": [
+            {
+              "name": "pair.right",
+              "value": "10"
+            },
+            {
+              "name": "pair.left",
+              "value": "8"
+            }
+          ],
+          "note": "right joins in at line 7."
+        }
+      ],
+      "questionFrame": 1,
+      "questionVar": "pair.right",
+      "question": "After line 7, what is pair.right?",
+      "choices": [
+        "10",
+        "4",
+        "9"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "right starts at 4 and line 7 adds 6 through total_right, giving 10.",
+      "whyOthers": [
+        "Line 7 runs after the frame at line 5, so right has already grown.",
+        "4 plus 6 is 10, not 9."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on why the two field borrows can coexist.",
+      "question": "Why can &mut pair.left and &mut pair.right exist in the same scope?",
+      "choices": [
+        "They borrow disjoint fields, which are different places",
+        "The whole struct is copied for each borrow",
+        "Integer fields never need exclusive access"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The compiler tracks borrows per place, and left and right are different places.",
+      "whyOthers": [
+        "No copy is made; both borrows point into the one pair value.",
+        "The rule is about places, not types: two &mut borrows of one field would clash."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the right borrow. Choose the reference that lets the next line add 20.",
+      "code": "struct Pair { left: i32, right: i32 }\nfn main() {\n    let mut pair = Pair { left: 1, right: 2 };\n    let r = {{blank1}} pair.right;\n    *r += 20;\n    println!(\"{} {}\", pair.left, pair.right);\n}",
+      "expectedOutput": "1 22",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&mut",
+            "&",
+            "pair"
+          ],
+          "answerIndex": 0,
+          "why": "*r += 20 writes through r, so r must be &mut pair.right. A shared & cannot write."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Finish with a spec task. Rewrite bump_both using one mutable borrow per field.",
+      "starter": "pub struct Pair { pub left: i32, pub right: i32 }\n\npub fn bump_both(p: &mut Pair) {\n    let l = &mut p.left;\n    *l += 0;\n}\n",
+      "task": "Add 1 to left and 10 to right, borrowing each field mutably in turn.",
+      "solution": "pub struct Pair { pub left: i32, pub right: i32 }\n\npub fn bump_both(p: &mut Pair) {\n    let l = &mut p.left;\n    *l += 1;\n    let r = &mut p.right;\n    *r += 10;\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/bump.rs": "use stepwise_tmp::{Pair, bump_both};\n\n#[test]\nfn bumps_both_fields() {\n    let mut pair = Pair { left: 1, right: 2 };\n    bump_both(&mut pair);\n    assert_eq!(pair.left, 2);\n    assert_eq!(pair.right, 12);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the disjoint-field rule.",
+      "bullets": [
+        "Borrows are tracked per place, not per whole value.",
+        "Disjoint fields can be borrowed mutably at the same time.",
+        "Two mutable borrows of the same field still clash."
+      ],
+      "nextConcept": "structs"
+    }
+  ]
+}

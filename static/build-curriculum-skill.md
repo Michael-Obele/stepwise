@@ -1,7 +1,7 @@
 <!-- Source of truth: skills/build-curriculum/SKILL.md in the repo. Keep this copy in sync. -->
 ---
 name: build-stepwise-curriculum
-description: Use when the user wants to add a language track or new modules and lessons to Stepwise, the local-first Dart, Go, and Rust learning app, or to generate a curriculum pack for any new language track that imports into Stepwise on the user's own machine.
+description: Use when the user wants to add a language track or new modules and lessons to Stepwise, the local-first Dart, Go, and Rust learning app, or to generate a curriculum pack for any new language track that imports into Stepwise on the user's own machine — new tracks, continued tracks, deep-dive lessons, exam lessons, and mini-game lessons, always starting with a batched intake of questions before generating anything.
 ---
 
 # Build a Stepwise curriculum pack
@@ -19,9 +19,25 @@ Read these first, in this order. If you can browse or clone, use the repo. If no
 3. One existing track for shape and voice: `content/go/modules/01-basics/module.json` and one lesson beside it under `content/go/modules/01-basics/lessons/`
 4. Runner profiles: `src/lib/runner/profiles.ts` (which toolchains can run code today)
 
-## Workflow
+## Intake (first, before any generating)
 
-1. Decide the scope with the user: a new track, new modules for an existing track, or one lesson. Author one lesson at a time inside a module.
+Never start by generating files. Before generating anything, ask the user these questions in ONE message, with your recommendation marked for each, then wait for their answers or a "go" accepting your recommendations:
+
+1. Mode: (A) new language track, (B) continue an existing track with new modules, (C) deep-dive lesson(s) inside an existing module, (D) exam lesson, (E) mini-game lesson (trace-race / reorder-race / bug-hunt).
+2. Language (for C/D/E name the existing track: dart/go/rust or an imported one).
+3. Scope: exact topics/subtopics to cover, and anything to exclude.
+4. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
+5. How much: number of lessons or modules and rough minutes each.
+6. For a new language only: toolchain install URL + verify command you found on the official site, and confirm a <track>/README.md with install notes is wanted.
+7. Anything I must not assume?
+
+Mark one recommendation per question (for example "Recommendation: (C), because ..."). One message, all seven questions; do not drip-feed them across turns.
+
+Then propose the concrete plan before generating: track, module(s), concepts with prerequisites, and the lesson list with titles (and, for exam or mini-game modes, the time limit and pass mark you recommend). Wait for approval of that plan. Only then generate files, following the Mode A workflow below or the matching mode section.
+
+## Workflow — Mode A: new language track
+
+1. Scope was settled at intake (Mode A) and in the approved plan. Author one lesson at a time inside a module.
 2. If the module or track does not exist yet, draft `track.json` and `module.json` first. Concepts are declared in the module file only; a lesson never invents a concept id.
 3. Draft the lesson JSON. Register every lesson id in its parent `module.json` lessons list, in order, or the checker never sees it.
 4. In a clone of the repo, copy the pack into `content/<track>/...` and run `bun run content:check`. Paste the output into your working notes verbatim.
@@ -31,6 +47,37 @@ Read these first, in this order. If you can browse or clone, use the repo. If no
 8. Hand the user the finished folder (see Export checklist). The user imports it on the Stepwise dashboard; files land in their local `./content` folder and the local app serves them.
 
 If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the guide prompt yourself, run code where the chat allows it, and return the file tree with full JSON contents. The user runs `bun run content:check` after importing or copying the files in.
+
+## Mode B: continue an existing track with new modules
+
+1. Intake first (Mode B), then read the existing track: `track.json` (module order, profile, language version) and the last existing module for voice and concept style. New concepts must stay acyclic across the whole track, including concepts in earlier modules.
+2. Number each new module folder with the next free number in that track, and draft its `module.json` first: concepts declared there only, prerequisites referencing existing concept ids.
+3. Author one lesson at a time, registering every lesson id in its parent `module.json` lessons list, in order.
+4. Add each new module id to `track.json` `modules` in teaching position. The pack must include the updated `track.json`, the new module folders, and every lesson file.
+5. Copy the pack into a repo clone under `content/<track>/...` and run `bun run content:check`; repair from the verbatim output (max 3 rounds per lesson, then omit and report, as in Mode A). `bun run check` stays at 0 errors.
+
+## Mode C: deep-dive / custom lesson into an existing track
+
+Full rules: AUTHORING.md section 11. In short:
+
+1. Intake first (Mode C), then pick the target from existing content: one track, one module, one existing concept. Read that concept's lessons so the new lesson goes deeper on one subtopic instead of repeating them.
+2. The lesson keeps the target concept id and uses prerequisites `[that concept]` (an earlier lesson already teaches it). To teach a genuinely new subtopic area instead, append a new concept to `module.json` with prerequisites chained to existing concepts, and give its first lesson that concept's prerequisites. Never invent a concept id inside a lesson.
+3. Number the new lesson file at max existing lesson number in the module plus one (two digits, kebab-case, id matches file name).
+4. Register the lesson id in the module's `lessons` list directly after that concept's lessons (at the end when the concept is the module's last), and include the updated `module.json` in the pack. Without it the import never registers the lesson.
+5. Run `bun run content:check` on the whole tree in a repo clone before handing over the pack.
+
+## Mode D: exam lesson
+
+Full rules: AUTHORING.md section 12. An exam lesson is a Mode C lesson (or a lesson of a new module) with the additive `exam` field: `timeLimitMinutes` (1 to 180) and `passPercent` (1 to 100). Requirements:
+
+- At least 3 graded steps (aim for 5 or more): `predict`, `quiz`, `fill`, `edit`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`.
+- Every normal rule still applies unchanged: the sequence rule, step shapes, and compile-and-run verification. Exam lessons get no checker exemption.
+- Scoring is first-attempt based with feedback deferred until submission (see AUTHORING.md section 12 for the player semantics). Design steps so the first submitted answer is a meaningful measure; do not rely on retry-until-correct.
+- Register the lesson exactly like Mode C, including the updated `module.json` in the pack.
+
+## Mode E: mini-game lesson
+
+Mini-games are exam lessons (Mode D) built to a template; there is no extra schema. Templates live in AUTHORING.md section 12: trace-race (exam plus a `trace`/`predict` chain), reorder-race (exam plus a `parsons` chain), and bug-hunt (exam plus a `spotbug` chain). Intake settles which template, the time limit, and the pass mark; the approved plan names them before generating. Registration duties are Mode D's.
 
 ## File layout
 
@@ -57,9 +104,9 @@ Full field rules are in AUTHORING.md and `src/lib/content/schema.ts`. The summar
 
 `module.json`: `schema` (1), `id`, `title`, `outcome` (one sentence), `concepts` (array of `{id, title, prerequisites}`), `lessons` (ordered lesson ids). Concepts stay acyclic across the whole track.
 
-`lesson.json`: `schema` (1), `id` (matches file name), `title`, `concept` (exactly one concept id from the parent module), `prerequisites`, `minutes` (integer 3 to 15), `steps` (6 to 14), `sources` (official doc URLs that really exist; teach from them and paraphrase, never copy prose).
+`lesson.json`: `schema` (1), `id` (matches file name), `title`, `concept` (exactly one concept id from the parent module), `prerequisites`, `minutes` (integer 3 to 15), `steps` (6 to 14), `sources` (official doc URLs that really exist; teach from them and paraphrase, never copy prose). Exam lessons add `exam` with `timeLimitMinutes` (1 to 180) and `passPercent` (1 to 100); see Mode D.
 
-Step fields per type are fixed by the schema. The nine types: `say`, `showCode`, `predict`, `run`, `fill`, `quiz`, `edit`, `diagram`, `recap`. Every step carries `say`. Unknown fields are stripped silently, so a field the checker never reads proves nothing.
+Step fields per type are fixed by the schema. The fifteen types: `say`, `showCode`, `predict`, `run`, `fill`, `quiz`, `edit`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. Every step carries `say`. Unknown fields are stripped silently, so a field the checker never reads proves nothing. Per-type required fields and rules are in AUTHORING.md section 4.
 
 ## Sequence and say rules (checker-enforced)
 
@@ -87,6 +134,10 @@ New language path, stated plainly:
 - Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app the reading, predict, fill, quiz, and diagram steps work while run and edit steps report no runner for this language yet.
 - Never claim a brand-new language runs code with zero code changes. Write `profile` as the intended name (for example `python-run`) and say in your report that code steps stay unverified until the profile lands.
 - A new-language pack MUST include `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for your per-language install notes. It must contain: the official toolchain install URL, the verify command and what its output looks like, and one sentence stating the runner-profile status (code steps need a runner profile added in the app before they run). Existing Dart, Go, and Rust tracks do not need one, but may carry one.
+
+## Roadmap note: full new languages
+
+A full new language is Mode A: a new track folder under `content/<track>/...` plus the runner-profile requirement already stated in Toolchain profiles above (the pack imports today; code steps need a profile in the app before they run). This section only cross-references that requirement; it does not change it.
 
 ## Export checklist
 

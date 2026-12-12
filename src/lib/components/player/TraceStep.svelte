@@ -9,9 +9,11 @@
 		picked,
 		name,
 		stage,
-		onPick
+		onPick,
+		examMode = false
 	}: {
 		step: TraceStep;
+		examMode?: boolean;
 		picked: number | undefined;
 		name: string;
 		stage: number;
@@ -21,7 +23,7 @@
 	const frame = $derived(step.frames[Math.min(stage, step.frames.length - 1)]);
 	const isQuestionFrame = $derived(stage === step.questionFrame);
 	// The asked value stays hidden at the question frame until the learner commits a choice.
-	const hideAsked = $derived(isQuestionFrame && picked === undefined);
+	const hideAsked = $derived(isQuestionFrame && (picked === undefined || examMode));
 	const summary = $derived.by(() => {
 		if (!frame) return '';
 		const parts = frame.vars.map((v) => {
@@ -30,7 +32,7 @@
 		});
 		return 'After line ' + frame.afterLine + ': ' + parts.join(', ') + '.';
 	});
-	const feedback = $derived(choiceFeedback(step, picked));
+	const feedback = $derived(examMode ? '' : choiceFeedback(step, picked));
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />

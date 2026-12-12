@@ -13,9 +13,10 @@
 		step,
 		picked,
 		name,
-		onPick
-	}: { step: PredictStep; picked: number | undefined; name: string; onPick: (index: number) => void } = $props();
-	const feedback = $derived(choiceFeedback(step, picked));
+		onPick,
+		examMode = false
+	}: { step: PredictStep; picked: number | undefined; name: string; onPick: (index: number) => void; examMode?: boolean } = $props();
+	const feedback = $derived(examMode ? '' : choiceFeedback(step, picked));
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
@@ -62,9 +63,9 @@
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
-{#if picked !== undefined && noRunner}
+{#if picked !== undefined && !examMode && noRunner}
 	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} /></div>
-{:else if picked !== undefined}
+{:else if picked !== undefined && !examMode}
 	<div class="mt-4">
 		<button
 			type="button"

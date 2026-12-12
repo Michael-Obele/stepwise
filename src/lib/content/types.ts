@@ -29,4 +29,4 @@ export type Step = SayStep | ShowCodeStep | PredictStep | QuizStep | RunStep | F
 export type Track = { schema: number; id: string; title: string; languageVersion: string; profile: string; modules: string[] };
 export type Concept = { id: string; title: string; prerequisites: string[]; probeLessonId?: string };
 export type Module = { schema: number; id: string; title: string; outcome: string; concepts: Concept[]; lessons: string[] };
-export type Lesson = { schema: number; id: string; title: string; concept: string; probe?: boolean; prerequisites: string[]; minutes: number; steps: Step[]; sources: string[] };
+export type Lesson = { schema: number; id: string; title: string; concept: string; probe?: boolean; exam?: { timeLimitMinutes: number; passPercent: number }; prerequisites: string[]; minutes: number; steps: Step[]; sources: string[] };
