@@ -43,9 +43,9 @@ Then propose the concrete plan before generating: track, module(s), concepts wit
 5. On failure, repair the draft from that verbatim output. That is one repair round. Re-run the full checker after each repair, not only the failing lesson.
 6. Maximum 3 repair rounds per lesson. A lesson still failing after 3 rounds is removed from `module.json` and reported with the round-by-round format in AUTHORING.md section 9. Never ship it broken.
 7. `bun run check` must also stay at 0 errors. Authoring needs no app code changes; if you believe one is required, stop and report instead of editing app code.
-8. Hand the user the finished folder (see Export checklist). The user imports it on the Stepwise dashboard; files land in their local `./content` folder and the local app serves them.
+8. Hand the user the finished pack file (see Export checklist and Single-file pack format below). The user imports that single file on the Stepwise dashboard, or expands it in a clone with `bun run content:import <pack.json>`; the expanded files land in their local `./content` folder and the local app serves them. Writing the content files directly into a clone is still fine when you have repo access.
 
-If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the guide prompt yourself, run code where the chat allows it, and return the file tree with full JSON contents. The user runs `bun run content:check` after importing or copying the files in.
+If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the guide prompt yourself, run code where the chat allows it, and return one pack file with full JSON contents (`FILE: stepwise-pack.json`). The user expands it with the dashboard import or `bun run content:import`, then runs `bun run content:check`.
 
 ## Mode B: continue an existing track with new modules
 
@@ -107,6 +107,37 @@ Full field rules are in AUTHORING.md and `src/lib/content/schema.ts`. The summar
 
 Step fields per type are fixed by the schema. The fifteen types: `say`, `showCode`, `predict`, `run`, `fill`, `quiz`, `edit`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. Every step carries `say`. Unknown fields are stripped silently, so a field the checker never reads proves nothing. Per-type required fields and rules are in AUTHORING.md section 4.
 
+## Single-file pack format
+
+One pack file carries a whole import. Agents with repo access may still write the content files directly (see File layout below); emitting a pack is the other path, and both land the same files. Share it with a user who has no clone through the dashboard; expand it in a clone with the CLI.
+
+Pack JSON, schema 1:
+
+```json
+{
+  "kind": "stepwise-pack",
+  "schema": 1,
+  "track": { "schema": 1, "id": "python", "title": "Python", "languageVersion": "Python 3.12.3", "profile": "python-run", "modules": ["01-basics", "02-looping"] },
+  "trackReadme": "optional markdown, written to <track>/README.md",
+  "modules": [
+    { "schema": 1, "id": "02-looping", "title": "Looping", "outcome": "...", "concepts": [{ "id": "for-loop", "title": "For loops", "prerequisites": ["hello"] }], "lessons": ["<full lesson objects>"] }
+  ]
+}
+```
+
+Rules:
+
+- `track` is always the FULL current `track.json` object. Its `modules` list holds ALL module ids in teaching order (existing and new). For an existing track, start from the pasted `track.json` and append or insert the new ids.
+- `modules` holds ONLY the modules being written in this import (new or changed), each with the full module fields that will be written (`schema`, `id`, `title`, `outcome`, `concepts`) and `lessons` as full lesson OBJECTS. Every pack module id must appear in `track.modules`.
+- `lessonIds` (existing module, partial update only): when present, expansion writes `module.json` `lessons` from `lessonIds` instead of from the lesson objects. A deep-dive pack therefore carries `lessonIds` = the full existing list from the pasted `module.json` with each new id inserted in position, and `lessons` = ONLY the new or changed lesson objects. `lessonIds` must list every lesson object id, with no duplicates. Omit `lessonIds` for a new module; expansion then derives the list from the lesson objects.
+- `trackReadme` is optional, one markdown string of at most 200 KB, written to `<track>/README.md` (the new-language install notes go here). Omit it when the track needs no README.
+- Expansion writes only: `<track>/track.json`, `<track>/README.md` (when `trackReadme` is present), and per pack module `modules/<id>/module.json` plus `modules/<id>/lessons/<lesson>.json` per lesson object. Nothing else on disk is touched.
+- Limits: at most 1000 expanded files, each at most 1 MB. Validation lives in `src/lib/content/pack.ts` (`parsePack`, `expandPack`, `isPackJson`): kind and schema, the track and module and lesson schemas, kebab ids, unique module and lesson ids, pack modules listed in `track.modules`, and `lessonIds` covering every lesson object.
+- Ways in: pick the single pack file in the dashboard import section (the companion writes the expanded files), or in a clone run `bun run content:import <pack.json> [contentRoot]` (content root defaults to `./content`).
+- Too long for one pack: emit one complete pack per module (`pack-1.json`, `pack-2.json`, ...). Each part is independently importable, carries the same consistent full `track` object, and import order does not matter.
+
+Full detail: AUTHORING.md section 14.
+
 ## Sequence and say rules (checker-enforced)
 
 Every lesson, in order:
@@ -140,7 +171,7 @@ A full new language is Mode A: a new track folder under `content/<track>/...` pl
 
 ## Export checklist
 
-- Folder is `content/<track>/...` exactly as in File layout, or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
+- Either one pack file per Single-file pack format above (dashboard pick or `bun run content:import`), or folder is `content/<track>/...` exactly as in File layout, or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
 - Every id matches its folder or file name. Every listed lesson file exists. Every concept id a lesson uses exists in its module.
 - `bun run content:check` passes in a repo clone (skips allowed only for a track with no runner profile yet, and named in the report).
 - No copied prose from official docs; lessons link to the docs in `sources` instead.

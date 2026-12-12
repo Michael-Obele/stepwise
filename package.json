@@ -19,6 +19,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"content:check": "bun scripts/content-check.ts",
+		"content:import": "bun scripts/import-pack.ts",
 		"test": "bun test",
 		"companion": "bun companion/index.ts",
 		"companion:bundle": "bun build companion/index.ts --target=bun --outfile static/downloads/stepwise-companion.mjs"

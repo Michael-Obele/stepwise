@@ -6,6 +6,7 @@
 	import { loadProgress } from '../../lib/progress/store';
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
+	import { isPackJson, parsePack } from '../../lib/content/pack';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
 	import type { PageProps } from './$types';
@@ -154,6 +155,27 @@
 				continue;
 			}
 			const text = await file.text();
+			if (isPackJson(text)) {
+				const parsed = parsePack(text);
+				if (!parsed.ok) {
+					next.push({ rawPath: rel, path: normalizePath(rel), text, ok: false, reason: parsed.error });
+					continue;
+				}
+				for (const expanded of parsed.files) {
+					if (staged.length + next.length >= 1000) {
+						next.push({
+							rawPath: rel,
+							path: expanded.path,
+							text: '',
+							ok: false,
+							reason: 'Batch limit is 1000 files; this file was not staged.'
+						});
+						continue;
+					}
+					next.push(validateStaged(expanded.path, expanded.content));
+				}
+				continue;
+			}
 			next.push(validateStaged(rel, text));
 		}
 		staged = [...staged, ...next];
@@ -356,7 +378,7 @@
 	<section id="import-curriculum" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
 		<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
+			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
 		</p>
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.

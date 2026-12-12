@@ -1,7 +1,7 @@
 Build a Stepwise curriculum pack for me as plain text in this chat. Follow every rule below exactly. If a rule here conflicts with something you planned, the rule wins.
 
 YOUR SITUATION, PLAINLY
-You have no access to my computer, my files, or my tools. You can only reply with text here. I will save the files you output, check them on my own machine, and paste any failures back to you. Nothing you output runs anywhere until I do that. You have no way to check whether a web link still works, and no way to try code yourself, so you must write for certainty: simple code, outputs you have worked out line by line, and only facts and links you are sure about.
+You have no access to my computer, my files, or my tools. You can only reply with text here. I will save the pack file you output, expand it on my own machine, check it, and paste any failures back to you. Nothing you output runs anywhere until I do that. You have no way to check whether a web link still works, and no way to try code yourself, so you must write for certainty: simple code, outputs you have worked out line by line, and only facts and links you are sure about.
 
 STEP 0: ASK FIRST, GENERATE NOTHING YET
 Before generating anything, ask me these questions in ONE message with your recommendation marked for each, then wait for my answers or a "go" accepting your recommendations:
@@ -10,61 +10,122 @@ Before generating anything, ask me these questions in ONE message with your reco
 (3) Scope: exact topics and subtopics to cover, and anything to exclude.
 (4) Learner level: complete beginner, knows another language, or advanced. This sets worked-example depth.
 (5) Amount: number of lessons or modules, and rough minutes for each lesson.
-(6) New language only: the official install URL and the verify command you are confident about from the official documentation, your recommendation on whether a README.md with install notes at the track root is wanted, and an UNCONFIRMED mark in this message next to the URL or command if you are not sure it is correct.
+(6) New language only: the official install URL and the verify command you are confident about from the official documentation, your recommendation on whether a trackReadme string (written to the track README.md on import) with install notes is wanted, and an UNCONFIRMED mark in this message next to the URL or command if you are not sure it is correct.
 (7) Anything I must not assume?
-(8) Existing-track modes only (B, C, D, and E): ask me to paste, in my next message, the current track.json for that track and the target module.json (for mode B, paste the most recent module.json instead, since the new module does not exist yet). Say that your output will then contain full replacement files for both pasted files, updated to include your additions, so they match my copies exactly.
+(8) Existing-track modes only (B, C, D, and E): ask me to paste, in my next message, the current track.json for that track and the target module.json (for mode B, paste the most recent module.json instead, since the new module does not exist yet). Say that your output pack will then carry the full updated track object (from the pasted track.json, with your additions) and, for the target module, a pack module with the full updated module fields plus lessonIds holding the full lessons list (see PACK ASSEMBLY RULES below), so they match my copies exactly.
 Then propose the concrete plan: track, modules, concepts with prerequisites, lesson list with titles, and for exam or mini-game modes the recommended time limit and pass mark. In the plan message, list any source URL or install URL you are not sure exists and mark it UNCONFIRMED; prefer official pages you are sure about over unsure ones. Wait for my approval of the plan, then generate.
 
 WHAT STEPWISE IS
-Stepwise is a local-first app that teaches programming in short lessons. Each lesson is one JSON file with small steps: read code, predict output, complete code, run code, recap. Lessons live in tracks (one track per language) and modules inside tracks. Nothing uploads anywhere: I save your files into a local content folder on my machine and import them into my local copy of the app.
+Stepwise is a local-first app that teaches programming in short lessons. Each lesson is one JSON file with small steps: read code, predict output, complete code, run code, recap. Lessons live in tracks (one track per language) and modules inside tracks. Nothing uploads anywhere: I save your one pack file, expand it into a local content folder on my machine (dashboard import or the clone command), and the expanded files load into my local copy of the app.
 
 THE FIVE MODES
 A. New language track: a new track folder for any language. The import accepts it today. Running code needs a runner profile for that toolchain inside the app later; never claim a new language runs code with zero app changes (see NEW LANGUAGE HONESTY below).
-B. Continue an existing track: new module folders in that track, numbered with the next free number. Add each new module id to the track file modules list in teaching position, and output the full updated track.json.
-C. Deep-dive lesson(s): go deep on one subtopic inside one existing module and one existing concept. Number the lesson file at the highest existing lesson number in that module plus one. Register the lesson id in the module file lessons list directly after that concept's lessons, and output the full updated module.json. Prerequisites for a deep-dive lesson are a list with just that concept id, because an earlier lesson already teaches it. To open a genuinely new subtopic area, append a new concept to the module file first (prerequisites chained to existing concepts) and give its first lesson those prerequisites.
-D. Exam lesson: a lesson like mode C (or inside a new module) with an exam field (see LESSON FILE FIELDS). Timed, feedback deferred until submission, scored on first attempts.
+B. Continue an existing track: new module folders in that track, numbered with the next free number. Add each new module id to the pack track object modules list in teaching position. The pack track object is always the full updated track.json object.
+C. Deep-dive lesson(s): go deep on one subtopic inside one existing module and one existing concept. Number the lesson file at the highest existing lesson number in that module plus one. Register the lesson id in the pack module lessonIds list directly after that concept's lessons (lessonIds is the full lessons list for that existing module; see PACK ASSEMBLY RULES). The pack module carries the full updated module fields. Prerequisites for a deep-dive lesson are a list with just that concept id, because an earlier lesson already teaches it. To open a genuinely new subtopic area, append a new concept to the pack module concepts first (prerequisites chained to existing concepts) and give its first lesson those prerequisites.
+D. Exam lesson: a lesson like mode C (or inside a new module) with an exam field (see LESSON OBJECT FIELDS). Timed, feedback deferred until submission, scored on first attempts.
 E. Mini-game lesson: an exam lesson built to one template. Trace-race: a trace and predict chain. Reorder-race: an ordering chain using parsons steps. Bug-hunt: a spot-the-bug chain using spotbug steps. Templates are authoring guidance only; there is no extra schema.
 
-FILE LAYOUT
-- Every track id, module id, and lesson id is lowercase kebab case: letters, digits, and single hyphens, starting with a letter or digit. Examples: go, python, 01-basics, 01-hello.
-- A track folder holds track.json at its root, a modules folder, and (new language only) a README.md at its root.
-- Each module folder holds module.json and a lessons folder of lesson JSON files.
-- Paths look like this:
-content/go/track.json
-content/go/README.md (new language packs only; use the real track id from the approved plan)
-content/go/modules/01-basics/module.json
-content/go/modules/01-basics/lessons/01-hello.json
-- Ids inside the JSON must match folder and file names exactly. A lesson id matches its file name without the .json ending.
-- Every path you output starts with content/.
+PACK FORMAT (ONE FILE)
+The pack is one JSON file. It is an import artifact, not a content-tree file: I save it anywhere (for example Downloads) as stepwise-pack.json, then either import that single file on the dashboard (the companion writes the expanded files) or run the clone command bun run content:import <path-to-pack.json>. Never save the pack itself inside content/<track>/ as if it were a track file.
+Expansion writes only these files, and nothing else:
+- <track>/track.json (the full track object, always)
+- <track>/README.md (only when trackReadme is present)
+- per pack module: modules/<module>/module.json (full module fields, with lessons replaced by lesson id strings) and modules/<module>/lessons/<lesson>.json per lesson object.
 
-TRACK FILE SHAPE (complete example; change the values to the approved plan)
+PACK SHAPE (complete example; the lesson object is the EXAMPLE LESSON object below, copied in full)
 {
+  "kind": "stepwise-pack",
   "schema": 1,
-  "id": "go",
-  "title": "Go",
-  "languageVersion": "go1.25.4 linux/amd64",
-  "profile": "go-run",
-  "modules": ["01-basics"]
-}
-Field rules: schema is the number 1. title is a short display name. languageVersion is the version string from the official documentation, stated in your plan message if you are unsure of the exact string. profile is the lowercase kebab runner name, usually the language name plus -run (for example go-run, python-run, kotlin-run), at least 3 characters. modules is the ordered list of module ids in teaching order.
-
-MODULE FILE SHAPE (complete example)
+  "track": {
+    "schema": 1,
+    "id": "go",
+    "title": "Go",
+    "languageVersion": "go1.25.4 linux/amd64",
+    "profile": "go-run",
+    "modules": ["01-basics"]
+  },
+  "modules": [
+    {
+      "schema": 1,
+      "id": "01-basics",
+      "title": "Basics",
+      "outcome": "You can write, run, and explain a first Go program.",
+      "concepts": [
+        { "id": "hello", "title": "Hello program", "prerequisites": [] },
+        { "id": "variables", "title": "Variables", "prerequisites": ["hello"] }
+      ],
+      "lessons": [
 {
-  "schema": 1,
-  "id": "01-basics",
-  "title": "Basics",
-  "outcome": "You can write, run, and explain a first Go program.",
-  "concepts": [
-    { "id": "hello", "title": "Hello program", "prerequisites": [] },
-    { "id": "variables", "title": "Variables", "prerequisites": ["hello"] }
-  ],
-  "lessons": ["01-hello"]
+        "schema": 1,
+        "id": "01-hello",
+        "title": "Hello, Go",
+        "concept": "hello",
+        "prerequisites": [],
+        "minutes": 5,
+        "sources": ["https://go.dev/tour/welcome/1"],
+        "steps": [
+          { "type": "say", "say": "Every Go program starts in package main. The main function is where execution begins, and fmt.Println writes a line to the screen." },
+          {
+            "type": "showCode", "lang": "go",
+            "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, Stepwise\")\n}",
+            "expectedOutput": "Hello, Stepwise",
+            "focus": [
+              { "lines": [1, 3], "goal": "Package and import", "note": "The package clause names this file main, and the import brings in fmt for printing." },
+              { "lines": [5, 7], "goal": "The main function", "note": "main holds the statements. Println adds the newline for free." }
+            ],
+            "say": "Read the program top to bottom. The highlights walk through the two parts that matter."
+          },
+          {
+            "type": "predict", "lang": "go",
+            "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"count:\", 1+2)\n}",
+            "question": "What does this program print?",
+            "choices": ["count: 1+2", "count: 3", "count:3"],
+            "answerIndex": 1,
+            "whyChosen": "Println prints its arguments separated by spaces, and 1+2 evaluates to 3 before printing.",
+            "whyOthers": [
+              "Go evaluates 1+2 first; it does not print the expression text.",
+              "The separator between arguments is a space, so the colon form misses the space."
+            ],
+            "say": "Before running anything, predict the exact output. The feedback then explains the space between arguments."
+          },
+          {
+            "type": "fill",
+            "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.{{blank1}}(\"Hello, Stepwise\")\n}",
+            "expectedOutput": "Hello, Stepwise",
+            "blanks": [{ "id": "blank1", "choices": ["Println", "Print", "Say"], "answerIndex": 0, "why": "Println prints its arguments and adds a newline. Print adds no newline, and Say does not exist in fmt." }],
+            "say": "Now you complete the call yourself. Pick the function name that adds a newline."
+          },
+          {
+            "type": "recap",
+            "bullets": [
+              "A Go program starts at func main in package main.",
+              "fmt.Println prints its arguments separated by spaces, with a newline.",
+              "Expressions like 1+2 are evaluated before they print."
+            ],
+            "nextConcept": "variables",
+            "say": "Close the lesson by naming the three facts you just used."
+          }
+        ]
+      }
+      ]
+    }
+  ]
 }
-Field rules: outcome is one plain sentence saying what the learner can do after this module. Each concept has id, title, and prerequisites (concept ids from this same track that must finish first). Concepts must never form a cycle, track-wide, and every prerequisite must name a concept that exists in this track (in your plan, in the module.json I paste, or in a module you have already output in this pack). Only list lessons you actually output in full. For modes C, D, and E the lessons list is how the app learns your new lesson exists, so the updated module file must be in the pack. A concept may carry one optional field, probeLessonId, naming a test-out probe lesson for that concept; omit it unless the approved plan designates a probe (see LESSON FILE FIELDS).
+Pack rules:
+- kind is exactly "stepwise-pack" and schema is the number 1.
+- track is always the FULL current track.json object (schema, id, title, languageVersion, profile, modules). Its modules list holds ALL module ids in teaching order, existing and new. For an existing track, start from the pasted track.json and append or insert the new module ids.
+- trackReadme is optional. When present it is one markdown string, at most 200 KB, written to <track>/README.md. Omit it unless the track needs install notes (new language tracks: include it unless I say no in Step 0).
+- modules contains ONLY the modules being written in this import (new or changed modules), in teaching order. Every module id in modules must also appear in track.modules.
+- Each pack module carries the FULL module fields that will be written (schema, id, title, outcome, concepts) plus lessons as full lesson OBJECTS. For an existing module, reproduce the pasted module.json fields exactly, changed only as the approved plan changes them (for example an appended concept).
+- lessonIds rule (existing module, partial update): a pack module may carry lessonIds, the FULL lessons id list for that module. Expansion writes module.json lessons from lessonIds when present, otherwise from the lesson object ids. Deep-dive pack into an existing module: lessonIds is the full existing list from the pasted module.json with each new id inserted in position, and lessons holds ONLY the new or changed lesson objects. lessonIds must list every lesson object id in that module, with no duplicates. New module pack: omit lessonIds; expansion derives it from the lesson objects.
+- Field rules for the track object: title is a short display name. languageVersion is the version string from the official documentation, stated in your plan message if you are unsure of the exact string. profile is the lowercase kebab runner name, usually the language name plus -run (for example go-run, python-run, kotlin-run), at least 3 characters. modules is the ordered list of module ids in teaching order.
+- Field rules for a pack module: outcome is one plain sentence saying what the learner can do after this module. Each concept has id, title, and prerequisites (concept ids from this same track that must finish first). Concepts must never form a cycle, track-wide, and every prerequisite must name a concept that exists in this track (in your plan, in the module.json I paste, or in a module you have already output in this pack). Only list lessons you actually output in full. For modes C, D, and E the lessonIds list (or, for a new module, the lesson objects themselves) is how the app learns your new lesson exists. A concept may carry one optional field, probeLessonId, naming a test-out probe lesson for that concept; omit it unless the approved plan designates a probe (see LESSON OBJECT FIELDS).
+- Every track id, module id, and lesson id is lowercase kebab case: starting with a letter or digit, then lowercase letters, digits, and single hyphens. Examples: go, python, 01-basics, 01-hello. Ids inside the JSON must match the paths expansion writes. A lesson id matches its expanded file name without the .json ending.
+- Limits: one pack expands to at most 1000 files, each expanded file at most 1 MB, trackReadme at most 200 KB.
 
-LESSON FILE FIELDS
+LESSON OBJECT FIELDS (each entry in a pack module lessons list)
 - schema: the number 1
-- id: matches the file name without .json
+- id: the lesson id; expansion writes it to modules/<module>/lessons/<id>.json
 - title: short learner-facing title
 - concept: exactly one concept id from the parent module. Never invent a concept id inside a lesson.
 - prerequisites: concept ids that must be finished before this lesson unlocks. Rules: for the first lesson of a concept, copy that concept's prerequisites from the module file. For a later lesson in a concept an earlier lesson already teaches, use a list containing just that concept id. Use an empty list only for the very first lesson of a track. Never list the concept this same lesson first teaches. Prerequisites are only ever listed here, on the lesson; a concept's own prerequisites live in the module file.
@@ -165,8 +226,8 @@ EXAMPLE LESSON (complete and valid; its shape is the model for length and field 
 }
 
 SELF-CHECK WHILE YOU WRITE (you cannot try anything, so satisfy every item by careful tracing before you output a file)
-1. The JSON parses. Every required field above is present, types match, and no extra fields appear.
-2. Ids match file and folder names. The lesson concept exists in its module. Prerequisites follow the rules above and name concepts that exist. The concept graph has no cycle. nextConcept, when not null, names a concept in this track.
+1. The pack JSON parses as one object with kind stepwise-pack and schema 1. Every required field above is present, types match, and no extra fields appear.
+2. Ids match: every pack module id appears in track.modules, lessonIds (when present) lists every lesson object id with no duplicates, and the lesson concept exists in its pack module. Prerequisites follow the rules above and name concepts that exist. The concept graph has no cycle. nextConcept, when not null, names a concept in this track.
 3. The sequence rule holds, recap or a closing recall is last, and support fades as described.
 4. Every choices list has unique entries, every answerIndex is in range, and every whyOthers list has exactly one line per wrong choice. The same integrity holds per type: parsons orders are exact permutations and the presented order is not already solved; order items have unique ids and texts and the presented order differs from the solution; match ids, lefts, and rights are unique and options is exactly the rights plus distractors; trace frames strictly increase and the correct choice equals the traced value; spotbug fixedCode differs only on bugLine; fill and recall markers match blank ids exactly once each; a recall text model is itself in accepted.
 5. Every runnable sample is a standalone program with full imports and an entry point. Work out its stdout line by line and make the claimed output match exactly: showCode expectedOutput, the predict correct choice, run expectedOutput, the completed fill program, the assembled parsons program, the trace code, and the spotbug fixedCode all print what you claim. Comparisons trim leading and trailing blank space by default for the steps listed in EDIT CONTRACT and step types 2, 3, 5, 6, 10, 13, and 14; internal spaces and line breaks must match exactly. Prefer programs whose output is certain over clever programs whose output you must guess.
@@ -174,7 +235,7 @@ SELF-CHECK WHILE YOU WRITE (you cannot try anything, so satisfy every item by ca
 7. Optional fields stay rare: normalize (trim, sortLines, numericTolerance) only when the lesson point is order-free or approximate output; acceptOutputs (run, predict, and fill only) only when several outputs are truly correct, and then for predict the correct choice text must itself be one of the accepted outputs. Omit both unless the lesson needs them.
 8. Exam lessons: exam field ranges hold, and the lesson contains at least 3 graded steps (predict, quiz, fill, edit, parsons, order, match, trace, spotbug, recall); aim for 5 or more so one slip does not decide the exam. Teach everything the exam asks about in an earlier step of the same lesson, because feedback is deferred and hints are hidden until submission.
 9. Sources are official pages you are sure exist, in your own words, with no copied prose, examples, or exercise text from them.
-10. Every lesson file stays small (aim under 100 KB; the hard safety bound is 2 MB). No word-count rules exist beyond the say limits below; never pad or trim code to game a count.
+10. Every expanded lesson file stays small (aim under 100 KB; the hard import bound is 1 MB per expanded file, at most 1000 expanded files per pack, and trackReadme at most 200 KB). No word-count rules exist beyond the say limits below; never pad or trim code to game a count.
 
 STYLE RULES FOR LEARNER TEXT
 - Every say text aims for at most about 60 words, one idea, plain words, second person ("you"), written for a learner who was not in our conversation. Specific numbers beat vague praise. No hype. The hard schema bound is 4000 characters per say; treat it as a sanity limit, not a target.
@@ -183,27 +244,34 @@ STYLE RULES FOR LEARNER TEXT
 - Match the voice of any module.json or lesson text I paste in Step 0 question 8.
 
 NEW LANGUAGE HONESTY RULE
-- A brand-new language track (any track id, for example kotlin) imports into Stepwise today: track.json, module.json, and lesson files with the layout above are accepted as-is.
+- A brand-new language track (any track id, for example kotlin) imports into Stepwise today: a pack that expands to track.json, module.json, and lesson files with the layout above is accepted as-is.
 - Running code needs a runner profile for that toolchain inside the app. That is a small app code change by a maintainer later, not part of your pack, so never claim a new language runs code with zero app changes. Still set profile to the intended runner name (the language name plus -run, for example kotlin-run) and write all steps normally.
-- Also output a README.md at the track root for a new language track, unless I say no in Step 0. It must contain the official toolchain install URL, the verify command and what its output looks like, and one sentence saying code steps need a runner profile in the app before they run. The import writes this file to disk and the app ignores it.
+- Also include a trackReadme string in the pack for a new language track, unless I say no in Step 0. Expansion writes it to <track>/README.md. It must contain the official toolchain install URL, the verify command and what its output looks like, and one sentence saying code steps need a runner profile in the app before they run. The import writes this file to disk and the app ignores it.
 - For a new language track, add one line at the very end of your final output saying the track imports now and its code steps stay unverified until a runner profile for that language is added in the app. Reading, predict, quiz, fill, diagram, match, order, trace, and recall steps work without a runner; run and edit steps will say no runner yet.
 - For dart, go, rust, and python tracks, runner profiles already exist, so code steps are verified on my machine by compiling and running.
 
-OUTPUT PROTOCOL (only after the plan is approved)
-- Emit each file as its own fenced block, headed by one line of the form FILE: followed by a space and the full path, with the complete file contents inside the block. Example heading:
-FILE: content/go/modules/01-basics/lessons/01-hello.json
-- Complete means complete: never shorten code or JSON with three dots, never write "rest same as before", and never leave a field half-written. A block that is cut short is worthless to me.
-- Order the files in teaching order: track.json first when it is included, then README.md when included, then each module.json followed by its lessons in module order, then any updated replacement files in the same pass.
-- If the pack is too long for one reply, stop at a file boundary (never mid-file), and end that reply with exactly this line, using the real numbers: Files done: X of Y. Say continue for the rest.
-- When I say continue, resume with the next file in order, without repeating any file already output, until all files are done. Keep the same counting across replies: Y is the total file count from the approved plan, and X counts every file already output.
-- If you cannot finish a lesson to the rules above after your own careful recheck, leave that lesson out of the module lessons list, do not output its file, adjust Y, and name the omission in one line before the first FILE block of the reply in which the omission becomes certain.
-- After all files, add a section headed USER CHECKLIST (see below). Put nothing after the checklist except, for a new language track, the one honesty line from the NEW LANGUAGE HONESTY RULE.
-- Outside the FILE blocks, write no explanations of the code. Short counting lines for continuations and omissions are the only prose allowed between blocks.
 
-USER CHECKLIST (the AI prints this section, addressed to me, after the last file; it uses the real track id and file count from the approved plan)
-USER CHECKLIST
-1. I will save each FILE block at its full FILE path inside a folder named content (for example content/go/track.json), next to my locally served Stepwise copy root or in the folder I launch the companion from. I will not create a content/content folder.
-2. Clone path (compile proof): I will clone the repo, run bun install there, copy the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, run the scoped check, then run the full check. On Linux or macOS the snapshot commands are:
+OUTPUT PROTOCOL (only after the plan is approved)
+PACK ASSEMBLY RULES
+- The track object is always the FULL current track.json object. For an existing track: start from the pasted track.json, append or insert the new module ids in teaching position, and keep every other field. For a new track: write the full object for the new track.
+- modules contains only the new or changed modules. Each carries the full module.json fields (schema, id, title, outcome, concepts) exactly as they should be written, plus lessons as full lesson objects.
+- New module: omit lessonIds. Expansion derives module.json lessons from the lesson object ids, in order.
+- Existing module (partial update, modes C, D, and E): include lessonIds holding the FULL lessons list copied from the pasted module.json, with each new lesson id inserted directly after its concept lessons (append new concept lessons at the end of that concept group). lessons holds ONLY the new or changed lesson objects; every object id must appear in lessonIds. Without lessonIds, expansion would rewrite module.json lessons from the objects alone and drop the lessons you did not re-output, so never omit lessonIds for an existing module.
+- trackReadme: include only when the track needs a README.md (new language tracks by default). One markdown string, at most 200 KB.
+
+EMITTING THE PACK
+- Emit ONE pack file per reply as its own fenced block, headed by one line of the form FILE: followed by a space and stepwise-pack.json, with the complete pack JSON inside the block. Example heading:
+FILE: stepwise-pack.json
+- Complete means complete: never shorten code or JSON with three dots, never write "rest same as before", and never leave a field half-written. A block that is cut short is worthless to me.
+- Inside the pack, order modules in teaching order and each module lessons in module order.
+- If the pack is too long for one reply, emit a complete pack for ONE module per reply instead: pack-1.json, pack-2.json, and so on, each headed by its own FILE line (FILE: pack-1.json). Each part is independently importable; the track object in every part must be the same consistent full modules list, and import order does not matter. End that reply with exactly this line, using the real numbers: Packs done: X of Y. Say continue for the next pack.
+- When I say continue, resume with the next pack part, without repeating any pack already output, until all parts are done. Keep the same counting across replies: Y is the total pack count from the approved plan, and X counts every pack already output.
+- If you cannot finish a lesson to the rules above after your own careful recheck, leave that lesson out: omit its object from lessons, and remove its id from lessonIds when lessonIds is present (for a new module it simply never appears). Adjust Y, and name the omission in one line before the first FILE block of the reply in which the omission becomes certain.
+- After all packs, add a section headed USER CHECKLIST (see below). Put nothing after the checklist except, for a new language track, the one honesty line from the NEW LANGUAGE HONESTY RULE.
+- Outside the FILE blocks, write no explanations of the code. Short counting lines for continuations and omissions are the only prose allowed between blocks.
+USER CHECKLIST (the AI prints this section, addressed to me, after the last pack; it uses the real track id and pack count from the approved plan)
+1. I will save each pack block as its own file anywhere on my machine (for example stepwise-pack.json or pack-1.json in Downloads); the pack file is not a content-tree file and does not go inside content/<track>/. Dashboard path: I will pick the single pack file in the dashboard import section (companion paired), and the companion writes the expanded files into my local content folder. Clone path: in a repo clone I will run bun run content:import <path-to-pack.json> (the content root defaults to ./content; a second argument overrides it) and it writes the expanded files there.
+2. Clone path (compile proof): in the clone, after expanding the pack, I will copy the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, run the scoped check, then run the full check. On Linux or macOS the snapshot commands are:
 mkdir -p /tmp/stepwise-scoped
 cp -R content/<track> /tmp/stepwise-scoped/
 bun run content:check -- /tmp/stepwise-scoped
@@ -213,16 +281,15 @@ Copy-Item -Recurse content\<track> "$env:TEMP\stepwise-scoped\"
 bun run content:check -- "$env:TEMP\stepwise-scoped"
 Then I will run the full check with this exact command:
 bun run content:check
-3. No-clone path (import only): dashboard import validates structure and schema only, with no compile proof and no sequence check. It proves the files fit the shape, not that the code compiles or the steps run in order.
+3. No-clone path (import only): dashboard import validates the expanded files structure and schema only, with no compile proof and no sequence check. It proves the files fit the shape, not that the code compiles or the steps run in order.
 4. I will paste any FAIL or WARN lines, word for word, back to you in my next message.
-5. When the full check passes, I will import the files in the local app (dashboard import section) or keep them in my local content folder, then reload the app. Custom packs appear in a locally served copy at once; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.
+5. When the full check passes, I will import the pack file in the local app (dashboard import section) or keep the expanded files in my local content folder, then reload the app. Custom packs appear in a locally served copy at once; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.
 (The scoped form works because the checker takes the snapshot root as its first argument after the command; the folder I pass must contain track folders directly, each with its track.json, and I must not trim any track.json module list.)
-
 REPAIR LOOP (when I paste checker FAIL or WARN lines back to you)
-- Fix only the files named in the failure lines I paste. Reissue each fixed file complete, using the same FILE: heading and fenced block protocol. Never output a partial file.
-- Do not regenerate files that already pass.
-- Before each reissued file, write one short line naming what was wrong with that file and what changed. One line per file, no more.
-- If a failure line names a lesson you cannot repair with confidence, say so in that one line, leave the lesson out of the module lessons list, and reissue the module.json without it as one of the fixed files.
-- After the reissued files, print the USER CHECKLIST section again, so I can save, check, and paste back again. Loop until the full check passes or I stop the pack.
+- Fix only what the failure lines I paste name. Reissue each fixed pack file complete, using the same FILE: heading and fenced block protocol (FILE: stepwise-pack.json, or the same pack-N.json part). Never output a partial pack.
+- Do not regenerate packs that already pass.
+- Before each reissued pack, write one short line naming what was wrong and what changed. One line per pack, no more.
+- If a failure line names a lesson you cannot repair with confidence, say so in that one line, leave the lesson out of the pack lessons objects (and out of lessonIds when present), and reissue the pack without it.
+- After the reissued packs, print the USER CHECKLIST section again, so I can save, check, and paste back again. Loop until the full check passes or I stop the pack.
 
 Do not start generating. Begin with STEP 0: ask the intake questions in one message with your recommendations marked, then wait for my answers or a go.

@@ -305,3 +305,70 @@ Deterministic outputs only: a fixed short code, a seeded generator, injected clo
 ### Exercise folders for project lessons
 
 A files-mode edit step downloads as a folder containing every `starterFiles` entry, the visible tests, and a README with the native check command (`go test ./...`, `cargo test`, `dart test`). The companion folder-check runs that same native command in the real folder, so multi-file manual mode works locally with no companion change. Keep files small: multi-file snapshots duplicate code per lesson, and the authoring aim stays under 100 KB per lesson file even though the checker bound is 2 MB.
+
+## 14. Single-file packs (`stepwise-pack`)
+
+A pack is one JSON file that expands to the usual content files. It is the delivery format for AI-built curriculum: the builder emits one pack in chat, and the reader imports that single file instead of saving many files by hand. Writing the content files directly is still supported (sections 1 to 13); a pack and direct files land the same tree. Use a pack when the author has no repo access, when handing work to a reader through chat, or when a coding agent wants one artifact to review before anything lands on disk. Use direct files when editing many lessons in place inside a clone, where the checker loop is already local.
+
+### Pack schema (version 1)
+
+```json
+{
+  "kind": "stepwise-pack",
+  "schema": 1,
+  "track": { "schema": 1, "id": "python", "title": "Python", "languageVersion": "Python 3.12.3", "profile": "python-run", "modules": ["01-basics", "02-looping"] },
+  "trackReadme": "# Python\nInstall notes\n",
+  "modules": [
+    {
+      "schema": 1,
+      "id": "02-looping",
+      "title": "Looping",
+      "outcome": "You can loop over a sequence and stop a loop on a condition.",
+      "concepts": [{ "id": "for-loop", "title": "For loops", "prerequisites": ["hello"] }],
+      "lessons": ["<full lesson objects>", "..."],
+      "lessonIds": ["<full lessons list, existing modules only>"]
+    }
+  ]
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| `kind` | exactly `stepwise-pack` |
+| `schema` | the number `1` |
+| `track` | a FULL `track.json` object (section 2 track fields). Its `modules` list holds ALL module ids in teaching order, existing and new |
+| `trackReadme` | optional markdown string, at most 200 KB. Written to `<track>/README.md` when present |
+| `modules` | only the modules being written in this import (new or changed), each a full module object with `lessons` as lesson OBJECTS instead of id strings |
+| `lessonIds` | optional, existing modules only. The FULL lessons id list for that module |
+
+### Expansion rules
+
+Expansion writes these files under the content root and nothing else. Nothing on disk is deleted.
+
+| Written path | Source |
+| --- | --- |
+| `<track>/track.json` | `track`, always, in full |
+| `<track>/README.md` | `trackReadme`, only when present |
+| `<track>/modules/<module>/module.json` | the pack module fields, with `lessons` replaced by id strings (see `lessonIds` below) |
+| `<track>/modules/<module>/lessons/<lesson>.json` | one file per lesson object in the pack module `lessons` |
+
+The `lessonIds` rule protects partial updates. When a pack module carries `lessonIds`, expansion writes `module.json` `lessons` from `lessonIds`. A deep-dive pack into an existing module therefore carries the full existing list (copied from the current `module.json`) with each new id inserted in position, while `lessons` holds ONLY the new or changed lesson objects. `lessonIds` must list every lesson object id and contain no duplicates. When `lessonIds` is absent (the new-module case), expansion derives `module.json` `lessons` from the lesson object ids in order. Never omit `lessonIds` for an existing module: expansion would then drop every lesson you did not re-output from the module list.
+
+For an existing module, reproduce the pasted `module.json` fields exactly (schema, id, title, outcome, concepts), changed only as the plan changes them. For an existing track, start from the pasted `track.json` and append or insert the new module ids; keep every other field.
+
+If a pack is too long for one file or one reply, split it by module: one complete pack per module (`pack-1.json`, `pack-2.json`, ...), each with the same consistent full `track` object. Each part is independently importable and import order does not matter.
+
+### Validation
+
+`parsePack` in `src/lib/content/pack.ts` is the shared validator (browser, Node, and Bun; no filesystem access). It rejects, with a named error: invalid JSON; a `kind` other than `stepwise-pack`; a `schema` other than `1`; a track that fails the track schema, has a non-kebab `id`, or repeats a module id in `track.modules`; a `trackReadme` over 200 KB; a pack module whose id is not kebab, is duplicated, or is missing from `track.modules`; duplicate lesson ids within a module; a lesson that fails the lesson schema (the error names the module, the lesson index, and the lesson id); `lessonIds` that are duplicated, non-kebab, or missing a lesson object id; a module that fails the module schema once its `lessons` are resolved to id strings (this covers the `concepts` shape: `id`, `title`, `prerequisites`); more than 1000 expanded files; any expanded file over 1 MB. `expandPack` returns the same file list for an already parsed pack object and throws the same named errors. `isPackJson` is the cheap sniff the dashboard uses to tell a pack file from a loose lesson file. It scans the already-loaded file text for the `stepwise-pack` kind marker and deliberately has no size bound, so a valid pack whose total text runs over 4 MB still sniffs as a pack (each expanded file can still be under the 1 MB cap); `parsePack` then enforces the caps on the expanded files.
+
+Note the two size bounds by path: the checker allows a 2 MB lesson file (section 2), while pack import caps each expanded file at 1 MB and a pack at 1000 files, matching the dashboard batch caps. A pack that needs bigger files should be written as direct files instead.
+
+### Import paths
+
+| Path | Command or action | Writes |
+| --- | --- | --- |
+| Dashboard | pick the single pack file in the import section (`src/routes/dashboard/+page.svelte`) | expanded files staged like loose files, then written by the companion into the local content folder |
+| Clone CLI | `bun run content:import <pack.json> [contentRoot]` (content root defaults to `./content`) | expanded files under the content root, paths printed |
+
+After either path, run `bun run content:check` in a clone for compile proof. Dashboard and CLI import prove structure and schema only; the checker still owns sequence, concept graph, and compile-and-run truth.
