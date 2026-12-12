@@ -182,7 +182,7 @@
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">No account and no setup for this one. This is the same predict step every lesson uses.</p>
 		</Reveal>
 		<Reveal class="mt-8 max-w-3xl">
-			<DemoCard />
+			<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
 		</Reveal>
 	</section>
 

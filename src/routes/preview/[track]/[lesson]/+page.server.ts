@@ -1,5 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { getModule, getRawLesson, getTrack } from '../../../../lib/content/load.server';
+import { highlightLessonSteps } from '../../../../lib/content/highlight.server';
+import type { Lesson } from '../../../../lib/content/types';
 import { lessonSchema, v } from '../../../../lib/content/schema';
 import type { PageServerLoad } from './$types';
 
@@ -82,6 +84,9 @@ export const load: PageServerLoad = async ({ params }) => {
 		}
 	} catch {
 		// Module/next context is best-effort in preview; the draft itself still renders.
+	}
+	if (rawResult.raw && typeof rawResult.raw === 'object') {
+		await highlightLessonSteps(rawResult.raw as Lesson);
 	}
 	return {
 		lesson: rawResult.raw,

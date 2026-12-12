@@ -235,7 +235,7 @@
 				</h1>
 			</Reveal>
 			<Reveal class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
-				<DemoCard />
+				<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
 			</Reveal>
 			<Reveal class="relative lg:col-start-1 lg:row-start-2 lg:self-start">
 				<p class="max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">

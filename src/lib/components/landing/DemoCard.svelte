@@ -2,17 +2,12 @@
 	import CodeBlock from '../player/CodeBlock.svelte';
 	import ChoiceList from '../player/ChoiceList.svelte';
 	import { choiceFeedback } from '../player/feedback';
+	import { DEMO_CODE } from './demoCode';
+	import type { HighlightedCode } from '../../content/types';
 
-	const code = [
-		'package main',
-		'',
-		'import "fmt"',
-		'',
-		'func main() {',
-		'\tlessons := 3',
-		'\tfmt.Println(lessons + 1)',
-		'}'
-	].join('\n');
+	let { highlightedCode }: { highlightedCode?: HighlightedCode } = $props();
+
+	const code = DEMO_CODE;
 
 	const step = {
 		choices: ['3', '4', 'lessons + 1'],
@@ -36,7 +31,7 @@
 			<span class="font-medium tracking-normal text-neutral-500 normal-case dark:text-neutral-400">Lesson 1, step 2 style</span>
 		</p>
 		<p class="mt-3 leading-relaxed">Read the code. Pick what it prints. This is how every lesson starts: you predict first, then the code runs.</p>
-		<div class="mt-4"><CodeBlock {code} lang="Go" /></div>
+		<div class="mt-4"><CodeBlock {code} lang="Go" {highlightedCode} /></div>
 		<p class="mt-4 font-medium">What does this print?</p>
 		<div class="mt-3">
 			<ChoiceList choices={step.choices} selected={picked} name="landing-demo" legend="What does this print?" {feedback} onSelect={(i) => (picked = i)} />

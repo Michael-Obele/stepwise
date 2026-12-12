@@ -1,10 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { getLesson, getModule, getTrack } from '../../../../lib/content/load.server';
+import { highlightLessonSteps } from '../../../../lib/content/highlight.server';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	try {
 		const { lesson, module: mod } = await getLesson(params.track, params.lesson);
+		await highlightLessonSteps(lesson);
 		let trackTitle = params.track;
 		let nextLesson: { href: string; title: string } | null = null;
 		try {

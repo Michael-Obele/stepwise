@@ -37,7 +37,7 @@
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 {#if frame}
-	<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlighted={[frame.afterLine]} /></div>
+	<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} highlighted={[frame.afterLine]} /></div>
 
 	<div class="mb-4 overflow-x-auto">
 		<table class="w-full border-collapse text-sm">

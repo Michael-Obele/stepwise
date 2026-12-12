@@ -1,11 +1,18 @@
 export type StepBase = { say: string };
 
+// Server-tokenized display code (see highlight.server.ts). Lines parallel
+// code.split('\n'); each token carries its light-theme color and, when it
+// differs, its dark-theme color. Absent on steps the server did not
+// tokenize (unknown language, editors, old payloads): render plain.
+export type HighlightToken = { text: string; light: string; dark?: string };
+export type HighlightedCode = { lines: HighlightToken[][] };
+
 export type SayStep = StepBase & { type: 'say' };
 export type FocusRange = { lines: [number, number]; note: string; goal?: string };
-export type ShowCodeStep = StepBase & { type: 'showCode'; lang: string; code: string; expectedOutput?: string; normalize?: Normalize; focus: FocusRange[] };
-export type PredictStep = StepBase & { type: 'predict'; lang: string; code: string; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; acceptOutputs?: string[]; normalize?: Normalize };
+export type ShowCodeStep = StepBase & { type: 'showCode'; lang: string; code: string; highlightedCode?: HighlightedCode; expectedOutput?: string; normalize?: Normalize; focus: FocusRange[] };
+export type PredictStep = StepBase & { type: 'predict'; lang: string; code: string; highlightedCode?: HighlightedCode; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; acceptOutputs?: string[]; normalize?: Normalize };
 export type QuizStep = StepBase & { type: 'quiz'; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[] };
-export type RunStep = StepBase & { type: 'run'; lang: string; code: string; expectedOutput: string; note: string; acceptOutputs?: string[]; normalize?: Normalize; argv?: string[]; stdin?: string };
+export type RunStep = StepBase & { type: 'run'; lang: string; code: string; highlightedCode?: HighlightedCode; expectedOutput: string; note: string; acceptOutputs?: string[]; normalize?: Normalize; argv?: string[]; stdin?: string };
 export type Normalize = { trim?: boolean; sortLines?: boolean; numericTolerance?: number | null };
 export type FillStep = StepBase & { type: 'fill'; code: string; expectedOutput: string; acceptOutputs?: string[]; normalize?: Normalize; blanks: { id: string; choices: string[]; answerIndex: number; why: string }[] };
 export type EditTestGroup = { name: string; files: Record<string, string> };
@@ -23,7 +30,7 @@ export type OrderStep = StepBase & { type: 'order'; question: string; items: { i
 export type MatchStep = StepBase & { type: 'match'; question: string; pairs: { id: string; left: string; right: string; why?: string }[]; options: string[]; distractors?: string[]; explanation: string };
 export type TraceFrameVar = { name: string; value: string; expr?: string };
 export type TraceFrame = { afterLine: number; vars: TraceFrameVar[]; note?: string };
-export type TraceStep = StepBase & { type: 'trace'; lang: string; code: string; expectedOutput: string; normalize?: Normalize; frames: TraceFrame[]; questionFrame: number; questionVar: string; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; probeCode?: string };
+export type TraceStep = StepBase & { type: 'trace'; lang: string; code: string; highlightedCode?: HighlightedCode; expectedOutput: string; normalize?: Normalize; frames: TraceFrame[]; questionFrame: number; questionVar: string; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; probeCode?: string };
 export type SpotbugStep = StepBase & { type: 'spotbug'; lang: string; question: string; code: string; bugLine: number; fixedCode: string; expectedOutput: string; normalize?: Normalize; hint?: string; explanation: string };
 export type RecallNormalize = { caseFold?: boolean; stripPunctuation?: boolean };
 export type RecallChoiceBlank = { id: string; choices: string[]; answerIndex: number; why: string };

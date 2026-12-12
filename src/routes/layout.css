@@ -177,3 +177,13 @@ html[data-motion='reduce'] * {
 .dark {
 	--text-highlight: #065f46;
 }
+
+/* Syntax tokens (server-tokenized by Shiki, github-light/github-dark):
+   each token span sets --sw-light and, when it differs, --sw-dark inline;
+   the .dark class set before first paint switches color with no JS. */
+.sw-token {
+	color: var(--sw-light, inherit);
+}
+.dark .sw-token {
+	color: var(--sw-dark, var(--sw-light, inherit));
+}

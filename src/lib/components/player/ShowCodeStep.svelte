@@ -18,7 +18,7 @@
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<CodeBlock code={step.code} lang={step.lang} {highlighted} />
+<CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} {highlighted} />
 {#if current}
 	<div aria-live="polite" aria-atomic="true" class="mt-3">
 		{#if current.goal}<p class="font-medium text-neutral-900 dark:text-neutral-100">{current.goal}</p>{/if}

@@ -60,7 +60,7 @@
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
+<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
 {#if picked !== undefined && !examMode && noRunner}

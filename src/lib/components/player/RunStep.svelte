@@ -92,7 +92,7 @@
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} /></div>
+<div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 {#if noRunner}
 	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} /></div>
 {:else}
