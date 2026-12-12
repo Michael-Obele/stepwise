@@ -225,48 +225,56 @@
 		</p>
 	{/if}
 
-	<section aria-labelledby="hero-heading" class="relative overflow-hidden py-14 sm:py-20">
+	<section aria-labelledby="hero-heading" class="relative overflow-hidden py-10 sm:py-14 lg:py-16">
 		<div aria-hidden="true" class="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-emerald-200/50 blur-3xl dark:bg-emerald-900/30"></div>
-		<Reveal>
-			<div class="relative max-w-3xl">
+		<div class="relative grid gap-x-8 gap-y-8 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-5">
+			<Reveal class="relative lg:col-start-1 lg:row-start-1 lg:self-end">
 				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Dart · Go · Rust · any language</p>
 				<h1 id="hero-heading" class="mt-4 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
 					Learn Dart, Go, and Rust by clicking through <TextHighlighter>working code</TextHighlighter>.
 				</h1>
-				<p class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+			</Reveal>
+			<Reveal class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+				<DemoCard />
+			</Reveal>
+			<Reveal class="relative lg:col-start-1 lg:row-start-2 lg:self-start">
+				<p class="max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 					{totalLessons} lessons in complete Dart, Go, and Rust tracks today. Stepwise can learn any language next. Your machine runs the code; we never see it.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
-					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
-						Start lesson 1
-					</a>
+					{#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
+						<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
+							Continue
+						</a>
+					{:else}
+						<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
+							Start lesson 1
+						</a>
+					{/if}
 					<a href="/guide#install" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">
 						Set up in your browser
 					</a>
 				</div>
-				<dl class="mt-12 grid max-w-2xl grid-cols-2 gap-6 sm:grid-cols-4" aria-label="Stepwise in numbers">
-					<div>
-						<dt class="order-2 mt-1 block text-sm text-neutral-500 dark:text-neutral-400">Lessons</dt>
-						<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={totalLessons} /></dd>
-					</div>
-					<div>
-						<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Modules</dt>
-						<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={totalModules} /></dd>
-					</div>
-					<div>
-						<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Languages</dt>
-						<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={data.tracks.length} /></dd>
-					</div>
-					<div>
-						<dt class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Accounts</dt>
-						<dd class="text-3xl font-semibold tabular-nums"><NumberTicker value={0} /></dd>
-					</div>
-				</dl>
+			</Reveal>
+		</div>
+		<dl class="relative mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid-cols-4 dark:border-pine-800" aria-label="Stepwise in numbers">
+			<div class="flex items-baseline gap-x-2">
+				<dt class="text-sm text-neutral-500 dark:text-neutral-400">Lessons</dt>
+				<dd class="text-lg font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={totalLessons} /></dd>
 			</div>
-		</Reveal>
-		<Reveal delay={120} class="relative mt-12 max-w-3xl">
-			<DemoCard />
-		</Reveal>
+			<div class="flex items-baseline gap-x-2">
+				<dt class="text-sm text-neutral-500 dark:text-neutral-400">Modules</dt>
+				<dd class="text-lg font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={totalModules} /></dd>
+			</div>
+			<div class="flex items-baseline gap-x-2">
+				<dt class="text-sm text-neutral-500 dark:text-neutral-400">Languages</dt>
+				<dd class="text-lg font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={data.tracks.length} /></dd>
+			</div>
+			<div class="flex items-baseline gap-x-2">
+				<dt class="text-sm text-neutral-500 dark:text-neutral-400">Accounts</dt>
+				<dd class="text-lg font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={0} /></dd>
+			</div>
+		</dl>
 	</section>
 
 	<section aria-label="Pixel artwork" class="border-t border-neutral-200 py-10 dark:border-pine-800">
