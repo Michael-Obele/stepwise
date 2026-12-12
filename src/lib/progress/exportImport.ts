@@ -18,6 +18,9 @@ export interface AnswerValue {
 	// All optional, so pre-slice exports still parse unchanged.
 	order?: string[];
 	pairs?: Record<string, string>;
+	spotLine?: number;
+	recallChoice?: Record<string, number>;
+	recallText?: Record<string, string>;
 	revealed?: boolean;
 	updatedAt: string;
 }
@@ -68,6 +71,9 @@ const answerValueSchema = v.object({
 	editorText: v.optional(v.string()),
 	order: v.optional(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(80)))),
 	pairs: v.optional(v.record(v.string(), v.string())),
+	spotLine: v.optional(stepIndex),
+	recallChoice: v.optional(v.record(v.string(), stepIndex)),
+	recallText: v.optional(v.record(v.string(), v.string())),
 	revealed: v.optional(v.boolean()),
 	updatedAt: isoString,
 });
@@ -125,6 +131,9 @@ export function serializeProgress(input: {
 				if (r.editorText !== undefined) value.editorText = r.editorText;
 				if (r.order !== undefined) value.order = r.order;
 				if (r.pairs !== undefined) value.pairs = r.pairs;
+				if (r.spotLine !== undefined) value.spotLine = r.spotLine;
+				if (r.recallChoice !== undefined) value.recallChoice = r.recallChoice;
+				if (r.recallText !== undefined) value.recallText = r.recallText;
 				if (r.revealed !== undefined) value.revealed = r.revealed;
 				return [r.id, value] as [string, AnswerValue];
 			}),

@@ -99,12 +99,27 @@
       "note": "Press Run to execute. final kept Ada; var count moved from 1 to 2."
     },
     {
-      "type": "recap",
-      "say": "Close by naming inference, the set-once rule, and which declaration allows reassignment.",
-      "bullets": [
-        "var infers the type from the starting value.",
-        "final variables are set once and cannot be reassigned.",
-        "A var variable can be reassigned after declaration."
+      "type": "recall",
+      "mode": "text",
+      "say": "Close without looking back. Recall which declaration allows reassignment and which one is set once.",
+      "template": "A {{blank1}} variable can be reassigned, but a {{blank2}} variable is set once.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "accepted": [
+            "var"
+          ],
+          "model": "var",
+          "hint": "It infers its type from the first value."
+        },
+        {
+          "id": "blank2",
+          "accepted": [
+            "final"
+          ],
+          "model": "final",
+          "hint": "It keeps the first value."
+        }
       ],
       "nextConcept": "strings"
     }

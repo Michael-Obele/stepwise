@@ -9,6 +9,7 @@ const root = process.argv[2] ?? join(process.cwd(), 'content');
 const failures: string[] = [];
 const skips: string[] = [];
 const warnings: string[] = [];
+const pendingRecallNextConcept: { at: string; nextConcept: string | null }[] = [];
 let focusWithoutGoal = 0;
 const sizes: { path: string; bytes: number }[] = [];
 let lessonsChecked = 0;
@@ -112,18 +113,26 @@ function checkAcyclic(concepts: { id: string; prerequisites: string[] }[], at: s
 	for (const c of concepts) visit(c.id, []);
 }
 
-// Predict-class: predict, quiz, match, order (capability design section 8; trace/recall join in a later slice).
+// Predict-class: predict, quiz, match, order, trace, and mid-lesson recall (capability design section 8).
+// A closing recall (last step) is the recap replacement, not predict-class. Spotbug satisfies no slot.
 // Do-class: fill, edit, parsons.
 function checkSequence(lesson: Lesson, at: string): void {
 	const types = lesson.steps.map((s) => s.type);
 	const firstTeach = types.findIndex((t) => t === 'showCode' || t === 'diagram');
+	const lastIndex = types.length - 1;
 	const firstPredict = types.findIndex(
-		(t) => t === 'predict' || t === 'quiz' || t === 'match' || t === 'order',
+		(t, idx) =>
+			t === 'predict' ||
+			t === 'quiz' ||
+			t === 'match' ||
+			t === 'order' ||
+			t === 'trace' ||
+			(t === 'recall' && idx < lastIndex),
 	);
 	const firstRun = types.findIndex((t) => t === 'run');
 	const firstDo = types.findIndex((t) => t === 'fill' || t === 'edit' || t === 'parsons');
 	if (firstTeach === -1) fail(at, 'sequence: needs a showCode or diagram step');
-	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, or order)');
+	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, order, trace, or mid-lesson recall)');
 	if (firstTeach !== -1 && firstPredict !== -1 && firstPredict < firstTeach) {
 		fail(at, 'sequence: predict-class step must come after the first teach step');
 	}
@@ -131,7 +140,8 @@ function checkSequence(lesson: Lesson, at: string): void {
 		fail(at, 'sequence: predict-class step must come before the first run step');
 	}
 	if (firstDo === -1) fail(at, 'sequence: needs a do-class step (fill, edit, or parsons)');
-	if (types[types.length - 1] !== 'recap') fail(at, 'sequence: last step must be recap');
+	const lastType = types[types.length - 1];
+	if (lastType !== 'recap' && lastType !== 'recall') fail(at, 'sequence: last step must be recap, or recall as the closing step');
 }
 
 function checkChoices(at: string, choices: string[], answerIndex: number, whyOthers: string[]): void {
@@ -212,6 +222,162 @@ async function distractorChangesResult(
 	return !outputsMatch(r.stdout, expected, normalize);
 }
 
+// --- Capability slice 2: trace probe synthesis, spotbug proof, recall normalization ---
+
+function escapeForDoubleQuoted(s: string): string {
+	return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+function escapeForSingleQuoted(s: string): string {
+	return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function traceProbeLine(profileName: string, frameIndex: number, name: string, expr: string, indent: string): string {
+	const label = 'TRACE|' + frameIndex + '|' + name + '|';
+	if (profileName === 'go-run') {
+		return indent + 'fmt.Println("' + escapeForDoubleQuoted(label) + '", ' + expr + ')';
+	}
+	if (profileName === 'dart-run') {
+		return indent + "print('" + escapeForSingleQuoted(label) + "' + (" + expr + ").toString());";
+	}
+	// rust-run
+	return indent + 'println!("' + escapeForDoubleQuoted(label) + '{}", ' + expr + ');';
+}
+
+// Returns synthesized probe code, or null when synthesis is impossible (caller names the frame and fails).
+function synthesizeTraceProbe(
+	track: Track,
+	code: string,
+	frames: { afterLine: number; vars: { name: string; expr?: string }[] }[],
+): string | null {
+	const profileName = track.profile;
+	if (profileName !== 'go-run' && profileName !== 'dart-run' && profileName !== 'rust-run') return null;
+	const lines = code.split('\n');
+	const order = frames.map((f, i) => ({ f, i })).sort((a, b) => b.f.afterLine - a.f.afterLine);
+	for (const { f, i } of order) {
+		const at = f.afterLine; // 1-based; insert after this line
+		if (at < 1 || at > lines.length) continue; // bounds are failed structurally; probe compare still reports missing
+		const sourceLine = lines[at - 1] ?? '';
+		const indent = sourceLine.match(/^[ \t]*/)?.[0] ?? '';
+		const probes = f.vars.map((v) => traceProbeLine(profileName, i, v.name, v.expr ?? v.name, indent));
+		lines.splice(at, 0, ...probes);
+	}
+	if (profileName === 'go-run' && !code.includes('"fmt"')) {
+		const pkgIndex = lines.findIndex((l) => /^package\s+/.test(l));
+		if (pkgIndex === -1) return null;
+		lines.splice(pkgIndex + 1, 0, 'import "fmt"');
+	}
+	return lines.join('\n');
+}
+
+async function checkTraceProbe(
+	track: Track,
+	sat: string,
+	step: Extract<Lesson['steps'][number], { type: 'trace' }>,
+): Promise<void> {
+	const profile = profileForRun(track.profile);
+	if (!profile) {
+		skips.push(sat + ': trace probe SKIPPED (no runner profile for ' + track.id + ' yet)');
+		return;
+	}
+	let probeCode = step.probeCode;
+	if (probeCode === undefined) {
+		const synthesized = synthesizeTraceProbe(track, step.code, step.frames);
+		if (synthesized === null) {
+			fail(sat, 'trace probe synthesis impossible for track profile ' + track.profile + ' (no package line for Go fmt import injection, or unknown profile); supply probeCode');
+			return;
+		}
+		probeCode = synthesized;
+	}
+	const r = await runProfile(profile, { code: probeCode });
+	if (r.kind === 'tool-missing') {
+		skips.push(sat + ': trace probe SKIPPED (tool missing: ' + profile + ')');
+		return;
+	}
+	if (r.kind === 'timeout') {
+		fail(sat, 'trace probe timed out at ' + r.limitSeconds + 's; a hanging probe is a broken lesson claim');
+		return;
+	}
+	if (r.kind !== 'ran') {
+		fail(sat, 'trace probe runner returned ' + r.kind);
+		return;
+	}
+	// First-emission semantics (spike-proven: loop-body checkpoints emit once per iteration):
+	// the first TRACE line for a frame+var is the snapshot; probeCode may guard emission so the
+	// intended occurrence is first. Later emissions are ignored (warned once per frame/var).
+	const firstValue = new Map<string, string>();
+	const warnedDup = new Set<string>();
+	for (const rawLine of r.stdout.split('\n')) {
+		const line = rawLine.trim();
+		if (!line.startsWith('TRACE|')) continue;
+		const parts = line.split('|');
+		if (parts.length < 4) continue;
+		const frameIndex = Number(parts[1]);
+		const name = parts[2];
+		const value = parts.slice(3).join('|');
+		const key = frameIndex + '|' + name;
+		if (!firstValue.has(key)) {
+			firstValue.set(key, value);
+		} else if (!warnedDup.has(key)) {
+			warnedDup.add(key);
+			warn(sat, 'trace frame[' + frameIndex + '] var ' + name + ' emitted more than once (loop checkpoint); first emission is the snapshot');
+		}
+	}
+	if (firstValue.size === 0) {
+		const f0 = step.frames[0];
+		fail(sat, 'trace probe produced no TRACE lines (first frame[0] afterLine ' + (f0?.afterLine ?? '?') + '); stderr: ' + r.stderr.trim().slice(0, 300));
+		return;
+	}
+	step.frames.forEach((frame, fi) => {
+		for (const v of frame.vars) {
+			const key = fi + '|' + v.name;
+			const actual = firstValue.get(key);
+			if (actual === undefined) {
+				fail(sat, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' var ' + v.name + ': no TRACE emission in probe output (expected ' + JSON.stringify(v.value) + '); stderr excerpt: ' + r.stderr.trim().slice(0, 200));
+			} else if (!outputsMatch(actual, v.value, step.normalize)) {
+				fail(sat, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' var ' + v.name + ': expected ' + JSON.stringify(v.value.trim()) + ' got ' + JSON.stringify(actual.trim()) + ' (probe first emission)');
+			}
+		}
+	});
+}
+
+async function checkSpotbugBuGGy(
+	track: Track,
+	sat: string,
+	code: string,
+	expected: string,
+	normalize: Normalize | undefined,
+): Promise<void> {
+	const profile = profileForRun(track.profile);
+	if (!profile) {
+		skips.push(sat + ': spotbug buggy-code check SKIPPED (no runner profile for ' + track.id + ' yet)');
+		return;
+	}
+	const r = await runProfile(profile, { code });
+	if (r.kind === 'tool-missing') {
+		skips.push(sat + ': spotbug buggy-code check SKIPPED (tool missing: ' + profile + ')');
+		return;
+	}
+	if (r.kind === 'timeout') return; // hangs: does not produce expected output
+	if (r.kind !== 'ran') {
+		fail(sat, 'spotbug buggy code runner returned ' + r.kind);
+		return;
+	}
+	const mismatch = !outputsMatch(r.stdout, expected, normalize);
+	// Compile failure normally yields empty stdout (mismatch). When expected output is empty,
+	// an empty stdout would falsely match, so treat stderr presence as the compile-failure signal there.
+	const emptyExpectedCompileFail = normalizeText(expected, normalize) === '' && r.stderr.trim() !== '' && r.stdout.trim() === '';
+	if (!mismatch && !emptyExpectedCompileFail) {
+		fail(sat, 'spotbug buggy code produces the expected output ' + JSON.stringify(normalizeText(expected, normalize).slice(0, 120)) + '; the bug proves nothing (buggy version must fail to compile or produce different output)');
+	}
+}
+
+export function normalizeRecallAnswer(text: string, n?: { caseFold?: boolean; stripPunctuation?: boolean }): string {
+	let out = text.trim().replace(/\s+/g, ' ');
+	if (n?.stripPunctuation !== false) out = out.replace(/[.!?;:,]+$/, '').trim();
+	if (n?.caseFold !== false) out = out.toLowerCase();
+	return out;
+}
+
 async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promise<void> {
 	for (let i = 0; i < lesson.steps.length; i++) {
 		const step = lesson.steps[i];
@@ -252,6 +418,12 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 					fail(sat, 'parsons distractor ' + d.id + ' is inert: inserting it after the first line still produces the expected output; the task proves nothing');
 				}
 			}
+		} else if (step.type === 'trace') {
+			await runAndCompare(track, sat, step.code, step.expectedOutput, step.normalize, 'trace code');
+			await checkTraceProbe(track, sat, step);
+		} else if (step.type === 'spotbug') {
+			await runAndCompare(track, sat, step.fixedCode, step.expectedOutput, step.normalize, 'spotbug fixedCode');
+			await checkSpotbugBuGGy(track, sat, step.code, step.expectedOutput, step.normalize);
 		} else if (step.type === 'edit') {
 			const testProfile = profileForTest(track.profile);
 			if (!testProfile) {
@@ -376,6 +548,80 @@ async function main(): Promise<void> {
 						const allRights = [...rights, ...dists];
 						if (!sameSet(s.options, allRights) || s.options.length !== allRights.length) fail(sat2, 'match options must be a permutation of all pair rights plus distractors');
 					}
+					if (s.type === 'trace') {
+						const sat2 = at + ' step[' + i + ']';
+						checkChoices(sat2, s.choices, s.answerIndex, s.whyOthers);
+						const lineCount = s.code.split('\n').length;
+						let prev = 0;
+						s.frames.forEach((frame, fi) => {
+							if (!Number.isInteger(frame.afterLine) || frame.afterLine < 1 || frame.afterLine > lineCount) {
+								fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' outside code (1-' + lineCount + ')');
+							}
+							if (frame.afterLine <= prev) {
+								fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' must be strictly greater than previous frame afterLine ' + prev);
+							}
+							prev = frame.afterLine;
+							const names = frame.vars.map((v) => v.name);
+							if (new Set(names).size !== names.length) fail(sat2, 'trace frame[' + fi + '] var names must be unique');
+						});
+						if (!Number.isInteger(s.questionFrame) || s.questionFrame < 0 || s.questionFrame >= s.frames.length) {
+							fail(sat2, 'trace questionFrame ' + s.questionFrame + ' out of range (0-' + (s.frames.length - 1) + ')');
+						} else {
+							const qframe = s.frames[s.questionFrame];
+							const qvar = qframe?.vars.find((v) => v.name === s.questionVar);
+							if (!qvar) {
+								fail(sat2, 'trace questionVar ' + JSON.stringify(s.questionVar) + ' not present in question frame[' + s.questionFrame + '] vars');
+							} else {
+								const correct = s.choices[s.answerIndex];
+								if (correct !== undefined && !outputsMatch(correct, qvar.value, s.normalize)) {
+									fail(sat2, 'trace choices[answerIndex] ' + JSON.stringify(correct) + ' must equal (normalized) questionVar ' + s.questionVar + ' value ' + JSON.stringify(qvar.value) + ' in frame[' + s.questionFrame + ']');
+								}
+							}
+						}
+					}
+					if (s.type === 'spotbug') {
+						const sat2 = at + ' step[' + i + ']';
+						const codeLines = s.code.split('\n');
+						const fixedLines = s.fixedCode.split('\n');
+						if (codeLines.length < 2) fail(sat2, 'spotbug code must have at least 2 lines, got ' + codeLines.length);
+						if (!Number.isInteger(s.bugLine) || s.bugLine < 1 || s.bugLine > codeLines.length) {
+							fail(sat2, 'spotbug bugLine ' + s.bugLine + ' outside code (1-' + codeLines.length + ')');
+						} else if (fixedLines.length !== codeLines.length) {
+							fail(sat2, 'spotbug fixedCode line count ' + fixedLines.length + ' must equal code line count ' + codeLines.length);
+						} else {
+							const rtrim = (x: string) => x.replace(/\s+$/, '');
+							codeLines.forEach((line, li) => {
+								if (li === s.bugLine - 1) {
+									if (rtrim(line) === rtrim(fixedLines[li])) fail(sat2, 'spotbug fixedCode line ' + s.bugLine + ' (bugLine) must differ from buggy code');
+								} else if (rtrim(line) !== rtrim(fixedLines[li] ?? '')) {
+									fail(sat2, 'spotbug fixedCode line ' + (li + 1) + ' differs from code but only bugLine ' + s.bugLine + ' may change');
+								}
+							});
+						}
+					}
+					if (s.type === 'recall') {
+						const sat2 = at + ' step[' + i + ']';
+						const markers = [...s.template.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1]);
+						const blankIds = s.blanks.map((b) => b.id);
+						if (new Set(blankIds).size !== blankIds.length) fail(sat2, 'recall blank ids must be unique');
+						if (markers.length !== blankIds.length || !sameSet(markers, blankIds)) {
+							fail(sat2, 'recall template markers ' + JSON.stringify(markers) + ' must equal blank ids ' + JSON.stringify(blankIds) + ', each exactly once');
+						}
+						if (s.mode === 'choice') {
+							for (const b of s.blanks) {
+								if (new Set(b.choices).size !== b.choices.length) fail(sat2, 'recall blank ' + b.id + ' choices must be unique');
+								if (b.answerIndex < 0 || b.answerIndex >= b.choices.length || !Number.isInteger(b.answerIndex)) fail(sat2, 'recall blank ' + b.id + ' answerIndex out of range: ' + b.answerIndex);
+							}
+						} else {
+							for (const b of s.blanks) {
+								const normAccepted = b.accepted.map((a) => normalizeRecallAnswer(a, s.normalize));
+								if (normAccepted.some((a) => a === '')) fail(sat2, 'recall text blank ' + b.id + ' has an accepted answer that is empty after normalization');
+								if (new Set(normAccepted).size !== normAccepted.length) fail(sat2, 'recall text blank ' + b.id + ' accepted answers must be unique after normalization');
+								if (!normAccepted.includes(normalizeRecallAnswer(b.model, s.normalize))) fail(sat2, 'recall text blank ' + b.id + ' model answer must be an accepted answer after normalization');
+							}
+						}
+						pendingRecallNextConcept.push({ at: sat2, nextConcept: s.nextConcept });
+					}
 					if (s.type === 'diagram') {
 						const ids = new Set(s.visual.nodes.map((n) => n.id));
 						if (ids.size !== s.visual.nodes.length) fail(at + ' step[' + i + ']', 'diagram node ids must be unique');
@@ -405,6 +651,12 @@ async function main(): Promise<void> {
 				if (!conceptIds.has(p)) fail('content/' + trackId, 'concept ' + c.id + ' prerequisite missing: ' + p);
 			}
 		}
+		for (const pending of pendingRecallNextConcept) {
+			if (pending.nextConcept !== null && !conceptIds.has(pending.nextConcept)) {
+				fail(pending.at, 'recall nextConcept missing from track concepts: ' + pending.nextConcept);
+			}
+		}
+		pendingRecallNextConcept.length = 0;
 		checkAcyclic(allConcepts, 'content/' + trackId);
 	}
 	sizes.sort((a, b) => b.bytes - a.bytes);

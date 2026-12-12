@@ -33,21 +33,60 @@
       ]
     },
     {
-      "type": "predict",
+      "type": "trace",
       "lang": "go",
-      "say": "The loop adds 1, then 2, then 3, then 4. Predict the final sum.",
-      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsum := 0\n\tfor i := 1; i <= 4; i++ {\n\t\tsum += i\n\t}\n\tfmt.Println(sum)\n}",
-      "question": "What does this program print?",
+      "say": "Step through this loop frame by frame. total adds i each turn, then prints after the loop.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 0\n\tfor i := 0; i < 3; i++ {\n\t\ttotal += i\n\t}\n\tfmt.Println(total)\n}",
+      "expectedOutput": "3",
+      "frames": [
+        {
+          "afterLine": 6,
+          "vars": [
+            {
+              "name": "total",
+              "value": "0"
+            }
+          ],
+          "note": "Before the loop, total starts at 0."
+        },
+        {
+          "afterLine": 8,
+          "vars": [
+            {
+              "name": "total",
+              "value": "0"
+            },
+            {
+              "name": "i",
+              "value": "0"
+            }
+          ],
+          "note": "First turn: i is 0, so adding it leaves total at 0."
+        },
+        {
+          "afterLine": 10,
+          "vars": [
+            {
+              "name": "total",
+              "value": "3"
+            }
+          ],
+          "note": "After the loop, total holds 0 + 1 + 2."
+        }
+      ],
+      "questionFrame": 2,
+      "questionVar": "total",
+      "question": "What is total after the print line?",
       "choices": [
-        "10",
-        "4",
-        "9"
+        "3",
+        "1",
+        "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "1 + 2 + 3 + 4 is 10, printed after the loop ends.",
+      "whyChosen": "The turns add 0, then 1, then 2, so total is 3 after the loop.",
       "whyOthers": [
-        "4 is only the last value added, not the running sum.",
-        "The loop includes 4 because the test is <=, so the sum is 10, not 9."
+        "1 is total after the second turn (0 + 1), before the last turn adds 2.",
+        "0 is total after the first turn, when i was 0."
       ]
     },
     {

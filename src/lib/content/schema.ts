@@ -211,6 +211,106 @@ export const stepSchema = v.variant('type', [
 		distractors: v.optional(v.pipe(v.array(v.string()), v.maxLength(3))),
 		explanation: str,
 	}),
+v.object({
+		type: v.literal('trace'),
+		say,
+		lang: str,
+		code: str,
+		expectedOutput: v.string(),
+		normalize: v.optional(normalizeSchema),
+		frames: v.pipe(
+			v.array(
+				v.object({
+					afterLine: v.number(),
+					vars: v.pipe(
+						v.array(
+							v.object({
+								name: str,
+								value: v.pipe(v.string(), v.maxLength(40)),
+								expr: v.optional(str),
+							}),
+						),
+						v.minLength(1),
+						v.maxLength(6),
+					),
+					note: v.optional(v.pipe(v.string(), v.maxLength(120))),
+				}),
+			),
+			v.minLength(2),
+			v.maxLength(8),
+		),
+		questionFrame: v.number(),
+		questionVar: str,
+		question: str,
+		choices: choicesSchema,
+		answerIndex: v.number(),
+		whyChosen: str,
+		whyOthers: v.array(v.string()),
+		probeCode: v.optional(v.string()),
+	}),
+	v.object({
+		type: v.literal('spotbug'),
+		say,
+		lang: str,
+		question: str,
+		code: str,
+		bugLine: v.number(),
+		fixedCode: str,
+		expectedOutput: v.string(),
+		normalize: v.optional(normalizeSchema),
+		hint: v.optional(v.pipe(v.string(), v.maxLength(120))),
+		explanation: str,
+	}),
+	v.variant('mode', [
+		v.object({
+			type: v.literal('recall'),
+			say,
+			mode: v.literal('choice'),
+			template: v.pipe(v.string(), v.minLength(1), v.maxLength(300)),
+			blanks: v.pipe(
+				v.array(
+					v.object({
+						id: kebabId,
+						choices: choicesSchema,
+						answerIndex: v.number(),
+						why: str,
+					}),
+				),
+				v.minLength(1),
+				v.maxLength(3),
+			),
+			nextConcept: v.nullable(id),
+		}),
+		v.object({
+			type: v.literal('recall'),
+			say,
+			mode: v.literal('text'),
+			template: v.pipe(v.string(), v.minLength(1), v.maxLength(300)),
+			blanks: v.pipe(
+				v.array(
+					v.object({
+						id: kebabId,
+						accepted: v.pipe(
+							v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(60))),
+							v.minLength(1),
+							v.maxLength(6),
+						),
+						model: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
+						hint: v.optional(v.pipe(v.string(), v.maxLength(120))),
+					}),
+				),
+				v.minLength(1),
+				v.maxLength(3),
+			),
+			normalize: v.optional(
+				v.object({
+					caseFold: v.optional(v.boolean()),
+					stripPunctuation: v.optional(v.boolean()),
+				}),
+			),
+			nextConcept: v.nullable(id),
+		}),
+	]),
 	v.object({
 		type: v.literal('recap'),
 		say,

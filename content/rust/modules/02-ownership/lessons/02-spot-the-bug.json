@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "02-spot-the-bug",
+  "title": "Spot the move bug",
+  "concept": "move",
+  "prerequisites": [
+    "move"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A moved String leaves its old name invalid. Now find the line that uses a name after its value moved away."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the working move first. greeting owns the String, the assignment moves it, and only the new owner prints.",
+      "code": "fn main() {\n    let greeting = String::from(\"hello\");\n    let message = greeting;\n    println!(\"{}\", message);\n}",
+      "expectedOutput": "hello",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "greeting owns the new String here."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "This assignment moves ownership to message. greeting is now invalid."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "message, the new owner, prints the text."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict before you hunt for the bug. The new owner prints, and the old name is never used.",
+      "code": "fn main() {\n    let owner = String::from(\"stepwise\");\n    let current = owner;\n    println!(\"{}\", current.len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "stepwise",
+        "error: owner moved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The new owner holds the string, so len prints 8.",
+      "whyOthers": [
+        "You print the length, not the text itself.",
+        "The move succeeds here because owner is not used after the move."
+      ]
+    },
+    {
+      "type": "spotbug",
+      "lang": "rust",
+      "say": "One line in this program is wrong. Click the line that causes the failure, then press Check.",
+      "question": "Which line is the bug?",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let copied = word;\n    println!(\"{}\", word);\n}",
+      "bugLine": 4,
+      "fixedCode": "fn main() {\n    let word = String::from(\"rust\");\n    let copied = word;\n    println!(\"{}\", copied);\n}",
+      "expectedOutput": "rust",
+      "hint": "The line uses a name whose String moved away on the line above.",
+      "explanation": "Assignment moved the String from word into copied, so word is invalid afterwards. Print copied, the new owner."
+    },
+    {
+      "type": "quiz",
+      "say": "One check on the fix before you complete a move yourself.",
+      "question": "After let copied = word; for a String word, which name can print the text?",
+      "choices": [
+        "copied",
+        "word",
+        "both names"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The assignment moved the String into copied, so copied is the owner that can print.",
+      "whyOthers": [
+        "word lost ownership in the move, so using it fails to compile.",
+        "A String has one owner at a time, so only copied can print it."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the move yourself. Pick the source binding and the new owner that prints the text.",
+      "code": "fn main() {\n    let name = String::from(\"cargo\");\n    let moved = {{blank1}};\n    println!(\"{}\", {{blank2}});\n}",
+      "expectedOutput": "cargo",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "name",
+            "moved",
+            "len"
+          ],
+          "answerIndex": 0,
+          "why": "Assigning name moves the String into moved, the new owner."
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "moved",
+            "name",
+            "len"
+          ],
+          "answerIndex": 0,
+          "why": "moved owns the String now, so it prints cargo. name was moved from."
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the move rule and the line that breaks it.",
+      "bullets": [
+        "Assignment moves a String to its new owner.",
+        "The old name is invalid after the move.",
+        "Use the new owner after the assignment."
+      ],
+      "nextConcept": "borrow"
+    }
+  ]
+}

@@ -21,6 +21,10 @@
 	import ParsonsStep from './ParsonsStep.svelte';
 	import OrderStep from './OrderStep.svelte';
 	import MatchStep from './MatchStep.svelte';
+	import TraceStep from './TraceStep.svelte';
+	import SpotbugStep from './SpotbugStep.svelte';
+	import RecallStep from './RecallStep.svelte';
+	import { normalizeRecallAnswer } from './feedback';
 	import ThemeToggle from '../ThemeToggle.svelte';
 
 	let {
@@ -55,6 +59,11 @@
 		if ((s?.type === 'parsons' || s?.type === 'order') && reorderRevealed[stepIndex]) record.revealed = true;
 		if (s?.type === 'match' && matchSelections[stepIndex] && Object.keys(matchSelections[stepIndex]).length > 0) record.pairs = { ...matchSelections[stepIndex] };
 		if (s?.type === 'match' && matchRevealed[stepIndex]) record.revealed = true;
+		if (s?.type === 'spotbug' && spotLineByStep[stepIndex] !== undefined) record.spotLine = spotLineByStep[stepIndex];
+		if (s?.type === 'spotbug' && spotRevealed[stepIndex]) record.revealed = true;
+		if (s?.type === 'recall' && s.mode === 'choice' && recallChoiceByStep[stepIndex] && Object.keys(recallChoiceByStep[stepIndex]).length > 0) record.recallChoice = { ...recallChoiceByStep[stepIndex] };
+		if (s?.type === 'recall' && s.mode === 'text' && recallTextByStep[stepIndex] && Object.keys(recallTextByStep[stepIndex]).length > 0) record.recallText = { ...recallTextByStep[stepIndex] };
+		if (s?.type === 'recall' && recallRevealed[stepIndex]) record.revealed = true;
 		return record;
 	}
 
@@ -90,6 +99,8 @@
 				if (s.type === 'fill' && fillSkipped[i]) skipped.push(i);
 				if ((s.type === 'parsons' || s.type === 'order') && reorderSkipped[i]) skipped.push(i);
 				if (s.type === 'match' && matchSkipped[i]) skipped.push(i);
+				if (s.type === 'spotbug' && spotSkipped[i]) skipped.push(i);
+				if (s.type === 'recall' && recallSkipped[i]) skipped.push(i);
 				if (s.type === 'edit') {
 					if (editSkipped[i]) skipped.push(i);
 					if (editAttested[i]) attested.push(i);
@@ -136,6 +147,18 @@
 					matchRevealed[i] = true;
 					matchSelections[i] = Object.fromEntries(hs.pairs.map((pr) => [pr.id, pr.right]));
 				}
+				if (rec.spotLine !== undefined && hs?.type === 'spotbug') spotLineByStep[i] = rec.spotLine;
+				if (rec.revealed && hs?.type === 'spotbug') {
+					spotRevealed[i] = true;
+					spotLineByStep[i] = hs.bugLine;
+				}
+				if (rec.recallChoice !== undefined && hs?.type === 'recall') recallChoiceByStep[i] = { ...rec.recallChoice };
+				if (rec.recallText !== undefined && hs?.type === 'recall') recallTextByStep[i] = { ...rec.recallText };
+				if (rec.revealed && hs?.type === 'recall') {
+					recallRevealed[i] = true;
+					if (hs.mode === 'choice') recallChoiceByStep[i] = Object.fromEntries(hs.blanks.map((b) => [b.id, b.answerIndex]));
+					else recallTextByStep[i] = Object.fromEntries(hs.blanks.map((b) => [b.id, b.model]));
+				}
 			});
 			if (fin) {
 				finished = true;
@@ -145,6 +168,8 @@
 					else if (s?.type === 'edit') editSkipped[i] = true;
 					else if (s?.type === 'parsons' || s?.type === 'order') reorderSkipped[i] = true;
 					else if (s?.type === 'match') matchSkipped[i] = true;
+					else if (s?.type === 'spotbug') spotSkipped[i] = true;
+					else if (s?.type === 'recall') recallSkipped[i] = true;
 				}
 				for (const i of fin.attested) editAttested[i] = true;
 				for (const i of fin.verified) editVerified[i] = true;
@@ -175,6 +200,16 @@
 	let matchChecked = $state<Record<number, boolean>>({});
 	let matchRevealed = $state<Record<number, boolean>>({});
 	let matchSkipped = $state<Record<number, boolean>>({});
+	let traceStage = $state(0);
+	let spotLineByStep = $state<Record<number, number>>({});
+	let spotChecked = $state<Record<number, boolean>>({});
+	let spotRevealed = $state<Record<number, boolean>>({});
+	let spotSkipped = $state<Record<number, boolean>>({});
+	let recallChoiceByStep = $state<Record<number, Record<string, number>>>({});
+	let recallTextByStep = $state<Record<number, Record<string, string>>>({});
+	let recallChecked = $state<Record<number, boolean>>({});
+	let recallRevealed = $state<Record<number, boolean>>({});
+	let recallSkipped = $state<Record<number, boolean>>({});
 	let finished = $state(false);
 
 	const step = $derived(lesson.steps[index]);
@@ -202,6 +237,19 @@
 		return step.type === 'order' ? step.items.map((it) => it.id) : [];
 	}
 
+	function recallStepAllCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s || s.type !== 'recall') return false;
+		if (s.mode === 'choice') {
+			const answers = recallChoiceByStep[stepIndex] ?? {};
+			return s.blanks.every((b) => answers[b.id] === b.answerIndex);
+		}
+		return s.blanks.every((b) => {
+			const norm = normalizeRecallAnswer(recallTextByStep[stepIndex]?.[b.id] ?? '', s.normalize);
+			return norm !== '' && b.accepted.some((a) => normalizeRecallAnswer(a, s.normalize) === norm);
+		});
+	}
+
 	const fillAllCorrect = $derived.by(() => {
 		if (!step || step.type !== 'fill') return false;
 		const answers = fillAnswers[index] ?? {};
@@ -211,7 +259,9 @@
 	const canNext = $derived.by(() => {
 		if (finished) return false;
 		if (!step) return false;
-		if (step.type === 'predict' || step.type === 'quiz') return picked[index] !== undefined;
+		if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined;
+		if (step.type === 'spotbug') return Boolean(spotSkipped[index]) || Boolean(spotRevealed[index]) || (Boolean(spotChecked[index]) && spotLineByStep[index] === step.bugLine);
+		if (step.type === 'recall') return Boolean(recallSkipped[index]) || Boolean(recallRevealed[index]) || (Boolean(recallChecked[index]) && recallStepAllCorrect(index));
 		if (step.type === 'fill') return Boolean(fillSkipped[index]) || (Boolean(fillChecked[index]) && fillAllCorrect);
 		if (step.type === 'edit') return Boolean(editSkipped[index]) || Boolean(editVerified[index]) || Boolean(editAttested[index]);
 		if (step.type === 'parsons')
@@ -231,18 +281,21 @@
 		return true;
 	});
 
+	const traceMaxStage = $derived(step && step.type === 'trace' ? Math.max(0, step.frames.length - 1) : 0);
 	const diagramMaxStage = $derived(step && step.type === 'diagram' ? step.visual.highlights.length : 0);
 	const showCodeMax = $derived(step && step.type === 'showCode' ? Math.max(0, step.focus.length - 1) : 0);
 
-	const isSubStageStep = $derived(step?.type === 'showCode' || step?.type === 'diagram');
+	const isSubStageStep = $derived(step?.type === 'showCode' || step?.type === 'diagram' || step?.type === 'trace');
 	const subStage = $derived.by(() => {
 		if (step?.type === 'showCode') return focusIndex;
 		if (step?.type === 'diagram') return diagramStage;
+		if (step?.type === 'trace') return traceStage;
 		return 0;
 	});
 	const subMax = $derived.by(() => {
 		if (step?.type === 'showCode') return showCodeMax;
 		if (step?.type === 'diagram') return diagramMaxStage;
+		if (step?.type === 'trace') return traceMaxStage;
 		return 0;
 	});
 	const progressPercent = $derived.by(() => {
@@ -281,7 +334,12 @@
 	});
 
 	function advance() {
-		if (finished || !step || !canNext) return;
+		if (finished || !step) return;
+		if (step.type === 'trace' && traceStage < traceMaxStage) {
+			traceStage++;
+			return;
+		}
+		if (!canNext) return;
 		if (step.type === 'showCode' && focusIndex < showCodeMax) {
 			focusIndex++;
 			return;
@@ -295,6 +353,7 @@
 			index++;
 			focusIndex = 0;
 			diagramStage = 0;
+			traceStage = 0;
 		}
 	}
 
@@ -308,11 +367,16 @@
 			diagramStage--;
 			return;
 		}
+		if (step?.type === 'trace' && traceStage > 0) {
+			traceStage--;
+			return;
+		}
 		if (index > 0) {
 			flushPersist(index);
 			index--;
 			focusIndex = 0;
 			diagramStage = 0;
+			traceStage = 0;
 		}
 	}
 
@@ -332,7 +396,7 @@
 				primary.click();
 				return;
 			}
-			if (canNext) advance();
+			advance();
 		} else if (event.key === 'ArrowRight') {
 			event.preventDefault();
 			advance();
@@ -535,6 +599,77 @@
 							flushPersist(index);
 						}}
 					/>
+				{:else if step.type === 'trace'}
+					<TraceStep
+						{step}
+						picked={picked[index]}
+						name={'trace-' + index}
+						stage={traceStage}
+						onPick={(ci) => {
+							picked[index] = ci;
+							schedulePersist(index);
+						}}
+					/>
+				{:else if step.type === 'spotbug'}
+					<SpotbugStep
+						{step}
+						pickedLine={spotLineByStep[index]}
+						checked={Boolean(spotChecked[index])}
+						revealed={Boolean(spotRevealed[index])}
+						skipped={Boolean(spotSkipped[index])}
+						onPick={(line) => {
+							spotLineByStep[index] = line;
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							spotChecked[index] = true;
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							spotLineByStep[index] = step.bugLine;
+							spotRevealed[index] = true;
+							flushPersist(index);
+						}}
+						onSkip={() => {
+							spotSkipped[index] = true;
+							flushPersist(index);
+						}}
+					/>
+				{:else if step.type === 'recall'}
+					<RecallStep
+						{step}
+						choiceAnswers={recallChoiceByStep[index] ?? {}}
+						textAnswers={recallTextByStep[index] ?? {}}
+						checked={Boolean(recallChecked[index])}
+						revealed={Boolean(recallRevealed[index])}
+						skipped={Boolean(recallSkipped[index])}
+						closing={isLast}
+						{finished}
+						sources={lesson.sources}
+						onChoice={(blankId, ci) => {
+							if (!recallChoiceByStep[index]) recallChoiceByStep[index] = {};
+							recallChoiceByStep[index][blankId] = ci;
+							schedulePersist(index);
+						}}
+						onText={(blankId, text) => {
+							if (!recallTextByStep[index]) recallTextByStep[index] = {};
+							recallTextByStep[index][blankId] = text;
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							recallChecked[index] = true;
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							recallRevealed[index] = true;
+							flushPersist(index);
+						}}
+						onSkip={() => {
+							recallSkipped[index] = true;
+							flushPersist(index);
+						}}
+						onFinish={() => void finishLesson()}
+					/>
 				{:else if step.type === 'recap'}
 					<RecapStep {step} {finished} sources={lesson.sources} onFinish={() => void finishLesson()} />
 				{/if}
@@ -553,7 +688,7 @@
 			<button
 				type="button"
 				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-				disabled={index === 0 && focusIndex === 0 && diagramStage === 0}
+				disabled={index === 0 && focusIndex === 0 && diagramStage === 0 && traceStage === 0}
 				onclick={back}
 			>Back</button>
 			{#if step?.type === 'fill' && !canNext}
@@ -566,16 +701,20 @@
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Arrange the items, then press Check.</p>
 			{:else if step?.type === 'match' && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose a match for every item, then press Check.</p>
-			{:else if (step?.type === 'predict' || step?.type === 'quiz') && !canNext}
+			{:else if step?.type === 'spotbug' && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Click the buggy line, then press Check.</p>
+			{:else if step?.type === 'recall' && !canNext}
+				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Fill every blank, then press Check.</p>
+			{:else if (step?.type === 'predict' || step?.type === 'quiz' || step?.type === 'trace') && !canNext}
 				<p class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
 			{:else}
 				<span></span>
 			{/if}
-			{#if step?.type !== 'recap'}
+			{#if step?.type !== 'recap' && !(step?.type === 'recall' && isLast)}
 				<button
 					type="button"
 					class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-					disabled={!canNext || isLast}
+					disabled={(!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage)) || isLast}
 					onclick={advance}
 				>Next</button>
 			{:else}

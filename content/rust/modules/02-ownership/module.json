@@ -20,6 +20,7 @@
     }
   ],
   "lessons": [
-    "01-move"
+    "01-move",
+    "02-spot-the-bug"
   ]
 }

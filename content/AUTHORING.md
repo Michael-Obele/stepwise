@@ -33,15 +33,15 @@ Every step carries `say`: at most 60 visible words, one idea, plain words. The c
 In order, every lesson must contain:
 
 1. At least one teach step (`showCode` or `diagram`) before any predict-class step.
-2. At least one predict-class step after the first teach step and before the first `run` step. Predict-class: `predict`, `quiz`, `match`, `order`.
-3. At least one do-class step (`fill`, `edit`, or `parsons`).
-4. `recap` as the last step.
+2. At least one predict-class step after the first teach step and before the first `run` step. Predict-class: `predict`, `quiz`, `match`, `order`, `trace`, and `recall` when it is not the last step.
+3. At least one do-class step (`fill`, `edit`, or `parsons`). `spotbug` satisfies no slot; it is enrichment between predict and do.
+4. `recap` as the last step, or `recall` as the last step in the closing role (it carries `nextConcept`). A closing `recall` does not count as the predict-class step in rule 2.
 
 Support fading across a module (authoring rule, not checker-enforced): early lessons lean on complete `showCode` plus `fill`; middle lessons add `edit` with a working-shaped starter; the module's final lesson states its edit task as a spec sentence with a starter that is only a skeleton. Never jump from full examples straight to a blank page inside one lesson.
 
 ## 4. Step types and fields
 
-Only these twelve types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `recap`, `parsons`, `order`, `match`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
+Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
 
 | Type | Required fields beyond `type`/`say` | Checker behaviour |
 | --- | --- | --- |
@@ -57,6 +57,9 @@ Only these twelve types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fil
 | `parsons` | `lang`, `task`, `lines` (3-10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (up to 4 extra full permutations of the solution set), `distractors` (0-3 `{id, why}`) | Counts as do-class. See section 4a. |
 | `order` | `question`, `items` (3-8 `{id, text}`), `solutionOrder` (permutation of all item ids), `explanation` | Counts as predict-class. Set rules only (no compile): ids and texts unique, solution is a permutation, presented order differs from the solution. Items must have one unambiguous order taught earlier in the same lesson. |
 | `match` | `question`, `pairs` (2-6 `{id, left, right, why?}`), `options` (presentation order of all right values), `explanation`, optional `distractors` (0-3 extra right values) | Counts as predict-class. Set rules only: ids, lefts, and rights all unique; rights plus distractors disjoint; `options` is exactly that set as a permutation. Every pairing must be taught by an earlier step in the same lesson. |
+| `trace` | `lang`, `code`, `expectedOutput`, `frames` (2-8 `{afterLine, vars (1-6 {name, value, expr?}), note?}`), `questionFrame`, `questionVar`, `question`, `choices` (2-4), `answerIndex`, `whyChosen`, `whyOthers`, optional `normalize`, `probeCode` | Counts as predict-class. See section 4b. |
+| `spotbug` | `lang`, `question`, `code` (at least 2 lines), `bugLine`, `fixedCode`, `expectedOutput`, `explanation`, optional `hint`, `normalize` | Satisfies no slot. See section 4c. |
+| `recall` | `mode` (`choice` blank `{id, choices, answerIndex, why}`, or `text` blank `{id, accepted (1-6), model, hint?}`), `template` with 1-3 `{{blankId}}` markers, `nextConcept`, optional text-mode `normalize` | Mid-lesson counts as predict-class; as the last step it replaces `recap`. See section 4d. |
 
 ## 4a. Parsons rules
 
@@ -66,6 +69,33 @@ Only these twelve types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fil
 - Each `acceptOrders` entry must contain exactly the `solutionOrder` id set and is compile-run the same way; use it only for genuinely interchangeable lines (for example two closing braces whose indentation differs).
 - Distractor probe: the checker inserts each distractor line after the first solution line and runs it. It must fail to compile, time out, or change the output. An inert distractor (comment, dead assignment the program never prints) fails the lesson, the same way an edit starter that already passes does. `why` explains on a wrong inclusion in the player.
 - Keep one logical line per entry. A line split mid-expression produces a program that does not compile and the checker reports the compiler output with the step named.
+
+## 4b. Trace rules and the probe method
+
+- `code` itself must run to `expectedOutput`; the checker runs it unchanged first.
+- Frames: `afterLine` values strictly increasing and inside `code`. Var names unique per frame. `questionVar` must be a var in the question frame, and `choices[answerIndex]` must equal that var's `value` (normalized). Wrong choices should differ by one traced step (the pre-increment value, the previous iteration total).
+- The checker verifies every snapshot by running a probe program that emits `TRACE|<frameIndex>|<name>|<value>` lines after each frame's `afterLine`, in descending line order. Templates per track profile:
+  - Go (`go-run`): `fmt.Println("TRACE|...|", expr)`, injecting `import "fmt"` after the package line when the code lacks it.
+  - Dart (`dart-run`): `print('TRACE|...' + (expr).toString())`.
+  - Rust (`rust-run`): `println!("TRACE|...|{}", expr)`.
+  - `expr` defaults to the var `name`; author it when the value must be read through a different expression.
+- **First-emission semantics (spike-proven):** a checkpoint inside a loop emits once per iteration. The checker takes the first emission per frame and var as the snapshot, and warns on later emissions. So a loop-body frame claims the first-iteration value unless you supply `probeCode` that guards emission to the intended iteration.
+- Supply `probeCode` (checker-only, never shown) when synthesis cannot observe the value: Rust after a move (printing the moved name fails to compile; print before the move, or print the new owner under its own frame/var), Go shadowing (insert the probe in the scope that owns the value, or capture both scopes in `probeCode`), or a checkpoint on a closing-brace line whose var lives inside the block. A probe compile failure, a missing emission, or a value mismatch fails the lesson naming the frame, line, and var. Spike results: Go, Dart, and Rust synthesized probes pass on ordinary loop programs; Rust after-move shapes require `probeCode`; Go shadowed names are observable only from an in-scope insertion.
+
+## 4c. Spotbug rules
+
+- `fixedCode` must compile and run to `expectedOutput`, and must differ from `code` only on `bugLine` (same line count; every other line identical after trimming trailing whitespace).
+- The buggy `code` must fail to compile or produce output that does not match `expectedOutput` under `normalize`. A buggy program that already prints the expected output fails the lesson: the bug proves nothing.
+- Prefer a wrong-output bug over a syntax bug unless the lesson is about that error.
+- `hint` (at most 120 chars) shows after the first wrong pick; `explanation` shows after a correct pick, reveal, or skip.
+
+## 4d. Recall rules
+
+- `template` holds 1 to 3 `{{blankId}}` markers; the marker set must equal the blank id set, each exactly once.
+- Choice mode: each blank is `{id, choices (2-4 unique), answerIndex, why}`; correct means the chosen index equals `answerIndex`.
+- Text mode: correct means the learner text equals an `accepted` entry after normalization (trim, collapse whitespace, case-fold unless `normalize.caseFold` is false, strip trailing sentence punctuation unless `normalize.stripPunctuation` is false; both default true). No fuzzy, substring, or LLM grading. Keep text blanks short (one to five words) and list common paraphrases in `accepted` (up to 6). `model` (at most 120 chars) must itself be an accepted answer after normalization, so the reveal can never show an answer the checker would mark wrong.
+- Attempt-then-reveal: Check grades per blank; a wrong blank can be retried; Reveal is available after a committed check and is recorded as revealed, never correct.
+- As the last step, `recall` replaces `recap`: it carries `nextConcept` (must exist in the track, or `null`) and the player shows the lesson sources and Finish, exactly as `recap` does.
 
 ## 5. Diagram rules
 
@@ -90,7 +120,7 @@ Test file paths must be relative and contain no `..` segments (the schema reject
 
 ## 7. Acceptance rules: `normalize` and `acceptOutputs`
 
-Output-bearing steps (`showCode`, `predict`, `run`, `fill`, `parsons`) accept an optional `normalize` object: `trim` (boolean; the checker trims by default), `sortLines` (boolean; compare sorted lines, for order-free output), `numericTolerance` (number or `null`; compare numbers token by token within tolerance). Use them only when the lesson's point is order-free or approximate output; otherwise omit `normalize` and keep exact `expectedOutput` / correct-choice text.
+Output-bearing steps (`showCode`, `predict`, `run`, `fill`, `parsons`, `trace`, `spotbug`) accept an optional `normalize` object: `trim` (boolean; the checker trims by default), `sortLines` (boolean; compare sorted lines, for order-free output), `numericTolerance` (number or `null`; compare numbers token by token within tolerance). Use them only when the lesson's point is order-free or approximate output; otherwise omit `normalize` and keep exact `expectedOutput` / correct-choice text.
 
 `run`, `predict`, and `fill` steps may also carry `acceptOutputs` (array of strings, at least 1 entry when present; not on `showCode`, `quiz`, or `edit`). List every accepted stdout, including the reference output. Checker rules:
 
