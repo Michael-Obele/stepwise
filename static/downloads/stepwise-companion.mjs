@@ -3,7 +3,7 @@
 import { randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
 import { chmod, mkdir as mkdir2, readFile, realpath, stat, writeFile as writeFile2 } from "fs/promises";
-import { homedir } from "os";
+import { homedir, networkInterfaces } from "os";
 import { dirname as dirname2, join as join2, resolve as resolve2, sep as sep2 } from "path";
 
 // src/lib/runner/profiles.ts
@@ -396,6 +396,48 @@ function envPort() {
   const parsed = Number.parseInt(raw, 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
+function isValidCompanionHost(value) {
+  if (value.length === 0 || value.length > 253)
+    return false;
+  if (/\s/.test(value))
+    return false;
+  if (/[:/@?#\\]/.test(value))
+    return false;
+  const labels = value.split(".");
+  for (const label of labels) {
+    if (label.length === 0 || label.length > 63)
+      return false;
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label))
+      return false;
+  }
+  if (labels.every((label) => /^\d+$/.test(label))) {
+    if (labels.length !== 4)
+      return false;
+    for (const label of labels) {
+      const n = Number.parseInt(label, 10);
+      if (!Number.isInteger(n) || n < 0 || n > 255)
+        return false;
+    }
+  }
+  return true;
+}
+function companionHost() {
+  const raw = process.env.STEPWISE_COMPANION_HOST;
+  if (raw === undefined)
+    return "127.0.0.1";
+  const trimmed = raw.trim();
+  if (trimmed.length === 0)
+    return "127.0.0.1";
+  if (!isValidCompanionHost(trimmed)) {
+    console.error('Error: Invalid STEPWISE_COMPANION_HOST "' + raw + '". Set STEPWISE_COMPANION_HOST to 127.0.0.1, 0.0.0.0, or a specific IPv4 address or hostname (no scheme, path, port, spaces, or credentials).');
+    process.exit(1);
+  }
+  return trimmed;
+}
+function isLoopbackHost(host) {
+  return host === "127.0.0.1" || host === "localhost" || /^127\.\d+\.\d+\.\d+$/.test(host);
+}
+var boundHost = companionHost();
 async function loadOrCreateConfig(path) {
   if (existsSync(path)) {
     const parsed = JSON.parse(await readFile(path, "utf8"));
@@ -495,7 +537,7 @@ function tokenRejected(req) {
   return null;
 }
 var server = Bun.serve({
-  hostname: "127.0.0.1",
+  hostname: boundHost,
   port,
   async fetch(req) {
     const url = new URL(req.url);
@@ -620,7 +662,19 @@ var server = Bun.serve({
     return jsonResponse({ error: "not-found", message: "Unknown route: " + req.method + " " + url.pathname }, 404, origin);
   }
 });
-console.log("Stepwise companion listening on http://127.0.0.1:" + server.port);
+console.log("Stepwise companion listening on http://" + boundHost + ":" + server.port);
+if (!isLoopbackHost(boundHost)) {
+  console.log("Warning: companion is bound to " + boundHost + ", not loopback only. Anyone on this network with the token can run code here. Use only on a trusted network, and stop the companion (Ctrl+C) when done.");
+  const seen = new Set;
+  for (const entries of Object.values(networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal && !seen.has(entry.address)) {
+        seen.add(entry.address);
+        console.log("Companion LAN address: http://" + entry.address + ":" + server.port);
+      }
+    }
+  }
+}
 console.log("Config: " + configFile);
 console.log("Content root: " + contentRoot);
 if (created) {

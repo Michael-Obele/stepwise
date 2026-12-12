@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { classifyPairVerifyStatus, verifyCompanionToken } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, getCompanionBaseUrl, getCompanionHost, normalizeCompanionHost, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY } from '../src/lib/runner/clientRun';
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
 	globalThis.fetch = originalFetch;
+	// @ts-expect-error test cleanup: remove any localStorage stub installed below
+	delete globalThis.localStorage;
 });
 
 function stubFetch(status: number, body: unknown): void {
@@ -87,5 +89,100 @@ describe('verifyCompanionToken classification (stubbed fetch, no live old bundle
 	test('500 returns outdated', async () => {
 		stubFetch(500, { error: 'server-error' });
 		expect(await verifyCompanionToken('token-1234567890')).toEqual({ kind: 'outdated', ok: false });
+	});
+});
+
+describe('normalizeCompanionHost', () => {
+	test('empty input falls back to loopback', () => {
+		expect(normalizeCompanionHost('')).toBe('127.0.0.1');
+		expect(normalizeCompanionHost('   ')).toBe('127.0.0.1');
+	});
+
+	test('accepts valid IPv4 addresses', () => {
+		expect(normalizeCompanionHost('127.0.0.1')).toBe('127.0.0.1');
+		expect(normalizeCompanionHost('0.0.0.0')).toBe('0.0.0.0');
+		expect(normalizeCompanionHost('192.168.0.125')).toBe('192.168.0.125');
+		expect(normalizeCompanionHost(' 10.0.0.2 ')).toBe('10.0.0.2');
+	});
+
+	test('accepts hostnames', () => {
+		expect(normalizeCompanionHost('my-pc.local')).toBe('my-pc.local');
+		expect(normalizeCompanionHost('example.com')).toBe('example.com');
+		expect(normalizeCompanionHost('my-pc')).toBe('my-pc');
+	});
+
+	test('rejects scheme, path, port, spaces, credentials, brackets', () => {
+		for (const bad of [
+			'http://evil/x',
+			'https://192.168.0.125',
+			'192.168.0.125/path',
+			'192.168.0.125:18923',
+			'my host',
+			'192.168. 0.125',
+			'user@192.168.0.125',
+			'user:pass@host',
+			'[::1]',
+			'::1',
+			'http://127.0.0.1:5200',
+		]) {
+			expect(normalizeCompanionHost(bad)).toBeNull();
+		}
+	});
+
+	test('rejects empty labels and bad labels', () => {
+		for (const bad of ['a..b', '.host', 'host.', '-host', 'host-', 'a_b', '999.1.1.1', '1.2.3', '1.2.3.4.5']) {
+			expect(normalizeCompanionHost(bad)).toBeNull();
+		}
+	});
+});
+
+describe('buildCompanionBaseUrl', () => {
+	test('defaults to loopback', () => {
+		expect(buildCompanionBaseUrl()).toBe('http://127.0.0.1:18923');
+		expect(buildCompanionBaseUrl(undefined, undefined)).toBe('http://127.0.0.1:18923');
+		expect(buildCompanionBaseUrl(null, null)).toBe('http://127.0.0.1:18923');
+		expect(buildCompanionBaseUrl('', '')).toBe('http://127.0.0.1:18923');
+	});
+
+	test('builds LAN URLs', () => {
+		expect(buildCompanionBaseUrl('192.168.0.125', 18998)).toBe('http://192.168.0.125:18998');
+		expect(buildCompanionBaseUrl('my-pc.local', '18923')).toBe('http://my-pc.local:18923');
+		expect(buildCompanionBaseUrl('127.0.0.1', 18923)).toBe('http://127.0.0.1:18923');
+	});
+
+	test('invalid host falls back to loopback', () => {
+		expect(buildCompanionBaseUrl('http://evil/x', 18923)).toBe('http://127.0.0.1:18923');
+		expect(buildCompanionBaseUrl('bad host', 18998)).toBe('http://127.0.0.1:18998');
+	});
+});
+
+describe('getCompanionBaseUrl / companionBaseUrl saved host', () => {
+	test('without localStorage falls back to loopback', () => {
+		// @ts-expect-error test env has no localStorage
+		delete globalThis.localStorage;
+		expect(getCompanionHost()).toBe('127.0.0.1');
+		expect(getCompanionBaseUrl()).toBe('http://127.0.0.1:18923');
+		expect(companionBaseUrl()).toBe('http://127.0.0.1:18923');
+	});
+
+	test('saved invalid host falls back to loopback; saved LAN host is used', () => {
+		const store = new Map<string, string>();
+		const stub = {
+			getItem: (k: string) => store.get(k) ?? null,
+			setItem: (k: string, v: string) => void store.set(k, String(v)),
+			removeItem: (k: string) => void store.delete(k),
+		};
+		// @ts-expect-error assigning a minimal localStorage stub for the test
+		globalThis.localStorage = stub;
+		store.set(COMPANION_HOST_KEY, 'http://evil/x');
+		expect(getCompanionHost()).toBe('127.0.0.1');
+		expect(getCompanionBaseUrl()).toBe('http://127.0.0.1:18923');
+		store.set(COMPANION_HOST_KEY, '192.168.0.125');
+		expect(getCompanionHost()).toBe('192.168.0.125');
+		expect(getCompanionBaseUrl()).toBe('http://192.168.0.125:18923');
+		saveCompanionHost('10.0.0.2');
+		expect(store.get(COMPANION_HOST_KEY)).toBe('10.0.0.2');
+		saveCompanionHost('bad host');
+		expect(store.has(COMPANION_HOST_KEY)).toBe(false);
 	});
 });

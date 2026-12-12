@@ -336,7 +336,7 @@ bun install</code></pre>
 
 		<h3 id="companion" class="mt-6 scroll-mt-24 font-medium">Way 1: the companion, on your machine</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			With a token saved, a small program on your machine runs the code first. It listens on
+			With a token saved, a small program on your machine runs the code first. By default it listens on
 			127.0.0.1 only. To pair it:
 		</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -354,8 +354,17 @@ bun install</code></pre>
 			Keep the token on your machine. It is the only thing stopping other pages on your machine from asking the companion to run code.
 		</p>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-			Pairing works on the same machine. A phone browser cannot reach this computer's companion, because 127.0.0.1 is the phone itself.
+			Pairing works on the same machine by default. A phone browser cannot reach a loopback-only companion, because 127.0.0.1 is the phone itself, unless you use the opt-in LAN mode below.
 		</p>
+
+		<h4 class="mt-6 font-medium">Learn from your phone (same Wi-Fi)</h4>
+		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			<li>On the PC, start the companion bound to the LAN with <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0</code>. On Linux/macOS: <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0 stepwise-companion</code>. On Windows PowerShell: <code class="font-mono">$env:STEPWISE_COMPANION_HOST="0.0.0.0"; stepwise-companion</code>. It prints LAN addresses like <code class="font-mono">http://192.168.1.20:18923</code>.</li>
+			<li>On the phone, on the same Wi-Fi, open the site, then open a lesson and its Companion section.</li>
+			<li>Set Companion address to the PC LAN address printed at startup (for example <code class="font-mono">192.168.1.20</code>, no <code class="font-mono">http://</code> and no port), paste the token, choose Save token, then Check connection.</li>
+			<li>If the origin is refused, add the phone page origin shown (for example <code class="font-mono">http://192.168.1.20:5200</code>) to <code class="font-mono">allowedOrigins</code> in the config file, save it, restart the companion, and check again. If you use both the phone and the PC browser, the loopback PC-browser origin may need its own entry too (for example <code class="font-mono">http://127.0.0.1:5200</code>).</li>
+			<li>Security warning: use this only on a trusted home network. Anyone on the LAN with the token can run code on this PC. Stop the companion with Ctrl+C when you are done. The default loopback mode needs none of this.</li>
+		</ol>
 
 		<h3 class="mt-6 font-medium">Way 2: the app server, running locally</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">

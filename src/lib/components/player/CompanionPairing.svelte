@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { companionBaseUrl, companionHealth, getCompanionPort, getCompanionToken, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
+	import { companionBaseUrl, companionHealth, getCompanionHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	let { onTokenSaved }: { onTokenSaved?: () => void } = $props();
 	let draft = $state('');
+	let draftHost = $state('127.0.0.1');
+	let hostProblem = $state('');
 	let draftPort = $state<number>(18923);
 	let status = $state('No companion token saved in this browser yet.');
 	let originProblem = $state<{ origin: string; configPath: string | null } | null>(null);
 	let tokenProblem = $state(false);
 	let outdatedProblem = $state(false);
 	onMount(async () => {
+		draftHost = getCompanionHost();
 		draftPort = Number.parseInt(getCompanionPort(), 10);
 		const token = getCompanionToken();
 		if (token) {
@@ -67,8 +70,16 @@
 		}
 	}
 	function save() {
+		const normalizedHost = normalizeCompanionHost(draftHost);
+		if (normalizedHost === null) {
+			hostProblem = 'Enter a valid companion address: an IPv4 address or hostname only, with no scheme, path, port, spaces, or @. Leave 127.0.0.1 for this machine.';
+			return;
+		}
+		hostProblem = '';
+		draftHost = normalizedHost;
 		saveCompanionToken(draft);
 		saveCompanionPort(draftPort);
+		saveCompanionHost(draftHost);
 		status = draft.trim().length > 0 ? 'Token saved in this browser.' : 'Token cleared from this browser.';
 		onTokenSaved?.();
 		void checkConnection();
@@ -91,6 +102,14 @@
 			class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 		/>
 		<input
+			type="text"
+			bind:value={draftHost}
+			oninput={() => (hostProblem = '')}
+			aria-label="Companion address"
+			placeholder="127.0.0.1"
+			class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+		/>
+		<input
 			type="number"
 			min="1"
 			max="65535"
@@ -101,6 +120,10 @@
 		<button type="button" onclick={save} class="min-h-11 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</button>
 		<button type="button" onclick={() => void checkConnection()} class="min-h-11 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
 	</div>
+	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
+	{#if hostProblem}
+		<p class="mt-2 text-xs text-amber-800 dark:text-amber-200" role="alert">{hostProblem}</p>
+	{/if}
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" aria-live="polite">{status}</p>
 	{#if outdatedProblem}
 		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">

@@ -2,7 +2,9 @@ import type { ProfileName, RunResult } from './profiles';
 
 export const COMPANION_TOKEN_KEY = 'stepwise-companion-token';
 export const COMPANION_PORT_KEY = 'stepwise-companion-port';
+export const COMPANION_HOST_KEY = 'stepwise-companion-host';
 const DEFAULT_COMPANION_PORT = '18923';
+const DEFAULT_COMPANION_HOST = '127.0.0.1';
 
 export type RunnerVia = 'companion' | 'server';
 
@@ -63,8 +65,73 @@ export function saveCompanionPort(port: string | number): void {
 	localStorage.removeItem(COMPANION_PORT_KEY);
 }
 
+/**
+ * Normalize a companion host typed by the user. IPv4/hostname only:
+ * no scheme, path, port (':'), spaces, or credentials ('@').
+ * Empty input means the loopback default. Returns null when invalid.
+ */
+export function normalizeCompanionHost(input: string): string | null {
+	if (typeof input !== 'string') return null;
+	const trimmed = input.trim();
+	if (trimmed.length === 0) return DEFAULT_COMPANION_HOST;
+	if (/\s/.test(trimmed)) return null;
+	if (trimmed.includes('://')) return null;
+	if (/[:/@?#\\[\]]/.test(trimmed)) return null;
+	if (trimmed.length > 253) return null;
+	const labels = trimmed.split('.');
+	for (const label of labels) {
+		if (label.length === 0 || label.length > 63) return null;
+		if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)) return null;
+	}
+	if (labels.every((label) => /^\d+$/.test(label))) {
+		if (labels.length !== 4) return null;
+		for (const label of labels) {
+			const value = Number.parseInt(label, 10);
+			if (!Number.isInteger(value) || value < 0 || value > 255) return null;
+		}
+	}
+	return trimmed;
+}
+
+function validCompanionPort(port: string | number | null | undefined): string {
+	if (port === undefined || port === null) return DEFAULT_COMPANION_PORT;
+	const trimmed = String(port).trim();
+	if (/^\d+$/.test(trimmed)) {
+		const value = Number.parseInt(trimmed, 10);
+		if (value >= 1 && value <= 65535) return String(value);
+	}
+	return DEFAULT_COMPANION_PORT;
+}
+
+export function buildCompanionBaseUrl(
+	host?: string | null,
+	port?: string | number | null,
+): string {
+	const normalized = host === undefined || host === null ? null : normalizeCompanionHost(host);
+	const effectiveHost = normalized ?? DEFAULT_COMPANION_HOST;
+	return 'http://' + effectiveHost + ':' + validCompanionPort(port);
+}
+
+export function getCompanionHost(): string {
+	if (typeof localStorage === 'undefined') return DEFAULT_COMPANION_HOST;
+	const host = localStorage.getItem(COMPANION_HOST_KEY);
+	if (host === null) return DEFAULT_COMPANION_HOST;
+	return normalizeCompanionHost(host) ?? DEFAULT_COMPANION_HOST;
+}
+
+export function saveCompanionHost(host: string): void {
+	if (typeof localStorage === 'undefined') return;
+	const normalized = normalizeCompanionHost(host);
+	if (normalized === null) localStorage.removeItem(COMPANION_HOST_KEY);
+	else localStorage.setItem(COMPANION_HOST_KEY, normalized);
+}
+
 export function companionBaseUrl(): string {
-	return 'http://127.0.0.1:' + getCompanionPort();
+	return buildCompanionBaseUrl(getCompanionHost(), getCompanionPort());
+}
+
+export function getCompanionBaseUrl(): string {
+	return companionBaseUrl();
 }
 
 export type CompanionHealthResult =
@@ -133,7 +200,10 @@ export async function verifyCompanionToken(
 ): Promise<CompanionVerifyResult> {
 	const value = typeof token === 'string' ? token.trim() : '';
 	if (value.length === 0) return { kind: 'no-token', ok: false };
-	const base = port === undefined || port === null || String(port).trim().length === 0 ? companionBaseUrl() : 'http://127.0.0.1:' + String(port).trim();
+	const base =
+		port === undefined || port === null || String(port).trim().length === 0
+			? companionBaseUrl()
+			: buildCompanionBaseUrl(getCompanionHost(), port);
 	try {
 		const response = await fetch(base + '/pair-verify', {
 			method: 'POST',
