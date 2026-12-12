@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "id": "05-workflow",
+  "title": "The everyday fmt-check-test loop",
+  "concept": "workflow",
+  "prerequisites": [
+    "cargo-commands"
+  ],
+  "minutes": 9,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch11-02-running-tests.html",
+    "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html",
+    "https://doc.rust-lang.org/book/ch14-01-release-profiles.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "The daily loop is fmt, check, clippy, test, then build. Fix the first failing gate before moving on; release builds optimize harder and take longer."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the gates left to right. Each failing gate stops progress until it is fixed.",
+      "caption": "Daily Cargo workflow gates",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "fmt",
+            "label": "cargo fmt",
+            "sub": "format first"
+          },
+          {
+            "id": "check",
+            "label": "cargo check",
+            "sub": "types pass"
+          },
+          {
+            "id": "clippy",
+            "label": "cargo clippy",
+            "sub": "lints clean"
+          },
+          {
+            "id": "test",
+            "label": "cargo test",
+            "sub": "all tests pass"
+          },
+          {
+            "id": "release",
+            "label": "cargo build --release",
+            "sub": "optimized binary"
+          }
+        ],
+        "edges": [
+          {
+            "from": "fmt",
+            "to": "check",
+            "label": "then"
+          },
+          {
+            "from": "check",
+            "to": "clippy",
+            "label": "then"
+          },
+          {
+            "from": "clippy",
+            "to": "test",
+            "label": "then"
+          },
+          {
+            "from": "test",
+            "to": "release",
+            "label": "finally"
+          }
+        ],
+        "start": [
+          "fmt"
+        ],
+        "highlights": [
+          [
+            "fmt",
+            "check"
+          ],
+          [
+            "clippy"
+          ],
+          [
+            "test"
+          ],
+          [
+            "release"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the mirrored gates. This program asserts like a test would, then prints the value a release run would show.",
+      "lang": "rust",
+      "code": "fn area(w: i32, h: i32) -> i32 { w * h }\n\nfn main() {\n    assert_eq!(area(3, 4), 12);\n    println!(\"{}\", area(3, 4));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The test-style assert mirrors the cargo test gate passing."
+        },
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "The release binary prints the same computed 12."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the release-matching output. The assert holds and 5 times 2 prints.",
+      "lang": "rust",
+      "code": "fn area(w: i32, h: i32) -> i32 { w * h }\n\nfn main() {\n    assert_eq!(area(5, 2), 10);\n    println!(\"{}\", area(5, 2));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "10",
+        "7",
+        "error: release differs"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Both gates agree: the assert passes silently and 10 prints.",
+      "whyOthers": [
+        "area multiplies 5 by 2; release mode changes speed, not arithmetic.",
+        "Asserts print nothing on success, so only 10 appears."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Apply the gate order. A red gate blocks later confidence, it does not get skipped.",
+      "question": "cargo clippy reports warnings but cargo test passes. Next step in the loop?",
+      "choices": [
+        "Address the lint warnings, then rerun the gates",
+        "Ship the release build immediately",
+        "Delete the clippy gate from the workflow"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The loop fixes the first failing gate; shipping past known lints skips the point of the gate.",
+      "whyOthers": [
+        "Passing tests do not erase lint findings the workflow surfaces.",
+        "Removing gates defeats the loop; fix findings instead."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the checked product yourself. Choose the operator whose result the assert expects.",
+      "code": "fn area(w: i32, h: i32) -> i32 { w {{blank1}} h }\n\nfn main() {\n    assert_eq!(area(3, 4), 12);\n    println!(\"{}\", area(3, 4));\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "*",
+            "+",
+            "-"
+          ],
+          "answerIndex": 0,
+          "why": "3 * 4 is 12, satisfying the assert and the printed value."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Close the loop on a greeting. The assert mirrors the test gate before the print.",
+      "lang": "rust",
+      "code": "fn greet(name: &str) -> String { format!(\"hello, {}\", name) }\n\nfn main() {\n    assert_eq!(greet(\"cargo\"), \"hello, cargo\");\n    println!(\"{}\", greet(\"cargo\"));\n}",
+      "expectedOutput": "hello, cargo",
+      "note": "Press Run. The assert held and the greeting printed, like a green test gate."
+    },
+    {
+      "type": "edit",
+      "say": "Finish the workflow with a spec. Implement the rectangle area the tests will gate.",
+      "lang": "rust",
+      "task": "Return width times height for the rectangle sides.",
+      "starter": "pub fn area_rect(w: i32, h: i32) -> i32 {\n    0\n}\n",
+      "solution": "pub fn area_rect(w: i32, h: i32) -> i32 {\n    w * h\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/area_rect.rs": "use stepwise_tmp::area_rect;\n\n#[test]\nfn gates_area() {\n    assert_eq!(area_rect(3, 4), 12);\n    assert_eq!(area_rect(5, 2), 10);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close the track by naming the gates in order and fixing the first red one.",
+      "bullets": [
+        "fmt, check, clippy, test, then release build.",
+        "Fix the first failing gate before proceeding.",
+        "Tests and doc examples guard every change."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

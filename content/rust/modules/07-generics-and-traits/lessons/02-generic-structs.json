@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "02-generic-structs",
+  "title": "Structs with type parameters",
+  "concept": "generic-structs",
+  "prerequisites": [
+    "generic-functions"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-01-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Generic structs put type parameters on the type itself. Each field may use T, and different fields may use different parameters."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show one generic Pair shape with two concrete instances. The field types travel with the instance chosen.",
+      "caption": "Pair<T> with concrete instances",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "shape",
+            "label": "Pair<T> shape",
+            "sub": "generic definition"
+          },
+          {
+            "id": "ints",
+            "label": "Pair<i32> instance",
+            "sub": "number fields"
+          },
+          {
+            "id": "words",
+            "label": "Pair<String> instance",
+            "sub": "text fields"
+          }
+        ],
+        "edges": [
+          {
+            "from": "shape",
+            "to": "ints",
+            "label": "concrete"
+          },
+          {
+            "from": "shape",
+            "to": "words",
+            "label": "concrete"
+          }
+        ],
+        "start": [
+          "shape"
+        ],
+        "highlights": [
+          [
+            "shape"
+          ],
+          [
+            "ints",
+            "words"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the angle brackets on the struct. T appears in each field, so an instance fixes both fields to i32 here.",
+      "lang": "rust",
+      "code": "struct Pair<T> {\n    first: T,\n    second: T,\n}\n\nfn main() {\n    let p = Pair { first: 3, second: 4 };\n    println!(\"{} {}\", p.first, p.second);\n}",
+      "expectedOutput": "3 4",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The struct declaration introduces the type parameter T."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "The literal fixes T to i32 for this instance."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the first field. A Pair of strings stores rust in first.",
+      "lang": "rust",
+      "code": "struct Pair<T> { first: T, second: T }\n\nfn main() {\n    let p = Pair { first: String::from(\"rust\"), second: String::from(\"go\") };\n    println!(\"{}\", p.first);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "rust",
+        "go",
+        "Pair"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The first field holds the string rust, which is what prints.",
+      "whyOthers": [
+        "go is stored in second, not printed here.",
+        "You print a field value, not the struct name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check how T is usually settled. Values in the literal fix the concrete type.",
+      "question": "In let p = Pair { first: 3, second: 4 };, what is T?",
+      "choices": [
+        "i32, inferred from the field values",
+        "Unknown until p is printed",
+        "Always i32 for every Pair"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Integer literals fix T to i32 for this instance, like the function calls before.",
+      "whyOthers": [
+        "Inference settles T at compile time from the literal.",
+        "Other Pair instances may fix T to String or other types."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the generic declaration yourself. Choose the parameter name used by both fields.",
+      "code": "struct Pair<{{blank1}}> { first: T, second: T }\n\nfn main() {\n    let p: Pair<i32> = Pair { first: 3, second: 4 };\n    println!(\"{}\", p.first);\n}",
+      "expectedOutput": "3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "T",
+            "U",
+            "i32"
+          ],
+          "answerIndex": 0,
+          "why": "Declaring <T> introduces the parameter both fields refer to."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Mix two parameters in one struct. The number and word fields fix T and U independently.",
+      "lang": "rust",
+      "code": "struct Mix<T, U> { num: T, word: U }\n\nfn main() {\n    let m = Mix { num: 7, word: \"seven\" };\n    println!(\"{} {}\", m.num, m.word);\n}",
+      "expectedOutput": "7 seven",
+      "note": "Press Run. Mix<i32, &str> printed its number and word fields."
+    },
+    {
+      "type": "edit",
+      "say": "Swap a pair yourself in the library file. Build a new Pair with the fields exchanged.",
+      "lang": "rust",
+      "task": "Return a Pair whose first and second fields are swapped.",
+      "starter": "pub struct Pair<T> {\n    pub first: T,\n    pub second: T,\n}\n\npub fn swap<T>(p: Pair<T>) -> Pair<T> {\n    p\n}\n",
+      "solution": "pub struct Pair<T> {\n    pub first: T,\n    pub second: T,\n}\n\npub fn swap<T>(p: Pair<T>) -> Pair<T> {\n    Pair { first: p.second, second: p.first }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/swap.rs": "use stepwise_tmp::{swap, Pair};\n\n#[test]\nfn swaps_fields() {\n    let s = swap(Pair { first: 3, second: 4 });\n    assert_eq!(s.first, 4);\n    assert_eq!(s.second, 3);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating the generic shape from its concrete instances.",
+      "bullets": [
+        "Structs declare type parameters like Pair<T>.",
+        "Field values fix T for each instance.",
+        "Different fields may use different parameters."
+      ],
+      "nextConcept": "traits"
+    }
+  ]
+}

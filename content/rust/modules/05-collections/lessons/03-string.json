@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "03-string",
+  "title": "Growing text with String",
+  "concept": "string-type",
+  "prerequisites": [
+    "vec-growth"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch08-02-strings.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "String is a growable, UTF-8 heap text type. push_str and push append text and chars, growing the buffer like a Vec."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes mirror Vec growth for text. The String header points at a byte buffer that push_str extends.",
+      "caption": "String header and byte buffer",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "hdr",
+            "label": "String header",
+            "sub": "pointer, len, capacity"
+          },
+          {
+            "id": "data",
+            "label": "rust bytes",
+            "sub": "on the heap"
+          },
+          {
+            "id": "plus",
+            "label": "push_str appends",
+            "sub": "buffer grows"
+          }
+        ],
+        "edges": [
+          {
+            "from": "hdr",
+            "to": "data",
+            "label": "points at"
+          },
+          {
+            "from": "plus",
+            "to": "data",
+            "label": "extends"
+          }
+        ],
+        "start": [
+          "hdr",
+          "data"
+        ],
+        "highlights": [
+          [
+            "hdr",
+            "data"
+          ],
+          [
+            "plus"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two appends. push_str adds a whole slice; push adds one char at the end.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut s = String::from(\"rust\");\n    s.push_str(\"acean\");\n    s.push('!');\n    println!(\"{} {}\", s, s.len());\n}",
+      "expectedOutput": "rustacean! 10",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "push_str appends the borrowed text acean to s."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "push appends the single char exclamation mark."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the byte length. The appended slice adds four bytes to go.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut s = String::from(\"go\");\n    s.push_str(\"lang\");\n    println!(\"{}\", s.len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "go",
+        "4"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "go plus lang makes six bytes, which is what len prints.",
+      "whyOthers": [
+        "You print the length, not the grown text.",
+        "go contributes two bytes and lang contributes four more."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check how String indexing differs from Vec indexing for UTF-8 text.",
+      "question": "Why does s[0] fail to compile for a String s?",
+      "choices": [
+        "String does not support integer indexing into UTF-8 text",
+        "Index 0 is reserved for the first char",
+        "Strings are indexed only from the end"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Byte positions may split a character, so Rust offers slices and chars() instead of integer indexing.",
+      "whyOthers": [
+        "Civilised indexing starts at 0 for the first byte; the restriction is about UTF-8 boundaries, not position zero.",
+        "Slices still read from the start with ranges like &s[..4]."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Append the slice yourself. Choose the method adding borrowed text to a String.",
+      "code": "fn main() {\n    let mut s = String::from(\"rust\");\n    s.{{blank1}}(\"acean\");\n    println!(\"{}\", s);\n}",
+      "expectedOutput": "rustacean",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "push_str",
+            "push",
+            "add_str"
+          ],
+          "answerIndex": 0,
+          "why": "push_str appends a &str slice; push takes a single char instead."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Repeat a text slice. The repeat method builds a new String by copying the pattern.",
+      "lang": "rust",
+      "code": "fn main() {\n    let s = \"ab\".repeat(3);\n    println!(\"{}\", s);\n}",
+      "expectedOutput": "ababab",
+      "note": "Press Run. repeat(3) concatenated ab three times into the printed String."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming push_str, push, and len as the String growth operations.",
+      "bullets": [
+        "String grows on the heap like a Vec of bytes.",
+        "push_str appends a slice; push appends one char.",
+        "Integer indexing is refused; use slices or chars()."
+      ],
+      "nextConcept": "hash-map"
+    }
+  ]
+}

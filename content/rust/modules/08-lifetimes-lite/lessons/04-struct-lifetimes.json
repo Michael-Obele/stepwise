@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "04-struct-lifetimes",
+  "title": "Structs that hold references",
+  "concept": "struct-lifetimes",
+  "prerequisites": [
+    "relationships"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A struct holding a reference must declare a lifetime parameter. Excerpt<'a> promises its text reference stays valid for 'a."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show the excerpt borrowing from the novel String. Remove the owner early and the excerpt would dangle.",
+      "caption": "Excerpt borrows the novel text",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "novel",
+            "label": "novel String",
+            "sub": "owns the text"
+          },
+          {
+            "id": "ex",
+            "label": "Excerpt<'a>",
+            "sub": "holds &text"
+          },
+          {
+            "id": "field",
+            "label": "text: &'a str",
+            "sub": "borrowed field"
+          }
+        ],
+        "edges": [
+          {
+            "from": "ex",
+            "to": "field",
+            "label": "holds"
+          },
+          {
+            "from": "field",
+            "to": "novel",
+            "label": "borrows from"
+          }
+        ],
+        "start": [
+          "novel"
+        ],
+        "highlights": [
+          [
+            "novel"
+          ],
+          [
+            "ex",
+            "field"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the parameter on the struct name. Every reference field uses 'a, and the method returns through self.",
+      "lang": "rust",
+      "code": "struct Excerpt<'a> {\n    text: &'a str,\n}\n\nimpl<'a> Excerpt<'a> {\n    fn first_word(&self) -> &str {\n        &self.text[..5]\n    }\n}\n\nfn main() {\n    let novel = String::from(\"hello rust world\");\n    let ex = Excerpt { text: &novel };\n    println!(\"{}\", ex.first_word());\n}",
+      "expectedOutput": "hello",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The struct declares the lifetime parameter 'a."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The field promise ties the borrow to 'a."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the sliced word. The text begins with rustacean, so the first four bytes print.",
+      "lang": "rust",
+      "code": "struct Excerpt<'a> { text: &'a str }\n\nimpl<'a> Excerpt<'a> {\n    fn head(&self) -> &str { &self.text[..4] }\n}\n\nfn main() {\n    let t = String::from(\"rustacean book\");\n    println!(\"{}\", Excerpt { text: &t }.head());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "rust",
+        "rustacean",
+        "acean"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The ..4 slice of rustacean is rust, which head returns.",
+      "whyOthers": [
+        "head slices only four bytes; the whole word is not returned.",
+        "acean starts at byte 4; the slice starts at byte 0."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check why the annotation sits on the struct. The reference field needs a declared scope.",
+      "question": "Why must Excerpt declare <'a> instead of storing a bare &str field?",
+      "choices": [
+        "A reference field needs a named lifetime tying it to an owner",
+        "Structs cannot store references without returning owned Strings",
+        "The compiler requires 'a on every generic struct"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Naming 'a on the struct states how long the borrowed text must stay valid.",
+      "whyOthers": [
+        "Borrowed fields are fine once their lifetime is declared on the type.",
+        "Ordinary generic structs like Pair<T> need no lifetime parameter."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Declare the struct parameter yourself. Choose the name matching the field's reference.",
+      "code": "struct Excerpt<{{blank1}}> { text: &'a str }\n\nfn main() {\n    let novel = String::from(\"hello rust\");\n    let ex = Excerpt { text: &novel };\n    println!(\"{}\", ex.text);\n}",
+      "expectedOutput": "hello rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'a",
+            "T",
+            "a"
+          ],
+          "answerIndex": 0,
+          "why": "<'a> declares the lifetime parameter used by the text field."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Read the field through the struct. The excerpt prints the borrowed opening bytes.",
+      "lang": "rust",
+      "code": "struct Excerpt<'a> { text: &'a str }\n\nfn main() {\n    let novel = String::from(\"hello rust world\");\n    let ex = Excerpt { text: &novel };\n    println!(\"{}\", &ex.text[..5]);\n}",
+      "expectedOutput": "hello",
+      "note": "Press Run. The slice read hello out of the borrowed field."
+    },
+    {
+      "type": "edit",
+      "say": "Slice a borrowed field yourself in the library file. Return the head of the excerpt text.",
+      "lang": "rust",
+      "task": "Return the first four bytes of the excerpt's text.",
+      "starter": "pub struct Excerpt<'a> {\n    pub text: &'a str,\n}\n\npub fn head<'a>(ex: &Excerpt<'a>) -> &'a str {\n    \"\"\n}\n",
+      "solution": "pub struct Excerpt<'a> {\n    pub text: &'a str,\n}\n\npub fn head<'a>(ex: &Excerpt<'a>) -> &'a str {\n    &ex.text[..4]\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/excerpt_head.rs": "use stepwise_tmp::{head, Excerpt};\n\n#[test]\nfn slices_head() {\n    let ex = Excerpt { text: \"rustacean\" };\n    assert_eq!(head(&ex), \"rust\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the struct parameter as the field borrow's declared scope.",
+      "bullets": [
+        "Reference fields need a lifetime parameter on the struct.",
+        "<'a> on Excerpt ties the text borrow to its owner.",
+        "Methods return slices through self by elision."
+      ],
+      "nextConcept": "returning-refs"
+    }
+  ]
+}

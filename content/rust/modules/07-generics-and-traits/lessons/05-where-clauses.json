@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "05-where-clauses",
+  "title": "Bounds in where clauses",
+  "concept": "where-clauses",
+  "prerequisites": [
+    "trait-bounds"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-01-syntax.html",
+    "https://doc.rust-lang.org/book/ch10-02-traits.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A where clause moves bounds below the signature, where several of them stay readable. The constraint is identical; only the placement differs."
+    },
+    {
+      "type": "diagram",
+      "say": "Compare the two spellings of one constraint. Inline and where forms promise the same method access.",
+      "caption": "Same bound, different placement",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "inline",
+            "label": "fn show<T: Describe>",
+            "sub": "bound in angle brackets"
+          },
+          {
+            "id": "wheref",
+            "label": "fn show<T> where T: Describe",
+            "sub": "bound below signature"
+          },
+          {
+            "id": "same",
+            "label": "same constraint",
+            "sub": "both compile identically"
+          }
+        ],
+        "edges": [
+          {
+            "from": "inline",
+            "to": "same",
+            "label": "means"
+          },
+          {
+            "from": "wheref",
+            "to": "same",
+            "label": "means"
+          }
+        ],
+        "start": [
+          "inline"
+        ],
+        "highlights": [
+          [
+            "inline"
+          ],
+          [
+            "wheref",
+            "same"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the where line under the signature. It states the same Describe requirement the inline form would.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn show<T>(item: &T)\nwhere\n    T: Describe,\n{\n    println!(\"{}\", item.describe());\n}\n\nfn main() {\n    show(&Book { title: String::from(\"rust\") });\n}",
+      "expectedOutput": "book: rust",
+      "focus": [
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "The where keyword opens the bound list below the signature."
+        },
+        {
+          "lines": [
+            11,
+            11
+          ],
+          "note": "This bound requires T to implement Describe, as before."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the note line. Note implements Describe, satisfying the where bound.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Note { text: String }\n\nimpl Describe for Note {\n    fn describe(&self) -> String { format!(\"note: {}\", self.text) }\n}\n\nfn show<T>(item: &T) where T: Describe { println!(\"{}\", item.describe()); }\n\nfn main() {\n    show(&Note { text: String::from(\"hi\") });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "note: hi",
+        "hi",
+        "error: bound missing"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Note meets the where bound, so show prints its description.",
+      "whyOthers": [
+        "The impl prefixes the text with note: before printing.",
+        "Note does implement Describe, so the bound holds."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check equivalence. Placement changes readability, never the promise made.",
+      "question": "A where clause and an inline <T: Describe> bound differ how?",
+      "choices": [
+        "Only in placement; both impose the same constraint",
+        "where clauses accept types inline bounds reject",
+        "Inline bounds are checked at runtime instead"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Both spellings compile to the same requirement on T; where clauses are for readability.",
+      "whyOthers": [
+        "Neither form is stricter; they are alternate syntax for one bound.",
+        "Both are compile-time checks."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Open the where clause yourself. Choose the keyword introducing the bound below.",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn show<T>(item: &T)\n{{blank1}}\n    T: Describe,\n{\n    println!(\"{}\", item.describe());\n}\n\nfn main() {\n    show(&Book { title: String::from(\"rust\") });\n}",
+      "expectedOutput": "book: rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "where",
+            "with",
+            "if"
+          ],
+          "answerIndex": 0,
+          "why": "The where keyword introduces the bound list under the signature."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Print a description twice through one generic. The where bound still guarantees describe inside.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn show_twice<T>(item: &T) where T: Describe {\n    println!(\"{}\", item.describe());\n    println!(\"{}\", item.describe());\n}\n\nfn main() {\n    show_twice(&Book { title: String::from(\"rust\") });\n}",
+      "expectedOutput": "book: rust\nbook: rust",
+      "note": "Press Run. Both prints called describe on the bound generic parameter."
+    },
+    {
+      "type": "edit",
+      "say": "Return the description yourself in the library file. Satisfy the where bound by calling describe.",
+      "lang": "rust",
+      "task": "Return item's description through the where-bounded generic.",
+      "starter": "pub trait Describe {\n    fn describe(&self) -> String;\n}\n\npub struct Note {\n    pub text: String,\n}\n\nimpl Describe for Note {\n    fn describe(&self) -> String { format!(\"note: {}\", self.text) }\n}\n\npub fn show<T>(item: &T) -> String\nwhere\n    T: Describe,\n{\n    String::new()\n}\n",
+      "solution": "pub trait Describe {\n    fn describe(&self) -> String;\n}\n\npub struct Note {\n    pub text: String,\n}\n\nimpl Describe for Note {\n    fn describe(&self) -> String { format!(\"note: {}\", self.text) }\n}\n\npub fn show<T>(item: &T) -> String\nwhere\n    T: Describe,\n{\n    item.describe()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/show.rs": "use stepwise_tmp::{show, Note};\n\n#[test]\nfn shows_note() {\n    assert_eq!(show(&Note { text: String::from(\"hi\") }), \"note: hi\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by treating where clauses as readable bound lists with identical meaning.",
+      "bullets": [
+        "where T: Trait states the same bound inline.",
+        "Multiple bounds stay readable below the signature.",
+        "Bodies rely on the bound exactly as before."
+      ],
+      "nextConcept": "lifetime-annotations"
+    }
+  ]
+}

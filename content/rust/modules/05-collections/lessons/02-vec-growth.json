@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "02-vec-growth",
+  "title": "How a Vec grows its buffer",
+  "concept": "vec-growth",
+  "prerequisites": [
+    "vec-basics"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A Vec keeps spare capacity behind its length. When push meets a full buffer, Rust allocates a larger one and moves the elements over."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the buffer through one growth. A full buffer is replaced by a bigger allocation, and the elements move across.",
+      "caption": "Vec growth: allocate, copy, free",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "empty",
+            "label": "len 0, no buffer",
+            "sub": "Vec::new()"
+          },
+          {
+            "id": "push1",
+            "label": "push fits or allocates",
+            "sub": "len grows"
+          },
+          {
+            "id": "full",
+            "label": "len equals capacity",
+            "sub": "no spare room"
+          },
+          {
+            "id": "grow",
+            "label": "bigger buffer allocated",
+            "sub": "capacity grows"
+          },
+          {
+            "id": "move",
+            "label": "elements copied over",
+            "sub": "old buffer freed"
+          }
+        ],
+        "edges": [
+          {
+            "from": "empty",
+            "to": "push1",
+            "label": "push"
+          },
+          {
+            "from": "push1",
+            "to": "full",
+            "label": "fills"
+          },
+          {
+            "from": "full",
+            "to": "grow",
+            "label": "push again"
+          },
+          {
+            "from": "grow",
+            "to": "move",
+            "label": "copy"
+          }
+        ],
+        "start": [
+          "empty"
+        ],
+        "highlights": [
+          [
+            "empty",
+            "push1"
+          ],
+          [
+            "full"
+          ],
+          [
+            "grow",
+            "move"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Watch the length only. Capacity is hidden here, but every push that outgrows it triggers the diagram's move.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut v: Vec<i32> = Vec::new();\n    println!(\"{}\", v.len());\n    v.push(1);\n    println!(\"{}\", v.len());\n    v.push(2);\n    v.push(3);\n    println!(\"{}\", v.len());\n}",
+      "expectedOutput": "0\n1\n3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "An empty Vec owns no buffer yet, so its length is 0."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The first push allocates storage and stores one element."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the final length. Three pushes on an empty Vec store three elements.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut v: Vec<i32> = Vec::new();\n    v.push(10); v.push(20); v.push(30);\n    println!(\"{}\", v.len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "30",
+        "1"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Each push adds one element, so three pushes leave len 3.",
+      "whyOthers": [
+        "You print the element count, not the last pushed value.",
+        "Growth may reallocate several times, but len simply counts pushes minus pops."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the growth rule from the diagram: full buffer, then copy and free.",
+      "question": "What happens on push when len already equals capacity?",
+      "choices": [
+        "A larger buffer is allocated, elements move, and the old buffer is freed",
+        "The push fails and the Vec panics",
+        "Elements are shifted into a hole in the buffer"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Growth allocates bigger storage, copies the live elements, and frees the old buffer.",
+      "whyOthers": [
+        "push grows capacity automatically; it does not fail on a full buffer.",
+        "The copy goes to a fresh contiguous buffer, not into gaps."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Start the growth yourself. Choose the method storing the first element.",
+      "code": "fn main() {\n    let mut v: Vec<i32> = Vec::new();\n    v.{{blank1}}(9);\n    println!(\"{}\", v.len());\n}",
+      "expectedOutput": "1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "push",
+            "pop",
+            "grow"
+          ],
+          "answerIndex": 0,
+          "why": "push(9) stores the first element, taking len from 0 to 1."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Pre-size the buffer. with_capacity reserves room, then pushes fill it without early growth.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut v: Vec<i32> = Vec::with_capacity(2);\n    v.push(1);\n    v.push(2);\n    v.push(3);\n    println!(\"{}\", v.len());\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. The third push outgrew the reserved capacity, yet len is simply 3."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating len from capacity and naming the copy step in growth.",
+      "bullets": [
+        "len counts elements; capacity is reserved room.",
+        "push on a full Vec allocates a bigger buffer.",
+        "Growth copies elements to the new buffer and frees the old one."
+      ],
+      "nextConcept": "string-type"
+    }
+  ]
+}

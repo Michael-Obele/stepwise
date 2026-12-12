@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "03-adapters",
+  "title": "Adapters that reshape a stream",
+  "concept": "adapters",
+  "prerequisites": [
+    "fn-traits"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-02-iterators.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Iterator adapters transform the stream lazily: filter keeps matches, map changes values, enumerate adds indexes. Consumers finally pull items through."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow values left to right. filter drops some, enumerate tags indexes, and count consumes what remains.",
+      "caption": "Adapters between source and consumer",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "source iterator",
+            "sub": "yields items"
+          },
+          {
+            "id": "filt",
+            "label": "filter adapter",
+            "sub": "drops non-matches"
+          },
+          {
+            "id": "enum",
+            "label": "enumerate adapter",
+            "sub": "adds indexes"
+          },
+          {
+            "id": "cons",
+            "label": "count consumer",
+            "sub": "pulls final items"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "filt",
+            "label": "yields"
+          },
+          {
+            "from": "filt",
+            "to": "enum",
+            "label": "kept items"
+          },
+          {
+            "from": "enum",
+            "to": "cons",
+            "label": "tagged items"
+          }
+        ],
+        "start": [
+          "src"
+        ],
+        "highlights": [
+          [
+            "src",
+            "filt"
+          ],
+          [
+            "enum"
+          ],
+          [
+            "cons"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the chain to its consumer. filter narrows 1..=10 to evens, and count pulls out how many remain.",
+      "lang": "rust",
+      "code": "fn main() {\n    let evens = (1..=10).filter(|n| n % 2 == 0).count();\n    println!(\"{}\", evens);\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "filter keeps only even numbers from the range."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "count is the consumer that pulls the chain."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the kept count. Only 6 and 7 pass the greater-than-five filter.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![5, 6, 7];\n    let kept = v.iter().filter(|n| **n > 5).count();\n    println!(\"{}\", kept);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2",
+        "3",
+        "5"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "6 and 7 pass the filter, so count returns 2.",
+      "whyOthers": [
+        "5 fails the > 5 test, leaving two kept values.",
+        "You print the count, not a kept value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check enumerate. It pairs each yielded item with its zero-based position.",
+      "question": "v.iter().enumerate() over [10, 20] yields which pairs?",
+      "choices": [
+        "(0, &10) then (1, &20)",
+        "(1, &10) then (2, &20)",
+        "(&10, 0) then (&20, 1)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "enumerate yields (index, item) pairs starting at index zero.",
+      "whyOthers": [
+        "Indexes start at 0, not 1.",
+        "The index comes first in each pair."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the filter yourself. Choose the adapter keeping only even values.",
+      "code": "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let kept = v.iter().{{blank1}}(|n| **n % 2 == 0).count();\n    println!(\"{}\", kept);\n}",
+      "expectedOutput": "2",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "filter",
+            "map",
+            "enumerate"
+          ],
+          "answerIndex": 0,
+          "why": "filter drops odd values, leaving 2 and 4 for count to report."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Print enumerated pairs. enumerate supplies the index printed before each value.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![10, 20];\n    for (i, n) in v.iter().enumerate() {\n        println!(\"{}:{}\", i, n);\n    }\n}",
+      "expectedOutput": "0:10\n1:20",
+      "note": "Press Run. enumerate paired indexes 0 and 1 with the borrowed values."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming filter, map, and enumerate as the everyday lazy adapters.",
+      "bullets": [
+        "filter keeps items matching a closure.",
+        "map transforms each kept item.",
+        "enumerate tags items with zero-based indexes."
+      ],
+      "nextConcept": "collecting"
+    }
+  ]
+}

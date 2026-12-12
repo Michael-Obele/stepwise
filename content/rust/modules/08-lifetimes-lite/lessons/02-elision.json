@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "02-elision",
+  "title": "Lifetimes the compiler infers",
+  "concept": "elision",
+  "prerequisites": [
+    "lifetime-annotations"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Elision lets the compiler infer lifetimes in common shapes: each input gets its own, one input lends to the output, and &self lends to methods."
+    },
+    {
+      "type": "diagram",
+      "say": "The three rules cover most signatures readers meet. Anything outside these shapes needs explicit names.",
+      "caption": "The three elision rules",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "r1",
+            "label": "rule 1: each input own",
+            "sub": "separate lifetimes"
+          },
+          {
+            "id": "r2",
+            "label": "rule 2: one input",
+            "sub": "output takes its lifetime"
+          },
+          {
+            "id": "r3",
+            "label": "rule 3: &self methods",
+            "sub": "output takes self lifetime"
+          }
+        ],
+        "edges": [
+          {
+            "from": "r1",
+            "to": "r2",
+            "label": "then"
+          },
+          {
+            "from": "r2",
+            "to": "r3",
+            "label": "then"
+          }
+        ],
+        "start": [
+          "r1"
+        ],
+        "highlights": [
+          [
+            "r1"
+          ],
+          [
+            "r2"
+          ],
+          [
+            "r3"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the one-input shape. first_word returns a slice of its only input, so rule 2 supplies the lifetime silently.",
+      "lang": "rust",
+      "code": "fn first_word(s: &str) -> &str {\n    &s[..4]\n}\n\nfn main() {\n    println!(\"{}\", first_word(\"rustacean\"));\n}",
+      "expectedOutput": "rust",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "One input and one output reference: elision links them."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The returned slice borrows from the input s."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the returned slice. shout returns its only input unchanged.",
+      "lang": "rust",
+      "code": "fn shout(s: &str) -> &str { s }\n\nfn main() {\n    println!(\"{}\", shout(\"hi\"));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "hi",
+        "error: missing lifetime",
+        "\"hi\""
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Rule 2 elides the lifetime, the function compiles, and hi prints.",
+      "whyOthers": [
+        "One input reference is exactly the elidable shape.",
+        "You print the string value, not a quoted literal."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Find the shape elision cannot settle. Two inputs with a reference result are ambiguous.",
+      "question": "Which signature needs an explicit 'a?",
+      "choices": [
+        "fn longest(a: &str, b: &str) -> &str",
+        "fn first(s: &str) -> &str",
+        "fn len(s: &str) -> usize"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Elision cannot choose between two inputs, so longest must name the shared lifetime.",
+      "whyOthers": [
+        "One input with a reference result is rule 2, fully elided.",
+        "A usize result borrows nothing, so no lifetime is needed at all."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the elided signature yourself. Choose the input type needing no annotation.",
+      "code": "fn first_word(s: {{blank1}}) -> &str {\n    &s[..4]\n}\n\nfn main() {\n    println!(\"{}\", first_word(\"rustacean\"));\n}",
+      "expectedOutput": "rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&str",
+            "String",
+            "&mut str"
+          ],
+          "answerIndex": 0,
+          "why": "&str is the borrowed slice input rule 2 handles without annotations."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Read a reference result with no lifetimes written. The compiler elided both signatures here.",
+      "lang": "rust",
+      "code": "fn len_of(x: &str, y: &str) -> usize { x.len() + y.len() }\n\nfn main() {\n    let a = String::from(\"long\");\n    let b = String::from(\"hi\");\n    println!(\"{}\", len_of(&a, &b));\n}",
+      "expectedOutput": "6",
+      "note": "Press Run. No reference result means no output lifetime; lengths 4 and 2 printed as 6."
+    },
+    {
+      "type": "edit",
+      "say": "Slice through elision yourself in the library file. Return the leading slice of the borrowed text.",
+      "lang": "rust",
+      "task": "Return the first four bytes of the borrowed string as a slice.",
+      "starter": "pub fn head(s: &str) -> &str {\n    \"\"\n}\n",
+      "solution": "pub fn head(s: &str) -> &str {\n    &s[..4]\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/head.rs": "use stepwise_tmp::head;\n\n#[test]\nfn takes_head() {\n    assert_eq!(head(\"rustacean\"), \"rust\");\n    assert_eq!(head(\"code base\"), \"code\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by reciting the three rules and the one ambiguous shape left over.",
+      "bullets": [
+        "Rule 1: each input reference gets its own lifetime.",
+        "Rule 2: one input lends its lifetime to the output.",
+        "Rule 3: &self lends its lifetime to method results."
+      ],
+      "nextConcept": "relationships"
+    }
+  ]
+}

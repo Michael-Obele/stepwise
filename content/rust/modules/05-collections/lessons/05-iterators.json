@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "05-iterators",
+  "title": "Chaining iterator adapters",
+  "concept": "iterators",
+  "prerequisites": [
+    "hash-map"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-02-iterators.html",
+    "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Iterators yield values lazily, one at a time. Adapters like filter and map transform the stream until a consumer such as sum collects it."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow one value through the chain. filter may drop it, map transforms it, and sum finally pulls values through.",
+      "caption": "Adapter chain pulled by sum",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "v.iter()",
+            "sub": "borrows values"
+          },
+          {
+            "id": "filt",
+            "label": "filter evens",
+            "sub": "keeps some"
+          },
+          {
+            "id": "map",
+            "label": "map times ten",
+            "sub": "transforms kept"
+          },
+          {
+            "id": "sum",
+            "label": "sum() consumer",
+            "sub": "pulls the chain"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "filt",
+            "label": "yields"
+          },
+          {
+            "from": "filt",
+            "to": "map",
+            "label": "kept values"
+          },
+          {
+            "from": "map",
+            "to": "sum",
+            "label": "transformed"
+          }
+        ],
+        "start": [
+          "src"
+        ],
+        "highlights": [
+          [
+            "src",
+            "filt"
+          ],
+          [
+            "map"
+          ],
+          [
+            "sum"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the chain left to right. filter keeps evens, map scales them, and sum drives the whole iterator.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let total: i32 = v.iter().filter(|n| **n % 2 == 0).map(|n| *n * 10).sum();\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "60",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "filter keeps only the even borrowed values."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "sum is the consumer that pulls every yielded value."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the mapped sum. Each number from 1 to 4 doubles before summing.",
+      "lang": "rust",
+      "code": "fn main() {\n    let total: i32 = (1..=4).map(|n| n * 2).sum();\n    println!(\"{}\", total);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "20",
+        "10",
+        "24"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Doubling gives 2, 4, 6, 8, whose sum is 20.",
+      "whyOthers": [
+        "map runs before sum, so the total is doubled relative to 1+2+3+4.",
+        "8 is only the last doubled value, not the sum."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check laziness. Adapters describe work; consumers trigger it.",
+      "question": "What happens after v.iter().map(|n| *n + 1) with no consumer?",
+      "choices": [
+        "Nothing runs yet; the iterator is lazy",
+        "Every value is incremented immediately",
+        "The Vec is replaced by mapped values"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Adapters are lazy combinators; a consumer such as sum or collect drives evaluation.",
+      "whyOthers": [
+        "map returns a new iterator value; it does not touch the Vec.",
+        "Only a consumer pulls items through the chain."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the chain yourself. Choose the adapter transforming each value by adding one.",
+      "code": "fn main() {\n    let v = vec![1, 2, 3];\n    let total: i32 = v.iter().{{blank1}}(|n| *n + 1).sum();\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "map",
+            "filter",
+            "collect"
+          ],
+          "answerIndex": 0,
+          "why": "map transforms each borrowed value, turning 1, 2, 3 into 2, 3, 4 for a sum of 9."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Collect the transformed stream. collect builds a new Vec from the iterator's values.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![1, 2, 3];\n    let doubled: Vec<i32> = v.iter().map(|n| *n * 2).collect();\n    println!(\"{:?}\", doubled);\n}",
+      "expectedOutput": "[2, 4, 6]",
+      "note": "Press Run. collect gathered the mapped values into a new Vec."
+    },
+    {
+      "type": "edit",
+      "say": "Transform and sum yourself in the library file. Double every element through an iterator chain.",
+      "lang": "rust",
+      "task": "Return the sum of every element doubled.",
+      "starter": "pub fn doubled_sum(v: &[i32]) -> i32 {\n    0\n}\n",
+      "solution": "pub fn doubled_sum(v: &[i32]) -> i32 {\n    v.iter().map(|n| *n * 2).sum()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/doubled_sum.rs": "use stepwise_tmp::doubled_sum;\n\n#[test]\nfn doubles_then_sums() {\n    assert_eq!(doubled_sum(&[1, 2, 3]), 12);\n    assert_eq!(doubled_sum(&[]), 0);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating lazy adapters from the consumers that drive them.",
+      "bullets": [
+        "iter() yields borrowed values one at a time.",
+        "filter and map are lazy adapters.",
+        "sum and collect are consumers that pull values through."
+      ],
+      "nextConcept": "result"
+    }
+  ]
+}

@@ -8,6 +8,13 @@
     "01-basics",
     "02-ownership",
     "03-borrowing",
-    "04-structs-and-enums"
+    "04-structs-and-enums",
+    "05-collections",
+    "06-errors",
+    "07-generics-and-traits",
+    "08-lifetimes-lite",
+    "09-closures-and-iterators",
+    "10-concurrency",
+    "11-testing-and-cargo"
   ]
 }

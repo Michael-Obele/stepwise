@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "id": "05-iterator-chains",
+  "title": "Reading a full adapter chain",
+  "concept": "iterator-chains",
+  "prerequisites": [
+    "collecting"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-02-iterators.html",
+    "https://doc.rust-lang.org/book/ch13-01-closures.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Long chains read left to right: source, then adapters in order, then one consumer. fold is the accumulating consumer for custom reductions."
+    },
+    {
+      "type": "diagram",
+      "say": "Trace one word through the chain. filter may drop it, map transforms it, and the final join prints the survivors.",
+      "caption": "One stream through a long chain",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "words",
+            "label": "words slice",
+            "sub": "source items"
+          },
+          {
+            "id": "filt",
+            "label": "filter len > 2",
+            "sub": "drop short words"
+          },
+          {
+            "id": "map2",
+            "label": "map uppercase",
+            "sub": "transform kept"
+          },
+          {
+            "id": "join",
+            "label": "collect and join",
+            "sub": "consumer prints"
+          }
+        ],
+        "edges": [
+          {
+            "from": "words",
+            "to": "filt",
+            "label": "yields"
+          },
+          {
+            "from": "filt",
+            "to": "map2",
+            "label": "kept words"
+          },
+          {
+            "from": "map2",
+            "to": "join",
+            "label": "loud words"
+          }
+        ],
+        "start": [
+          "words"
+        ],
+        "highlights": [
+          [
+            "words",
+            "filt"
+          ],
+          [
+            "map2"
+          ],
+          [
+            "join"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the chain against the diagram. is drops out at filter, and the survivors are uppercased and joined.",
+      "lang": "rust",
+      "code": "fn main() {\n    let words = vec![\"Rust\", \"is\", \"fun\"];\n    let out: Vec<String> = words.iter().filter(|w| w.len() > 2).map(|w| w.to_string().to_uppercase()).collect();\n    println!(\"{}\", out.join(\" \"));\n}",
+      "expectedOutput": "RUST FUN",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "filter drops is, whose length is only 2."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "join is the final consumer printing survivors."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "Read fold as a consumer with memory. The accumulator starts at 0 and absorbs each item in turn.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![1, 2, 3];\n    let total = v.iter().fold(0, |acc, n| acc + *n);\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The closure folds each item into the running accumulator."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the chain's sum. Evens of 1..=6 are 2, 4, 6; times ten each sums to 120.",
+      "lang": "rust",
+      "code": "fn main() {\n    let total: i32 = (1..=6).filter(|n| n % 2 == 0).map(|n| n * 10).sum();\n    println!(\"{}\", total);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "120",
+        "60",
+        "21"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "filter keeps 2, 4, 6; map makes 20, 40, 60; sum returns 120.",
+      "whyOthers": [
+        "sum runs after map, so the tenfold scaling is included.",
+        "21 is the unfiltered total without the chain's transforms."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check fold's shape. The initial accumulator is the first value the closure receives.",
+      "question": "In v.iter().fold(0, |acc, n| acc + *n), what is acc on the first call?",
+      "choices": [
+        "0, the initial value given to fold",
+        "The first element of v",
+        "Undefined until a consumer runs"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "fold seeds the accumulator with the supplied initial value, here 0.",
+      "whyOthers": [
+        "The first element arrives as n, added to the seed.",
+        "fold is itself the consumer, so it runs when called."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the loud chain yourself. Choose the adapter uppercasing each kept word.",
+      "code": "fn main() {\n    let words = vec![\"Rust\", \"is\", \"fun\"];\n    let out: Vec<String> = words.iter().{{blank1}}(|w| w.to_string().to_uppercase()).collect();\n    println!(\"{}\", out.join(\" \"));\n}",
+      "expectedOutput": "RUST IS FUN",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "map",
+            "filter",
+            "count"
+          ],
+          "answerIndex": 0,
+          "why": "map transforms every word to uppercase before collect and join."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Accumulate with fold over a range. Each step adds the next number into acc.",
+      "lang": "rust",
+      "code": "fn main() {\n    let total = (1..=4).fold(0, |acc, n| acc + n);\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "10",
+      "note": "Press Run. fold accumulated 1, 2, 3, 4 from seed 0 to print 10."
+    },
+    {
+      "type": "edit",
+      "say": "Finish with a chain spec. Keep long words, shout them, and collect the survivors.",
+      "lang": "rust",
+      "task": "Return the words longer than two letters, uppercased, in order.",
+      "starter": "pub fn loud_words(words: &[&str]) -> Vec<String> {\n    Vec::new()\n}\n",
+      "solution": "pub fn loud_words(words: &[&str]) -> Vec<String> {\n    words.iter().filter(|w| w.len() > 2).map(|w| w.to_string().to_uppercase()).collect()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/loud_words.rs": "use stepwise_tmp::loud_words;\n\n#[test]\nfn shouts_long_words() {\n    assert_eq!(loud_words(&[\"Rust\", \"is\", \"fun\"]), vec![String::from(\"RUST\"), String::from(\"FUN\")]);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by reading chains left to right and naming fold for custom reductions.",
+      "bullets": [
+        "Chains run source, adapters in order, then one consumer.",
+        "filter drops, map transforms, collect materializes.",
+        "fold accumulates with a seed and a closure."
+      ],
+      "nextConcept": "threads"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "03-relationships",
+  "title": "'a relates scopes, not lengths",
+  "concept": "relationships",
+  "prerequisites": [
+    "elision"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An annotation never encodes a length. 'a states a relationship: this result may live only as long as the inputs it borrows from."
+    },
+    {
+      "type": "diagram",
+      "say": "The timeline ends the result where the shorter input ends. The name 'a marks that shared boundary, not a byte count.",
+      "caption": "Result ends with the shorter input",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "along",
+            "label": "input a scope",
+            "sub": "long-lived owner"
+          },
+          {
+            "id": "bshort",
+            "label": "input b scope",
+            "sub": "short-lived owner"
+          },
+          {
+            "id": "out",
+            "label": "result scope",
+            "sub": "ends with b"
+          }
+        ],
+        "edges": [
+          {
+            "from": "along",
+            "to": "bshort",
+            "label": "overlap"
+          },
+          {
+            "from": "bshort",
+            "to": "out",
+            "label": "ends at"
+          }
+        ],
+        "start": [
+          "along"
+        ],
+        "highlights": [
+          [
+            "along"
+          ],
+          [
+            "bshort"
+          ],
+          [
+            "out"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the comparison separately from the annotation. len() decides; 'a only promises the answer borrows safely.",
+      "lang": "rust",
+      "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"abc\", \"de\"));\n}",
+      "expectedOutput": "abc",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The body compares lengths; the annotation does not."
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The result is tied to the inputs' shared 'a scope."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the winner by length. abcd beats xy in the body comparison.",
+      "lang": "rust",
+      "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"abcd\", \"xy\"));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "abcd",
+        "xy",
+        "error: 'a means equal length"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The body returns x because 4 beats 2; 'a never promised equal lengths.",
+      "whyOthers": [
+        "xy is shorter, so the if branch does not return it.",
+        "No length equality is required by sharing one lifetime name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the meaning of sharing 'a. It constrains scope overlap, not content or size.",
+      "question": "Two inputs share 'a in longest. What must actually hold?",
+      "choices": [
+        "The result may not outlive either input",
+        "The inputs must have equal length",
+        "The inputs must be the same string"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Sharing 'a restricts the returned reference to the region where both borrows are valid.",
+      "whyOthers": [
+        "Length equality is never required; abc and de shared 'a happily.",
+        "They are different values; only their scopes are related."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Tie the result yourself. Choose the return type sharing the inputs' lifetime name.",
+      "code": "fn longest<'a>(x: &'a str, y: &'a str) -> {{blank1}} {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"hi\", \"longer\"));\n}",
+      "expectedOutput": "longer",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&'a str",
+            "&str",
+            "String"
+          ],
+          "answerIndex": 0,
+          "why": "&'a str states the result borrows within the inputs' shared scope."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Borrow String owners through 'a. The result is used while both owners are alive.",
+      "lang": "rust",
+      "code": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() > y.len() { x } else { y }\n}\n\nfn main() {\n    let a = String::from(\"longer text\");\n    let b = String::from(\"hi\");\n    println!(\"{}\", longest(&a, &b));\n}",
+      "expectedOutput": "longer text",
+      "note": "Press Run. The longer borrowed String printed while its owner lived."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating the body's len() choice from the annotation's scope promise.",
+      "bullets": [
+        "'a names a scope relationship between references.",
+        "Shared 'a caps the result at the shorter input's end.",
+        "Lengths and contents are unrelated to the annotation."
+      ],
+      "nextConcept": "struct-lifetimes"
+    }
+  ]
+}

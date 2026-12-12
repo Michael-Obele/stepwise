@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "01-unit-tests",
+  "title": "Unit tests beside the code",
+  "concept": "unit-tests",
+  "prerequisites": [
+    "joining"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Unit tests live in a #[cfg(test)] module in the same file as the code. #[test] functions assert behavior, and a failed assert fails the test."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow runs from one source file to its test report. Non-test builds exclude the tests module entirely.",
+      "caption": "One file, code plus tests",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "source file",
+            "sub": "code and tests module"
+          },
+          {
+            "id": "cfg",
+            "label": "#[cfg(test)] module",
+            "sub": "only under cargo test"
+          },
+          {
+            "id": "run",
+            "label": "cargo test runs",
+            "sub": "test functions"
+          },
+          {
+            "id": "report",
+            "label": "pass or fail?",
+            "sub": "assertions decide"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "cfg",
+            "label": "contains"
+          },
+          {
+            "from": "cfg",
+            "to": "run",
+            "label": "compiled by"
+          },
+          {
+            "from": "run",
+            "to": "report",
+            "label": "reports"
+          }
+        ],
+        "start": [
+          "src"
+        ],
+        "highlights": [
+          [
+            "src",
+            "cfg"
+          ],
+          [
+            "run"
+          ],
+          [
+            "report"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the tests module in place. This binary build excludes it; under cargo test, it_adds would run and assert.",
+      "lang": "rust",
+      "code": "fn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"tests pass\");\n}",
+      "expectedOutput": "tests pass",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The module compiles only for test builds."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "The test asserts the sum, failing loudly otherwise."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed line. The passing assert runs in main, then pass prints.",
+      "lang": "rust",
+      "code": "fn double(x: i32) -> i32 { x * 2 }\n\nfn main() {\n    assert_eq!(double(3), 6);\n    println!(\"pass\");\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "pass",
+        "6",
+        "double(3)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The assert holds silently, and println prints pass.",
+      "whyOthers": [
+        "assert_eq! prints nothing on success; only the println text appears.",
+        "You print the word pass, not the function call text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check failure behaviour. A wrong assert is a failed test, reported by cargo test.",
+      "question": "assert_eq!(add(2, 2), 5) inside a #[test] fails. What happens?",
+      "choices": [
+        "cargo test reports that test as failed",
+        "The assert is ignored in test builds",
+        "The whole crate fails to compile"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A failed assertion panics inside the test, and the runner marks that test failed.",
+      "whyOthers": [
+        "Asserts are active in #[cfg(test)] builds; that is their purpose.",
+        "The code compiles; the failure shows up as a test result."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Mark the test function yourself. Choose the attribute cargo test looks for.",
+      "code": "fn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[{{blank1}}]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"pass\");\n}",
+      "expectedOutput": "pass",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "test",
+            "cfg(test)",
+            "main"
+          ],
+          "answerIndex": 0,
+          "why": "#[test] marks the function cargo test collects and runs."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Assert a computed value directly. A true assert stays silent and ok prints.",
+      "lang": "rust",
+      "code": "fn double(x: i32) -> i32 { x * 2 }\n\nfn main() {\n    assert!(double(3) == 6);\n    println!(\"ok\");\n}",
+      "expectedOutput": "ok",
+      "note": "Press Run. The assertion held, so ok printed."
+    },
+    {
+      "type": "recap",
+      "say": "Close by locating unit tests: same file, cfg(test) module, #[test] functions.",
+      "bullets": [
+        "Unit tests sit beside the code under #[cfg(test)].",
+        "#[test] marks functions cargo test collects.",
+        "Failed asserts fail tests; passing asserts stay silent."
+      ],
+      "nextConcept": "integration-tests"
+    }
+  ]
+}

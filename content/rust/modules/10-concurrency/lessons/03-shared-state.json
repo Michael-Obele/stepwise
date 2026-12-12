@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "03-shared-state",
+  "title": "Sharing mutation with Arc and Mutex",
+  "concept": "shared-state",
+  "prerequisites": [
+    "channels"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-03-shared-state.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Arc<T> shares ownership across threads with atomic counting. Mutex<T> guards the value so only one thread mutates it at a time."
+    },
+    {
+      "type": "diagram",
+      "say": "Two handles share one counter through Arc. The lock serializes writers, so increments cannot collide.",
+      "caption": "Arc sharing one Mutex counter",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "arc",
+            "label": "Arc<Mutex<i32>>",
+            "sub": "shared counter"
+          },
+          {
+            "id": "clone",
+            "label": "Arc::clone handle",
+            "sub": "moved to worker"
+          },
+          {
+            "id": "lock",
+            "label": "lock() guard",
+            "sub": "exclusive access"
+          }
+        ],
+        "edges": [
+          {
+            "from": "arc",
+            "to": "clone",
+            "label": "clones handle"
+          },
+          {
+            "from": "clone",
+            "to": "lock",
+            "label": "locks"
+          }
+        ],
+        "start": [
+          "arc"
+        ],
+        "highlights": [
+          [
+            "arc",
+            "clone"
+          ],
+          [
+            "lock"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the clone into the worker. The thread locks the shared counter, adds five, and drops the guard.",
+      "lang": "rust",
+      "code": "use std::sync::{Arc, Mutex};\n\nfn main() {\n    let counter = Arc::new(Mutex::new(0));\n    let c = Arc::clone(&counter);\n    let h = std::thread::spawn(move || {\n        let mut n = c.lock().unwrap();\n        *n += 5;\n    });\n    h.join().unwrap();\n    println!(\"{}\", counter.lock().unwrap());\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "The worker receives its own Arc handle to the same Mutex."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "lock returns the guard every writer must hold."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the final counter. One joined worker adds three to zero.",
+      "lang": "rust",
+      "code": "use std::sync::{Arc, Mutex};\n\nfn main() {\n    let counter = Arc::new(Mutex::new(0));\n    let c = Arc::clone(&counter);\n    let h = std::thread::spawn(move || { *c.lock().unwrap() += 3; });\n    h.join().unwrap();\n    println!(\"{}\", *counter.lock().unwrap());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3",
+        "0",
+        "error: double lock"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The single writer added 3 under the lock, and main reads 3 after joining.",
+      "whyOthers": [
+        "The worker holds the guard while adding, so the write lands.",
+        "Main joins before reading, so the final value is visible."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check why Arc replaces Rc across threads. Counting must stay correct under concurrency.",
+      "question": "Why is Rc<Mutex<i32>> not enough for sharing between threads?",
+      "choices": [
+        "Rc's counter is not atomic, so Rc is not Send",
+        "Mutex cannot live inside Rc",
+        "Threads cannot call lock()"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Rc updates its count non-atomically, which is unsafe with several threads; Arc is the thread-safe form.",
+      "whyOthers": [
+        "Mutex works inside either wrapper; the wrapper's count is the problem.",
+        "lock() is callable from any thread that holds the guard."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Build the guarded value yourself. Choose the Mutex constructor for the initial counter.",
+      "code": "use std::sync::{Arc, Mutex};\n\nfn main() {\n    let counter = Arc::new(Mutex::{{blank1}}(0));\n    let c = Arc::clone(&counter);\n    let h = std::thread::spawn(move || { *c.lock().unwrap() += 5; });\n    h.join().unwrap();\n    println!(\"{}\", *counter.lock().unwrap());\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "new",
+            "lock",
+            "clone"
+          ],
+          "answerIndex": 0,
+          "why": "Mutex::new(0) wraps the initial counter value inside the guard type."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Add from two workers. Each adds two under the lock; the joined total is deterministic.",
+      "lang": "rust",
+      "code": "use std::sync::{Arc, Mutex};\n\nfn main() {\n    let counter = Arc::new(Mutex::new(10));\n    let mut handles = Vec::new();\n    for _ in 0..2 {\n        let c = Arc::clone(&counter);\n        handles.push(std::thread::spawn(move || { *c.lock().unwrap() += 2; }));\n    }\n    for h in handles { h.join().unwrap(); }\n    println!(\"{}\", *counter.lock().unwrap());\n}",
+      "expectedOutput": "14",
+      "note": "Press Run. Two locked increments of 2 took 10 to 14, read after both joins."
+    },
+    {
+      "type": "edit",
+      "say": "Share a counter yourself in the library file. Add seven from a worker and return the total.",
+      "lang": "rust",
+      "task": "Spawn a worker adding 7 to a shared Mutex counter and return the result.",
+      "starter": "pub fn bumped() -> i32 {\n    0\n}\n",
+      "solution": "pub fn bumped() -> i32 {\n    use std::sync::{Arc, Mutex};\n    let counter = Arc::new(Mutex::new(0));\n    let c = Arc::clone(&counter);\n    let h = std::thread::spawn(move || { *c.lock().unwrap() += 7; });\n    h.join().unwrap();\n    let n = *counter.lock().unwrap();\n    n\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/bumped.rs": "use stepwise_tmp::bumped;\n\n#[test]\nfn bumps_seven() {\n    assert_eq!(bumped(), 7);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by pairing Arc for shared ownership with Mutex for exclusive access.",
+      "bullets": [
+        "Arc<T> shares ownership safely across threads.",
+        "Mutex<T> lock() yields the exclusive guard.",
+        "Join writers before reading the final value."
+      ],
+      "nextConcept": "send-sync"
+    }
+  ]
+}

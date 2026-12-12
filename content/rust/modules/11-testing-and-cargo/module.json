@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "11-testing-and-cargo",
+  "title": "Testing and Cargo",
+  "outcome": "You can place unit, integration, and doc tests, and run the everyday Cargo command workflow.",
+  "concepts": [
+    {
+      "id": "unit-tests",
+      "title": "Unit tests",
+      "prerequisites": [
+        "joining"
+      ]
+    },
+    {
+      "id": "integration-tests",
+      "title": "Integration tests",
+      "prerequisites": [
+        "unit-tests"
+      ]
+    },
+    {
+      "id": "doc-tests",
+      "title": "Doc tests in reading form",
+      "prerequisites": [
+        "integration-tests"
+      ]
+    },
+    {
+      "id": "cargo-commands",
+      "title": "Cargo commands in reading form",
+      "prerequisites": [
+        "doc-tests"
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "Build and test workflow",
+      "prerequisites": [
+        "cargo-commands"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-unit-tests",
+    "02-integration-tests",
+    "03-doc-tests",
+    "04-cargo-commands",
+    "05-workflow"
+  ]
+}

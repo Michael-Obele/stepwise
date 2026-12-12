@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "03-traits",
+  "title": "Defining behavior with traits",
+  "concept": "traits",
+  "prerequisites": [
+    "generic-structs"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-02-traits.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A trait names shared behavior as method signatures. impl Trait for Type supplies the bodies, and the trait must be in scope to call them."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow links a type to its behavior. Without the impl, the type simply does not have the method.",
+      "caption": "Trait, impl, then method call",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "ty",
+            "label": "Book type",
+            "sub": "plain struct"
+          },
+          {
+            "id": "implb",
+            "label": "impl Describe for Book",
+            "sub": "supplies describe()"
+          },
+          {
+            "id": "call",
+            "label": "book.describe()",
+            "sub": "trait in scope"
+          }
+        ],
+        "edges": [
+          {
+            "from": "ty",
+            "to": "implb",
+            "label": "implements"
+          },
+          {
+            "from": "implb",
+            "to": "call",
+            "label": "enables"
+          }
+        ],
+        "start": [
+          "ty"
+        ],
+        "highlights": [
+          [
+            "ty",
+            "implb"
+          ],
+          [
+            "call"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the trait first, then its impl. The signature promises describe; the impl block writes the body for Book.",
+      "lang": "rust",
+      "code": "trait Describe {\n    fn describe(&self) -> String;\n}\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn main() {\n    let b = Book { title: String::from(\"rust\") };\n    println!(\"{}\", b.describe());\n}",
+      "expectedOutput": "book: rust",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The trait declares the describe method signature."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "This impl supplies describe for Book specifically."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the article description. The Article impl prefixes its headline.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Article { headline: String }\n\nimpl Describe for Article {\n    fn describe(&self) -> String { format!(\"article: {}\", self.headline) }\n}\n\nfn main() {\n    let a = Article { headline: String::from(\"news\") };\n    println!(\"{}\", a.describe());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "article: news",
+        "news",
+        "Describe"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "describe formats the headline with the article: prefix.",
+      "whyOthers": [
+        "The impl adds the prefix around the stored headline.",
+        "You print the method result, not the trait name."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check visibility. Methods from a trait appear only where the trait is imported.",
+      "question": "Book implements Describe, but main never imports Describe. What happens at b.describe()?",
+      "choices": [
+        "It fails to compile: the method is not in scope",
+        "It works, because impl alone is enough",
+        "describe returns an empty String"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Trait methods are callable only when the trait is in scope at the call site.",
+      "whyOthers": [
+        "In-scope matters: the impl defines the method, the import reveals it.",
+        "Nothing silently returns empty text for a missing method."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Write the impl header yourself. Choose the keyword linking trait to type.",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe {{blank1}} Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn main() {\n    let b = Book { title: String::from(\"rust\") };\n    println!(\"{}\", b.describe());\n}",
+      "expectedOutput": "book: rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "for",
+            "with",
+            "on"
+          ],
+          "answerIndex": 0,
+          "why": "impl Describe for Book begins the impl of Describe for the Book type."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Reuse a default method. shout is provided by the trait and built on the required tag method.",
+      "lang": "rust",
+      "code": "trait Shout {\n    fn tag(&self) -> String;\n    fn shout(&self) -> String { format!(\"{}!\", self.tag()) }\n}\n\nstruct Bell;\n\nimpl Shout for Bell {\n    fn tag(&self) -> String { String::from(\"ding\") }\n}\n\nfn main() {\n    println!(\"{}\", Bell.shout());\n}",
+      "expectedOutput": "ding!",
+      "note": "Press Run. Bell implemented tag, and the default shout appended the exclamation mark."
+    },
+    {
+      "type": "edit",
+      "say": "Implement the trait yourself in the library file. Describe a note by its text field.",
+      "lang": "rust",
+      "task": "Implement describe for Note to return its text prefixed with note: .",
+      "starter": "pub trait Describe {\n    fn describe(&self) -> String;\n}\n\npub struct Note {\n    pub text: String,\n}\n\nimpl Describe for Note {\n    fn describe(&self) -> String {\n        String::new()\n    }\n}\n",
+      "solution": "pub trait Describe {\n    fn describe(&self) -> String;\n}\n\npub struct Note {\n    pub text: String,\n}\n\nimpl Describe for Note {\n    fn describe(&self) -> String {\n        format!(\"note: {}\", self.text)\n    }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/describe.rs": "use stepwise_tmp::{Describe, Note};\n\n#[test]\nfn describes_note() {\n    let n = Note { text: String::from(\"hi\") };\n    assert_eq!(n.describe(), \"note: hi\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the three parts: trait signature, impl block, and import scope.",
+      "bullets": [
+        "A trait declares method signatures, not bodies.",
+        "impl Trait for Type supplies the bodies.",
+        "Call trait methods only where the trait is in scope."
+      ],
+      "nextConcept": "trait-bounds"
+    }
+  ]
+}

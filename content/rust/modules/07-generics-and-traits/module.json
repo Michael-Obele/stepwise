@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "07-generics-and-traits",
+  "title": "Generics and traits",
+  "outcome": "You can write generic functions and structs, define traits, and constrain type parameters with bounds and where clauses.",
+  "concepts": [
+    {
+      "id": "generic-functions",
+      "title": "Generic functions",
+      "prerequisites": [
+        "error-types"
+      ]
+    },
+    {
+      "id": "generic-structs",
+      "title": "Generic structs",
+      "prerequisites": [
+        "generic-functions"
+      ]
+    },
+    {
+      "id": "traits",
+      "title": "Trait definitions and impls",
+      "prerequisites": [
+        "generic-structs"
+      ]
+    },
+    {
+      "id": "trait-bounds",
+      "title": "Trait bounds",
+      "prerequisites": [
+        "traits"
+      ]
+    },
+    {
+      "id": "where-clauses",
+      "title": "Where clauses",
+      "prerequisites": [
+        "trait-bounds"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-generic-functions",
+    "02-generic-structs",
+    "03-traits",
+    "04-trait-bounds",
+    "05-where-clauses"
+  ]
+}

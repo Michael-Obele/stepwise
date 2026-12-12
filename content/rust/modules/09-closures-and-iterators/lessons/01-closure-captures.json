@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "01-closure-captures",
+  "title": "Closures capture their environment",
+  "concept": "closure-captures",
+  "prerequisites": [
+    "returning-refs"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-01-closures.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A closure captures variables from its environment, borrowing them in the least powerful way its body needs: read, write, or move."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show x living outside while double borrows it. Calling the closure reads the captured 3 each time.",
+      "caption": "A closure borrowing x",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "x",
+            "label": "x is 3",
+            "sub": "outer variable"
+          },
+          {
+            "id": "clo",
+            "label": "double closure",
+            "sub": "captures &x"
+          },
+          {
+            "id": "call",
+            "label": "double(4) is 7",
+            "sub": "4 plus captured 3"
+          }
+        ],
+        "edges": [
+          {
+            "from": "clo",
+            "to": "x",
+            "label": "borrows"
+          },
+          {
+            "from": "call",
+            "to": "clo",
+            "label": "calls"
+          }
+        ],
+        "start": [
+          "x"
+        ],
+        "highlights": [
+          [
+            "x",
+            "clo"
+          ],
+          [
+            "call"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the capture in the body. x is not a parameter, so the closure borrows it from the surrounding scope.",
+      "lang": "rust",
+      "code": "fn main() {\n    let x = 3;\n    let double = |n| n + x;\n    println!(\"{}\", double(4));\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "The body uses captured x alongside parameter n."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The call adds captured 3 to argument 4."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the mutable capture. Each call adds into the captured total.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut total = 0;\n    let mut add = |n| { total += n; };\n    add(2);\n    add(3);\n    println!(\"{}\", total);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "3",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The closure mutably captures total and adds 2 then 3, leaving 5.",
+      "whyOthers": [
+        "The second call adds 3 more, so the total is 5, not 3.",
+        "Capturing mutably means main sees both updates."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check capture choice. The compiler infers the weakest capture the body allows.",
+      "question": "A closure body only reads a captured variable. How is it captured by default?",
+      "choices": [
+        "By shared reference",
+        "By move, always",
+        "Not captured; the variable is copied in"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Reading needs only a shared borrow, so the compiler captures by reference.",
+      "whyOthers": [
+        "move is forced only with the move keyword or when values must be owned.",
+        "The variable stays outside; the closure borrows it."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Use the capture yourself. Choose the outer variable the closure body adds.",
+      "code": "fn main() {\n    let x = 3;\n    let double = |n| n + {{blank1}};\n    println!(\"{}\", double(4));\n}",
+      "expectedOutput": "7",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "x",
+            "y",
+            "double"
+          ],
+          "answerIndex": 0,
+          "why": "x is the captured outer variable holding 3, so 4 + x prints 7."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Force capture by value. move takes ownership of word inside the closure.",
+      "lang": "rust",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let measure = move || word.len();\n    println!(\"{}\", measure());\n}",
+      "expectedOutput": "4",
+      "note": "Press Run. The move closure owned word and measured its length 4."
+    },
+    {
+      "type": "edit",
+      "say": "Capture a factor yourself in the library file. Scale every element through a closure.",
+      "lang": "rust",
+      "task": "Return the sum of every element multiplied by factor.",
+      "starter": "pub fn scaled_sum(v: &[i32], factor: i32) -> i32 {\n    0\n}\n",
+      "solution": "pub fn scaled_sum(v: &[i32], factor: i32) -> i32 {\n    v.iter().map(|n| *n * factor).sum()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/scaled_sum.rs": "use stepwise_tmp::scaled_sum;\n\n#[test]\nfn scales_sum() {\n    assert_eq!(scaled_sum(&[1, 2, 3], 10), 60);\n    assert_eq!(scaled_sum(&[], 5), 0);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the three capture strengths: borrow, borrow mutably, move.",
+      "bullets": [
+        "Closures capture outer variables the way the body uses them.",
+        "Reading borrows &, writing borrows &mut, move owns.",
+        "The compiler infers the capture; move can force ownership."
+      ],
+      "nextConcept": "fn-traits"
+    }
+  ]
+}

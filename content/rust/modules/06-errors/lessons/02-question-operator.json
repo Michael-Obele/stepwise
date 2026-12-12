@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "02-question-operator",
+  "title": "Propagating errors with ?",
+  "concept": "question",
+  "prerequisites": [
+    "result"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "The ? operator unwraps an Ok on the spot, or returns the Err from the whole function. It only works inside a matching Result function."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the early exit. ? either hands the value forward or leaves the function with the error at once.",
+      "caption": "? continues or returns early",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "call",
+            "label": "parse call",
+            "sub": "Result value"
+          },
+          {
+            "id": "q",
+            "label": "? applied",
+            "sub": "unwrap or return"
+          },
+          {
+            "id": "go",
+            "label": "Ok value continues",
+            "sub": "next line runs"
+          },
+          {
+            "id": "out",
+            "label": "Err returns now",
+            "sub": "caller handles it"
+          }
+        ],
+        "edges": [
+          {
+            "from": "call",
+            "to": "q",
+            "label": "applies ?"
+          },
+          {
+            "from": "q",
+            "to": "go",
+            "label": "on Ok"
+          },
+          {
+            "from": "q",
+            "to": "out",
+            "label": "on Err"
+          }
+        ],
+        "start": [
+          "call"
+        ],
+        "highlights": [
+          [
+            "call",
+            "q"
+          ],
+          [
+            "go"
+          ],
+          [
+            "out"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the two ? lines. Each parse either yields its number or sends the error straight to the caller.",
+      "lang": "rust",
+      "code": "fn read_pair(s: &str) -> Result<i32, std::num::ParseIntError> {\n    let a = s.parse::<i32>()?;\n    let b = \"2\".parse::<i32>()?;\n    Ok(a + b)\n}\n\nfn main() {\n    println!(\"{}\", match read_pair(\"40\") { Ok(v) => v, Err(_) => -1 });\n}",
+      "expectedOutput": "42",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "? unwraps the parsed Ok, or returns Err immediately."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Both values extracted, so the function returns their sum."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the propagated error. Parsing x fails, so ? returns before the addition line.",
+      "lang": "rust",
+      "code": "fn read_pair(s: &str) -> Result<i32, std::num::ParseIntError> {\n    let a = s.parse::<i32>()?;\n    Ok(a + 2)\n}\n\nfn main() {\n    println!(\"{}\", match read_pair(\"x\") { Ok(v) => v, Err(_) => -1 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-1",
+        "2",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The failed parse makes ? return Err, and main's Err arm prints -1.",
+      "whyOthers": [
+        "? exits the function on Err, so a+2 never runs.",
+        "? propagates the error as a value; it does not panic."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check where ? may appear. The operator needs a function returning the same error family.",
+      "question": "In which function may ? propagate a ParseIntError directly?",
+      "choices": [
+        "A function returning Result<_, ParseIntError>",
+        "Any function, including plain fn main()",
+        "Only inside a loop body"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "? returns the error from the enclosing function, so that function's return type must accept it.",
+      "whyOthers": [
+        "Plain main returns (), which cannot carry the Err value out.",
+        "Loops do not change ?; the enclosing function's type governs it."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the propagation yourself. Choose the operator forwarding a parse failure to the caller.",
+      "code": "fn read_pair(s: &str) -> Result<i32, std::num::ParseIntError> {\n    let a = s.parse::<i32>(){{blank1}};\n    Ok(a + 2)\n}\n\nfn main() {\n    println!(\"{}\", match read_pair(\"x\") { Ok(v) => v, Err(_) => -1 });\n}",
+      "expectedOutput": "-1",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "?",
+            "!",
+            "."
+          ],
+          "answerIndex": 0,
+          "why": "? returns the Err from read_pair at once, so main prints its fallback -1."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Propagate through a loop. Each parse uses ?, and the successful total reaches main.",
+      "lang": "rust",
+      "code": "fn total(parts: &[&str]) -> Result<i32, std::num::ParseIntError> {\n    let mut sum = 0;\n    for p in parts { sum += p.parse::<i32>()?; }\n    Ok(sum)\n}\n\nfn main() {\n    println!(\"{}\", match total(&[\"1\", \"2\", \"3\"]) { Ok(v) => v, Err(_) => -1 });\n}",
+      "expectedOutput": "6",
+      "note": "Press Run. Every part parsed, so total returned Ok(6) to main."
+    },
+    {
+      "type": "edit",
+      "say": "Propagate the parse error yourself in the library file. Add two to the parsed number.",
+      "lang": "rust",
+      "task": "Parse the input with ? and return the number plus two.",
+      "starter": "pub fn add_two(s: &str) -> Result<i32, std::num::ParseIntError> {\n    Ok(0)\n}\n",
+      "solution": "pub fn add_two(s: &str) -> Result<i32, std::num::ParseIntError> {\n    Ok(s.parse::<i32>()? + 2)\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/add_two.rs": "use stepwise_tmp::add_two;\n\n#[test]\nfn adds_two_or_propagates() {\n    assert_eq!(add_two(\"40\"), Ok(42));\n    assert!(add_two(\"x\").is_err());\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by contrasting ? with unwrap: propagate the Err, do not panic on it.",
+      "bullets": [
+        "? unwraps Ok and returns Err from the function.",
+        "? needs a compatible Result return type.",
+        "Callers still match the final Result."
+      ],
+      "nextConcept": "panic"
+    }
+  ]
+}

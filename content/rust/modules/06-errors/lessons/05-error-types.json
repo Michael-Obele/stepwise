@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "id": "05-error-types",
+  "title": "Picking an error type",
+  "concept": "error-types",
+  "prerequisites": [
+    "main-result"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html",
+    "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Error types trade simplicity for detail: String for quick reasons, Box<dyn Error> for flexible returns, a custom enum when callers must branch on causes."
+    },
+    {
+      "type": "diagram",
+      "say": "Compare the three choices. Only the custom enum lets callers match which failure happened.",
+      "caption": "Three error type choices",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "str",
+            "label": "String error",
+            "sub": "simple reason text"
+          },
+          {
+            "id": "boxd",
+            "label": "Box<dyn Error>",
+            "sub": "flexible, opaque"
+          },
+          {
+            "id": "custom",
+            "label": "custom enum",
+            "sub": "matchable variants"
+          }
+        ],
+        "edges": [
+          {
+            "from": "custom",
+            "to": "boxd",
+            "label": "richer than"
+          },
+          {
+            "from": "boxd",
+            "to": "str",
+            "label": "richer than"
+          }
+        ],
+        "start": [
+          "str"
+        ],
+        "highlights": [
+          [
+            "str"
+          ],
+          [
+            "boxd"
+          ],
+          [
+            "custom"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the custom enum. Each variant names one cause, and Display writes the reason callers print.",
+      "lang": "rust",
+      "code": "use std::fmt;\n\n#[derive(Debug)]\nenum CalcError { Odd, Zero }\n\nimpl fmt::Display for CalcError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self {\n            CalcError::Odd => write!(f, \"odd input\"),\n            CalcError::Zero => write!(f, \"zero input\"),\n        }\n    }\n}\n\nfn half(n: i32) -> Result<i32, CalcError> {\n    if n == 0 { Err(CalcError::Zero) }\n    else if n % 2 != 0 { Err(CalcError::Odd) }\n    else { Ok(n / 2) }\n}\n\nfn main() {\n    println!(\"{}\", match half(8) { Ok(v) => v.to_string(), Err(e) => e.to_string() });\n}",
+      "expectedOutput": "4",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The variants enumerate the distinguishable causes."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "note": "Display turns each variant into printable reason text."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the Display text. Seven is odd, so half returns CalcError::Odd.",
+      "lang": "rust",
+      "code": "use std::fmt;\n\n#[derive(Debug)]\nenum CalcError { Odd, Zero }\n\nimpl fmt::Display for CalcError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self { CalcError::Odd => write!(f, \"odd input\"), CalcError::Zero => write!(f, \"zero input\") }\n    }\n}\n\nfn main() {\n    println!(\"{}\", match half2(7) { Ok(v) => v.to_string(), Err(e) => e.to_string() });\n}\n\nfn half2(n: i32) -> Result<i32, CalcError> {\n    if n == 0 { Err(CalcError::Zero) } else if n % 2 != 0 { Err(CalcError::Odd) } else { Ok(n / 2) }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "odd input",
+        "zero input",
+        "3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Odd input returns CalcError::Odd, whose Display text is odd input.",
+      "whyOthers": [
+        "Zero is returned only for n == 0, and 7 is not zero.",
+        "No halved value exists for odd input, so 3 never prints."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Pick by caller need. Branching on causes requires matchable error variants.",
+      "question": "Callers must retry on Zero but abort on Odd. Which error type fits?",
+      "choices": [
+        "A custom enum with Zero and Odd variants",
+        "String reasons parsed back apart",
+        "Box<dyn Error> with no downcasting"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Distinct variants let callers match each cause and choose different handling.",
+      "whyOthers": [
+        "Parsing prose reasons back is fragile; variants carry the distinction.",
+        "An opaque boxed error hides the cause from matching callers."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Return the right cause yourself. Choose the variant for odd input seven.",
+      "code": "#[derive(Debug)]\nenum CalcError { Odd, Zero }\n\nfn half(n: i32) -> Result<i32, CalcError> {\n    if n == 0 { Err(CalcError::Zero) } else if n % 2 != 0 { Err(CalcError::{{blank1}}) } else { Ok(n / 2) }\n}\n\nfn main() {\n    println!(\"{:?}\", half(7));\n}",
+      "expectedOutput": "Err(Odd)",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Odd",
+            "Zero",
+            "Even"
+          ],
+          "answerIndex": 0,
+          "why": "Odd input returns the Odd variant, printed here through Debug as Err(Odd)."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Report the zero cause. Display renders the Zero variant as readable text.",
+      "lang": "rust",
+      "code": "use std::fmt;\n\n#[derive(Debug)]\nenum CalcError { Odd, Zero }\n\nimpl fmt::Display for CalcError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        match self { CalcError::Odd => write!(f, \"odd input\"), CalcError::Zero => write!(f, \"zero input\") }\n    }\n}\n\nfn half(n: i32) -> Result<i32, CalcError> {\n    if n == 0 { Err(CalcError::Zero) } else if n % 2 != 0 { Err(CalcError::Odd) } else { Ok(n / 2) }\n}\n\nfn main() {\n    println!(\"{}\", match half(0) { Ok(v) => v.to_string(), Err(e) => e.to_string() });\n}",
+      "expectedOutput": "zero input",
+      "note": "Press Run. half(0) returned Zero, and Display printed zero input."
+    },
+    {
+      "type": "edit",
+      "say": "Define the typed errors yourself in the library file. Return each cause as its own variant.",
+      "lang": "rust",
+      "task": "Return Ok of the half, Err(Zero) for zero, and Err(Odd) for odd input.",
+      "starter": "#[derive(Debug, PartialEq)]\npub enum CalcError { Odd, Zero }\n\npub fn half(n: i32) -> Result<i32, CalcError> {\n    Ok(0)\n}\n",
+      "solution": "#[derive(Debug, PartialEq)]\npub enum CalcError { Odd, Zero }\n\npub fn half(n: i32) -> Result<i32, CalcError> {\n    if n == 0 { Err(CalcError::Zero) } else if n % 2 != 0 { Err(CalcError::Odd) } else { Ok(n / 2) }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/half.rs": "use stepwise_tmp::{half, CalcError};\n\n#[test]\nfn distinguishes_causes() {\n    assert_eq!(half(8), Ok(4));\n    assert_eq!(half(0), Err(CalcError::Zero));\n    assert_eq!(half(7), Err(CalcError::Odd));\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by matching the error type to how much callers need to know.",
+      "bullets": [
+        "String errors are quick, opaque reasons.",
+        "Box<dyn Error> flexibly returns many error kinds.",
+        "Custom enums let callers branch on each cause."
+      ],
+      "nextConcept": "generic-functions"
+    }
+  ]
+}

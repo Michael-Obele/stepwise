@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "09-closures-and-iterators",
+  "title": "Closures and iterators",
+  "outcome": "You can capture environment in closures, name Fn bounds in reading form, and build iterator chains that collect results.",
+  "concepts": [
+    {
+      "id": "closure-captures",
+      "title": "Closure captures",
+      "prerequisites": [
+        "returning-refs"
+      ]
+    },
+    {
+      "id": "fn-traits",
+      "title": "Fn traits in reading form",
+      "prerequisites": [
+        "closure-captures"
+      ]
+    },
+    {
+      "id": "adapters",
+      "title": "Iterator adapters",
+      "prerequisites": [
+        "fn-traits"
+      ]
+    },
+    {
+      "id": "collecting",
+      "title": "Collecting iterator results",
+      "prerequisites": [
+        "adapters"
+      ]
+    },
+    {
+      "id": "iterator-chains",
+      "title": "Chaining adapters",
+      "prerequisites": [
+        "collecting"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-closure-captures",
+    "02-fn-traits",
+    "03-adapters",
+    "04-collecting",
+    "05-iterator-chains"
+  ]
+}

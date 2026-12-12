@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "02-fn-traits",
+  "title": "Fn, FnMut, and FnOnce in reading form",
+  "concept": "fn-traits",
+  "prerequisites": [
+    "closure-captures"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-01-closures.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Closures secretly implement Fn traits by how they capture. Fn can be called repeatedly, FnMut may mutate captures, FnOnce consumes them once."
+    },
+    {
+      "type": "diagram",
+      "say": "The three boxes sort closures by call freedom. Bounds in signatures name exactly the freedom a function needs.",
+      "caption": "Three Fn trait families",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "fn1",
+            "label": "Fn closures",
+            "sub": "repeat calls, read captures"
+          },
+          {
+            "id": "fnmut",
+            "label": "FnMut closures",
+            "sub": "repeat calls, mutate captures"
+          },
+          {
+            "id": "fnonce",
+            "label": "FnOnce closures",
+            "sub": "one call, may consume captures"
+          }
+        ],
+        "edges": [
+          {
+            "from": "fnonce",
+            "to": "fnmut",
+            "label": "weaker than"
+          },
+          {
+            "from": "fnmut",
+            "to": "fn1",
+            "label": "weaker than"
+          }
+        ],
+        "start": [
+          "fn1"
+        ],
+        "highlights": [
+          [
+            "fn1"
+          ],
+          [
+            "fnmut"
+          ],
+          [
+            "fnonce"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the bound on F. Any Fn(i32) -> i32 closure may be supplied; the body simply calls it.",
+      "lang": "rust",
+      "code": "fn apply<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {\n    f(x)\n}\n\nfn main() {\n    println!(\"{}\", apply(|n| n * 3, 4));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The bound promises F can be called repeatedly with an i32."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "note": "The closure argument fixes F and triples 4."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the applied increment. The closure receives 41 and returns one more.",
+      "lang": "rust",
+      "code": "fn apply<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 { f(x) }\n\nfn main() {\n    println!(\"{}\", apply(|n| n + 1, 41));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "42",
+        "41",
+        "error: Fn bound unmet"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The closure adds 1 to 41, and apply returns 42.",
+      "whyOthers": [
+        "The closure body n + 1 runs, so the result grows by one.",
+        "A read-only closure like this satisfies Fn directly."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Match the bound to behaviour. Mutating a capture costs FnMut, not plain Fn.",
+      "question": "A closure increments a captured counter each call. Which bound fits?",
+      "choices": [
+        "FnMut",
+        "Fn",
+        "Fn(i32) -> i32 with no capture"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Mutating captured state makes the closure FnMut, callable repeatedly but not read-only.",
+      "whyOthers": [
+        "Plain Fn forbids mutating captures, so this closure is not Fn.",
+        "Any capturing counter needs FnMut; naming a signature alone does not change its captures."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Name the bound yourself. Choose the trait for a repeatable, read-only closure argument.",
+      "code": "fn apply<F: {{blank1}}>(f: F, x: i32) -> i32 { f(x) }\n\nfn main() {\n    println!(\"{}\", apply(|n| n * 3, 4));\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Fn(i32) -> i32",
+            "Display",
+            "Iterator"
+          ],
+          "answerIndex": 0,
+          "why": "Fn(i32) -> i32 promises repeatable calls taking and returning i32."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Call a mutating closure once through FnMut. The counter capture moves from 0 to 1.",
+      "lang": "rust",
+      "code": "fn apply_mut<F: FnMut() -> i32>(mut f: F) -> i32 { f() }\n\nfn main() {\n    let mut n = 0;\n    let mut next = || { n += 1; n };\n    println!(\"{}\", apply_mut(next));\n}",
+      "expectedOutput": "1",
+      "note": "Press Run. next incremented its captured n and returned 1."
+    },
+    {
+      "type": "edit",
+      "say": "Apply twice yourself in the library file. Feed the function's own output back into the closure.",
+      "lang": "rust",
+      "task": "Call the closure on x, then call it again on that result.",
+      "starter": "pub fn apply_twice<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {\n    f(x)\n}\n",
+      "solution": "pub fn apply_twice<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {\n    f(f(x))\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/apply_twice.rs": "use stepwise_tmp::apply_twice;\n\n#[test]\nfn applies_twice() {\n    assert_eq!(apply_twice(|n| n + 1, 3), 5);\n    assert_eq!(apply_twice(|n| n * 10, 2), 200);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by reading Fn bounds as promises about repeated calls and captures.",
+      "bullets": [
+        "Fn closures only read captures and call repeatedly.",
+        "FnMut closures may also mutate captures.",
+        "FnOnce closures may consume captures on one call."
+      ],
+      "nextConcept": "adapters"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "01-result",
+  "title": "Expected failures as Result",
+  "concept": "result",
+  "prerequisites": [
+    "iterators"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Result<T, E> models expected failure: Ok carries the value, Err carries the reason. Callers match both arms instead of hoping."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow splits one fallible call into its two typed outcomes. Neither arm can be skipped by the compiler.",
+      "caption": "Ok value or Err reason",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "call",
+            "label": "halve(8) call",
+            "sub": "fallible operation"
+          },
+          {
+            "id": "ok",
+            "label": "Ok(4) arm",
+            "sub": "value on success"
+          },
+          {
+            "id": "err",
+            "label": "Err(reason) arm",
+            "sub": "reason on failure"
+          }
+        ],
+        "edges": [
+          {
+            "from": "call",
+            "to": "ok",
+            "label": "even"
+          },
+          {
+            "from": "call",
+            "to": "err",
+            "label": "odd"
+          }
+        ],
+        "start": [
+          "call"
+        ],
+        "highlights": [
+          [
+            "call"
+          ],
+          [
+            "ok",
+            "err"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read both returns. Ok wraps the halved number; Err carries a String explaining the odd input.",
+      "lang": "rust",
+      "code": "fn halve(n: i32) -> Result<i32, String> {\n    if n % 2 == 0 { Ok(n / 2) } else { Err(String::from(\"odd\")) }\n}\n\nfn main() {\n    println!(\"{}\", match halve(8) { Ok(v) => v, Err(_) => -1 });\n}",
+      "expectedOutput": "4",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The signature promises an i32 on success or a String reason on failure."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "Ok wraps the successful halved value."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the Err arm. Seven is odd, so halve returns its error instead of a number.",
+      "lang": "rust",
+      "code": "fn halve(n: i32) -> Result<i32, String> {\n    if n % 2 == 0 { Ok(n / 2) } else { Err(String::from(\"odd\")) }\n}\n\nfn main() {\n    println!(\"{}\", match halve(7) { Ok(v) => v, Err(_) => -1 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-1",
+        "3",
+        "odd"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Odd input takes the Err arm, whose matched value is -1.",
+      "whyOthers": [
+        "7 is odd, so no halved value exists to print.",
+        "The match discards the reason with _, printing the arm value -1."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the two type parameters. Result states both the success and failure payloads.",
+      "question": "In Result<i32, String>, what are the two payloads?",
+      "choices": [
+        "i32 inside Ok, String inside Err",
+        "i32 inside Err, String inside Ok",
+        "Both payloads are always i32"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The first parameter is the Ok value type and the second is the Err reason type.",
+      "whyOthers": [
+        "Ok carries the success value first; Err carries the reason second.",
+        "String appears only inside Err."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the success return yourself. Choose the wrapper for the halved value.",
+      "code": "fn halve(n: i32) -> Result<i32, String> {\n    if n % 2 == 0 { {{blank1}}(n / 2) } else { Err(String::from(\"odd\")) }\n}\n\nfn main() {\n    println!(\"{}\", match halve(8) { Ok(v) => v, Err(_) => -1 });\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Ok",
+            "Some",
+            "Val"
+          ],
+          "answerIndex": 0,
+          "why": "Ok wraps the successful value in a Result; Some belongs to Option."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Parse a known-good number. unwrap reads the Ok payload when parsing succeeds.",
+      "lang": "rust",
+      "code": "fn main() {\n    let n: i32 = \"42\".parse().unwrap();\n    println!(\"{}\", n + 1);\n}",
+      "expectedOutput": "43",
+      "note": "Press Run. Parsing 42 succeeded, unwrap yielded 42, and the print adds one."
+    },
+    {
+      "type": "edit",
+      "say": "Return failures yourself in the library file. Halve even inputs and report odd ones as errors.",
+      "lang": "rust",
+      "task": "Return Ok of the half for even input and Err(String) for odd input.",
+      "starter": "pub fn halve(n: i32) -> Result<i32, String> {\n    Ok(0)\n}\n",
+      "solution": "pub fn halve(n: i32) -> Result<i32, String> {\n    if n % 2 == 0 { Ok(n / 2) } else { Err(String::from(\"odd\")) }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/halve.rs": "use stepwise_tmp::halve;\n\n#[test]\nfn halves_even_and_rejects_odd() {\n    assert_eq!(halve(8), Ok(4));\n    assert_eq!(halve(7), Err(String::from(\"odd\")));\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming Ok and Err as the two typed outcomes every caller handles.",
+      "bullets": [
+        "Result<T, E> is Ok(value) or Err(reason).",
+        "The signature declares both payload types.",
+        "unwrap is for code that knows parsing succeeded."
+      ],
+      "nextConcept": "question"
+    }
+  ]
+}

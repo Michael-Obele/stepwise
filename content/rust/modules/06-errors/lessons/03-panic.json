@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "03-panic",
+  "title": "Panic, read carefully first",
+  "concept": "panic",
+  "prerequisites": [
+    "question"
+  ],
+  "minutes": 7,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html",
+    "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Panic means an unrecoverable bug: unwinding stops the thread instead of returning a value. Expected failures belong in Result, not panic."
+    },
+    {
+      "type": "diagram",
+      "say": "The stack shows a panic unwinding frames. Execution does not resume in main after a panic escapes.",
+      "caption": "Panic unwinds the stack",
+      "visual": {
+        "kind": "stack",
+        "nodes": [
+          {
+            "id": "mainf",
+            "label": "main frame",
+            "sub": "caller"
+          },
+          {
+            "id": "helper",
+            "label": "helper frame",
+            "sub": "panics here"
+          },
+          {
+            "id": "unwind",
+            "label": "frames unwind",
+            "sub": "locals drop"
+          },
+          {
+            "id": "end",
+            "label": "process ends",
+            "sub": "unless caught"
+          }
+        ],
+        "edges": [
+          {
+            "from": "mainf",
+            "to": "helper",
+            "label": "calls"
+          },
+          {
+            "from": "helper",
+            "to": "unwind",
+            "label": "panic!"
+          },
+          {
+            "from": "unwind",
+            "to": "end",
+            "label": "escapes"
+          }
+        ],
+        "start": [
+          "mainf"
+        ],
+        "highlights": [
+          [
+            "mainf",
+            "helper"
+          ],
+          [
+            "unwind"
+          ],
+          [
+            "end"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the guard first. The panic! line is the reading form for a broken precondition, and four never reaches it.",
+      "lang": "rust",
+      "code": "fn check(n: i32) -> i32 {\n    if n == 0 { panic!(\"zero is not allowed\") } else { 100 / n }\n}\n\nfn main() {\n    println!(\"{}\", check(4));\n}",
+      "expectedOutput": "25",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The panic! macro aborts the current calculation with this message."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "Non-zero input takes this branch, returning 25 for n=4."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict through the safe branch. Five is non-zero, so the division runs normally.",
+      "lang": "rust",
+      "code": "fn check(n: i32) -> i32 {\n    if n == 0 { panic!(\"zero is not allowed\") } else { 100 / n }\n}\n\nfn main() {\n    println!(\"{}\", check(5));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "20",
+        "panic: zero is not allowed",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "check(5) skips the panic branch and returns 100 / 5, which is 20.",
+      "whyOthers": [
+        "The guard tests n == 0, and 5 passes it without panicking.",
+        "The else branch computes the division instead of returning 0."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Choose the right tool. Reserve panic for states that should be impossible, never for expected bad input.",
+      "question": "User input fails to parse. Which handling fits?",
+      "choices": [
+        "Return Err through Result and let the caller decide",
+        "panic! with the input text",
+        "unwrap and hope tests never pass bad text"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Bad user input is expected, so Result carries the failure to code that can respond.",
+      "whyOthers": [
+        "Panic stops the thread for a programmer bug, not for routine invalid input.",
+        "unwrap panics on Err, turning an expected failure into a crash."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Restore the guard yourself. Choose the macro signalling a broken precondition.",
+      "code": "fn check(n: i32) -> i32 {\n    if n == 0 { {{blank1}}!(\"zero is not allowed\") } else { 100 / n }\n}\n\nfn main() {\n    println!(\"{}\", check(4));\n}",
+      "expectedOutput": "25",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "panic",
+            "print",
+            "return"
+          ],
+          "answerIndex": 0,
+          "why": "panic! is the macro that stops execution when a precondition is broken."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Avoid the panic path entirely. get returns None for a missing index instead of panicking.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![10, 20];\n    println!(\"{}\", match v.get(5) { Some(n) => *n, None => -1 });\n}",
+      "expectedOutput": "-1",
+      "note": "Press Run. Index 5 is missing, get gave None, and the fallback -1 printed."
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating impossible-state panic from expected-failure Result.",
+      "bullets": [
+        "panic! unwinds the stack and ends the thread.",
+        "Reserve panic for broken program invariants.",
+        "Expected failures use Result; get avoids index panic."
+      ],
+      "nextConcept": "main-result"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "01-threads",
+  "title": "Spawning threads and joining handles",
+  "concept": "threads",
+  "prerequisites": [
+    "iterator-chains"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-01-threads.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "thread::spawn runs a closure on a new thread and returns a JoinHandle. join waits for that thread and hands back its return value."
+    },
+    {
+      "type": "diagram",
+      "say": "The timeline separates spawning from finishing. Main continues after spawn, then join blocks until the worker returns.",
+      "caption": "Spawn early, join to collect",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "spawn",
+            "label": "spawn returns handle",
+            "sub": "main continues"
+          },
+          {
+            "id": "work",
+            "label": "worker runs",
+            "sub": "closure executes"
+          },
+          {
+            "id": "main2",
+            "label": "main does its value",
+            "sub": "meanwhile"
+          },
+          {
+            "id": "join",
+            "label": "join waits",
+            "sub": "result returns"
+          }
+        ],
+        "edges": [
+          {
+            "from": "spawn",
+            "to": "work",
+            "label": "starts"
+          },
+          {
+            "from": "spawn",
+            "to": "main2",
+            "label": "meanwhile"
+          },
+          {
+            "from": "work",
+            "to": "join",
+            "label": "finishes"
+          },
+          {
+            "from": "main2",
+            "to": "join",
+            "label": "then waits"
+          }
+        ],
+        "start": [
+          "spawn"
+        ],
+        "highlights": [
+          [
+            "spawn",
+            "work"
+          ],
+          [
+            "main2"
+          ],
+          [
+            "join"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read spawn before join. The worker sums 1 to 4 on its own thread while main prepares 100; join collects both.",
+      "lang": "rust",
+      "code": "fn main() {\n    let handle = std::thread::spawn(|| {\n        let mut s = 0;\n        for n in 1..=4 { s += n; }\n        s\n    });\n    let main_val = 100;\n    let total = handle.join().unwrap() + main_val;\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "110",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "spawn starts the closure on a new thread immediately."
+        },
+        {
+          "lines": [
+            8,
+            8
+          ],
+          "note": "join waits and unwraps the worker's returned sum 10."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the joined result. The worker returns 7, and main doubles it after joining.",
+      "lang": "rust",
+      "code": "fn main() {\n    let handle = std::thread::spawn(|| 3 + 4);\n    println!(\"{}\", handle.join().unwrap() * 2);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "14",
+        "7",
+        "error: thread detached"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "join returns 7 from the worker, and doubling it prints 14.",
+      "whyOthers": [
+        "join actually returns the value; the handle is not detached here.",
+        "The print happens after join, in main, so order is fixed."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check ordering. Threads run concurrently, so only join creates a happens-before point.",
+      "question": "A spawned thread and main both println. What ordering does Rust guarantee without join?",
+      "choices": [
+        "None between the two prints",
+        "The spawned thread always prints first",
+        "Prints interleave strictly by spawn order"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Without synchronization, either print may come first; join is what orders completion.",
+      "whyOthers": [
+        "spawn starts work concurrently; no print order is promised.",
+        "Main may finish and exit before a detached worker prints."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Collect the thread yourself. Choose the handle method waiting for its result.",
+      "code": "fn main() {\n    let handle = std::thread::spawn(|| 10);\n    let v = handle.{{blank1}}().unwrap();\n    println!(\"{}\", v);\n}",
+      "expectedOutput": "10",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "join",
+            "wait",
+            "finish"
+          ],
+          "answerIndex": 0,
+          "why": "join() waits for the thread and returns its value inside a Result."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Join two workers in handle order. Main prints the sum only after both joins return.",
+      "lang": "rust",
+      "code": "fn main() {\n    let h1 = std::thread::spawn(|| 1);\n    let h2 = std::thread::spawn(|| 2);\n    println!(\"{}\", h1.join().unwrap() + h2.join().unwrap());\n}",
+      "expectedOutput": "3",
+      "note": "Press Run. Both handles joined in main, and their values summed to 3."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming spawn, the handle, and join as the thread lifecycle trio.",
+      "bullets": [
+        "spawn starts a closure on a new thread at once.",
+        "The JoinHandle tracks that one thread.",
+        "join waits and returns the thread's value."
+      ],
+      "nextConcept": "channels"
+    }
+  ]
+}

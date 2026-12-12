@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "01-generic-functions",
+  "title": "One largest() for many types",
+  "concept": "generic-functions",
+  "prerequisites": [
+    "error-types"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-01-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A type parameter like T stands for a concrete type chosen at each call. One generic function serves every type that meets its bounds."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show one generic definition producing concrete versions at call sites. Each call fixes T anew.",
+      "caption": "One definition, many concrete types",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "def",
+            "label": "largest<T> definition",
+            "sub": "written once"
+          },
+          {
+            "id": "ints",
+            "label": "largest::<i32>",
+            "sub": "for [i32] lists"
+          },
+          {
+            "id": "chars",
+            "label": "largest::<char>",
+            "sub": "for [char] lists"
+          }
+        ],
+        "edges": [
+          {
+            "from": "def",
+            "to": "ints",
+            "label": "specializes"
+          },
+          {
+            "from": "def",
+            "to": "chars",
+            "label": "specializes"
+          }
+        ],
+        "start": [
+          "def"
+        ],
+        "highlights": [
+          [
+            "def"
+          ],
+          [
+            "ints",
+            "chars"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the bound first. PartialOrd lets T compare values, and Copy lets the winner be returned out of the slice.",
+      "lang": "rust",
+      "code": "fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {\n    let mut winner = list[0];\n    for item in list {\n        if *item > winner { winner = *item; }\n    }\n    winner\n}\n\nfn main() {\n    println!(\"{}\", largest(&[3, 9, 4]));\n    println!(\"{}\", largest(&['a', 'c', 'b']));\n}",
+      "expectedOutput": "9\nc",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "T is any copyable, comparable type."
+        },
+        {
+          "lines": [
+            11,
+            11
+          ],
+          "note": "This call fixes T to char, printing c."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the winner. The largest of 5, 2, and 8 is 8.",
+      "lang": "rust",
+      "code": "fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {\n    let mut winner = list[0];\n    for item in list { if *item > winner { winner = *item; } }\n    winner\n}\n\nfn main() {\n    println!(\"{}\", largest(&[5, 2, 8]));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "8",
+        "5",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The loop replaces the winner whenever it sees a larger value, ending at 8.",
+      "whyOthers": [
+        "The first element starts as winner but 8 replaces it.",
+        "2 is the minimum here, never the running winner."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check monomorphization. Generics are erased by generating concrete code per call type.",
+      "question": "What does the compiler do with largest::<i32> calls?",
+      "choices": [
+        "It generates a concrete i32 version of the function",
+        "It boxes values and dispatches at runtime",
+        "It rejects mixed calls until T is known at runtime"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Monomorphization compiles one specialized copy per concrete type used.",
+      "whyOthers": [
+        "Generics compile away; there is no runtime type dispatch in this call.",
+        "T is fixed at compile time by the argument types."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "State the bounds yourself. Choose the constraint letting largest compare and copy T values.",
+      "code": "fn largest<T: {{blank1}}>(list: &[T]) -> T {\n    let mut winner = list[0];\n    for item in list { if *item > winner { winner = *item; } }\n    winner\n}\n\nfn main() {\n    println!(\"{}\", largest(&[3, 9, 4]));\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "PartialOrd + Copy",
+            "Debug",
+            "Display"
+          ],
+          "answerIndex": 0,
+          "why": "Comparing needs PartialOrd, and returning a slice element by value needs Copy."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Pair up one generic value. twice returns two copies, and the sum uses both.",
+      "lang": "rust",
+      "code": "fn twice<T: Copy>(x: T) -> (T, T) { (x, x) }\n\nfn main() {\n    let (a, b) = twice(7);\n    println!(\"{}\", a + b);\n}",
+      "expectedOutput": "14",
+      "note": "Press Run. twice(7) returned (7, 7), and their sum printed 14."
+    },
+    {
+      "type": "edit",
+      "say": "Find the largest yourself in the library file. Scan the slice and keep the winning element.",
+      "lang": "rust",
+      "task": "Return the largest element of the non-empty slice.",
+      "starter": "pub fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {\n    list[0]\n}\n",
+      "solution": "pub fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {\n    let mut winner = list[0];\n    for item in list {\n        if *item > winner { winner = *item; }\n    }\n    winner\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/largest.rs": "use stepwise_tmp::largest;\n\n#[test]\nfn finds_maxima() {\n    assert_eq!(largest(&[3, 9, 4]), 9);\n    assert_eq!(largest(&[5, 2, 8]), 8);\n    assert_eq!(largest(&['a', 'c', 'b']), 'c');\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the type parameter, its bounds, and compiler specialization.",
+      "bullets": [
+        "<T> stands for a concrete type per call.",
+        "Bounds like PartialOrd + Copy state requirements.",
+        "The compiler specializes one definition per used type."
+      ],
+      "nextConcept": "generic-structs"
+    }
+  ]
+}

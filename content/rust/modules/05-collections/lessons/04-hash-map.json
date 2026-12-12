@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "04-hash-map",
+  "title": "Looking values up by key",
+  "concept": "hash-map",
+  "prerequisites": [
+    "string-type"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch08-03-hash-maps.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A HashMap<K, V> stores key-value pairs for lookup by key. get returns Option, because a perfect hash still cannot promise presence."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show two stored pairs and one lookup. The key hashes to its slot, where the value waits.",
+      "caption": "HashMap entries and a key lookup",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "map",
+            "label": "HashMap entries",
+            "sub": "red to 5, blue to 2"
+          },
+          {
+            "id": "red",
+            "label": "key red",
+            "sub": "value 5"
+          },
+          {
+            "id": "miss",
+            "label": "missing key",
+            "sub": "get gives None"
+          }
+        ],
+        "edges": [
+          {
+            "from": "map",
+            "to": "red",
+            "label": "stores"
+          },
+          {
+            "from": "map",
+            "to": "miss",
+            "label": "either"
+          }
+        ],
+        "start": [
+          "map"
+        ],
+        "highlights": [
+          [
+            "map",
+            "red"
+          ],
+          [
+            "miss"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read insert before get. Each insert stores a pair, and get(&key) returns the stored value wrapped in Some.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(\"red\", 5);\n    scores.insert(\"blue\", 2);\n    println!(\"{}\", scores.get(\"red\").unwrap());\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "The empty map starts with no entries."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "get returns Some(&5) for the stored red key."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the overwritten value. Inserting the same key twice replaces its value.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(\"red\", 5);\n    scores.insert(\"red\", 9);\n    println!(\"{}\", scores.get(\"red\").unwrap());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "9",
+        "5",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The second insert overwrites red, so get returns 9.",
+      "whyOthers": [
+        "Insert replaces an existing key's value instead of keeping the first.",
+        "The key exists, so get returns Some and unwrap does not panic."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the two map guarantees learners rely on: lookup result and iteration order.",
+      "question": "What may you rely on when iterating a HashMap?",
+      "choices": [
+        "Nothing about order; it is unspecified",
+        "Keys come out sorted",
+        "Insertion order is preserved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Hash iteration order is unspecified, so programs must not depend on it.",
+      "whyOthers": [
+        "Keys are hashed, not sorted, so alphabetical order is not promised.",
+        "A HashMap does not remember insertion order like a Vec does."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Store the pair yourself. Choose the method inserting a key and value.",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.{{blank1}}(\"red\", 5);\n    println!(\"{}\", scores.get(\"red\").unwrap());\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "insert",
+            "push",
+            "put"
+          ],
+          "answerIndex": 0,
+          "why": "insert(key, value) stores the pair that get later finds."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Remove then look up. get on the removed key returns None, replaced here by a default.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(\"blue\", 2);\n    scores.remove(\"blue\");\n    println!(\"{}\", scores.get(\"blue\").unwrap_or(&0));\n}",
+      "expectedOutput": "0",
+      "note": "Press Run. The removed key looked up as None, so unwrap_or printed 0."
+    },
+    {
+      "type": "edit",
+      "say": "Look up a score yourself in the library file. Read the map value, defaulting to zero.",
+      "lang": "rust",
+      "task": "Return the stored value for key, or 0 when the key is absent.",
+      "starter": "use std::collections::HashMap;\n\npub fn lookup(m: &HashMap<String, i32>, key: &str) -> i32 {\n    0\n}\n",
+      "solution": "use std::collections::HashMap;\n\npub fn lookup(m: &HashMap<String, i32>, key: &str) -> i32 {\n    *m.get(key).unwrap_or(&0)\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/lookup.rs": "use stepwise_tmp::lookup;\nuse std::collections::HashMap;\n\n#[test]\nfn finds_or_defaults() {\n    let mut m = HashMap::new();\n    m.insert(String::from(\"red\"), 5);\n    assert_eq!(lookup(&m, \"red\"), 5);\n    assert_eq!(lookup(&m, \"blue\"), 0);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming insert, get returning Option, and unspecified iteration order.",
+      "bullets": [
+        "HashMap stores key-value pairs for lookup by key.",
+        "get returns Option<&V>; absent keys are None.",
+        "Iteration order is unspecified and must not be relied on."
+      ],
+      "nextConcept": "iterators"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "02-channels",
+  "title": "Passing messages with mpsc",
+  "concept": "channels",
+  "prerequisites": [
+    "threads"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-02-message-passing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An mpsc channel moves owned values from senders to one receiver. Sending clones the Sender per producer; the channel closes when all senders drop."
+    },
+    {
+      "type": "diagram",
+      "say": "One producer feeds the queue in order. The receiver loop ends only when the sender side is fully dropped.",
+      "caption": "Channel queue between threads",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "tx",
+            "label": "Sender tx",
+            "sub": "owned by worker"
+          },
+          {
+            "id": "queue",
+            "label": "channel queue",
+            "sub": "values in send order"
+          },
+          {
+            "id": "rx",
+            "label": "receiver loop",
+            "sub": "for v in rx"
+          },
+          {
+            "id": "end",
+            "label": "sender drops",
+            "sub": "loop ends"
+          }
+        ],
+        "edges": [
+          {
+            "from": "tx",
+            "to": "queue",
+            "label": "send(1), send(2)"
+          },
+          {
+            "from": "queue",
+            "to": "rx",
+            "label": "recv in order"
+          },
+          {
+            "from": "rx",
+            "to": "end",
+            "label": "when tx drops"
+          }
+        ],
+        "start": [
+          "tx"
+        ],
+        "highlights": [
+          [
+            "tx",
+            "queue"
+          ],
+          [
+            "rx"
+          ],
+          [
+            "end"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the move into the worker. tx is owned by the closure, which sends 1 then 2 before dropping it.",
+      "lang": "rust",
+      "code": "fn main() {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || {\n        tx.send(1).unwrap();\n        tx.send(2).unwrap();\n    });\n    for v in rx {\n        println!(\"{}\", v);\n    }\n}",
+      "expectedOutput": "1\n2",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "channel() creates the (Sender, Receiver) pair."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "The receiver loop yields values in send order until tx drops."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the received lines. One sender sends 3 then 4, and the queue preserves that order.",
+      "lang": "rust",
+      "code": "fn main() {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || { tx.send(3).unwrap(); tx.send(4).unwrap(); });\n    for v in rx { println!(\"{}\", v); }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "3\n4",
+        "4\n3",
+        "only 3"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A single sender's sends arrive in order: 3 first, then 4.",
+      "whyOthers": [
+        "One sender cannot reorder its own sends in the queue.",
+        "The loop ends when tx drops, after both sends."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check closing. Receivers end when every Sender clone is gone.",
+      "question": "When does for v in rx stop?",
+      "choices": [
+        "When all Sender handles have been dropped",
+        "When the receiver has read two values",
+        "When the sending thread next sleeps"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The channel closes once the last sender drops, ending the receiver's iteration.",
+      "whyOthers": [
+        "The count of values does not close it; sender lifetime does.",
+        "Sleeping in a thread does not drop its sender."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Create the channel yourself. Choose the module path whose channel() builds the pair.",
+      "code": "use std::sync::mpsc;\n\nfn main() {\n    let (tx, rx) = {{blank1}}::channel();\n    std::thread::spawn(move || { tx.send(9).unwrap(); });\n    for v in rx { println!(\"{}\", v); }\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "mpsc",
+            "thread",
+            "sync"
+          ],
+          "answerIndex": 0,
+          "why": "mpsc::channel() creates the multi-producer, single-consumer pair."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Send words over the channel. The receiver prints each owned String in send order.",
+      "lang": "rust",
+      "code": "fn main() {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || {\n        tx.send(String::from(\"hi\")).unwrap();\n        tx.send(String::from(\"go\")).unwrap();\n    });\n    for v in rx { println!(\"{}\", v); }\n}",
+      "expectedOutput": "hi\ngo",
+      "note": "Press Run. The receiver printed hi then go as they arrived."
+    },
+    {
+      "type": "edit",
+      "say": "Send values yourself in the library file. Sum whatever arrives over the channel.",
+      "lang": "rust",
+      "task": "Spawn a sender for 1, 2, 3 and return the sum of received values.",
+      "starter": "pub fn sum_via_channel() -> i32 {\n    0\n}\n",
+      "solution": "pub fn sum_via_channel() -> i32 {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || {\n        for n in 1..=3 { tx.send(n).unwrap(); }\n    });\n    rx.iter().sum()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/channel_sum.rs": "use stepwise_tmp::sum_via_channel;\n\n#[test]\nfn sums_sent_values() {\n    assert_eq!(sum_via_channel(), 6);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming sender clones, FIFO order per sender, and close on last drop.",
+      "bullets": [
+        "channel() gives a Sender and a Receiver.",
+        "Values move by ownership through the queue.",
+        "Iteration ends when every Sender drops."
+      ],
+      "nextConcept": "shared-state"
+    }
+  ]
+}

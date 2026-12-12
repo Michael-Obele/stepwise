@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "08-lifetimes-lite",
+  "title": "Lifetimes lite",
+  "outcome": "You can read common lifetime annotations and elided signatures, and explain what the names relate.",
+  "concepts": [
+    {
+      "id": "lifetime-annotations",
+      "title": "Lifetime annotations readers meet first",
+      "prerequisites": [
+        "where-clauses"
+      ]
+    },
+    {
+      "id": "elision",
+      "title": "Elision rules",
+      "prerequisites": [
+        "lifetime-annotations"
+      ]
+    },
+    {
+      "id": "relationships",
+      "title": "Annotations name relationships",
+      "prerequisites": [
+        "elision"
+      ]
+    },
+    {
+      "id": "struct-lifetimes",
+      "title": "Lifetimes in structs",
+      "prerequisites": [
+        "relationships"
+      ]
+    },
+    {
+      "id": "returning-refs",
+      "title": "Returning references safely",
+      "prerequisites": [
+        "struct-lifetimes"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-lifetime-annotations",
+    "02-elision",
+    "03-relationships",
+    "04-struct-lifetimes",
+    "05-returning-refs"
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "05-joining",
+  "title": "JoinHandle results in main's order",
+  "concept": "joining",
+  "prerequisites": [
+    "send-sync"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-01-threads.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "JoinHandle::join waits for the thread and returns its value inside a Result. If the thread panicked, join returns Err instead of a value."
+    },
+    {
+      "type": "diagram",
+      "say": "The timeline ends with main collecting results. Join order, chosen by main, fixes the printed order.",
+      "caption": "Main collects joined results in order",
+      "visual": {
+        "kind": "timeline",
+        "nodes": [
+          {
+            "id": "spawn",
+            "label": "two handles spawned",
+            "sub": "workers run"
+          },
+          {
+            "id": "done1",
+            "label": "worker results ready",
+            "sub": "values waiting"
+          },
+          {
+            "id": "join",
+            "label": "main joins in order",
+            "sub": "h1 then h2"
+          },
+          {
+            "id": "print",
+            "label": "main prints results",
+            "sub": "deterministic order"
+          }
+        ],
+        "edges": [
+          {
+            "from": "spawn",
+            "to": "done1",
+            "label": "workers finish"
+          },
+          {
+            "from": "done1",
+            "to": "join",
+            "label": "collected by"
+          },
+          {
+            "from": "join",
+            "to": "print",
+            "label": "then"
+          }
+        ],
+        "start": [
+          "spawn"
+        ],
+        "highlights": [
+          [
+            "spawn",
+            "done1"
+          ],
+          [
+            "join"
+          ],
+          [
+            "print"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the print after both joins. Completion order on workers cannot reorder main's chosen sequence.",
+      "lang": "rust",
+      "code": "fn main() {\n    let h1 = std::thread::spawn(|| 10);\n    let h2 = std::thread::spawn(|| 20);\n    println!(\"{} {}\", h1.join().unwrap(), h2.join().unwrap());\n}",
+      "expectedOutput": "10 20",
+      "focus": [
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Joining h1 returns its value 10 into the print."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "Joining h2 returns 20 second, fixing the output order."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the joined sum. Three workers return 1, 2, and 3 to main.",
+      "lang": "rust",
+      "code": "fn main() {\n    let hs: Vec<_> = (1..=3).map(|n| std::thread::spawn(move || n)).collect();\n    let total: i32 = hs.into_iter().map(|h| h.join().unwrap()).sum();\n    println!(\"{}\", total);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "6",
+        "1",
+        "123"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Main joins all three and sums 1, 2, and 3 into 6.",
+      "whyOthers": [
+        "Joining collects every worker's value before summing.",
+        "The sum is numeric 6, not the concatenated digits."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Handle the failure channel. Panics in workers surface through join's Err.",
+      "question": "A spawned thread panics. What does its JoinHandle::join return?",
+      "choices": [
+        "Err, carrying the panic payload",
+        "Ok with the thread's default value",
+        "Nothing; join itself panics always"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "join reports a panicked thread as Err, leaving the choice to handle it in main.",
+      "whyOthers": [
+        "There is no default return value to unwrap from a panicked thread.",
+        "join returns the Err as a value instead of panicking itself."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Await the worker yourself. Choose the handle method returning its result to main.",
+      "code": "fn main() {\n    let handle = std::thread::spawn(|| 42);\n    println!(\"{}\", handle.{{blank1}}().unwrap());\n}",
+      "expectedOutput": "42",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "join",
+            "wait",
+            "start"
+          ],
+          "answerIndex": 0,
+          "why": "join() waits for the worker and yields its returned 42 inside a Result."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Return text from a worker. join hands the String back for main to print.",
+      "lang": "rust",
+      "code": "fn main() {\n    let h = std::thread::spawn(|| String::from(\"done\"));\n    println!(\"{}\", h.join().unwrap());\n}",
+      "expectedOutput": "done",
+      "note": "Press Run. The worker returned done, and main printed the joined value."
+    },
+    {
+      "type": "edit",
+      "say": "Finish with a joining spec. Sum two worker results collected in main.",
+      "lang": "rust",
+      "task": "Spawn workers returning 6 and 10, join both, and return their sum.",
+      "starter": "pub fn sum_threaded() -> i32 {\n    0\n}\n",
+      "solution": "pub fn sum_threaded() -> i32 {\n    let h1 = std::thread::spawn(|| (1..=3).sum::<i32>());\n    let h2 = std::thread::spawn(|| 10);\n    h1.join().unwrap() + h2.join().unwrap()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/sum_threaded.rs": "use stepwise_tmp::sum_threaded;\n\n#[test]\nfn sums_joined_workers() {\n    assert_eq!(sum_threaded(), 16);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by treating join as the single deterministic collection point.",
+      "bullets": [
+        "join waits and returns Result<T> per thread.",
+        "Panicked workers surface as Err from join.",
+        "Printing after joins keeps output deterministic."
+      ],
+      "nextConcept": "unit-tests"
+    }
+  ]
+}

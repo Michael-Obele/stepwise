@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "04-send-sync",
+  "title": "Send and Sync, read as promises",
+  "concept": "send-sync",
+  "prerequisites": [
+    "shared-state"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html",
+    "https://doc.rust-lang.org/book/ch16-03-shared-state.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Send types may move to another thread; Sync types may share references across threads. i32 and String are both, while Rc is neither, hence Arc."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes sort common types by their thread promises. Plain data moves and shares; Rc does neither.",
+      "caption": "Thread-safety promises by type",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "plain",
+            "label": "i32, String",
+            "sub": "Send and Sync"
+          },
+          {
+            "id": "arc",
+            "label": "Arc<T>",
+            "sub": "Send and Sync"
+          },
+          {
+            "id": "rc",
+            "label": "Rc<T>",
+            "sub": "neither Send nor Sync"
+          }
+        ],
+        "edges": [
+          {
+            "from": "rc",
+            "to": "arc",
+            "label": "replace with"
+          },
+          {
+            "from": "plain",
+            "to": "arc",
+            "label": "like"
+          }
+        ],
+        "start": [
+          "plain"
+        ],
+        "highlights": [
+          [
+            "plain",
+            "arc"
+          ],
+          [
+            "rc"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the bounds as assertions. These helper functions compile only for types making the stated promise.",
+      "lang": "rust",
+      "code": "fn assert_send<T: Send>() {}\nfn assert_sync<T: Sync>() {}\n\nfn main() {\n    assert_send::<i32>();\n    assert_sync::<i32>();\n    assert_send::<String>();\n    println!(\"ok\");\n}",
+      "expectedOutput": "ok",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The bound requires T to be movable across threads."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "String satisfies Send, so this call compiles."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict after the Send assertion. Vec<i32> is Send, so sent prints.",
+      "lang": "rust",
+      "code": "fn assert_send<T: Send>() {}\n\nfn main() {\n    assert_send::<Vec<i32>>();\n    println!(\"sent\");\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "sent",
+        "error: Vec<i32> is not Send",
+        "error: Send needed at runtime"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Vec<i32> implements Send automatically, the assertion compiles, and sent prints.",
+      "whyOthers": [
+        "Vec of Send elements is Send; the bound is met.",
+        "Send is a compile-time trait, checked before running."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Apply the Rc lesson. Thread sharing needs atomic reference counting.",
+      "question": "A thread closure captures Rc<Mutex<i32>>. What does the compiler say?",
+      "choices": [
+        "Rc<T> is not Send, so the spawn is rejected",
+        "It compiles; Mutex makes Rc Send",
+        "It compiles but the count may corrupt silently"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Rc is deliberately !Send, so moving it to a thread fails to compile; Arc is the fix.",
+      "whyOthers": [
+        "The Mutex inside does not upgrade Rc's non-atomic counter.",
+        "Rust rejects the unsafe sharing at compile time, not silently."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "State the promise yourself. Choose the bound asserting a type may move across threads.",
+      "code": "fn assert_send<T: {{blank1}}>() {}\n\nfn main() {\n    assert_send::<i32>();\n    println!(\"ok\");\n}",
+      "expectedOutput": "ok",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Send",
+            "Sync",
+            "Clone"
+          ],
+          "answerIndex": 0,
+          "why": "Send is the promise that a value may move to another thread."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Move an owned String into a worker. Send lets the closure own it and return its length.",
+      "lang": "rust",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let h = std::thread::spawn(move || word.len());\n    println!(\"{}\", h.join().unwrap());\n}",
+      "expectedOutput": "4",
+      "note": "Press Run. The String moved into the thread, whose returned length printed 4."
+    },
+    {
+      "type": "recap",
+      "say": "Close by reading Send as move permission and Sync as share permission.",
+      "bullets": [
+        "Send: the value itself may move threads.",
+        "Sync: references may be shared across threads.",
+        "Rc is neither; Arc and Mutex are the fixes."
+      ],
+      "nextConcept": "joining"
+    }
+  ]
+}

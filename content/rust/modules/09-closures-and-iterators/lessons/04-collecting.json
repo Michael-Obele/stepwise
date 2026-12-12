@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "04-collecting",
+  "title": "Collecting into containers",
+  "concept": "collecting",
+  "prerequisites": [
+    "adapters"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch13-02-iterators.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "collect() materializes an iterator into a container type chosen by annotation. The same chain can build a Vec, a String, or a HashMap."
+    },
+    {
+      "type": "diagram",
+      "say": "One chain feeds three collectors. The annotation at collect decides what gets built from the stream.",
+      "caption": "collect builds the annotated type",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "chain",
+            "label": "map chain",
+            "sub": "lazy stream"
+          },
+          {
+            "id": "vec",
+            "label": "collect::<Vec<_>>",
+            "sub": "list result"
+          },
+          {
+            "id": "mapc",
+            "label": "collect::<HashMap<_,_>>",
+            "sub": "pair result"
+          }
+        ],
+        "edges": [
+          {
+            "from": "chain",
+            "to": "vec",
+            "label": "collects to"
+          },
+          {
+            "from": "chain",
+            "to": "mapc",
+            "label": "collects to"
+          }
+        ],
+        "start": [
+          "chain"
+        ],
+        "highlights": [
+          [
+            "chain"
+          ],
+          [
+            "vec",
+            "mapc"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the annotation on the binding. Vec<i32> tells collect to gather the squares into a list.",
+      "lang": "rust",
+      "code": "fn main() {\n    let squares: Vec<i32> = (1..=3).map(|n| n * n).collect();\n    println!(\"{:?}\", squares);\n}",
+      "expectedOutput": "[1, 4, 9]",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The binding type instructs collect to build a Vec."
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "Each item is squared before collection."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the collected strings. Both words are uppercased into a Vec.",
+      "lang": "rust",
+      "code": "fn main() {\n    let words = vec![\"a\", \"b\"];\n    let loud: Vec<String> = words.iter().map(|s| s.to_string().to_uppercase()).collect();\n    println!(\"{:?}\", loud);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "[\"A\", \"B\"]",
+        "[\"a\", \"b\"]",
+        "AB"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "map uppercases each word, and Debug prints the collected Vec.",
+      "whyOthers": [
+        "collect keeps map's transforms; lowercase never reaches the Vec.",
+        "Debug of a Vec prints brackets and quoted strings."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check inference. collect needs a target type; ambiguity is a compile error.",
+      "question": "Why does let xs = v.iter().map(|n| *n * 2).collect(); alone often fail?",
+      "choices": [
+        "Nothing pins down the collected container type",
+        "collect only works on ranges, not slices",
+        "map results cannot be collected"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "collect is generic over its target, so an annotation or use site must settle the type.",
+      "whyOthers": [
+        "Slice iterators collect fine once the target type is known.",
+        "map output is exactly what collect gathers."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Collect the doubled values yourself. Choose the consumer building a Vec here.",
+      "code": "fn main() {\n    let v = vec![1, 2, 3];\n    let doubled: Vec<i32> = v.iter().map(|n| *n * 2).{{blank1}}();\n    println!(\"{:?}\", doubled);\n}",
+      "expectedOutput": "[2, 4, 6]",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "collect",
+            "sum",
+            "count"
+          ],
+          "answerIndex": 0,
+          "why": "collect builds the annotated Vec<i32> from the mapped stream."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Collect pairs into a HashMap. The annotation picks the map, and lookup reads one entry.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn main() {\n    let pairs = [(\"one\", 1), (\"two\", 2)];\n    let m: HashMap<&str, i32> = pairs.into_iter().collect();\n    println!(\"{}\", m[\"two\"]);\n}",
+      "expectedOutput": "2",
+      "note": "Press Run. collect built the map, and m[\"two\"] printed 2."
+    },
+    {
+      "type": "edit",
+      "say": "Collect squares yourself in the library file. Map each element to its square into a Vec.",
+      "lang": "rust",
+      "task": "Return a Vec holding each element squared, in order.",
+      "starter": "pub fn squares(v: &[i32]) -> Vec<i32> {\n    Vec::new()\n}\n",
+      "solution": "pub fn squares(v: &[i32]) -> Vec<i32> {\n    v.iter().map(|n| *n * *n).collect()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/squares.rs": "use stepwise_tmp::squares;\n\n#[test]\nfn squares_each() {\n    assert_eq!(squares(&[1, 2, 3]), vec![1, 4, 9]);\n    assert_eq!(squares(&[]), Vec::<i32>::new());\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by pairing lazy chains with the collect target annotation.",
+      "bullets": [
+        "collect() builds the annotated container type.",
+        "Vec, String, and HashMap are common targets.",
+        "An annotation or use site must pin the target."
+      ],
+      "nextConcept": "iterator-chains"
+    }
+  ]
+}

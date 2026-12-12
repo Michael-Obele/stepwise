@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "04-trait-bounds",
+  "title": "Constraining generics with bounds",
+  "concept": "trait-bounds",
+  "prerequisites": [
+    "traits"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-02-traits.html",
+    "https://doc.rust-lang.org/book/ch10-01-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A trait bound on T limits the generic to types with that behavior. fn show<T: Describe> works for every describing type and nothing else."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes contrast an unconstrained parameter with a bounded one. The bound is the compiler-checked entry ticket.",
+      "caption": "Bounds gate the generic body",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "free",
+            "label": "T with no bound",
+            "sub": "any type accepted"
+          },
+          {
+            "id": "bound",
+            "label": "T: Describe bound",
+            "sub": "describe() guaranteed"
+          },
+          {
+            "id": "body",
+            "label": "show body calls describe",
+            "sub": "checked at compile time"
+          }
+        ],
+        "edges": [
+          {
+            "from": "free",
+            "to": "bound",
+            "label": "tightened by"
+          },
+          {
+            "from": "bound",
+            "to": "body",
+            "label": "enables"
+          }
+        ],
+        "start": [
+          "free"
+        ],
+        "highlights": [
+          [
+            "free"
+          ],
+          [
+            "bound",
+            "body"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the parameter bound next to T. The body may call describe because every T here promises it.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn show<T: Describe>(item: &T) {\n    println!(\"{}\", item.describe());\n}\n\nfn main() {\n    show(&Book { title: String::from(\"rust\") });\n}",
+      "expectedOutput": "book: rust",
+      "focus": [
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "The bound requires T to implement Describe."
+        },
+        {
+          "lines": [
+            10,
+            10
+          ],
+          "note": "The body calls the guaranteed method through the reference."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the article line. show accepts Article because Article implements Describe.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Article { headline: String }\n\nimpl Describe for Article {\n    fn describe(&self) -> String { format!(\"article: {}\", self.headline) }\n}\n\nfn show<T: Describe>(item: &T) { println!(\"{}\", item.describe()); }\n\nfn main() {\n    show(&Article { headline: String::from(\"news\") });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "article: news",
+        "news",
+        "error: no describe"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Article meets the Describe bound, so show prints its description.",
+      "whyOthers": [
+        "The impl adds the article: prefix to the headline.",
+        "Article does implement Describe, so the bound is satisfied."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check what the compiler proves. Bounds move method errors to compile time.",
+      "question": "show calls item.describe() but T has no Describe bound. What happens?",
+      "choices": [
+        "Compile error: describe is not guaranteed on T",
+        "Runtime panic when describe runs",
+        "describe resolves to a default String"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Without the bound, the compiler cannot promise T has describe, so it rejects the body.",
+      "whyOthers": [
+        "The failure is static, caught before the program runs.",
+        "There is no fallback describe for arbitrary types."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Attach the bound yourself. Choose the trait show requires of its item type.",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nfn show<T: {{blank1}}>(item: &T) {\n    println!(\"{}\", item.describe());\n}\n\nfn main() {\n    show(&Book { title: String::from(\"rust\") });\n}",
+      "expectedOutput": "book: rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Describe",
+            "Debug",
+            "Display"
+          ],
+          "answerIndex": 0,
+          "why": "The body calls describe, so the bound must require the Describe trait."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run show on two types. One generic body serves Book and Article in sequence.",
+      "lang": "rust",
+      "code": "trait Describe { fn describe(&self) -> String; }\n\nstruct Book { title: String }\n\nimpl Describe for Book {\n    fn describe(&self) -> String { format!(\"book: {}\", self.title) }\n}\n\nstruct Article { headline: String }\n\nimpl Describe for Article {\n    fn describe(&self) -> String { format!(\"article: {}\", self.headline) }\n}\n\nfn show<T: Describe>(item: &T) { println!(\"{}\", item.describe()); }\n\nfn main() {\n    show(&Book { title: String::from(\"rust\") });\n    show(&Article { headline: String::from(\"news\") });\n}",
+      "expectedOutput": "book: rust\narticle: news",
+      "note": "Press Run. Both types met the bound, printing their descriptions in call order."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming bounds as compile-time promises the generic body relies on.",
+      "bullets": [
+        "<T: Trait> restricts T to implementing types.",
+        "The body may call guaranteed trait methods.",
+        "Missing bounds are compile errors, not runtime surprises."
+      ],
+      "nextConcept": "where-clauses"
+    }
+  ]
+}

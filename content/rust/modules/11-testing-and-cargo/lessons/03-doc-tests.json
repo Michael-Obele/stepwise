@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "03-doc-tests",
+  "title": "Doc examples that cargo test runs",
+  "concept": "doc-tests",
+  "prerequisites": [
+    "integration-tests"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch11-03-test-organization.html",
+    "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Doc comments can carry runnable examples in fenced blocks. cargo test compiles and runs them as doc tests, so examples cannot silently rot."
+    },
+    {
+      "type": "diagram",
+      "say": "The flow extracts one example from the docs. It compiles as its own tiny crate against the documented function.",
+      "caption": "Doc example becomes a test",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "doc",
+            "label": "/// doc comment",
+            "sub": "example fence"
+          },
+          {
+            "id": "extract",
+            "label": "cargo test extracts",
+            "sub": "example code"
+          },
+          {
+            "id": "compile",
+            "label": "example compiles",
+            "sub": "against the library"
+          },
+          {
+            "id": "check",
+            "label": "asserts run",
+            "sub": "failure fails cargo test"
+          }
+        ],
+        "edges": [
+          {
+            "from": "doc",
+            "to": "extract",
+            "label": "read by"
+          },
+          {
+            "from": "extract",
+            "to": "compile",
+            "label": "built as crate"
+          },
+          {
+            "from": "compile",
+            "to": "check",
+            "label": "then"
+          }
+        ],
+        "start": [
+          "doc"
+        ],
+        "highlights": [
+          [
+            "doc",
+            "extract"
+          ],
+          [
+            "compile"
+          ],
+          [
+            "check"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the fenced example on add. In a library crate, cargo test would run that assert as a doc test.",
+      "lang": "rust",
+      "code": "/// Adds two numbers.\n///\n/// # Examples\n/// ```\n/// assert_eq!(add(2, 3), 5);\n/// ```\nfn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            5,
+            5
+          ],
+          "note": "The fenced line is the doc test cargo test executes."
+        },
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "The documented function the example calls."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the documented call. add(2, 3) returns the sum 5.",
+      "lang": "rust",
+      "code": "fn add(a: i32, b: i32) -> i32 { a + b }\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5",
+        "add(2, 3)",
+        "error: doc tests disabled"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The function returns 2 + 3, and main prints 5.",
+      "whyOthers": [
+        "You print the returned sum, not the call text.",
+        "Doc tests run under cargo test; this binary simply calls the function."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check what a rotten example costs. Doc tests are real tests in the cargo test run.",
+      "question": "A doc example asserts add(2, 2) == 5. What does cargo test do?",
+      "choices": [
+        "It reports a failing doc test",
+        "It skips examples that contain asserts",
+        "It fails to compile the whole crate"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Doc examples compile and run like tests, so a false assert fails the doc test.",
+      "whyOthers": [
+        "Examples with asserts are exactly what doc tests execute.",
+        "The crate compiles; the example's assertion fails at run time."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Make the doc example true yourself. Choose the second argument matching the asserted 5.",
+      "code": "/// Adds two numbers.\n/// ```\n/// assert_eq!(add(2, {{blank1}}), 5);\n/// ```\nfn add(a: i32, b: i32) -> i32 { a + b }\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",
+      "expectedOutput": "5",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "3",
+            "2",
+            "4"
+          ],
+          "answerIndex": 0,
+          "why": "add(2, 3) is 5, the value the doc example asserts."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Mirror a doc example in main. The same assert passes here before printing.",
+      "lang": "rust",
+      "code": "fn area(w: i32, h: i32) -> i32 { w * h }\n\nfn main() {\n    assert_eq!(area(3, 4), 12);\n    println!(\"pass\");\n}",
+      "expectedOutput": "pass",
+      "note": "Press Run. The documented-style assert held, so pass printed."
+    },
+    {
+      "type": "recap",
+      "say": "Close by treating fenced doc examples as tests cargo test executes.",
+      "bullets": [
+        "/// blocks with fences hold runnable examples.",
+        "cargo test compiles examples as separate crates.",
+        "A false example assert fails the test run."
+      ],
+      "nextConcept": "cargo-commands"
+    }
+  ]
+}

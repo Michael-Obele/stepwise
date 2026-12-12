@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "02-integration-tests",
+  "title": "Integration tests in tests/",
+  "concept": "integration-tests",
+  "prerequisites": [
+    "unit-tests"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch11-03-test-organization.html",
+    "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Integration tests live in the crate-level tests/ folder as separate crates. Each file imports the library's public API exactly like an outside user."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes split library from test crates. Only public items cross this boundary, which is the point.",
+      "caption": "Public library, external test crates",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "lib",
+            "label": "src/lib.rs",
+            "sub": "public API"
+          },
+          {
+            "id": "pubapi",
+            "label": "pub functions only",
+            "sub": "visible outside"
+          },
+          {
+            "id": "testcrate",
+            "label": "tests/*.rs crates",
+            "sub": "use stepwise_tmp::..."
+          }
+        ],
+        "edges": [
+          {
+            "from": "lib",
+            "to": "pubapi",
+            "label": "exposes"
+          },
+          {
+            "from": "pubapi",
+            "to": "testcrate",
+            "label": "imported by"
+          }
+        ],
+        "start": [
+          "lib"
+        ],
+        "highlights": [
+          [
+            "lib",
+            "pubapi"
+          ],
+          [
+            "testcrate"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read this binary mirror of the public API. A real integration file would import greet from the library crate instead.",
+      "lang": "rust",
+      "code": "fn greet(name: &str) -> String {\n    format!(\"hello, {}\", name)\n}\n\nfn main() {\n    println!(\"{}\", greet(\"rust\"));\n}",
+      "expectedOutput": "hello, rust",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The public function builds the greeting String."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "note": "The binary calls it like an integration test would."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the greeting. The name rust is inserted after the comma.",
+      "lang": "rust",
+      "code": "fn greet(name: &str) -> String { format!(\"hello, {}\", name) }\n\nfn main() {\n    println!(\"{}\", greet(\"rust\"));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "hello, rust",
+        "rust",
+        "hello, {}"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "format! substitutes rust into the placeholder, printing hello, rust.",
+      "whyOthers": [
+        "The format prefix hello, is part of the template.",
+        "The placeholder is filled by the argument, not printed literally."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the boundary. Separate test crates see only what the library exports.",
+      "question": "An integration test file tries to call a private helper in src/lib.rs. Result?",
+      "choices": [
+        "Compile error: the helper is not public API",
+        "It links anyway in test builds",
+        "It works if the helper is pub(crate)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Integration crates are external, so only pub items are visible to them.",
+      "whyOthers": [
+        "Separate crates get no private access, even under cargo test.",
+        "pub(crate) is crate-internal visibility, still invisible outside."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Pass the name yourself. Choose the argument greet formats into the greeting.",
+      "code": "fn greet(name: &str) -> String { format!(\"hello, {}\", name) }\n\nfn main() {\n    println!(\"{}\", greet({{blank1}}));\n}",
+      "expectedOutput": "hello, rust",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "\"rust\"",
+            "rust",
+            "'r'"
+          ],
+          "answerIndex": 0,
+          "why": "A string literal \"rust\" is the &str argument greet expects."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Assert the mirror greeting. The equality holds and pass prints.",
+      "lang": "rust",
+      "code": "fn greet(name: &str) -> String { format!(\"hello, {}\", name) }\n\nfn main() {\n    assert_eq!(greet(\"rust\"), \"hello, rust\");\n    println!(\"pass\");\n}",
+      "expectedOutput": "pass",
+      "note": "Press Run. The greeting matched, so pass printed."
+    },
+    {
+      "type": "edit",
+      "say": "Prove the public API yourself in the library file. The tests/ file grades it as an external crate.",
+      "lang": "rust",
+      "task": "Return true exactly when the input number is even.",
+      "starter": "pub fn is_even(n: i32) -> bool {\n    true\n}\n",
+      "solution": "pub fn is_even(n: i32) -> bool {\n    n % 2 == 0\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/is_even.rs": "use stepwise_tmp::is_even;\n\n#[test]\nfn detects_even_numbers() {\n    assert!(is_even(4));\n    assert!(!is_even(3));\n    assert!(is_even(0));\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by placing integration tests outside the crate, against public API only.",
+      "bullets": [
+        "Integration tests live in crate-level tests/*.rs files.",
+        "Each file is its own crate importing the library.",
+        "Only pub API is visible across that boundary."
+      ],
+      "nextConcept": "doc-tests"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "06-errors",
+  "title": "Errors",
+  "outcome": "You can model expected failures with Result, propagate them with ?, and choose a sensible error type.",
+  "concepts": [
+    {
+      "id": "result",
+      "title": "Result",
+      "prerequisites": [
+        "iterators"
+      ]
+    },
+    {
+      "id": "question",
+      "title": "The ? operator",
+      "prerequisites": [
+        "result"
+      ]
+    },
+    {
+      "id": "panic",
+      "title": "Panic in reading form",
+      "prerequisites": [
+        "question"
+      ]
+    },
+    {
+      "id": "main-result",
+      "title": "main returning Result",
+      "prerequisites": [
+        "panic"
+      ]
+    },
+    {
+      "id": "error-types",
+      "title": "Choosing error types",
+      "prerequisites": [
+        "main-result"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-result",
+    "02-question-operator",
+    "03-panic",
+    "04-main-result",
+    "05-error-types"
+  ]
+}

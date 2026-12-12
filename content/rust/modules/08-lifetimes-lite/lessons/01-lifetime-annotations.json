@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "01-lifetime-annotations",
+  "title": "Reading 'a in a signature",
+  "concept": "lifetime-annotations",
+  "prerequisites": [
+    "where-clauses"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Lifetime parameters like 'a connect the scopes of references in a signature. Readers meet this shape first in longest-style functions."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes tie three references to one name. Sharing 'a promises the result never outlives either input.",
+      "caption": "One 'a tying inputs to output",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "input a &'a str",
+            "sub": "first borrow"
+          },
+          {
+            "id": "b",
+            "label": "input b &'a str",
+            "sub": "second borrow"
+          },
+          {
+            "id": "out",
+            "label": "result &'a str",
+            "sub": "one of the inputs"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "out",
+            "label": "same 'a"
+          },
+          {
+            "from": "b",
+            "to": "out",
+            "label": "same 'a"
+          }
+        ],
+        "start": [
+          "a"
+        ],
+        "highlights": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "out"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the three 'a marks together. They tell the compiler the returned slice borrows from one of the inputs.",
+      "lang": "rust",
+      "code": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"long\", \"hi\"));\n}",
+      "expectedOutput": "long",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The lifetime parameter 'a is declared on the function."
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The result reference carries the same lifetime name."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the longer argument. The else branch returns b when it is longer.",
+      "lang": "rust",
+      "code": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"hi\", \"longer\"));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "longer",
+        "hi",
+        "error: lifetime mismatch"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "b is longer, so the function returns b and prints longer.",
+      "whyOthers": [
+        "longer wins the length comparison, so a is not returned.",
+        "Both inputs share 'a, so the signature compiles as written."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check what 'a is. It is a name for a scope relationship, chosen by the programmer.",
+      "question": "In fn longest<'a>(...), what does 'a stand for?",
+      "choices": [
+        "A lifetime parameter name linking the references",
+        "The length of the longest string",
+        "A static string literal marker"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "'a is a programmer-chosen name for the lifetime region these references share.",
+      "whyOthers": [
+        "Lengths are compared in the body with .len(); 'a names scopes, not sizes.",
+        "'static is a different, specific lifetime for never-dropped data."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Declare the parameter yourself. Choose the lifetime name matching the references below.",
+      "code": "fn longest<{{blank1}}>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", longest(\"long\", \"hi\"));\n}",
+      "expectedOutput": "long",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "'a",
+            "T",
+            "a"
+          ],
+          "answerIndex": 0,
+          "why": "<'a> declares the lifetime parameter the three references share."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Pick the shorter string with the same shape. The annotations stay identical; only the comparison flips.",
+      "lang": "rust",
+      "code": "fn pick<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() < b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", pick(\"hi\", \"long\"));\n}",
+      "expectedOutput": "hi",
+      "note": "Press Run. The shorter input hi was returned and printed."
+    },
+    {
+      "type": "edit",
+      "say": "Annotate longest yourself in the library file. Return whichever input is longer.",
+      "lang": "rust",
+      "task": "Return the longer of the two borrowed strings.",
+      "starter": "pub fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    a\n}\n",
+      "solution": "pub fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/longest.rs": "use stepwise_tmp::longest;\n\n#[test]\nfn returns_longer() {\n    assert_eq!(longest(\"long\", \"hi\"), \"long\");\n    assert_eq!(longest(\"hi\", \"longer\"), \"longer\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by reading 'a as a shared-scope name across inputs and result.",
+      "bullets": [
+        "<'a> declares a lifetime parameter like a type parameter.",
+        "Shared 'a ties result scope to both inputs.",
+        "Readers meet this first in longest-style signatures."
+      ],
+      "nextConcept": "elision"
+    }
+  ]
+}

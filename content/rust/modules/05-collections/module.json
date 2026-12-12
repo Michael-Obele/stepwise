@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "05-collections",
+  "title": "Collections",
+  "outcome": "You can store, grow, and transform values with Vec, String, HashMap, and iterator chains.",
+  "concepts": [
+    {
+      "id": "vec-basics",
+      "title": "Vec basics",
+      "prerequisites": [
+        "matching"
+      ]
+    },
+    {
+      "id": "vec-growth",
+      "title": "Vec growth",
+      "prerequisites": [
+        "vec-basics"
+      ]
+    },
+    {
+      "id": "string-type",
+      "title": "String",
+      "prerequisites": [
+        "vec-growth"
+      ]
+    },
+    {
+      "id": "hash-map",
+      "title": "HashMap",
+      "prerequisites": [
+        "string-type"
+      ]
+    },
+    {
+      "id": "iterators",
+      "title": "Iterators with closures",
+      "prerequisites": [
+        "hash-map"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-vec-basics",
+    "02-vec-growth",
+    "03-string",
+    "04-hash-map",
+    "05-iterators"
+  ]
+}

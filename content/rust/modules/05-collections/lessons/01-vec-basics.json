@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "01-vec-basics",
+  "title": "Storing many values in a Vec",
+  "concept": "vec-basics",
+  "prerequisites": [
+    "matching"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch08-01-vectors.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A Vec<T> stores same-type values in one growable list. Indexing reads elements, and push adds new ones at the end."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show the buffer behind the Vec. len counts stored elements; indexing reaches them by position.",
+      "caption": "Vec buffer, length, and indexes",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "buf",
+            "label": "element buffer",
+            "sub": "10, 20, 30"
+          },
+          {
+            "id": "len",
+            "label": "len is 3",
+            "sub": "elements stored"
+          },
+          {
+            "id": "idx",
+            "label": "v[1] is 20",
+            "sub": "by position"
+          }
+        ],
+        "edges": [
+          {
+            "from": "len",
+            "to": "buf",
+            "label": "counts"
+          },
+          {
+            "from": "idx",
+            "to": "buf",
+            "label": "reads"
+          }
+        ],
+        "start": [
+          "buf"
+        ],
+        "highlights": [
+          [
+            "buf"
+          ],
+          [
+            "len"
+          ],
+          [
+            "idx"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the push, then the reads. Four appends and literals leave four elements, read back by index and len.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut v = vec![10, 20, 30];\n    v.push(40);\n    println!(\"{} {} {}\", v[0], v.len(), v[3]);\n}",
+      "expectedOutput": "10 4 40",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The vec! macro builds a Vec with three i32 elements."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "note": "push appends 40 as the fourth element."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict length and last value. pop removes the element that push just added.",
+      "lang": "rust",
+      "code": "fn main() {\n    let mut v = vec![5, 6];\n    v.push(7);\n    let last = v.pop().unwrap();\n    println!(\"{} {}\", v.len(), last);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2 7",
+        "3 7",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "After pop, two elements remain and the popped value 7 was stored in last.",
+      "whyOthers": [
+        "pop removes the pushed 7, so the length drops back to 2.",
+        "Both values print: remaining length first, then the popped element."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the indexing rule. Reads by position are checked against the current length.",
+      "question": "What does v[10] do on a three-element Vec?",
+      "choices": [
+        "It panics: the index is out of range",
+        "It returns None like get does",
+        "It returns the last element"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Indexing bounds-checks and panics when the position does not exist.",
+      "whyOthers": [
+        "None is what v.get(10) returns; plain indexing panics instead.",
+        "Indexing never clamps to the last element."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Grow the Vec yourself. Choose the method appending 40 at the end.",
+      "code": "fn main() {\n    let mut v = vec![10, 20, 30];\n    v.{{blank1}}(40);\n    println!(\"{}\", v[3]);\n}",
+      "expectedOutput": "40",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "push",
+            "pop",
+            "insert_end"
+          ],
+          "answerIndex": 0,
+          "why": "push(value) appends value to the end of the Vec."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Sum a Vec by borrowing its elements. for n in &v visits each stored value in order.",
+      "lang": "rust",
+      "code": "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let mut total = 0;\n    for n in &v { total += *n; }\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "10",
+      "note": "Press Run. The loop added 1, 2, 3, and 4, printing their sum 10."
+    },
+    {
+      "type": "edit",
+      "say": "Total a slice yourself in the library file. Add every element the loop visits.",
+      "lang": "rust",
+      "task": "Return the sum of all elements in the slice.",
+      "starter": "pub fn total(v: &[i32]) -> i32 {\n    0\n}\n",
+      "solution": "pub fn total(v: &[i32]) -> i32 {\n    let mut sum = 0;\n    for n in v { sum += *n; }\n    sum\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/total.rs": "use stepwise_tmp::total;\n\n#[test]\nfn sums_elements() {\n    assert_eq!(total(&[1, 2, 3]), 6);\n    assert_eq!(total(&[]), 0);\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming indexing, push, pop, and len as the everyday Vec operations.",
+      "bullets": [
+        "Vec<T> holds same-type values in order.",
+        "push appends; pop removes and returns the last.",
+        "Indexing bounds-checks; get returns Option instead."
+      ],
+      "nextConcept": "vec-growth"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "10-concurrency",
+  "title": "Concurrency",
+  "outcome": "You can spawn and join threads, pass messages over channels, and share a Mutex through Arc.",
+  "concepts": [
+    {
+      "id": "threads",
+      "title": "Threads",
+      "prerequisites": [
+        "iterator-chains"
+      ]
+    },
+    {
+      "id": "channels",
+      "title": "mpsc channels",
+      "prerequisites": [
+        "threads"
+      ]
+    },
+    {
+      "id": "shared-state",
+      "title": "Arc and Mutex shared state",
+      "prerequisites": [
+        "channels"
+      ]
+    },
+    {
+      "id": "send-sync",
+      "title": "Send and Sync in reading form",
+      "prerequisites": [
+        "shared-state"
+      ]
+    },
+    {
+      "id": "joining",
+      "title": "Joining threads for results",
+      "prerequisites": [
+        "send-sync"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-threads",
+    "02-channels",
+    "03-shared-state",
+    "04-send-sync",
+    "05-joining"
+  ]
+}

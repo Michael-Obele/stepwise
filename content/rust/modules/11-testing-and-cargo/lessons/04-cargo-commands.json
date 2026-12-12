@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "04-cargo-commands",
+  "title": "build, check, clippy, and fmt",
+  "concept": "cargo-commands",
+  "prerequisites": [
+    "doc-tests"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html",
+    "https://doc.rust-lang.org/cargo/commands/cargo-clippy.html",
+    "https://doc.rust-lang.org/cargo/commands/cargo-fmt.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "cargo build compiles a runnable binary; cargo check type-checks without producing one. cargo clippy lints for idiomatic Rust, and cargo fmt reformats source to standard style."
+    },
+    {
+      "type": "diagram",
+      "say": "The commands form a reading pipeline. Format and lint are advisory gates before the compile gates.",
+      "caption": "Reading the Cargo command set",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "fmt",
+            "label": "cargo fmt",
+            "sub": "standard formatting"
+          },
+          {
+            "id": "check",
+            "label": "cargo check",
+            "sub": "type-check only"
+          },
+          {
+            "id": "build",
+            "label": "cargo build",
+            "sub": "compile binary"
+          },
+          {
+            "id": "clippy",
+            "label": "cargo clippy",
+            "sub": "lint suggestions"
+          }
+        ],
+        "edges": [
+          {
+            "from": "fmt",
+            "to": "check",
+            "label": "then"
+          },
+          {
+            "from": "check",
+            "to": "build",
+            "label": "then"
+          },
+          {
+            "from": "build",
+            "to": "clippy",
+            "label": "also run"
+          }
+        ],
+        "start": [
+          "fmt"
+        ],
+        "highlights": [
+          [
+            "fmt"
+          ],
+          [
+            "check"
+          ],
+          [
+            "build"
+          ],
+          [
+            "clippy"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read this as what cargo build produces and cargo run executes. The commands themselves are reading form here.",
+      "lang": "rust",
+      "code": "fn area(w: u32, h: u32) -> u32 { w * h }\n\nfn main() {\n    println!(\"{}\", area(3, 4));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The compiled function cargo build would link into the binary."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "note": "cargo run executes main and prints 12."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the run output. Width 5 times height 2 is 10.",
+      "lang": "rust",
+      "code": "fn area(w: u32, h: u32) -> u32 { w * h }\n\nfn main() {\n    println!(\"{}\", area(5, 2));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "10",
+        "7",
+        "area(5, 2)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "5 times 2 is 10, which cargo run prints.",
+      "whyOthers": [
+        "area multiplies; it does not add the sides.",
+        "You print the computed value, not the call text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Separate the compile gates from the style gates, using the opening command list.",
+      "question": "Which pair checks code without producing a runnable binary?",
+      "choices": [
+        "cargo check for types, cargo clippy for lints",
+        "cargo build and cargo run",
+        "cargo fmt and cargo build"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "check verifies types without codegen, and clippy only reports lint suggestions.",
+      "whyOthers": [
+        "build and run both produce and execute a binary.",
+        "fmt only reformats; build still compiles a binary."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the product yourself. Choose the operator area multiplies with.",
+      "code": "fn area(w: u32, h: u32) -> u32 { w {{blank1}} h }\n\nfn main() {\n    println!(\"{}\", area(3, 4));\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "*",
+            "+",
+            "%"
+          ],
+          "answerIndex": 0,
+          "why": "Multiplication gives the area 3 * 4 = 12 that main prints."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run the built program's logic. The perimeter helper prints its computed sum.",
+      "lang": "rust",
+      "code": "fn perimeter(w: u32, h: u32) -> u32 { 2 * (w + h) }\n\nfn main() {\n    println!(\"{}\", perimeter(3, 4));\n}",
+      "expectedOutput": "14",
+      "note": "Press Run. perimeter returned 14, as a cargo run of this binary would print."
+    },
+    {
+      "type": "recap",
+      "say": "Close by sorting commands: build and run produce binaries, check and clippy only report.",
+      "bullets": [
+        "cargo build compiles; cargo run builds and executes.",
+        "cargo check type-checks without codegen.",
+        "cargo clippy lints and cargo fmt reformats."
+      ],
+      "nextConcept": "workflow"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "04-main-result",
+  "title": "Letting main return Result",
+  "concept": "main-result",
+  "prerequisites": [
+    "panic"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html",
+    "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "main may return Result<(), E>. On Err the runtime prints the error's Debug form and exits with a failure code for shells to see."
+    },
+    {
+      "type": "diagram",
+      "say": "Follow both exits from main. Ok ends quietly; Err is reported by the runtime, not by a panic.",
+      "caption": "main returning Result",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "mainf",
+            "label": "fn main returns Result",
+            "sub": "entry point"
+          },
+          {
+            "id": "ok",
+            "label": "Ok(()) exit",
+            "sub": "success code"
+          },
+          {
+            "id": "err",
+            "label": "Err(e) exit",
+            "sub": "Debug printed, failure code"
+          }
+        ],
+        "edges": [
+          {
+            "from": "mainf",
+            "to": "ok",
+            "label": "on Ok"
+          },
+          {
+            "from": "mainf",
+            "to": "err",
+            "label": "on Err"
+          }
+        ],
+        "start": [
+          "mainf"
+        ],
+        "highlights": [
+          [
+            "mainf"
+          ],
+          [
+            "ok",
+            "err"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the delegation. run does the work with ?, and main simply returns run's Result to the runtime.",
+      "lang": "rust",
+      "code": "fn run() -> Result<(), String> {\n    let n = \"40\".parse::<i32>().map_err(|_| String::from(\"bad number\"))?;\n    println!(\"{}\", n + 2);\n    Ok(())\n}\n\nfn main() -> Result<(), String> {\n    run()\n}",
+      "expectedOutput": "42",
+      "focus": [
+        {
+          "lines": [
+            7,
+            7
+          ],
+          "note": "main's return type hands its outcome to the runtime."
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "Returning run()'s Result propagates success or failure unchanged."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the internal fallback. The parse fails inside run, and main matches its Err arm.",
+      "lang": "rust",
+      "code": "fn run(s: &str) -> Result<i32, String> {\n    s.parse::<i32>().map_err(|_| String::from(\"bad number\"))\n}\n\nfn main() {\n    println!(\"{}\", match run(\"x\") { Ok(v) => v, Err(_) => -1 });\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "-1",
+        "bad number",
+        "panic"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "run returns Err for x, so the match takes the Err arm and prints -1.",
+      "whyOthers": [
+        "The match discards the message and prints its fallback value.",
+        "Errors are values here; nothing panics on the Err path."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check the runtime's job when main returns Err. No panic involved.",
+      "question": "When main returns Err(e), what happens?",
+      "choices": [
+        "The runtime prints Debug of e and exits with a failure code",
+        "The program panics with e as the payload",
+        "e is silently dropped and exit code is 0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Returning Err from main is the controlled failure channel: report, then exit nonzero.",
+      "whyOthers": [
+        "This is a normal return, distinct from panic unwinding.",
+        "A failure exit code signals the failure to shells and scripts."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Return the outcome yourself. Choose the expression handing run's Result to the runtime.",
+      "code": "fn run() -> Result<(), String> {\n    println!(\"42\");\n    Ok(())\n}\n\nfn main() -> Result<(), String> {\n    {{blank1}}\n}",
+      "expectedOutput": "42",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "run()",
+            "Ok(())",
+            "println!(\"ok\")"
+          ],
+          "answerIndex": 0,
+          "why": "run() returns the Result main must return, after printing 42."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Propagate from a helper into main. The parsed total prints, then Ok exits main.",
+      "lang": "rust",
+      "code": "fn run() -> Result<(), String> {\n    let n = \"20\".parse::<i32>().map_err(|_| String::from(\"bad\"))?;\n    println!(\"{}\", n * 2);\n    Ok(())\n}\n\nfn main() -> Result<(), String> {\n    run()\n}",
+      "expectedOutput": "40",
+      "note": "Press Run. run printed 40 and returned Ok, so main exited successfully."
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the delegation pattern: helper returns Result, main returns it too.",
+      "bullets": [
+        "fn main() -> Result<(), E> is legal Rust.",
+        "Err prints Debug and exits nonzero, without panic.",
+        "Helpers keep ? logic; main just returns their Result."
+      ],
+      "nextConcept": "error-types"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "id": "05-returning-refs",
+  "title": "Returning references without dangling",
+  "concept": "returning-refs",
+  "prerequisites": [
+    "struct-lifetimes"
+  ],
+  "minutes": 8,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A returned reference must borrow from an input, self, or 'static data. Returning a reference to a local dangles, as dangling rules showed earlier."
+    },
+    {
+      "type": "diagram",
+      "say": "Three return shapes, two legal. Inputs and owned values are safe; a local reference is rejected.",
+      "caption": "Safe and unsafe reference returns",
+      "visual": {
+        "kind": "flow",
+        "nodes": [
+          {
+            "id": "inp",
+            "label": "return &'a input",
+            "sub": "tied to argument"
+          },
+          {
+            "id": "own",
+            "label": "return owned String",
+            "sub": "moves to caller"
+          },
+          {
+            "id": "loc",
+            "label": "return &local",
+            "sub": "rejected: dangling"
+          }
+        ],
+        "edges": [
+          {
+            "from": "inp",
+            "to": "own",
+            "label": "both legal"
+          },
+          {
+            "from": "own",
+            "to": "loc",
+            "label": "but not this"
+          }
+        ],
+        "start": [
+          "inp"
+        ],
+        "highlights": [
+          [
+            "inp",
+            "own"
+          ],
+          [
+            "loc"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "say": "Read the empty check. The fallback input is returned with the same 'a, so both branches borrow safely.",
+      "lang": "rust",
+      "code": "fn pick<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.is_empty() { b } else { a }\n}\n\nfn main() {\n    println!(\"{}\", pick(\"\", \"fallback\"));\n}",
+      "expectedOutput": "fallback",
+      "focus": [
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "note": "The empty case returns the fallback input reference."
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "Both branches return references inside the inputs' scope."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the non-empty branch. main is not empty, so pick returns it unchanged.",
+      "lang": "rust",
+      "code": "fn pick<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.is_empty() { b } else { a }\n}\n\nfn main() {\n    println!(\"{}\", pick(\"main\", \"x\"));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "main",
+        "x",
+        "error: dangling reference"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "a is non-empty, so the else branch returns a and prints main.",
+      "whyOthers": [
+        "x is only the fallback for an empty first input.",
+        "Both returns borrow from inputs, so nothing dangles."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Apply the dangling rule to returns. The reference must point at data that outlives the call.",
+      "question": "Which return compiles?",
+      "choices": [
+        "returning a &'a parameter slice from pick",
+        "returning &local from a helper",
+        "returning &String::from(\"x\") temporary"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A parameter reference with a shared 'a provably outlives the returned borrow.",
+      "whyOthers": [
+        "A local drops at return, leaving the reference dangling.",
+        "A temporary String drops at statement end, so its reference dangles too."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the safe return type yourself. Choose the reference tied to both inputs.",
+      "code": "fn pick<'a>(a: &'a str, b: &'a str) -> {{blank1}} {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", pick(\"hi\", \"longer\"));\n}",
+      "expectedOutput": "longer",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&'a str",
+            "&'b str",
+            "String"
+          ],
+          "answerIndex": 0,
+          "why": "&'a str ties the result to the shared input lifetime both branches use."
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Return a borrow of an owner, then keep using the owner. The result's last use ends the borrow.",
+      "lang": "rust",
+      "code": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    let a = String::from(\"longer\");\n    let b = String::from(\"hi\");\n    let r = longest(&a, &b);\n    println!(\"{}\", r);\n    println!(\"{}\", a.len());\n}",
+      "expectedOutput": "longer\n6",
+      "note": "Press Run. r printed longer, then owner a measured 6 after r's last use."
+    },
+    {
+      "type": "edit",
+      "say": "Finish with a return spec. Pick the longer input and return its reference.",
+      "lang": "rust",
+      "task": "Return the longer of the two input references.",
+      "starter": "pub fn pick<'a>(a: &'a str, b: &'a str) -> &'a str {\n    b\n}\n",
+      "solution": "pub fn pick<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/pick.rs": "use stepwise_tmp::pick;\n\n#[test]\nfn picks_longer() {\n    assert_eq!(pick(\"long\", \"hi\"), \"long\");\n    assert_eq!(pick(\"hi\", \"longer\"), \"longer\");\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by listing the safe return sources: inputs, self, statics, and owned values.",
+      "bullets": [
+        "Returned references borrow inputs, self, or 'static data.",
+        "Returning &local is the rejected dangling shape.",
+        "Returning an owned value moves it safely instead."
+      ],
+      "nextConcept": "closure-captures"
+    }
+  ]
+}
