@@ -165,7 +165,7 @@
             "var"
           ],
           "answerIndex": 0,
-          "why": "mut makes the binding reassignable, so total = 2 compiles and prints 2. final and var are not Rust binding keywords here."
+          "why": "`mut` makes the binding reassignable, so `total = 2` compiles and prints 2. Without `mut`, rustc rejects the reassignment with E0384 (cannot assign twice to immutable variable `total`). `final` is not a Rust keyword, and `var` does not declare a binding in current Rust. See [Rust Book: Variables and mutability](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html)."
         }
       ]
     },

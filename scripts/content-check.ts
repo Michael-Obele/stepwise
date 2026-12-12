@@ -76,6 +76,28 @@ function checkSayRich(at: string, say: string): void {
 	if (HTML_TAG_RE.test(say)) fail(at, 'say must not contain raw HTML tags');
 }
 
+// Why/explanation fields render through SayText with allowLinks (feedback redesign), so **bold**,
+// `code`, and [label](https://...) links are allowed here. Unmatched ** or ` markers degrade to
+// literal text in SayText, so they are deliberately NOT failures here (unlike checkSayRich).
+// Raw HTML still fails, using the same HTML_TAG_RE whitelist as say text: generics such as
+// List<int> and Vec<i32> in shipped why texts (12 fields) are plain text, while <b>/<div>/... are
+// tags, and a plain '<' as in a < b never matches. Every ]( must be a complete [label](url)
+// whose URL is https:// with no spaces, quotes, angle brackets, backticks, or parentheses.
+function checkWhyRich(at: string, text: string): void {
+	if (HTML_TAG_RE.test(text)) fail(at, 'why must not contain raw HTML tags');
+	const linkRe = /\]\(([^)]*)\)/g;
+	let found = 0;
+	let m: RegExpExecArray | null;
+	while ((m = linkRe.exec(text)) !== null) {
+		found++;
+		const url = m[1];
+		if (!/^https:\/\/[^\s"'()<>`]+$/.test(url)) {
+			fail(at, 'why link URL must be https:// with no spaces, quotes or parentheses: ' + JSON.stringify(url.slice(0, 80)));
+		}
+	}
+	if ((text.match(/\]\(/g) ?? []).length !== found) fail(at, 'why has a malformed link (missing closing parenthesis)');
+}
+
 function sameSet(a: string[], b: string[]): boolean {
 	return a.length === b.length && a.every((x) => b.includes(x));
 }
@@ -537,9 +559,15 @@ async function main(): Promise<void> {
 				trackLessonProbes.push({ id: lesson.id, concept: lesson.concept, probe: lesson.probe, at });
 				lesson.steps.forEach((s, i) => {
 					checkSayRich(at + ' step[' + i + ']', s.say);
-					if (s.type === 'predict' || s.type === 'quiz') checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
+					if (s.type === 'predict' || s.type === 'quiz') {
+					checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
+					const satChoice = at + ' step[' + i + ']';
+					checkWhyRich(satChoice + ' whyChosen', s.whyChosen);
+					s.whyOthers.forEach((w, wi) => checkWhyRich(satChoice + ' whyOthers[' + wi + ']', w));
+				}
 					if (s.type === 'fill') {
 						for (const b of s.blanks) checkChoices(at + ' step[' + i + ']', b.choices, b.answerIndex, [b.why].slice(0, Math.max(0, b.choices.length - 1)).concat(Array(Math.max(0, b.choices.length - 2)).fill('')));
+					for (const b of s.blanks) checkWhyRich(at + ' step[' + i + '] blank ' + b.id + ' why', b.why);
 						const satFill = at + ' step[' + i + ']';
 						const fillBlankIds = s.blanks.map((b) => b.id);
 						if (new Set(fillBlankIds).size !== fillBlankIds.length) fail(satFill, 'fill blank ids must be unique');
@@ -565,6 +593,8 @@ async function main(): Promise<void> {
 					}
 					if (s.type === 'parsons') {
 						const sat2 = at + ' step[' + i + ']';
+						checkWhyRich(sat2 + ' explanation', s.explanation);
+						for (const d of s.distractors ?? []) checkWhyRich(sat2 + ' distractor ' + d.id + ' why', d.why);
 						const lineIds = s.lines.map((l) => l.id);
 						if (new Set(lineIds).size !== lineIds.length) fail(sat2, 'parsons line ids must be unique');
 						if (new Set(s.solutionOrder).size !== s.solutionOrder.length) fail(sat2, 'parsons solutionOrder ids must be unique');
@@ -590,6 +620,7 @@ async function main(): Promise<void> {
 					}
 					if (s.type === 'order') {
 						const sat2 = at + ' step[' + i + ']';
+						checkWhyRich(sat2 + ' explanation', s.explanation);
 						const ids = s.items.map((it) => it.id);
 						const texts = s.items.map((it) => it.text);
 						if (new Set(ids).size !== ids.length) fail(sat2, 'order item ids must be unique');
@@ -599,6 +630,8 @@ async function main(): Promise<void> {
 					}
 					if (s.type === 'match') {
 						const sat2 = at + ' step[' + i + ']';
+						checkWhyRich(sat2 + ' explanation', s.explanation);
+						for (const pr of s.pairs) if (pr.why !== undefined) checkWhyRich(sat2 + ' pair ' + pr.id + ' why', pr.why);
 						const ids = s.pairs.map((pr) => pr.id);
 						const lefts = s.pairs.map((pr) => pr.left);
 						const rights = s.pairs.map((pr) => pr.right);
@@ -613,6 +646,8 @@ async function main(): Promise<void> {
 					if (s.type === 'trace') {
 						const sat2 = at + ' step[' + i + ']';
 						checkChoices(sat2, s.choices, s.answerIndex, s.whyOthers);
+						checkWhyRich(sat2 + ' whyChosen', s.whyChosen);
+						s.whyOthers.forEach((w, wi) => checkWhyRich(sat2 + ' whyOthers[' + wi + ']', w));
 						const lineCount = s.code.split('\n').length;
 						let prev = 0;
 						s.frames.forEach((frame, fi) => {
@@ -643,6 +678,7 @@ async function main(): Promise<void> {
 					}
 					if (s.type === 'spotbug') {
 						const sat2 = at + ' step[' + i + ']';
+						checkWhyRich(sat2 + ' explanation', s.explanation);
 						const codeLines = s.code.split('\n');
 						const fixedLines = s.fixedCode.split('\n');
 						if (codeLines.length < 2) fail(sat2, 'spotbug code must have at least 2 lines, got ' + codeLines.length);
@@ -673,6 +709,7 @@ async function main(): Promise<void> {
 							for (const b of s.blanks) {
 								if (new Set(b.choices).size !== b.choices.length) fail(sat2, 'recall blank ' + b.id + ' choices must be unique');
 								if (b.answerIndex < 0 || b.answerIndex >= b.choices.length || !Number.isInteger(b.answerIndex)) fail(sat2, 'recall blank ' + b.id + ' answerIndex out of range: ' + b.answerIndex);
+								checkWhyRich(sat2 + ' blank ' + b.id + ' why', b.why);
 							}
 						} else {
 							for (const b of s.blanks) {

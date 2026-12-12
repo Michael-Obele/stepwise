@@ -1,4 +1,6 @@
 <script lang="ts">
+	import SayText from './SayText.svelte';
+
 	let {
 		choices,
 		selected,
@@ -20,6 +22,16 @@
 		return match ? match[0] : '';
 	});
 	const verdictRest = $derived(feedback.slice(verdictPrefix.length));
+	const isCorrect = $derived(feedback.startsWith('\u2713'));
+	const isWrong = $derived(feedback.startsWith('!'));
+	const boxClass = $derived(
+		isCorrect
+			? 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+			: isWrong
+				? 'rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+				: 'rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+	);
+	const glyphClass = $derived(isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400');
 </script>
 
 <div class="min-w-0">
@@ -43,6 +55,6 @@
 		{/each}
 	</div>
 	<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-		{#if feedback}<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">{#if verdictPrefix}<span class="font-semibold">{verdictPrefix}</span>{verdictRest}{:else}{feedback}{/if}</p>{/if}
+		{#if feedback}<div class={boxClass}>{#if verdictPrefix}<p class="font-semibold"><span class="{glyphClass}" aria-hidden="true">{verdictPrefix[0]}</span>{verdictPrefix.slice(1)}</p>{/if}{#if verdictRest}<SayText text={verdictRest} allowLinks />{:else if !verdictPrefix}<SayText text={feedback} allowLinks />{/if}</div>{/if}
 	</div>
 </div>

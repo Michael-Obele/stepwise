@@ -23,6 +23,12 @@
 
 	const parts = $derived(step.code.split(/(\{\{[^}]+\}\})/g));
 	const allAnswered = $derived(step.blanks.every((b) => answers[b.id] !== undefined));
+	const allCorrect = $derived(step.blanks.every((b) => answers[b.id] === b.answerIndex));
+	const checkedBoxClass = $derived(
+		allCorrect
+			? 'space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+			: 'space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+	);
 
 	function blankIdFor(part: string): string | null {
 		if (!part.startsWith('{{') || !part.endsWith('}}')) return null;
@@ -71,12 +77,12 @@
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if checked && !examMode}
-		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+		<ul class={checkedBoxClass}>
 			{#each step.blanks as blank, bi}
 				{#if answers[blank.id] === blank.answerIndex}
-					<li>✓ Blank {bi + 1}: correct.</li>
+					<li><span class="font-semibold text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> Blank {bi + 1}: correct.</li>
 				{:else}
-					<li>! Blank {bi + 1}: not yet. {blank.why}</li>
+					<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> Blank {bi + 1}: not yet. <SayText text={blank.why} allowLinks /></li>
 				{/if}
 			{/each}
 			{#if step.blanks.every((b) => answers[b.id] === b.answerIndex)}
@@ -98,9 +104,11 @@
 	<button
 		type="button"
 		disabled={!allAnswered}
+		aria-describedby={!allAnswered ? 'fill-check-hint' : undefined}
 		onclick={onCheck}
 		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Check</button>
+	{#if !allAnswered}<p id="fill-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick an answer for every blank first.</p>{/if}
 	{#if !skipped && !examMode}
 		<button
 			type="button"

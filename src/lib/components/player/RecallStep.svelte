@@ -63,6 +63,13 @@
 		return norm !== '' && blank.accepted.some((a) => normalizeRecallAnswer(a, step.normalize) === norm);
 	}
 	const allCorrect = $derived(step.blanks.every((b) => isBlankCorrect(b.id)));
+	const checkedBoxClass = $derived(
+		revealed
+			? 'space-y-1 rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			: allCorrect
+				? 'space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+				: 'space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+	);
 	const allAnswered = $derived(
 		step.mode === 'choice'
 			? step.blanks.every((b) => choiceAnswers[b.id] !== undefined)
@@ -91,15 +98,17 @@
 		}
 		onReveal();
 	}
-	function revealedAnswer(id: string): string {
+	function revealedChoiceAnswer(id: string): string {
 		const blank = step.blanks.find((b) => b.id === id);
-		if (!blank) return '';
-		if ('choices' in blank) return blank.choices[blank.answerIndex] + '. ' + blank.why;
-		return blank.model;
+		return blank && 'choices' in blank ? blank.choices[blank.answerIndex] : '';
 	}
-	function blankWhy(id: string): string {
+	function revealedTextAnswer(id: string): string {
 		const blank = step.blanks.find((b) => b.id === id);
-		return blank && 'why' in blank ? ' ' + blank.why : '';
+		return blank && 'model' in blank ? blank.model : '';
+	}
+	function blankWhyText(id: string): string {
+		const blank = step.blanks.find((b) => b.id === id);
+		return blank && 'why' in blank ? blank.why : '';
 	}
 	function submitCheck(event: Event) {
 		event.preventDefault();
@@ -150,14 +159,14 @@
 
 	<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 		{#if !examMode && (checked || revealed)}
-			<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+			<ul class={checkedBoxClass}>
 				{#each step.blanks as blank, bi}
 					{#if revealed}
-						<li>Revealed blank {bi + 1}: {revealedAnswer(blank.id)}</li>
+						<li>Revealed blank {bi + 1}: {#if step.mode === 'choice'}{revealedChoiceAnswer(blank.id)}{#if blankWhyText(blank.id)}. <SayText text={blankWhyText(blank.id)} allowLinks />{/if}{:else}{revealedTextAnswer(blank.id)}{/if}</li>
 					{:else if isBlankCorrect(blank.id)}
-						<li>✓ Blank {bi + 1}: correct.</li>
+						<li><span class="font-semibold text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> Blank {bi + 1}: correct.</li>
 					{:else}
-						<li>! Blank {bi + 1}: not yet.{blankWhy(blank.id)}</li>
+						<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> Blank {bi + 1}: not yet.{#if blankWhyText(blank.id)} <SayText text={blankWhyText(blank.id)} allowLinks />{/if}</li>
 					{/if}
 				{/each}
 				{#if allCorrect}<li class="font-medium">All blanks correct.</li>{/if}
@@ -173,8 +182,10 @@
 				type="submit"
 				data-primary-action="check"
 				disabled={!allAnswered}
+				aria-describedby={!allAnswered ? 'recall-check-hint' : undefined}
 				class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>Check</button>
+			{#if !allAnswered}<p id="recall-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">{step.mode === 'choice' ? 'Pick an answer for every blank first.' : 'Fill in every blank first.'}</p>{/if}
 			{#if checked && !examMode}
 				<button
 					type="button"
@@ -216,10 +227,11 @@
 			<button
 				type="button"
 				disabled={!done}
+				aria-describedby={!done ? 'recall-finish-hint' : undefined}
 				onclick={onFinish}
 				class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
-			{#if !done}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall, reveal it, or skip the task to finish.'}</p>{/if}
+			{#if !done}<p id="recall-finish-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall, reveal it, or skip the task to finish.'}</p>{/if}
 		{/if}
 	</div>
 {/if}

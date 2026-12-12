@@ -2,6 +2,8 @@
 	// Shared reorder surface for parsons (two-region: tray + program) and order (single list).
 	// Keyboard-first by contract (design 3.1/3.6): every action is a native button.
 	// HTML5 drag between regions is an enhancement only; no action depends on it.
+	import SayText from './SayText.svelte';
+
 	type Item = { id: string; label: string };
 	let {
 		items,
@@ -45,6 +47,7 @@
 	const acceptable = $derived([solutionOrder, ...acceptOrders]);
 	const correct = $derived(acceptable.some((ord) => ord.length === placed.length && ord.every((id, i) => placed[i] === id)));
 	const misplacedCount = $derived(placed.filter((id, i) => solutionOrder[i] !== undefined && id !== solutionOrder[i]).length);
+	const unplacedSolution = $derived(solutionOrder.filter((id) => !placed.includes(id)));
 	const locked = $derived(revealed || skipped);
 	const doneCorrect = $derived(!examMode && checked && correct);
 
@@ -180,8 +183,9 @@
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if !examMode && revealed}
-		<div class="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-3 text-sm text-emerald-900 dark:text-emerald-100">
-			<p class="font-medium">Revealed. {explanation}</p>
+		<div class="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">
+			<p class="font-medium">Revealed.</p>
+			<SayText text={explanation} allowLinks />
 			{#if mode === 'order'}
 				<ol class="mt-2 list-decimal space-y-1 pl-5">
 					{#each solutionOrder as id}<li>{labelOf(id)}</li>{/each}
@@ -191,41 +195,40 @@
 		</div>
 	{:else if skipped && !examMode}
 		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
-			<p class="font-medium">Task skipped. {explanation}</p>
+			<p class="font-medium">Task skipped.</p>
+			<SayText text={explanation} allowLinks />
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
 	{:else if doneCorrect}
-		<div class="rounded-lg bg-emerald-50 dark:bg-emerald-950 p-3 text-sm text-emerald-900 dark:text-emerald-100">
-			<p class="font-medium">✓ Correct. {explanation}</p>
+		<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+			<p class="font-medium"><span class="text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> Correct.</p>
+			<SayText text={explanation} allowLinks />
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
 	{:else if checked && !examMode}
-		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+		<ul class="space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+			{#if unplacedSolution.length > 0}<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> {unplacedSolution.length} of {solutionOrder.length} lines are not placed yet: {unplacedSolution.map(labelOf).join(', ')}.</li>{/if}
 			{#if mode === 'order'}
 				<li>
-					! Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong:
+					<span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> Not yet in order. {misplacedCount} of {solutionOrder.length} positions are wrong:
 					<ul class="mt-1 list-disc space-y-1 pl-5">
 						{#each placed as id, oi}
 							{#if solutionOrder[oi] !== undefined && id !== solutionOrder[oi]}
 								<li>"{labelOf(id)}" is at position {oi + 1}; it belongs at position {solutionOrder.indexOf(id) + 1}.</li>
 							{/if}
 						{/each}
-						{#each solutionOrder as id}
-							{#if !placed.includes(id)}<li>"{labelOf(id)}" is not placed yet.</li>{/if}
-						{/each}
+
 					</ul>
 				</li>
 			{:else}
 				{#each placed as id, i}
 					{#if distractorWhy[id]}
-						<li>! "{labelOf(id)}" does not belong in this program. {distractorWhy[id]}</li>
+						<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> "{labelOf(id)}" does not belong in this program. <SayText text={distractorWhy[id]} allowLinks /></li>
 					{:else if solutionOrder[i] !== undefined && id !== solutionOrder[i]}
-						<li>! "{labelOf(id)}" is at position {i + 1}; it belongs at position {solutionOrder.indexOf(id) + 1}.</li>
+						<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> "{labelOf(id)}" is at position {i + 1}; it belongs at position {solutionOrder.indexOf(id) + 1}.</li>
 					{/if}
 				{/each}
-				{#each solutionOrder as id}
-					{#if !placed.includes(id)}<li>! "{labelOf(id)}" is not placed yet.</li>{/if}
-				{/each}
+
 			{/if}
 		</ul>
 	{/if}
@@ -237,9 +240,11 @@
 			type="button"
 			data-primary-action="check"
 			disabled={mode === 'parsons' && placed.length === 0}
+			aria-describedby={mode === 'parsons' && unplacedSolution.length > 0 ? 'reorder-check-hint' : undefined}
 			onclick={onCheck}
 			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</button>
+	{#if mode === 'parsons' && unplacedSolution.length > 0}<p id="reorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place every solution line first.</p>{/if}
 	{/if}
 	{#if !examMode && !locked && !doneCorrect}
 		<button

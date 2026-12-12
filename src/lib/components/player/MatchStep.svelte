@@ -29,8 +29,16 @@
 
 	const allChosen = $derived(step.pairs.every((pr) => selections[pr.id] !== undefined && selections[pr.id] !== ''));
 	const correctCount = $derived(step.pairs.filter((pr) => selections[pr.id] === pr.right).length);
+	const unansweredCount = $derived(step.pairs.filter((pr) => selections[pr.id] === undefined || selections[pr.id] === '').length);
 	const allCorrect = $derived(correctCount === step.pairs.length);
 	const locked = $derived(revealed || skipped);
+	const checkedBoxClass = $derived(
+		revealed
+			? 'space-y-1 rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			: allCorrect
+				? 'space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+				: 'space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+	);
 	const doneCorrect = $derived(!examMode && checked && allCorrect);
 	const verdict = $derived(
 		revealed
@@ -38,7 +46,7 @@
 			: skipped
 				? 'Task skipped.'
 				: checked
-					? correctCount + ' of ' + step.pairs.length + ' pairs correct.'
+					? correctCount + ' of ' + step.pairs.length + ' pairs correct.' + (unansweredCount > 0 ? ' ' + unansweredCount + ' unanswered.' : '')
 					: ''
 	);
 
@@ -76,20 +84,22 @@
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if verdict && !examMode}<p class="mb-2 text-sm font-medium">{verdict}</p>{/if}
 	{#if !examMode && (checked || revealed)}
-		<ul class="space-y-1 rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+		<ul class={checkedBoxClass}>
 			{#each step.pairs as pair, pi}
 				{#if selections[pair.id] === pair.right}
-					<li>✓ Pair {pi + 1} ({pair.left}): correct.{pair.why ? ' ' + pair.why : ''}</li>
+					<li><span class="font-semibold text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> Pair {pi + 1} ({pair.left}): correct.{#if pair.why} <SayText text={pair.why} allowLinks />{/if}</li>
+				{:else if selections[pair.id] === undefined || selections[pair.id] === ''}
+					<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> Pair {pi + 1} ({pair.left}): not answered yet. Choose a match for this item.{#if pair.why} <SayText text={pair.why} allowLinks />{/if}</li>
 				{:else}
-					<li>! Pair {pi + 1} ({pair.left}): not yet.{pair.why ? ' ' + pair.why : ''}</li>
+					<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> Pair {pi + 1} ({pair.left}): not yet.{#if pair.why} <SayText text={pair.why} allowLinks />{/if}</li>
 				{/if}
 			{/each}
 			{#if allCorrect || revealed}
-				<li class="font-medium">{step.explanation}</li>
+				<li class="font-medium"><SayText text={step.explanation} allowLinks /></li>
 			{/if}
 		</ul>
 	{:else if skipped && !examMode}
-		<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. {step.explanation}</p>
+		<div class="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">Task skipped. <SayText text={step.explanation} allowLinks /></div>
 	{/if}
 </div>
 
@@ -99,9 +109,11 @@
 			type="button"
 			data-primary-action="check"
 			disabled={!allChosen}
+			aria-describedby={!allChosen ? 'match-check-hint' : undefined}
 			onclick={onCheck}
 			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</button>
+		{#if !allChosen}<p id="match-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Choose a pair for every item first.</p>{/if}
 		{#if !examMode}
 		<button
 			type="button"
