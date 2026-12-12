@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import ThemeToggle from '../ThemeToggle.svelte';
 	import * as NavigationMenu from '../ui/navigation-menu/index.js';
@@ -11,15 +12,28 @@
 	// bun x shadcn-svelte@latest add navigation-menu sheet
 	// Docs: https://www.shadcn-svelte.com/docs/components/navigation-menu
 	// Docs: https://www.shadcn-svelte.com/docs/components/sheet
-	let {
-		landing = true,
-		tracks = []
-	}: { landing?: boolean; tracks?: { id: string; title: string }[] } = $props();
+	let { tracks = [] }: { tracks?: { id: string; title: string }[] } = $props();
+
+	// Rendered once from the root layout, so current-page state comes from
+	// the URL instead of a per-page prop.
+	const pathname = $derived(page.url.pathname);
+	const landing = $derived(pathname === '/');
+	const onGuide = $derived(pathname === '/guide' || pathname.startsWith('/guide/'));
 
 	const sectionLinks = [
 		{ label: 'How it works', href: '/#how' },
 		{ label: 'Curriculum', href: '/#curriculum' },
 		{ label: 'Any language', href: '/#any-language' }
+	];
+	const guideLinks = [
+		{ label: 'Install', href: '/guide#install' },
+		{ label: 'Downloads', href: '/guide#downloads' },
+		{ label: 'Add a language', href: '/guide#import' },
+		{ label: 'Companion', href: '/guide#companion' },
+		{ label: 'Manual folders', href: '/guide#manual' },
+		{ label: 'Progress', href: '/guide#progress' },
+		{ label: 'Build with AI', href: '/guide#build-with-ai' },
+		{ label: 'Troubleshooting', href: '/guide#troubleshooting' }
 	];
 	const learnLinks = [
 		{ label: 'Install', href: '/guide#install' },
@@ -97,7 +111,7 @@
 								<li>
 									<NavigationMenu.Link
 										href={link.href}
-										aria-current={!landing && link.href === '/about' ? 'page' : undefined}
+										aria-current={link.href === '/about' && pathname === '/about' ? 'page' : undefined}
 										class="w-full px-2 py-1.5"
 									>
 										{link.label}
@@ -116,7 +130,7 @@
 			</span>
 			<a
 				href="/learn/go/01-hello"
-				class="hidden h-9 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none sm:inline-flex"
+				class="hidden h-9 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none md:inline-flex"
 			>
 				Start lesson 1
 			</a>
@@ -124,12 +138,12 @@
 			<Sheet.Root bind:open={sheetOpen}>
 				<Sheet.Trigger
 					aria-label="Open menu"
-					class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none md:hidden dark:border-pine-800"
+					class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] md:hidden dark:border-pine-800"
 				>
 					<MenuIcon class="size-5" aria-hidden="true" />
 					<span class="sr-only">Open menu</span>
 				</Sheet.Trigger>
-				<Sheet.Content side="right" class="w-[85vw] max-w-72 gap-0 p-0">
+				<Sheet.Content side="right" class="w-[85vw] max-w-72 gap-0 overscroll-contain p-0">
 					<Sheet.Header
 						class="border-b border-neutral-200 px-4 py-3 text-left dark:border-pine-800"
 					>
@@ -138,7 +152,7 @@
 					</Sheet.Header>
 					<nav
 						aria-label="Site mobile"
-						class="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-3"
+						class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-3"
 					>
 						{#each sectionLinks as link (link.href)}
 							<a
@@ -175,13 +189,30 @@
 						{#each learnLinks as link (link.href)}
 							<a
 								href={link.href}
-								aria-current={!landing && link.href === '/about' ? 'page' : undefined}
+								aria-current={link.href === '/about' && pathname === '/about' ? 'page' : undefined}
 								onclick={() => (sheetOpen = false)}
 								class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
 							>
 								{link.label}
 							</a>
 						{/each}
+
+						{#if onGuide}
+							<p
+								class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+							>
+								Guide sections
+							</p>
+							{#each guideLinks as link (link.href)}
+								<a
+									href={link.href}
+									onclick={() => (sheetOpen = false)}
+									class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200"
+								>
+									{link.label}
+								</a>
+							{/each}
+						{/if}
 
 						<div class="mt-4 flex items-center justify-between gap-3 px-3 pb-1">
 							<span class="text-sm text-neutral-500 dark:text-neutral-400">Theme</span>

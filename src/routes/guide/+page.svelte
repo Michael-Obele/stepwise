@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ThemeToggle from '../../lib/components/ThemeToggle.svelte';
 
 	const buildPrompt = `Build a Stepwise curriculum pack for me: JSON lesson files I can import into the Stepwise app on my own machine. Follow every rule below exactly. If a rule here conflicts with something you planned, the rule wins.
 
@@ -152,27 +151,20 @@ Do not start generating. Begin with STEP 0: ask the seven intake questions in on
 	/>
 </svelte:head>
 
-<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80">
-	<div class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-2">
-		<a href="/" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-			<span aria-hidden="true" class="inline-flex size-6 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white">S</span>
-			Stepwise
-		</a>
-		<nav aria-label="Guide sections" class="ml-2 flex min-w-0 flex-wrap gap-1">
-			<a href="#install" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Install</a>
-			<a href="#downloads" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Downloads</a>
-			<a href="#import" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Add a language</a>
-			<a href="#companion" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Companion</a>
-			<a href="#manual" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Manual folders</a>
-			<a href="#progress" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Progress</a>
-			<a href="#build-with-ai" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Build with AI</a>
-			<a href="#troubleshooting" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Troubleshooting</a>
-		</nav>
-		<div class="ml-auto flex shrink-0 items-center">
-			<ThemeToggle />
-		</div>
-	</div>
-</header>
+<div
+	class="sticky top-14 z-30 hidden border-b border-neutral-200 bg-white/80 backdrop-blur md:block dark:border-pine-800 dark:bg-pine-950/80"
+>
+	<nav aria-label="Guide sections" class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-1 px-4 py-2">
+		<a href="#install" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Install</a>
+		<a href="#downloads" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Downloads</a>
+		<a href="#import" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Add a language</a>
+		<a href="#companion" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Companion</a>
+		<a href="#manual" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Manual folders</a>
+		<a href="#progress" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">Progress</a>
+		<a href="#build-with-ai" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Build with AI</a>
+		<a href="#troubleshooting" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Troubleshooting</a>
+	</nav>
+</div>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Setup guide</p>

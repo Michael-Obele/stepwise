@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import ThemeToggle from '../../lib/components/ThemeToggle.svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
@@ -198,22 +197,6 @@
 	/>
 </svelte:head>
 
-<header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80">
-	<div class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2">
-		<a href="/" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-			<span aria-hidden="true" class="inline-flex size-6 items-center justify-center rounded-md bg-emerald-700 text-xs font-bold text-white">S</span>
-			Stepwise
-		</a>
-		<nav aria-label="Dashboard sections" class="ml-2 flex min-w-0 flex-wrap gap-1">
-			<a href="/" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Home</a>
-			<a href="/guide" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100">Guide</a>
-			<a href="/dashboard" aria-current="page" class="inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3">Dashboard</a>
-		</nav>
-		<div class="ml-auto flex shrink-0 items-center">
-			<ThemeToggle />
-		</div>
-	</div>
-</header>
 
 <main class="mx-auto w-full max-w-6xl px-4 py-10">
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Your dashboard</p>

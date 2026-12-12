@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import DemoCard from '../lib/components/landing/DemoCard.svelte';
-	import SiteNav from '../lib/components/landing/SiteNav.svelte';
 	import SiteFooter from '../lib/components/landing/SiteFooter.svelte';
 	import PixelArt from '../lib/components/landing/PixelArt.svelte';
 	import TextHighlighter from '../lib/components/landing/TextHighlighter.svelte';
@@ -224,7 +223,6 @@
 	/>
 </svelte:head>
 
-<SiteNav landing={true} tracks={data.tracks} />
 <main class="mx-auto w-full max-w-6xl px-4">
 	{#if storageError}
 		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">

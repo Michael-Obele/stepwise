@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SiteNav from '../../lib/components/landing/SiteNav.svelte';
 	import SiteFooter from '../../lib/components/landing/SiteFooter.svelte';
 	import PixelArt from '../../lib/components/landing/PixelArt.svelte';
 	import DemoCard from '../../lib/components/landing/DemoCard.svelte';
@@ -47,7 +46,6 @@
 	/>
 </svelte:head>
 
-<SiteNav landing={false} tracks={data.tracks} />
 
 <main class="mx-auto w-full max-w-6xl px-4">
 	<section aria-labelledby="about-heading" class="scroll-mt-24 py-14 sm:py-20">
