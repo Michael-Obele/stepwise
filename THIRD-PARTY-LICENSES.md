@@ -63,7 +63,7 @@ Notes on specific packages asked for by name:
 
 This repo was scaffolded with the SvelteKit create flow, then built up in place. Scaffold shaped files that remain include `src/app.html` and `vite.config.ts`. There is no `LICENSE` file in the repo root at measurement time. No separate upstream licence file for the scaffold output was found copied into the repo root.
 
-- `src/lib/assets/favicon.svg`, used as the site icon in `src/routes/+layout.svelte`, is the Svelte logo from the SvelteKit scaffold.
+- `src/lib/assets/favicon.svg` and `static/favicon.svg` are the Stepwise pixel mark (the same 3x3 emerald grid as the navbar logo in `src/lib/components/landing/SiteNav.svelte`), drawn in this repo with no external asset. `static/apple-touch-icon.png` is rendered from that SVG.
 
 Licence basis stated from installed packages: `@sveltejs/kit` 3.5.2 is MIT, `@sveltejs/adapter-auto` 8.0.1 is MIT, and `@sveltejs/vite-plugin-svelte` 7.3.3 is MIT, each from its `node_modules/<pkg>/package.json` licence field as listed in the direct table above. Treat scaffold output in this repo as project code built on those MIT packages. State any wider redistribution question to the owner.
 

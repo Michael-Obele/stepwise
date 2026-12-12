@@ -27,6 +27,9 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f3" />
+	<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#071613" />
 </svelte:head>
 
 {#if !isPlayerRoute}
