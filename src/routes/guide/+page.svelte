@@ -181,11 +181,11 @@
 					<h3 class="font-medium">Stepwise companion (single file)</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">A small program that runs lesson code on your machine for a deployed copy of this site. Needs the Bun runtime. Run it, copy the pairing token it prints, and paste that token into a lesson Companion section.</p>
 					<h4 class="mt-4 font-medium">One-command install</h4>
+					<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Linux/macOS:</p>
 					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code></pre>
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
 					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
-					<p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">If your site origin says <code class="font-mono">origin-not-allowed</code>, add that exact origin to <code class="font-mono">allowedOrigins</code> in the config file it prints, then restart the companion.</p>
@@ -329,7 +329,7 @@ bun install</code></pre>
 	<section aria-labelledby="run-code-heading" class="mt-12">
 		<h2 id="run-code-heading" class="text-2xl font-semibold">4. Run code three ways</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			With a token saved, Run and Check steps try the companion first, then the app server. Manual exercise folders are the third path. You only need one of them working.
+			With a token saved, Run and Check steps try the companion first, then the app server. Manual exercise folders are the third path, and they apply to edit steps only; run and predict steps have no folder path. You only need one of them working.
 		</p>
 
 		<h3 id="companion" class="mt-6 scroll-mt-24 font-medium">Way 1: the companion, on your machine</h3>

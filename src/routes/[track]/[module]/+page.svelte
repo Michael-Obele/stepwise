@@ -99,12 +99,19 @@
 			{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 			<li>
 				{#if locked}
-					<span
-						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 text-neutral-500 dark:text-neutral-400"
+					<a
+						href={'/learn/' + data.track.id + '/' + lesson.lessonId}
+						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 text-neutral-500 dark:text-neutral-400 shadow-sm hover:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 					>
-						<span class="font-medium">{lesson.title}</span>
-						<span class="mt-1 block text-sm">Locked: finish {missing.join(', ')} first.</span>
-					</span>
+						<span class="flex flex-wrap items-center gap-2 font-medium">
+							{lesson.title}
+							<span class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
+						</span>
+						<span class="mt-1 block text-sm">finish {missing.join(', ')} first.</span>
+						<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
+							{conceptTitle(lesson.conceptId)} · about {lesson.minutes} minutes
+						</span>
+					</a>
 				{:else}
 					<a
 						href={'/learn/' + data.track.id + '/' + lesson.lessonId}

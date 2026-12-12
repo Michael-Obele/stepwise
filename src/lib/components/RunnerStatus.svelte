@@ -27,4 +27,4 @@
 {:else}
 	<p role="status" class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
 {/if}
-<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">App server runner is used when the companion is not paired; missing tools above still let every non-code step finish.</p>
+<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">App server runner is used when the companion is not paired and this page is served locally; missing tools above still let every non-code step finish.</p>

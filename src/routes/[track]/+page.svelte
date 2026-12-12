@@ -12,6 +12,7 @@
 	let finishedKeys = $state<Set<string>>(new Set());
 
 	const finishedConcepts = $derived(finishedConceptIds(data.lessons, finishedKeys));
+	const finishedCount = $derived(data.lessons.filter((l) => finishedKeys.has(data.track.id + '/' + l.lessonId)).length);
 	const conceptTitles = $derived.by(() => {
 		const map = new Map<string, string>();
 		for (const c of data.concepts) if (!map.has(c.conceptId)) map.set(c.conceptId, c.title);
@@ -48,6 +49,12 @@
 	<a href="/" class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.track.title}</h1>
 	<p class="mt-1 text-neutral-500 dark:text-neutral-400">{data.track.languageVersion}</p>
+	{#if !mounted && storageOk}
+		<p class="mt-4 text-sm text-neutral-500 dark:text-neutral-400" aria-live="polite">Checking your progress…</p>
+	{/if}
+	{#if mounted && storageOk}
+		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{finishedCount} of {data.lessons.length} lessons finished</p>
+	{/if}
 	{#if storageError}
 		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
 	{/if}
@@ -104,9 +111,12 @@
 						{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 						<li class="flex flex-wrap items-center gap-2 text-sm">
 							{#if locked}
-								<span class="text-neutral-500 dark:text-neutral-400">
-									{lesson.title} — locked: finish {missing.join(', ')} first
-								</span>
+								<a
+									href={'/learn/' + data.track.id + '/' + lesson.lessonId}
+									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+								>
+								<span class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
+								<span class="text-neutral-500 dark:text-neutral-400">finish {missing.join(', ')} first</span>
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + lesson.lessonId}
@@ -120,6 +130,7 @@
 								href={'/concepts/' + data.track.id + '/' + lesson.conceptId}
 								class="text-xs text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{conceptTitle(lesson.conceptId)}</a
 							>
+							<span class="text-neutral-500 dark:text-neutral-400">about {lesson.minutes} minutes</span>
 						</li>
 					{/each}
 				</ul>

@@ -121,6 +121,11 @@
 		if (motion) {
 			reducedMotion = motion;
 			document.documentElement.dataset.motion = motion;
+		} else {
+			// Import without a motion setting (or none saved yet): fall back to
+			// the system default in this session too, matching the import copy.
+			reducedMotion = 'system';
+			document.documentElement.dataset.motion = 'system';
 		}
 	}
 
@@ -217,7 +222,7 @@
 			return;
 		}
 		importPending = null;
-		importMessage = counts.finished + ' finished lessons, ' + counts.answers + ' answers imported.';
+		importMessage = counts.finished + ' finished-lesson records, ' + counts.answers + ' answers imported from the file.';
 		try {
 			await refreshProgress();
 		} catch {
@@ -603,14 +608,15 @@
 				{#if importMessage}
 					<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{importMessage}</p>
 				{/if}
-				<p class="sr-only" aria-live="polite">{importPending ? 'Import ready: ' + progressCounts(importPending).finished + ' finished lessons, ' + progressCounts(importPending).answers + ' answers. Confirm to replace current progress.' : ''}</p>
+				<p class="sr-only" aria-live="polite">{importPending ? 'Import ready: ' + progressCounts(importPending).finished + ' finished-lesson records, ' + progressCounts(importPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
 				{#if importPending}
 					{@const counts = progressCounts(importPending)}
 					<div class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
 						<p class="text-sm text-amber-950 dark:text-amber-100">
-							Import {counts.finished} finished lessons, {counts.answers} answers? This replaces your current progress.
+							Import {counts.finished} finished-lesson records and {counts.answers} answers from the file? This replaces your current progress.
 						</p>
 						<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Import also resets your demo pick and lesson positions. They are not part of the progress file.</p>
+						<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Your theme choice and companion token and port survive import. The motion setting in the file replaces your current motion setting, or it resets to the system default when the file has none.</p>
 						<div class="mt-2 flex flex-wrap gap-2">
 							<button
 								type="button"
@@ -629,7 +635,8 @@
 				<h3 class="mt-6 font-medium">Reset</h3>
 				{#if resetConfirm}
 					<div class="mt-2 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
-						<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete all finished lessons, answers, and settings saved in this browser?</p>
+						<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete all finished lessons, answers, and settings saved in this browser, including your motion setting, demo pick, and lesson positions?</p>
+						<p class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Your theme choice and companion token and port, saved outside progress storage, survive reset.</p>
 						<div class="mt-2 flex flex-wrap gap-2">
 							<button
 								type="button"

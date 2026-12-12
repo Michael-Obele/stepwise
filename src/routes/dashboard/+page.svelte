@@ -48,6 +48,10 @@
 	function lessonHref(trackId: string, lessonId: string): string {
 		return '/learn/' + trackId + '/' + lessonId;
 	}
+	function finishedDate(trackId: string, lessonId: string): string {
+		const rec = finishedRecords.find((f) => f.id === trackId + '/' + lessonId);
+		return rec ? rec.finishedAt.slice(0, 10) : '';
+	}
 
 	onMount(async () => {
 		try {
@@ -253,7 +257,7 @@
 					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
 					<a href="/guide#toolchains" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-neutral-700 dark:hover:border-emerald-500">Install a toolchain first</a>
 				</div>
-				<p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">You need Dart, Go, or Rust installed for code steps; reading steps work with none. The <a href="/guide#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide toolchains section</a> links each official installer.</p>
+				<p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">You need Dart, Go, Rust, or Python installed for code steps; reading steps work with none. The <a href="/guide#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide toolchains section</a> links each official installer.</p>
 			</div>
 		</section>
 	{:else if mounted && continueLesson}
@@ -272,8 +276,9 @@
 	{#if mounted}
 		<section aria-labelledby="review-heading" class="mt-12">
 			<h2 id="review-heading" class="text-2xl font-semibold">Review due</h2>
+			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Lessons finished over 7 days ago, oldest first, up to 10.</p>
 			{#if reviewDue.length === 0}
-				<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Nothing due for review today.</p>
+				<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Nothing due for review today. Lessons finished over 7 days ago appear here, oldest first, up to 10.</p>
 			{:else}
 				<ul class="mt-4 flex flex-col gap-1">
 					{#each reviewDue as lesson (lesson.trackId + '/' + lesson.lessonId)}
@@ -329,7 +334,7 @@
 				{#each recentFinished as lesson (lesson.trackId + '/' + lesson.lessonId)}
 					<li>
 						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 items-center text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
-							{lesson.title} <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)})</span>
+							{lesson.title} <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)}{#if finishedDate(lesson.trackId, lesson.lessonId)} · {finishedDate(lesson.trackId, lesson.lessonId)}{/if})</span>
 						</a>
 					</li>
 				{/each}
