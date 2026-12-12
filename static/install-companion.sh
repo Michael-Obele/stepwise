@@ -101,3 +101,4 @@ case ":${PATH:-}:" in
   printf '%s\n' "export PATH=\"$BIN_DIR:\$PATH\""
   ;;
 esac
+printf '%s\n' 'To uninstall: stop the companion, then delete the launcher, bundle folder, and config file printed above.'

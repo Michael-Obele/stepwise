@@ -202,13 +202,20 @@ FILE: content/go/modules/01-basics/lessons/01-hello.json
 
 USER CHECKLIST (the AI prints this section, addressed to me, after the last file; it uses the real track id and file count from the approved plan)
 USER CHECKLIST
-1. I will save each FILE block at exactly the path on its FILE line, creating folders as needed, keeping the full path under a folder named content on my machine.
-2. I will run a scoped check first, from my Stepwise folder, by copying the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, then running this exact command with the snapshot path filled in:
+1. I will save each FILE block at its full FILE path inside a folder named content (for example content/go/track.json), next to my locally served Stepwise copy root or in the folder I launch the companion from. I will not create a content/content folder.
+2. Clone path (compile proof): I will clone the repo, run bun install there, copy the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, run the scoped check, then run the full check. On Linux or macOS the snapshot commands are:
+mkdir -p /tmp/stepwise-scoped
+cp -R content/<track> /tmp/stepwise-scoped/
 bun run content:check -- /tmp/stepwise-scoped
-3. I will then run the full check with this exact command:
+On Windows PowerShell the snapshot commands are:
+New-Item -ItemType Directory -Force "$env:TEMP\stepwise-scoped" | Out-Null
+Copy-Item -Recurse content\<track> "$env:TEMP\stepwise-scoped\"
+bun run content:check -- "$env:TEMP\stepwise-scoped"
+Then I will run the full check with this exact command:
 bun run content:check
+3. No-clone path (import only): dashboard import validates structure and schema only, with no compile proof and no sequence check. It proves the files fit the shape, not that the code compiles or the steps run in order.
 4. I will paste any FAIL or WARN lines, word for word, back to you in my next message.
-5. When the full check passes, I will import the files in the local app (dashboard import section) or keep them in my local content folder, then reload the app. On a locally served copy the new lessons appear at once; on a statically deployed copy a rebuild and redeploy is needed, which is a maintainer step.
+5. When the full check passes, I will import the files in the local app (dashboard import section) or keep them in my local content folder, then reload the app. Custom packs appear in a locally served copy at once; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.
 (The scoped form works because the checker takes the snapshot root as its first argument after the command; the folder I pass must contain track folders directly, each with its track.json, and I must not trim any track.json module list.)
 
 REPAIR LOOP (when I paste checker FAIL or WARN lines back to you)

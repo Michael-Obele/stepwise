@@ -139,11 +139,11 @@
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Setup guide</p>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Set up Stepwise on your machine</h1>
 	<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Stepwise runs no code on a lesson server. Your machine runs it. This page takes about ten minutes: install Bun, install one or
+		With the companion or a local copy, your machine runs the code and it never reaches us; a deployed copy without the companion cannot run code steps. This page takes about ten minutes: install Bun, install one or
 		more language toolchains, start the app, then pick how code runs.
 	</p>
 	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
-		You do not need all three toolchains. Install the language you want to learn first. Lessons that do not run code work with no
+		You do not need every toolchain. Install the language you want to learn first. Lessons that do not run code work with no
 		toolchain at all.
 	</p>
 
@@ -155,7 +155,7 @@
 			You never need to clone a repo unless you want to serve the whole app yourself; that optional path is further down this page.
 		</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			<li>Install Bun, then install Dart, Go, or Rust; you only need the language you want to learn first.</li>
+			<li>Install Bun, then install Dart, Go, Rust, or Python; you only need the language you want to learn first.</li>
 			<li>Download <a href="/downloads/stepwise-companion.mjs" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">stepwise-companion.mjs</a> and run <code class="font-mono">bun stepwise-companion.mjs</code>. It listens on this machine only and prints a pairing token.</li>
 			<li>Open any Run or Check step, paste the token in its Companion section, save, and check the connection.</li>
 			<li>Learn. Progress stays in this browser; no account, nothing uploaded.</li>
@@ -176,9 +176,11 @@
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
 					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
 					<p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
-					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The installer prints your pairing token and writes the config with mode 0600.</p>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">If your site origin says <code class="font-mono">origin-not-allowed</code>, add that exact origin to <code class="font-mono">allowedOrigins</code> in the config file it prints, then restart the companion.</p>
+					<h4 class="mt-4 font-medium">Uninstall the companion</h4>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Stop the companion first. On Linux or macOS, delete the launcher at <code class="font-mono">~/.local/bin/stepwise-companion</code>, the bundle folder at <code class="font-mono">~/.local/share/stepwise</code>, and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>. On Windows, delete the install folder the installer prints (it holds the bundle and the <code class="font-mono">stepwise-companion.cmd</code> launcher) and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>, and remove that install folder from your user PATH.</p>
 					<p class="mt-2 text-sm"><a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download stepwise-companion.mjs</a></p>
 					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun stepwise-companion.mjs</code></pre>
 				</div>
@@ -199,11 +201,12 @@
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
-					<h3 class="font-medium">Dart, Go, and Rust toolchains</h3>
-					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Install the language you want to learn from its official page: <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Dart</a>, <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Go</a>, or <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Rust</a>. Then run its verify command.</p>
+					<h3 class="font-medium">Dart, Go, Rust, and Python toolchains</h3>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Install the language you want to learn from its official page: <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Dart</a>, <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Go</a>, or <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Rust</a>, or <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Python</a>. Then run its verify command.</p>
 					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>dart --version
 go version
-cargo --version</code></pre>
+cargo --version
+python3 --version</code></pre>
 					<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">A version line from the one you installed means it is ready. Full notes are in <a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install a language toolchain</a> below.</p>
 				</div>
 			</div>
@@ -216,10 +219,11 @@ cargo --version</code></pre>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Copy the prompt or download the skill from <a href="#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a>, and give it to any AI chat or coding agent.</li>
 			<li>The AI returns a curriculum pack: a folder of JSON files (and a README for a new language).</li>
-			<li>Open the <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard import section</a>, pair the companion, and upload the files. They are written only into a local content folder on your machine.</li>
+			<li>Open the <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard import section</a>, pair the companion, and upload the files. They are written only into a local content folder on your machine. Launch the companion from the same copy root the app reads, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to point at its content folder, so imports land where the app reads.</li>
 			<li>Single lessons and exam lessons import the same way into existing tracks: include the updated module file (module.json) in the pack so the app registers the new lesson in its module.</li>
-			<li>Reload the app. On a locally served copy the new lessons appear at once; on a statically deployed copy a rebuild and redeploy is needed, which is a maintainer step.</li>
+			<li>Reload the app. Custom packs appear in a locally served copy at once; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.</li>
 		</ol>
+		<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">Dashboard import validates structure and schema only, with no compile proof and no sequence check; run <code class="font-mono">bun run content:check</code> in a local copy for compile proof. The clone and no-clone paths are spelled out under Build lessons with any AI below.</p>
 	</section>
 
 	<section aria-labelledby="clone-heading" class="mt-12">
@@ -285,6 +289,17 @@ bun install</code></pre>
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">cargo</code>, for example cargo 1.89.0 (a1fdb2bdc 2025-06-15).</p>
 				</div>
 			</div>
+
+			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+					<h3 class="font-medium">Python</h3>
+					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+						Install from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">www.python.org/downloads</a>
+					</p>
+					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>python3 --version</code></pre>
+					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">Python</code> followed by a version number, for example Python 3.12.3.</p>
+				</div>
+			</div>
 		</div>
 	</section>
 
@@ -304,18 +319,12 @@ bun install</code></pre>
 	<section aria-labelledby="run-code-heading" class="mt-12">
 		<h2 id="run-code-heading" class="text-2xl font-semibold">4. Run code three ways</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Every Run or Check step tries these paths in order. You only need one of them working.
+			With a token saved, Run and Check steps try the companion first, then the app server. Manual exercise folders are the third path. You only need one of them working.
 		</p>
 
-		<h3 class="mt-6 font-medium">Way 1: the app server, running locally</h3>
+		<h3 id="companion" class="mt-6 scroll-mt-24 font-medium">Way 1: the companion, on your machine</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			When you serve Stepwise from your own machine with the command above, the app server on that machine runs your code with
-			the toolchains from step 2. No pairing step. This only works when the page you open is served by that local dev server.
-		</p>
-
-		<h3 id="companion" class="mt-6 scroll-mt-24 font-medium">Way 2: the companion, for a deployed copy</h3>
-		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			If you open Stepwise from a deployed site, a small program on your machine runs the code instead. It listens on
+			With a token saved, a small program on your machine runs the code first. It listens on
 			127.0.0.1 only. To pair it:
 		</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -327,12 +336,21 @@ bun install</code></pre>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
 			Keep the token on your machine. It is the only thing stopping other pages on your machine from asking the companion to run code.
 		</p>
+		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+			Pairing works on the same machine. A phone browser cannot reach this computer's companion, because 127.0.0.1 is the phone itself.
+		</p>
+
+		<h3 class="mt-6 font-medium">Way 2: the app server, running locally</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			If no companion answers, the app server is tried next. When you serve Stepwise from your own machine with the command above, that local app server runs your code with
+			the toolchains from step 2. No pairing step. This only works when the page you open is served by that local dev server.
+		</p>
 
 		<h3 id="manual" class="mt-6 scroll-mt-24 font-medium">Way 3: manual exercise folders</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Edit steps can give you a downloadable exercise folder: starter code, the visible tests, and a README with the check
-			command for that language (<code class="font-mono">dart test</code>, <code class="font-mono">go test ./...</code>, or
-			<code class="font-mono">cargo test</code>). Unzip it, edit the starter file, run the check in that folder, then paste the
+			command for that language (<code class="font-mono">dart test</code>, <code class="font-mono">go test ./...</code>, <code class="font-mono">cargo test</code>, or
+			<code class="font-mono">python3 -m unittest discover -s . -p "test_*.py" -v</code>). Unzip it, edit the starter file, run the check in that folder, then paste the
 			result back in the lesson as your own attested result. This path needs no server and no companion, just the toolchain.
 		</p>
 	</section>
@@ -358,10 +376,22 @@ bun install</code></pre>
 		</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Copy or download the prompt below (or download the skill file) and paste it into any web chat or coding agent. The prompt asks before it builds: it puts its questions in one message (mode, language, scope, level, amount, new-language setup, anything not to assume, and, for existing tracks, a request to paste the current track and module files (download links below) so replacements match), each with a recommendation, then proposes a plan for your approval. Only then does it generate files.</li>
-			<li>The AI returns each file in its own labelled block, headed by its full path. Save each block at that path under a local <code class="font-mono">content/</code> folder, complete and unshortened.</li>
-			<li>Import the files on the <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard import section</a>, or copy them into <code class="font-mono">./content</code> by hand and run <code class="font-mono">bun run content:check</code>.</li>
-			<li>Paste any FAIL or WARN lines back to the AI; it reissues only the named files, complete. When the full check passes, reload the app and the new lessons appear.</li>
+			<li>The AI returns each file in its own labelled block, headed by its full path. Save each FILE block at its full FILE path inside a folder named <code class="font-mono">content</code> (for example <code class="font-mono">content/go/track.json</code>), next to your locally served Stepwise copy root or in the folder you launch the companion from. Do not create a <code class="font-mono">content/content</code> folder. Save each block complete and unshortened.</li>
+			<li>Check the files by one of the two paths below, then import them on the <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard import section</a> or keep them in your local copy.</li>
+			<li>On the clone path, paste any FAIL or WARN lines back to the AI; it reissues only the named files, complete. When the full check passes, reload a locally served copy and the new lessons appear there.</li>
 		</ol>
+
+		<h3 class="mt-6 font-medium">Clone path: compile proof</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Clone the repo and run <code class="font-mono">bun install</code> there. Copy the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, then run the scoped check and the full check. On Linux or macOS:</p>
+		<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>mkdir -p /tmp/stepwise-scoped
+cp -R content/&lt;track&gt; /tmp/stepwise-scoped/</code></pre>
+		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- /tmp/stepwise-scoped</code>, then the full <code class="font-mono">bun run content:check</code>. On Windows PowerShell:</p>
+		<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>New-Item -ItemType Directory -Force "$env:TEMP\stepwise-scoped" | Out-Null
+Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pre>
+		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- "$env:TEMP\stepwise-scoped"</code>, then the full <code class="font-mono">bun run content:check</code>. Do not trim any track.json module list in the snapshot.</p>
+
+		<h3 class="mt-6 font-medium">No-clone path: import only</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Without a clone, dashboard import validates structure and schema only. It gives no compile proof and no sequence check, so it proves the files fit the shape, not that the code compiles or the steps run in order. Use the clone path above when you need compile proof.</p>
 
 		<h3 class="mt-6 font-medium">Your current pack files</h3>
 		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The chat AI may ask you to paste your current track.json and the latest module.json (existing-track modes). Download them here and paste the contents into the chat.</p>
@@ -380,7 +410,7 @@ bun install</code></pre>
 			<li>A deep-dive lesson imports with its updated module file, so it lands inside the module and concept chain you named.</li>
 			<li>An exam lesson is timed and hides feedback until you submit; the score counts your first attempt on each graded step, and passing finishes the lesson. Mini-games are exam lessons built from trace steps (trace race), ordering steps (reorder race), or bug-spotting steps (bug hunt).</li>
 			<li>A generated pack can add a track for any language today, and the import accepts it.</li>
-			<li>Code steps run only once a runner profile for that toolchain exists in the app; until then the track imports, reading and quiz steps work, and run steps say no runner yet.</li>
+			<li>Code steps run only once a runner profile for that toolchain is added in the app code by a maintainer; until then the track imports, reading and quiz steps work, and run steps say no runner yet.</li>
 		</ul>
 		<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			With a coding agent in a repo clone, use the portable skill instead; it carries the same contract plus the exact checker workflow. Download it here:
@@ -421,8 +451,7 @@ bun install</code></pre>
 
 		<h3 class="mt-6 font-medium">A lesson says the tool is missing</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			That state means the program trying to run your code (the local app server or the companion) cannot find the Dart, Go, or
-			Cargo binary on its PATH. Install the toolchain from step 2, open a new terminal so PATH updates, then restart the dev
+			That state means the program trying to run your code (the local app server or the companion) cannot find the Dart, Go, Cargo, or Python (python3) binary on its PATH. Install the toolchain from step 2, open a new terminal so PATH updates, then restart the dev
 			server or companion. Steps that do not run code still finish without the tool.
 		</p>
 

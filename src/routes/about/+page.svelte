@@ -25,11 +25,11 @@
 		},
 		{
 			q: 'How does my code run?',
-			a: 'On your machine. Run steps try the local app server first, then the companion if you paired one. Manual exercise folders work with no server at all. See the guide for the three ways.'
+			a: 'With a token saved, Run steps try the companion first, then fall back to the app server. Manual exercise folders work with no server at all. A deployed copy without the companion cannot run code steps. See the guide for the three ways.'
 		},
 		{
 			q: 'What happens if a code sample is wrong?',
-			a: 'It does not reach you. A checker compiles and runs every sample before a lesson is published. A sample that fails is fixed or dropped, not shipped.'
+			a: 'Every shipped sample is checker proven before it ships in the catalog. A sample that fails is fixed or dropped, not shipped. Imported packs are different: dashboard import validates structure only, so run content:check in a local copy for compile proof.'
 		},
 		{
 			q: 'Which languages ship today?',
@@ -42,7 +42,7 @@
 	<title>About Stepwise: why it exists</title>
 	<meta
 		name="description"
-		content="Stepwise lessons are drafted by AI, compiled and run by a checker before you see them, and run on your machine when you learn. Progress stays in your browser."
+		content="Stepwise lessons are drafted by AI, and every shipped sample is compiled and run by a checker before you see it. Code runs on your machine when you learn. Progress stays in your browser."
 	/>
 </svelte:head>
 
@@ -53,13 +53,13 @@
 			<Reveal>
 				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">About Stepwise</p>
 				<h1 id="about-heading" class="mt-4 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
-					Lessons written by AI. Every code sample <TextHighlighter>compiled</TextHighlighter> before you see it.
+					Lessons written by AI. Every shipped sample <TextHighlighter>checker-proven</TextHighlighter> before you see it.
 				</h1>
 				<p class="mt-5 max-w-xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Stepwise exists for one reason. You learn best by predicting what code does, then running it yourself. So each lesson is short. You see code work first. You guess what it prints. Then you write code and real tests check it.
 				</p>
 				<p class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-					There are {totalLessons} lessons across {data.tracks.length} tracks today ({trackNames}). Dart, Go, and Rust are complete; Python is a starter pack. Progress stays in your browser. Code runs on your machine. There is no account to make and nothing to upload.
+					There are {totalLessons} lessons across {data.tracks.length} tracks today ({trackNames}). Dart, Go, and Rust are complete; Python is a starter pack. Progress stays in your browser. With the companion or a local copy, code runs on your machine and never reaches us; a deployed copy without the companion cannot run code steps. There is no account to make and nothing to upload.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
@@ -104,8 +104,8 @@
 			<div class="border-b border-neutral-200 dark:border-pine-800">
 				{#each [
 					{ n: 'Step 1', t: 'AI drafts the lesson', d: 'An AI model writes the lesson as one JSON file. Steps, code, choices, and tests are all data in that file.' },
-					{ n: 'Step 2', t: 'Checker compiles and runs', d: 'A checker compiles every code sample and runs the tests. A sample that fails its own tests is sent back for a fix.' },
-					{ n: 'Step 3', t: 'Preview before publish', d: 'The lesson renders in a preview copy of Stepwise. Broken layout or a missing step stops the publish.' },
+					{ n: 'Step 2', t: 'Checker compiles and runs', d: 'A checker compiles every shipped code sample and runs the tests. A sample that fails its own tests is sent back for a fix.' },
+					{ n: 'Step 3', t: 'Preview before publish', d: 'The lesson renders in a preview copy of Stepwise. The preview shows warnings for broken layout or a missing step; a maintainer fixes them before keeping the lesson.' },
 					{ n: 'Step 4', t: 'You learn', d: 'You predict, run, and write code on your machine. Guesses cost nothing. Tests on your machine check the result.' }
 				] as step, i (step.n)}
 					<Reveal delay={i * 60}>
@@ -126,15 +126,15 @@
 	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
 		<Reveal>
 			<h2 id="backend-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="Your machine is the backend" /></h2>
-			<p class="mt-4 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">Code never runs on a lesson server. There is no lesson server. Lesson steps try three paths on your machine, in this order. You need one of them working.</p>
+			<p class="mt-4 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">With the companion or a local copy, code runs on your machine and never reaches us; a deployed copy without the companion cannot run code steps. With a token saved, code tries the companion first, then the app server; manual exercise folders are the third path. You need one of them working.</p>
 		</Reveal>
 		<div class="mt-10 grid gap-4 md:grid-cols-3 lg:mt-12">
 			<Reveal class="h-full md:col-span-2 md:row-span-2">
 				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 					<div class="flex h-full flex-col justify-end rounded-2xl bg-neutral-50 p-6 sm:p-10 dark:bg-pine-950">
 						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 1</p>
-						<h3 class="mt-3 text-2xl font-semibold sm:text-3xl">App server, locally</h3>
-						<p class="mt-3 max-w-lg leading-relaxed text-neutral-600 dark:text-neutral-400">Serve Stepwise from your own machine. That local server runs your code with your toolchains. No pairing step.</p>
+						<h3 class="mt-3 text-2xl font-semibold sm:text-3xl">Companion, on your machine</h3>
+						<p class="mt-3 max-w-lg leading-relaxed text-neutral-600 dark:text-neutral-400">With a token saved, Run and Check steps try the companion first. It listens on this machine only, asks for a pairing token, and can serve a deployed copy or a local copy.</p>
 					</div>
 				</div>
 			</Reveal>
@@ -142,8 +142,8 @@
 				<div class="h-full rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 					<div class="h-full rounded-2xl bg-neutral-50 p-6 dark:bg-pine-950">
 						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Way 2</p>
-						<h3 class="mt-2 text-lg font-semibold">Companion, for a deployed copy</h3>
-						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Open a deployed copy in your browser. Run the companion file on your machine instead. It listens on this machine only and asks for a pairing token.</p>
+						<h3 class="mt-2 text-lg font-semibold">App server, locally</h3>
+						<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Serve Stepwise from your own machine. If no companion answers, that local server runs your code with your toolchains. No pairing step.</p>
 					</div>
 				</div>
 			</Reveal>
@@ -166,10 +166,10 @@
 		<Reveal>
 			<h2 id="about-any-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Any language, honestly" /></h2>
 			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Today, {totalLessons} lessons ship across {data.tracks.length} tracks: {trackNames}. Dart, Go, and Rust are complete. Python is a starter pack (3 lessons) built through the same import path, with a Python runner profile in the app. That is the full list.
+				Today, {totalLessons} lessons ship across {data.tracks.length} tracks: {trackNames}. Dart, Go, and Rust are complete. Python is a starter pack built through the same import path, with a Python runner profile in the app. That is the full list.
 			</p>
 			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				The next language works differently. You hand any AI the <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build curriculum skill</a>, it drafts a pack in the same JSON shape, the checker compiles it, and you import it on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Reading steps work on import. Code steps need one runner profile for that toolchain, added once. Details are on the <a href="/#any-language" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">home page</a>.
+				The next language works differently. You hand any AI the <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build curriculum skill</a>, it drafts a pack in the same JSON shape, and you import it on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Reading steps work on import. Code steps need one runner profile for that toolchain, added once in the app code by a maintainer; until then reading steps work and code steps wait. Details are on the <a href="/#any-language" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">home page</a>.
 			</p>
 		</Reveal>
 	</section>
@@ -177,7 +177,7 @@
 	<section aria-labelledby="about-demo-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
 		<Reveal>
 			<h2 id="about-demo-heading" class="text-2xl font-semibold sm:text-3xl">Try one step now</h2>
-			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">No account and no setup for this one. This is the same predict step every lesson uses.</p>
+			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">No account and no setup for this one. This is a predict step, and most lessons start with one.</p>
 		</Reveal>
 		<Reveal class="mt-8 max-w-3xl">
 			<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />

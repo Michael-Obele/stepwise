@@ -2,7 +2,7 @@
 
 Learn Dart, Go, and Rust one click at a time. A starter pack for Python is included.
 
-Stepwise is a personal learning site where every lesson is a short sequence of visual steps: a worked example with highlighted code, a prediction question, then code you complete or write yourself, checked by real tests. Lessons do not live in pages or a database. Each lesson is one JSON file in `content/`, written by an AI agent following `content/AUTHORING.md`, then proven by a checker that compiles and runs every code sample with the real Dart, Go, Rust, and Python toolchains before the lesson is allowed to exist.
+Stepwise is a personal learning site where lessons are short sequences of visual steps: a worked example with highlighted code, a prediction question, then code you complete or write yourself, checked by real tests. Lessons do not live in pages or a database. Each lesson is one JSON file in `content/`, written by an AI agent following `content/AUTHORING.md`, then proven by a checker that compiles and runs every shipped code sample with the real Dart, Go, Rust, and Python toolchains before the lesson is allowed to exist.
 
 ## Current catalog
 
@@ -82,15 +82,15 @@ Verified in this slice: the Python snapshot above checked 3 lessons and printed 
 
 Every Run or Check step tries three paths. You only need one path working.
 
-1. The app server, when the page is served by a local Stepwise server. No pairing step. This path only works for pages served by that local server.
-2. The companion on your own machine. See the next section. This path works for a deployed copy opened in your browser.
+1. The companion on your own machine, when a token is saved. See the next section. This path works for a deployed copy opened in your browser and for a local copy.
+2. The app server, when the page is served by a local Stepwise server and no companion answers. No pairing step. This path only works for pages served by that local server.
 3. A manual exercise folder. See Exercise folders below. This path needs no server and no companion, only the language toolchain.
 
 Predict, fill-in, quiz, diagram, parsons, order, match, trace, spotbug, recall, and recap lessons work with no toolchain at all. Run and edit steps need one of the three paths above.
 
 ## Companion
 
-The companion is a small program that runs lesson code on your machine. It binds `127.0.0.1` only. It needs Bun. Code and tests never run on the lesson host.
+The companion is a small program that runs lesson code on your machine. It binds `127.0.0.1` only. It needs Bun. With the companion or a local copy, code and tests run on your machine and never reach the lesson host; a deployed copy without the companion cannot run code steps.
 
 In a repo clone, run:
 
@@ -111,6 +111,11 @@ First run creates `~/.config/stepwise/companion.json` and prints a pairing token
 Paste the token into the Companion section on a Run or edit step in the lesson player. Save it there, set the port if your config uses a port other than 18923, and check the connection. With a token saved, Run and Check try the companion first, then fall back to the app server.
 
 The companion only answers browser origins listed in `allowedOrigins` in `~/.config/stepwise/companion.json`. If a step says `origin-not-allowed`, add the exact origin of the page you opened, for example `http://127.0.0.1:5200`, to `allowedOrigins`, save the file, then restart the companion. Keep the token on your machine. It is the check that stops other pages on your machine from asking the companion to run code.
+
+## Updating
+
+App clone: run `git pull`, then `bun install`.
+Companion: re-run the installer for your system to update the bundle and launcher. It keeps your token.
 
 ## Progress: export, import, and reset
 
@@ -164,7 +169,9 @@ The live index is served by the app server at `/api/search-index`. See Hosting a
 
 Current state, stated honestly. The app uses `adapter-auto` from `@sveltejs/adapter-auto`, set in `vite.config.ts`. Run `bun run build` to produce a build. What that build contains depends on which hosting environment the adapter detects at build time. There is no static adapter in `package.json` today.
 
-Code execution stays local in every case. Lesson code never runs on the lesson host. It runs through the local app server when the page is served by that server, through your companion when you open a deployed copy, or through a manual exercise folder that you run yourself.
+Code execution stays local in every case. With the companion or a local copy, lesson code runs on your machine and never reaches the lesson host; a deployed copy without the companion cannot run code steps. It runs through your companion first when a token is saved, then through the local app server when the page is served by that server, or through a manual exercise folder that you run yourself.
+
+Custom packs imported through the dashboard appear in a locally served copy. A deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.
 
 What works without an app server: reading lessons, and finishing predict, fill-in, quiz, diagram, parsons, order, match, trace, spotbug, recall, and recap steps. Progress still saves in your browser. What breaks without a server: the search index endpoint at `/api/search-index` cannot load, so home search shows its unavailable message and track pages still list every lesson. Run and edit steps show their runner panels: no server result, a prompt to pair the companion, and the exercise folder download for the manual path. Edit steps without a working runner can still be submitted as learner-attested from the folder check.
 

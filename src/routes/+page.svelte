@@ -244,7 +244,7 @@
 			</Reveal>
 			<Reveal class="relative lg:col-start-1 lg:row-start-2 lg:self-start">
 				<p class="max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
-					{totalLessons} lessons in complete Dart, Go, and Rust tracks today. Stepwise can learn any language next. Your machine runs the code; we never see it.
+					{totalLessons} lessons across {data.tracks.length} tracks today: Dart, Go, and Rust complete, Python starter pack. Stepwise can learn any language next. With the companion or a local copy, your machine runs the code and it never reaches us; a deployed copy without the companion cannot run code steps.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					{#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
@@ -324,14 +324,14 @@
 						<div class="h-full rounded-2xl bg-neutral-50 p-6 dark:bg-pine-950">
 							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
 							<h3 class="mt-2 text-lg font-semibold">Import and learn</h3>
-							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Upload the pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. The companion writes it to your content folder. Reload your local copy and the lessons appear.</p>
+							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Upload the pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. The companion writes it to your content folder when launched from that same copy root. Reload your local copy and the lessons appear; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.</p>
 						</div>
 					</div>
 				</Reveal>
 			</div>
 		</div>
 		<Reveal>
-			<p class="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Code steps need a runner profile for that toolchain, added once in the app; until then the pack imports and its reading steps work. See the <a href="/guide#import" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>.</p>
+			<p class="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Code steps need a runner profile for that toolchain, added once in the app code by a maintainer; until then the pack imports and its reading steps work. See the <a href="/guide#import" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>.</p>
 		</Reveal>
 	</section>
 
@@ -340,7 +340,7 @@
 			<div class="lg:sticky lg:top-28 lg:self-start">
 				<Reveal>
 					<h2 id="how-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="How a lesson works" /></h2>
-					<p class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400">Three moves, in this order, every time. Short steps. No long pages to skim.</p>
+					<p class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400">The usual shape is see, predict, then write. Most lessons start with a predict step. Short steps. No long pages to skim.</p>
 				</Reveal>
 			</div>
 			<div class="border-b border-neutral-200 dark:border-pine-800">
@@ -499,7 +499,7 @@
 		<Reveal>
 			<h2 id="install-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Run code on your machine" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-				Code never runs on a lesson server. Install one toolchain to start. Each card links to the official install page and the check command for a terminal.
+				With the companion or a local copy, code runs on your machine and never reaches us; a deployed copy without the companion cannot run code steps. Install one toolchain to start. Each card links to the official install page and the check command for a terminal.
 			</p>
 		</Reveal>
 		<div class="mt-10 grid gap-4 lg:mt-12 lg:grid-cols-3">
