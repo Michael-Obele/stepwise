@@ -168,3 +168,44 @@ export function pickContinueLesson<T extends LessonForProgress>(
 	if (best) return best;
 	return orderedLessons.find((l) => isCandidate(l));
 }
+
+export interface SubStageMaxes {
+	showCodeMax?: number;
+	diagramMaxStage?: number;
+	traceMaxStage?: number;
+	questionFrame?: number;
+}
+
+export interface LastSubStage {
+	focus: number;
+	diagram: number;
+	trace: number;
+}
+
+/**
+ * Backward-crossing landing (pure): entering a step from the next one lands
+ * on its last valid sub-stage, mirroring a full forward traversal.
+ * - showCode/diagram: their existing maxima.
+ * - trace with a pick: traceMaxStage; without a pick, clamped to
+ *   min(traceMaxStage, questionFrame) so the gate still requires a pick to
+ *   advance beyond the question frame.
+ * - every other type: zeros. Negative/zero/non-finite maxima clamp to 0.
+ * Maxima are passed in (computed from the target step) so this stays free of
+ * lesson/content types.
+ */
+export function lastSubStageFor(
+	stepType: string | undefined,
+	maxes: SubStageMaxes,
+	hasPick: boolean,
+): LastSubStage {
+	const clamp = (v: number | undefined): number =>
+		v === undefined || !Number.isFinite(v) ? 0 : Math.max(0, Math.trunc(v));
+	if (stepType === 'showCode') return { focus: clamp(maxes.showCodeMax), diagram: 0, trace: 0 };
+	if (stepType === 'diagram') return { focus: 0, diagram: clamp(maxes.diagramMaxStage), trace: 0 };
+	if (stepType === 'trace') {
+		const traceMax = clamp(maxes.traceMaxStage);
+		const trace = hasPick ? traceMax : Math.min(traceMax, clamp(maxes.questionFrame));
+		return { focus: 0, diagram: 0, trace };
+	}
+	return { focus: 0, diagram: 0, trace: 0 };
+}

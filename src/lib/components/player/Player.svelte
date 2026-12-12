@@ -28,7 +28,7 @@
 	import SpotbugStep from './SpotbugStep.svelte';
 	import RecallStep from './RecallStep.svelte';
 	import { normalizeRecallAnswer } from './feedback';
-	import { examResume } from '../../progress/logic';
+	import { examResume, lastSubStageFor } from '../../progress/logic';
 	import ThemeToggle from '../ThemeToggle.svelte';
 
 	let {
@@ -784,10 +784,26 @@
 		}
 		if (index > 0) {
 			flushPersist(index);
-			index--;
-			focusIndex = 0;
-			diagramStage = 0;
-			traceStage = 0;
+			const targetIndex = index - 1;
+			const target = lesson.steps[targetIndex];
+			// Backward crossing lands on the target step's last valid sub-stage
+			// (mirrors forward traversal); maxima use the same definitions as
+			// showCodeMax/diagramMaxStage/traceMaxStage above, but for the target
+			// step, since those deriveds still describe the current step here.
+			const landing = lastSubStageFor(
+				target?.type,
+				{
+					showCodeMax: target?.type === 'showCode' ? Math.max(0, target.focus.length - 1) : 0,
+					diagramMaxStage: target?.type === 'diagram' ? target.visual.highlights.length : 0,
+					traceMaxStage: target?.type === 'trace' ? Math.max(0, target.frames.length - 1) : 0,
+					questionFrame: target?.type === 'trace' ? target.questionFrame : 0
+				},
+				picked[targetIndex] !== undefined
+			);
+			index = targetIndex;
+			focusIndex = landing.focus;
+			diagramStage = landing.diagram;
+			traceStage = landing.trace;
 		}
 	}
 
