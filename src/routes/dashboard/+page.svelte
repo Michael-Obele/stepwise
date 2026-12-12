@@ -21,6 +21,21 @@
 	const continueLesson = $derived(
 		mounted ? pickContinueLesson(data.catalogLessons, finishedKeys, activity) : undefined
 	);
+	// Spaced review queue: finished lessons older than 7 days, oldest first, max 10.
+	// Deterministic: sorted by finishedAt, ties broken by lesson key. No randomness.
+	const reviewDue = $derived.by(() => {
+		const now = Date.now();
+		const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+		return [...finishedRecords]
+			.filter((f) => {
+				const t = Date.parse(f.finishedAt);
+				return !Number.isNaN(t) && now - t > sevenDaysMs;
+			})
+			.sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt) || a.id.localeCompare(b.id))
+			.map((f) => data.catalogLessons.find((l) => l.trackId + '/' + l.lessonId === f.id))
+			.filter((l) => l !== undefined)
+			.slice(0, 10);
+	});
 	const recentFinished = $derived.by(() => {
 		return [...finishedRecords]
 			.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt))
@@ -95,8 +110,8 @@
 	function validateStaged(rawPath: string, text: string): StagedFile {
 		const path = normalizePath(rawPath);
 		const base: StagedFile = { rawPath, path, text, ok: true, reason: '' };
-		if (text.length > 100 * 1024) {
-			return { ...base, ok: false, reason: 'File is over 100 KB.' };
+		if (text.length > 1024 * 1024) {
+			return { ...base, ok: false, reason: 'File is over 1 MB.' };
 		}
 		if (!CURRICULUM_PATH.test(path)) {
 			return {
@@ -253,6 +268,26 @@
 					<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">{trackOf(continueLesson.trackId)} · {conceptTitle(continueLesson.trackId, continueLesson.conceptId)} · about {continueLesson.minutes} minutes</span>
 				</span>
 			</a>
+		</section>
+	{/if}
+
+	{#if mounted}
+		<section aria-labelledby="review-heading" class="mt-12">
+			<h2 id="review-heading" class="text-2xl font-semibold">Review due</h2>
+			{#if reviewDue.length === 0}
+				<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Nothing due for review today.</p>
+			{:else}
+				<ul class="mt-4 flex flex-col gap-1">
+					{#each reviewDue as lesson (lesson.trackId + '/' + lesson.lessonId)}
+						<li>
+							<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+								<span class="font-medium">{lesson.title}</span>
+								<span class="text-neutral-500 dark:text-neutral-400">({conceptTitle(lesson.trackId, lesson.conceptId)} · {trackOf(lesson.trackId)})</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</section>
 	{/if}
 

@@ -4,9 +4,10 @@
 	let {
 		step,
 		finished,
+		probe = false,
 		sources = [],
 		onFinish
-	}: { step: RecapStep; finished: boolean; sources?: string[]; onFinish: () => void } = $props();
+	}: { step: RecapStep; finished: boolean; probe?: boolean; sources?: string[]; onFinish: () => void } = $props();
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
@@ -28,7 +29,7 @@
 {/if}
 <div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
 	{#if finished}
-		<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Lesson finished.</p>
+		<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 	{:else}
 		<button
 			type="button"

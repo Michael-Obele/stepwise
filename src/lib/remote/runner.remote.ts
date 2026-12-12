@@ -3,9 +3,11 @@ import * as v from 'valibot';
 import { runProfile, statusProfiles } from '../runner/profiles';
 import type { ProfileName } from '../runner/profiles';
 
-const MAX_FILE = 50 * 1024;
-const MAX_FILES = 10;
-const MAX_TOTAL = 200 * 1024;
+const MAX_FILE = 1024 * 1024;
+const MAX_FILES = 50;
+const MAX_TOTAL = 2 * 1024 * 1024;
+// Base64 form of at most 1 MB of code, plus padding slack (~1.4 MB).
+const MAX_CODE_BASE64 = 1_400_000;
 
 function parseTestFiles(text: string): Record<string, string> | null {
 	try {
@@ -13,8 +15,11 @@ function parseTestFiles(text: string): Record<string, string> | null {
 		if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
 		const entries = Object.entries(value as Record<string, unknown>);
 		if (entries.length > MAX_FILES) return null;
+		let total = 0;
 		for (const [key, val] of entries) {
 			if (typeof val !== 'string' || val.length > MAX_FILE) return null;
+			total += val.length;
+			if (total > MAX_TOTAL) return null;
 			if (key.startsWith('/') || key.split('/').includes('..')) return null;
 		}
 		return value as Record<string, string>;
@@ -27,7 +32,7 @@ const runInputSchema = v.object({
 	profile: v.picklist(['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test']),
 	code: v.pipe(
 		v.string(),
-		v.maxLength(70_000),
+		v.maxLength(MAX_CODE_BASE64),
 		v.check((text) => /^[A-Za-z0-9+/]*={0,2}$/.test(text)),
 		v.transform((text) => Buffer.from(text, 'base64').toString('utf8')),
 	),

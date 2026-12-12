@@ -27,6 +27,6 @@ export type RecapStep = StepBase & { type: 'recap'; bullets: string[]; nextConce
 export type Step = SayStep | ShowCodeStep | PredictStep | QuizStep | RunStep | FillStep | EditStep | DiagramStep | ParsonsStep | OrderStep | MatchStep | RecapStep | TraceStep | SpotbugStep | RecallStep;
 
 export type Track = { schema: number; id: string; title: string; languageVersion: string; profile: string; modules: string[] };
-export type Concept = { id: string; title: string; prerequisites: string[] };
+export type Concept = { id: string; title: string; prerequisites: string[]; probeLessonId?: string };
 export type Module = { schema: number; id: string; title: string; outcome: string; concepts: Concept[]; lessons: string[] };
-export type Lesson = { schema: number; id: string; title: string; concept: string; prerequisites: string[]; minutes: number; steps: Step[]; sources: string[] };
+export type Lesson = { schema: number; id: string; title: string; concept: string; probe?: boolean; prerequisites: string[]; minutes: number; steps: Step[]; sources: string[] };

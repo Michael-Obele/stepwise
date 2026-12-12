@@ -3,6 +3,7 @@
   "id": "05-functions",
   "title": "Functions and returns",
   "concept": "functions",
+  "probe": true,
   "prerequisites": [
     "variables"
   ],

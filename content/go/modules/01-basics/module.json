@@ -14,7 +14,8 @@
       "title": "Variables",
       "prerequisites": [
         "hello"
-      ]
+      ],
+      "probeLessonId": "02-first-function"
     },
     {
       "id": "numbers",

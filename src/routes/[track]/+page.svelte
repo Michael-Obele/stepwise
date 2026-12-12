@@ -56,6 +56,38 @@
 					{moduleLessons.length} lessons{#if mounted}
 						· {doneCount} finished{/if}
 				</p>
+				{#if mounted}
+					{@const probeConcepts = data.concepts.filter(
+						(c) => c.moduleId === mod.id && c.probeLessonId && !finishedConcepts.has(c.conceptId)
+					)}
+					{#if probeConcepts.length > 0}
+						<div class="mt-3">
+							<p class="text-xs font-bold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Test out</p>
+							<ul class="mt-1 flex flex-col gap-1">
+								{#each probeConcepts as concept}
+									{@const missingConcept = concept.prerequisites
+										.filter((p) => !finishedConcepts.has(p))
+										.map(conceptTitle)}
+									<li class="text-sm">
+										{#if missingConcept.length > 0}
+											<button
+												type="button"
+												disabled
+												class="inline-flex min-h-8 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
+											>Test out: {concept.title}</button>
+											<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
+										{:else}
+											<a
+												href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
+												class="inline-flex min-h-8 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
+											>Test out: {concept.title}</a>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				{/if}
 				<ul class="mt-3 flex flex-col gap-2">
 					{#each moduleLessons as lesson}
 						{@const missing = missingTitles(lesson)}

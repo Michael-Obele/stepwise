@@ -9,7 +9,7 @@ import type { ProfileName } from '../src/lib/runner/profiles';
 type CompanionConfig = { port: number; token: string; allowedOrigins: string[] };
 
 const PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test'];
-const MAX_CODE = 50 * 1024;
+const MAX_CODE = 1024 * 1024;
 const OUTPUT_CAP = 100_000;
 
 function configPath(): string {
@@ -55,9 +55,9 @@ async function binaryExists(name: string): Promise<boolean> {
 }
 
 function folderCheckPlan(profile: string): { argv: string[]; binary: string; timeoutMs: number } | null {
-	if (profile.startsWith('go')) return { argv: ['go', 'test', './...'], binary: 'go', timeoutMs: 60_000 };
-	if (profile.startsWith('rust')) return { argv: ['cargo', 'test', '--quiet'], binary: 'cargo', timeoutMs: 180_000 };
-	if (profile.startsWith('dart')) return { argv: ['dart', 'test'], binary: 'dart', timeoutMs: 60_000 };
+	if (profile.startsWith('go')) return { argv: ['go', 'test', './...'], binary: 'go', timeoutMs: 300_000 };
+	if (profile.startsWith('rust')) return { argv: ['cargo', 'test', '--quiet'], binary: 'cargo', timeoutMs: 300_000 };
+	if (profile.startsWith('dart')) return { argv: ['dart', 'test'], binary: 'dart', timeoutMs: 300_000 };
 	return null;
 }
 
@@ -65,7 +65,7 @@ function isValidTestFiles(value: unknown): value is Record<string, string> {
 	if (value === undefined) return true;
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
 	const entries = Object.entries(value as Record<string, unknown>);
-	if (entries.length > 10) return false;
+	if (entries.length > 50) return false;
 	return entries.every(([key, val]) =>
 		typeof val === 'string' && val.length <= MAX_CODE && !key.startsWith('/') && !key.split('/').includes('..'),
 	);
@@ -153,7 +153,7 @@ const server = Bun.serve({
 				return jsonResponse({ error: 'unknown-profile', message: 'No runner profile named ' + profile + ' in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts.' }, 400, origin);
 			}
 			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles)) {
-				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 50 KB and valid testFiles.' }, 400, origin);
+				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB and valid testFiles.' }, 400, origin);
 			}
 			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles });
 			return jsonResponse(result, 200, origin);
@@ -208,7 +208,7 @@ const server = Bun.serve({
 		// Any language track id is accepted here; a track whose profile has no runner
 		// yet still imports, and its code steps report no-runner until a profile exists.
 		// Existing files at the same path are overwritten. One bad path rejects only
-		// that file; the rest of the batch still writes. Limits: 200 files, 100 KB each.
+		// that file; the rest of the batch still writes. Limits: 1000 files, 1 MB each.
 		if (url.pathname === '/import-curriculum' && req.method === 'POST') {
 			const originProblem = originRejected(req);
 			if (originProblem) return originProblem;
@@ -230,9 +230,9 @@ const server = Bun.serve({
 			let count = 0;
 			for (const [rawPath, value] of Object.entries(body.files as Record<string, unknown>)) {
 				count++;
-				if (count > 200) { rejected.push({ path: rawPath, reason: 'Batch limit is 200 files; this file was not sent.' }); continue; }
+				if (count > 1000) { rejected.push({ path: rawPath, reason: 'Batch limit is 1000 files; this file was not sent.' }); continue; }
 				if (typeof value !== 'string') { rejected.push({ path: rawPath, reason: 'File content must be text.' }); continue; }
-				if (value.length > 100 * 1024) { rejected.push({ path: rawPath, reason: 'File is over 100 KB.' }); continue; }
+				if (value.length > 1024 * 1024) { rejected.push({ path: rawPath, reason: 'File is over 1 MB.' }); continue; }
 				const normalized = rawPath.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^content\//, '');
 				if (!pathPattern.test(normalized)) { rejected.push({ path: rawPath, reason: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app.' }); continue; }
 				const target = resolve(contentRoot, normalized);

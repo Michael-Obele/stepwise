@@ -431,7 +431,12 @@
 				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			><span aria-hidden="true">←</span><span class="hidden sm:inline">&nbsp;Exit</span></a>
 			<div class="min-w-0 flex-1">
-				<h1 class="truncate text-base font-semibold sm:text-lg">{lesson.title}</h1>
+				<h1 class="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg">
+					<span class="truncate">{lesson.title}</span>
+					{#if lesson.probe}
+						<span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase">Test out</span>
+					{/if}
+				</h1>
 				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText} · about {lesson.minutes} minutes</p>
 			</div>
 			<div class="flex shrink-0 items-center gap-2">
@@ -645,6 +650,7 @@
 						skipped={Boolean(recallSkipped[index])}
 						closing={isLast}
 						{finished}
+						probe={lesson.probe ?? false}
 						sources={lesson.sources}
 						onChoice={(blankId, ci) => {
 							if (!recallChoiceByStep[index]) recallChoiceByStep[index] = {};
@@ -671,7 +677,7 @@
 						onFinish={() => void finishLesson()}
 					/>
 				{:else if step.type === 'recap'}
-					<RecapStep {step} {finished} sources={lesson.sources} onFinish={() => void finishLesson()} />
+					<RecapStep {step} {finished} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void finishLesson()} />
 				{/if}
 			{/key}
 		{/if}
@@ -679,7 +685,7 @@
 
 	{#if finished}
 	<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
-		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Next lesson: {nextLesson.title}</a>{/if}
+		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next lesson: {nextLesson.title}{/if}</a>{:else if lesson.probe}<p class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white">Concept tested out</p>{/if}
 		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
 		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
 	</footer>

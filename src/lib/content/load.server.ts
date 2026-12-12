@@ -78,6 +78,7 @@ export interface LessonMeta {
 	title: string;
 	minutes: number;
 	conceptId: string;
+	probe?: boolean;
 	prerequisites: string[];
 }
 
@@ -87,6 +88,7 @@ export interface ConceptMeta {
 	conceptId: string;
 	title: string;
 	prerequisites: string[];
+	probeLessonId?: string;
 }
 
 export interface SearchIndexEntry {
@@ -139,7 +141,7 @@ export async function getTrackCatalog(
 		const mod = await getModule(trackId, moduleId);
 		modules.push(mod);
 		for (const c of mod.concepts) {
-			concepts.push({ trackId, moduleId: mod.id, conceptId: c.id, title: c.title, prerequisites: c.prerequisites });
+			concepts.push({ trackId, moduleId: mod.id, conceptId: c.id, title: c.title, prerequisites: c.prerequisites, probeLessonId: c.probeLessonId });
 		}
 		for (const lessonId of mod.lessons) {
 			const lesson = await readLessonFile(trackId, moduleId, lessonId);
@@ -150,6 +152,7 @@ export async function getTrackCatalog(
 				title: lesson.title,
 				minutes: lesson.minutes,
 				conceptId: lesson.concept,
+				probe: lesson.probe,
 				prerequisites: lesson.prerequisites,
 			});
 		}

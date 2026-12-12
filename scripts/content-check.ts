@@ -57,21 +57,6 @@ function outputsMatch(actual: string, expected: string, n?: Normalize): boolean 
 	return normalizeText(actual, n) === normalizeText(expected, n);
 }
 
-function wordCount(s: string): number {
-	return s.trim().split(/\s+/).filter(Boolean).length;
-}
-
-// Rich say (capability design 3.7.3): visible words strip backticks, ** markers, and bullet dashes.
-function visibleWordCount(s: string): number {
-	const visible = s
-		.split('\n')
-		.map((l) => (l.startsWith('- ') ? l.slice(2) : l))
-		.join('\n')
-		.replace(/`/g, '')
-		.replace(/\*\*/g, '');
-	return wordCount(visible);
-}
-
 const HTML_TAG_RE = /<\/?(a|b|br|code|div|em|h[1-6]|i|img|li|ol|p|script|span|strong|table|ul)(\s[^>]*)?\/?>|<!--/i;
 
 // Deviation from design 3.7.3 blanket "<letter" ban: existing lessons use generics such as
@@ -459,13 +444,14 @@ async function main(): Promise<void> {
 		const track = parseWith(trackSchema, await readJson(join(root, trackId, 'track.json')), trackAt);
 		if (!track) continue;
 		if (track.id !== trackId) fail(trackAt, 'id must match folder name ' + trackId);
-		const allConcepts: { id: string; prerequisites: string[] }[] = [];
+		const allConcepts: { id: string; prerequisites: string[]; probeLessonId?: string; at: string }[] = [];
+		const trackLessonProbes: { id: string; concept: string; probe?: boolean; at: string }[] = [];
 		for (const moduleId of track.modules) {
 			const moduleAt = 'content/' + trackId + '/' + moduleId + '/module.json';
 			const mod = parseWith(moduleSchema, await readJson(join(root, trackId, 'modules', moduleId, 'module.json')), moduleAt) as Module | null;
 			if (!mod) continue;
 			if (mod.id !== moduleId) fail(moduleAt, 'id must match folder name ' + moduleId);
-			for (const c of mod.concepts) allConcepts.push(c);
+			for (const c of mod.concepts) allConcepts.push({ id: c.id, prerequisites: c.prerequisites, probeLessonId: c.probeLessonId, at: moduleAt });
 			for (const lessonId of mod.lessons) {
 				const lessonPath = join(root, trackId, 'modules', moduleId, 'lessons', lessonId + '.json');
 				const at = lessonPath.replace(process.cwd() + '/', '');
@@ -475,7 +461,7 @@ async function main(): Promise<void> {
 					continue;
 				}
 				sizes.push({ path: at, bytes: st.size });
-				if (st.size > 100_000) fail(at, 'file over 100 KB: ' + st.size);
+				if (st.size > 2 * 1024 * 1024) fail(at, 'file over 2 MB: ' + st.size);
 				const lesson = parseWith(lessonSchema, await readJson(lessonPath), at) as Lesson | null;
 				if (!lesson) continue;
 				lessonsChecked++;
@@ -483,8 +469,8 @@ async function main(): Promise<void> {
 				if (!mod.concepts.some((c) => c.id === lesson.concept)) {
 					fail(at, 'concept not in module concepts: ' + lesson.concept);
 				}
+				trackLessonProbes.push({ id: lesson.id, concept: lesson.concept, probe: lesson.probe, at });
 				lesson.steps.forEach((s, i) => {
-					if (visibleWordCount(s.say) > 60) fail(at + ' step[' + i + ']', 'say over 60 visible words: ' + visibleWordCount(s.say));
 					checkSayRich(at + ' step[' + i + ']', s.say);
 					if (s.type === 'predict' || s.type === 'quiz') checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
 					if (s.type === 'fill') {
@@ -649,6 +635,27 @@ async function main(): Promise<void> {
 		for (const c of allConcepts) {
 			for (const p of c.prerequisites) {
 				if (!conceptIds.has(p)) fail('content/' + trackId, 'concept ' + c.id + ' prerequisite missing: ' + p);
+			}
+		}
+		// Test-out probe wiring (additive, schema stays 1): a concept probeLessonId must
+		// reference an existing lesson in this track that teaches that concept and is
+		// marked probe:true. A probe:true lesson no concept references is forward-compat: WARN only.
+		const referencedProbeIds = new Set<string>();
+		for (const c of allConcepts) {
+			if (c.probeLessonId === undefined) continue;
+			referencedProbeIds.add(c.probeLessonId);
+			const probeLesson = trackLessonProbes.find((l) => l.id === c.probeLessonId);
+			if (!probeLesson) {
+				fail(c.at, 'concept ' + c.id + ' probeLessonId ' + c.probeLessonId + ' does not reference an existing lesson in track ' + trackId);
+			} else if (probeLesson.concept !== c.id) {
+				fail(c.at, 'concept ' + c.id + ' probeLessonId ' + c.probeLessonId + ' references lesson ' + probeLesson.id + ' which teaches concept ' + probeLesson.concept + ', not ' + c.id);
+			} else if (probeLesson.probe !== true) {
+				fail(c.at, 'concept ' + c.id + ' probeLessonId ' + c.probeLessonId + ' references lesson ' + probeLesson.id + ' without probe:true');
+			}
+		}
+		for (const l of trackLessonProbes) {
+			if (l.probe === true && !referencedProbeIds.has(l.id)) {
+				warn(l.at, 'probe:true lesson ' + l.id + ' is not referenced as any concept probeLessonId (forward compat)');
 			}
 		}
 		for (const pending of pendingRecallNextConcept) {

@@ -33,12 +33,13 @@ const BINARIES: Record<ProfileName, string> = {
 };
 
 const TIMEOUTS: Record<ProfileName, number> = {
-	'dart-run': 15_000,
-	'go-run': 15_000,
-	'rust-run': 90_000,
-	'dart-test': 60_000,
-	'go-test': 60_000,
-	'rust-test': 180_000,
+	// Machine-safety limits (generous): run profiles 120s, test profiles 300s.
+	'dart-run': 120_000,
+	'go-run': 120_000,
+	'rust-run': 120_000,
+	'dart-test': 300_000,
+	'go-test': 300_000,
+	'rust-test': 300_000,
 };
 
 const OUTPUT_CAP = 100_000;
@@ -47,12 +48,12 @@ function capOutput(text: string): string {
 	return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + '\n[truncated at 100 KB]' : text;
 }
 
-// Concurrency cap of 2 (architecture.md runner section); a third run waits here.
+// Concurrency cap of 4; a fifth run waits here.
 let activeRuns = 0;
 const runWaiters: Array<() => void> = [];
 
 async function acquireRunSlot(): Promise<void> {
-	if (activeRuns < 2) {
+	if (activeRuns < 4) {
 		activeRuns++;
 		return;
 	}

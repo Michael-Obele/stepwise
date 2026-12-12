@@ -11,6 +11,7 @@
 		skipped,
 		closing = false,
 		finished = false,
+		probe = false,
 		sources = [],
 		onChoice,
 		onText,
@@ -27,6 +28,7 @@
 		skipped: boolean;
 		closing?: boolean;
 		finished?: boolean;
+		probe?: boolean;
 		sources?: string[];
 		onChoice: (blankId: string, choiceIndex: number) => void;
 		onText: (blankId: string, text: string) => void;
@@ -199,7 +201,7 @@
 	{/if}
 	<div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
 		{#if finished}
-			<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Lesson finished.</p>
+			<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 		{:else}
 			<button
 				type="button"

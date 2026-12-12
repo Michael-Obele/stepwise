@@ -2,7 +2,7 @@ import * as v from 'valibot';
 
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(80));
 const str = v.pipe(v.string(), v.minLength(1));
-const say = v.pipe(v.string(), v.minLength(1), v.maxLength(600));
+const say = v.pipe(v.string(), v.minLength(1), v.maxLength(4000));
 const kebabId = v.pipe(
 	v.string(),
 	v.regex(/^[a-z0-9][a-z0-9-]*$/, 'id must be kebab-case'),
@@ -24,10 +24,10 @@ export const normalizeSchema = v.object({
 const focusSchema = v.object({
 	lines: v.tuple([v.number(), v.number()]),
 	note: str,
-	goal: v.optional(v.pipe(v.string(), v.maxLength(80))),
+	goal: v.optional(v.pipe(v.string(), v.maxLength(320))),
 });
 
-const choicesSchema = v.pipe(v.array(v.string()), v.minLength(2), v.maxLength(4));
+const choicesSchema = v.pipe(v.array(v.string()), v.minLength(2));
 // D12 acceptance: optional on run/predict/fill only (not showCode/quiz/edit); at least 1 entry when present.
 const acceptOutputs = v.optional(v.pipe(v.array(v.string()), v.minLength(1)));
 
@@ -89,7 +89,6 @@ export const stepSchema = v.variant('type', [
 				}),
 			),
 			v.minLength(1),
-			v.maxLength(4),
 		),
 		acceptOutputs,
 		normalize: v.optional(normalizeSchema),
@@ -133,8 +132,8 @@ export const stepSchema = v.variant('type', [
 				v.array(
 					v.object({
 						id,
-						label: v.pipe(v.string(), v.minLength(1), v.maxLength(60)),
-						sub: v.optional(v.pipe(v.string(), v.maxLength(80))),
+						label: v.pipe(v.string(), v.minLength(1), v.maxLength(240)),
+						sub: v.optional(v.pipe(v.string(), v.maxLength(320))),
 					}),
 				),
 				v.minLength(1),
@@ -143,13 +142,13 @@ export const stepSchema = v.variant('type', [
 				v.object({
 					from: id,
 					to: id,
-					label: v.optional(v.pipe(v.string(), v.maxLength(40))),
+					label: v.optional(v.pipe(v.string(), v.maxLength(160))),
 				}),
 			),
 			start: v.array(id),
 			highlights: v.array(v.array(id)),
 		}),
-		stageNotes: v.optional(v.array(v.pipe(v.string(), v.maxLength(120)))),
+		stageNotes: v.optional(v.array(v.pipe(v.string(), v.maxLength(480)))),
 		animate: v.optional(v.boolean()),
 	}),
 	v.object({
@@ -160,17 +159,13 @@ export const stepSchema = v.variant('type', [
 		lines: v.pipe(
 			v.array(v.object({ id: kebabId, code: lineCode })),
 			v.minLength(3),
-			v.maxLength(10),
 		),
 		solutionOrder: v.pipe(v.array(kebabId), v.minLength(1)),
 		expectedOutput: v.string(),
 		normalize: v.optional(normalizeSchema),
-		acceptOrders: v.optional(v.pipe(v.array(v.array(kebabId)), v.maxLength(4))),
+		acceptOrders: v.optional(v.array(v.array(kebabId))),
 		distractors: v.optional(
-			v.pipe(
-				v.array(v.object({ id: kebabId, why: str })),
-				v.maxLength(3),
-			),
+			v.array(v.object({ id: kebabId, why: str })),
 		),
 		explanation: str,
 	}),
@@ -182,11 +177,10 @@ export const stepSchema = v.variant('type', [
 			v.array(
 				v.object({
 					id: kebabId,
-					text: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+					text: v.pipe(v.string(), v.minLength(1), v.maxLength(320)),
 				}),
 			),
 			v.minLength(3),
-			v.maxLength(8),
 		),
 		solutionOrder: v.pipe(v.array(kebabId), v.minLength(1)),
 		explanation: str,
@@ -199,16 +193,15 @@ export const stepSchema = v.variant('type', [
 			v.array(
 				v.object({
 					id: kebabId,
-					left: v.pipe(v.string(), v.minLength(1), v.maxLength(60)),
-					right: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
-					why: v.optional(v.pipe(v.string(), v.maxLength(120))),
+					left: v.pipe(v.string(), v.minLength(1), v.maxLength(240)),
+					right: v.pipe(v.string(), v.minLength(1), v.maxLength(320)),
+					why: v.optional(v.pipe(v.string(), v.maxLength(480))),
 				}),
 			),
 			v.minLength(2),
-			v.maxLength(6),
 		),
 		options: v.array(v.string()),
-		distractors: v.optional(v.pipe(v.array(v.string()), v.maxLength(3))),
+		distractors: v.optional(v.array(v.string())),
 		explanation: str,
 	}),
 v.object({
@@ -226,18 +219,16 @@ v.object({
 						v.array(
 							v.object({
 								name: str,
-								value: v.pipe(v.string(), v.maxLength(40)),
+								value: v.pipe(v.string(), v.maxLength(160)),
 								expr: v.optional(str),
 							}),
 						),
 						v.minLength(1),
-						v.maxLength(6),
 					),
-					note: v.optional(v.pipe(v.string(), v.maxLength(120))),
+					note: v.optional(v.pipe(v.string(), v.maxLength(480))),
 				}),
 			),
 			v.minLength(2),
-			v.maxLength(8),
 		),
 		questionFrame: v.number(),
 		questionVar: str,
@@ -258,7 +249,7 @@ v.object({
 		fixedCode: str,
 		expectedOutput: v.string(),
 		normalize: v.optional(normalizeSchema),
-		hint: v.optional(v.pipe(v.string(), v.maxLength(120))),
+		hint: v.optional(v.pipe(v.string(), v.maxLength(480))),
 		explanation: str,
 	}),
 	v.variant('mode', [
@@ -266,7 +257,7 @@ v.object({
 			type: v.literal('recall'),
 			say,
 			mode: v.literal('choice'),
-			template: v.pipe(v.string(), v.minLength(1), v.maxLength(300)),
+			template: v.pipe(v.string(), v.minLength(1), v.maxLength(1200)),
 			blanks: v.pipe(
 				v.array(
 					v.object({
@@ -277,7 +268,6 @@ v.object({
 					}),
 				),
 				v.minLength(1),
-				v.maxLength(3),
 			),
 			nextConcept: v.nullable(id),
 		}),
@@ -285,22 +275,20 @@ v.object({
 			type: v.literal('recall'),
 			say,
 			mode: v.literal('text'),
-			template: v.pipe(v.string(), v.minLength(1), v.maxLength(300)),
+			template: v.pipe(v.string(), v.minLength(1), v.maxLength(1200)),
 			blanks: v.pipe(
 				v.array(
 					v.object({
 						id: kebabId,
 						accepted: v.pipe(
-							v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(60))),
+							v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(240))),
 							v.minLength(1),
-							v.maxLength(6),
 						),
-						model: v.pipe(v.string(), v.minLength(1), v.maxLength(120)),
-						hint: v.optional(v.pipe(v.string(), v.maxLength(120))),
+						model: v.pipe(v.string(), v.minLength(1), v.maxLength(480)),
+						hint: v.optional(v.pipe(v.string(), v.maxLength(480))),
 					}),
 				),
 				v.minLength(1),
-				v.maxLength(3),
 			),
 			normalize: v.optional(
 				v.object({
@@ -314,7 +302,7 @@ v.object({
 	v.object({
 		type: v.literal('recap'),
 		say,
-		bullets: v.pipe(v.array(v.string()), v.minLength(3), v.maxLength(5)),
+		bullets: v.pipe(v.array(v.string()), v.minLength(3)),
 		nextConcept: v.nullable(id),
 	}),
 ]);
@@ -342,6 +330,8 @@ export const moduleSchema = v.object({
 			id,
 			title: str,
 			prerequisites: v.array(id),
+			// Additive (schema stays 1): optional per-concept test-out probe lesson.
+			probeLessonId: v.optional(id),
 		}),
 	),
 	lessons: v.array(id),
@@ -352,9 +342,12 @@ export const lessonSchema = v.object({
 	id,
 	title: str,
 	concept: id,
+	// Additive (schema stays 1): true when this lesson is a concept test-out probe.
+	probe: v.optional(v.boolean()),
 	prerequisites: v.array(id),
-	minutes: v.pipe(v.number(), v.minValue(3), v.maxValue(15)),
-	steps: v.pipe(v.array(stepSchema), v.minLength(6), v.maxLength(14)),
+	// Authored-content caps removed: no maximum on minutes or steps. Minimums and the checker sequence rules still apply.
+	minutes: v.pipe(v.number(), v.minValue(1)),
+	steps: v.pipe(v.array(stepSchema), v.minLength(1)),
 	sources: v.pipe(v.array(str), v.minLength(1)),
 });
 

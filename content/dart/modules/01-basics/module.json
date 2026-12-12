@@ -35,7 +35,8 @@
       "title": "Functions",
       "prerequisites": [
         "variables"
-      ]
+      ],
+      "probeLessonId": "05-functions"
     }
   ],
   "lessons": [

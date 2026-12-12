@@ -3,6 +3,7 @@
   "id": "02-first-function",
   "title": "Your first function",
   "concept": "variables",
+  "probe": true,
   "prerequisites": [
     "hello"
   ],

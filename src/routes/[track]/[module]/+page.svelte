@@ -21,6 +21,9 @@
 	function isFinished(lessonId: string): boolean {
 		return finishedKeys.has(data.track.id + '/' + lessonId);
 	}
+	function missingConceptTitles(prerequisites: string[]): string[] {
+		return prerequisites.filter((p) => !finishedConcepts.has(p)).map(conceptTitle);
+	}
 	function missingFor(lessonId: string, prerequisites: string[]): string[] {
 		return missingPrerequisites(
 			{ trackId: data.track.id, lessonId, conceptId: '', prerequisites },
@@ -50,6 +53,37 @@
 	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>
+	{#if mounted}
+		{@const probeConcepts = data.concepts.filter(
+			(c) => c.moduleId === data.mod.id && c.probeLessonId && !finishedConcepts.has(c.conceptId)
+		)}
+		{#if probeConcepts.length > 0}
+			<section aria-labelledby="test-out-heading" class="mt-8 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
+				<h2 id="test-out-heading" class="text-base font-semibold">Already know a concept?</h2>
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Skip straight to its test-out lesson. Finishing it counts the same as finishing any lesson that teaches the concept.</p>
+				<ul class="mt-3 flex flex-col gap-2">
+					{#each probeConcepts as concept}
+						{@const missingConcept = missingConceptTitles(concept.prerequisites)}
+						<li class="flex flex-wrap items-center gap-2 text-sm">
+							{#if missingConcept.length > 0}
+								<button
+									type="button"
+									disabled
+									class="inline-flex min-h-8 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
+								>Test out: {concept.title}</button>
+								<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
+							{:else}
+								<a
+									href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
+									class="inline-flex min-h-8 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
+								>Test out: {concept.title}</a>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+	{/if}
 	<ol class="mt-8 flex flex-col gap-3">
 		{#each data.lessonMetas as lesson}
 			{@const missing = missingFor(lesson.lessonId, lesson.prerequisites)}

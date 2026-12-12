@@ -19,14 +19,17 @@ If a needed concept id or prerequisite is missing from `module.json`, stop and f
 | `id` | matches the file name without `.json`, folder `lessons/`, kebab-case |
 | `title` | short learner-facing title |
 | `concept` | exactly one concept id from the parent module |
+| `probe` | optional; `true` when this lesson is a concept test-out probe (see section 4e). Omit it otherwise |
 | `prerequisites` | concept ids finished before this lesson unlocks it. For the first lesson of a concept, use that concept's prerequisites from `module.json`; for a later lesson in a concept an earlier lesson already teaches, use `[concept]`. Empty only for the first lesson of a track. Never require the concept this same lesson first teaches (that locks the lesson forever). |
-| `minutes` | integer, 3 to 15 |
-| `steps` | 6 to 14 steps |
+| `minutes` | number, at least 1. Aim for 3 to 15 minutes; the checker sets no maximum |
+| `steps` | at least 1 step. Aim for 6 to 14 steps; the checker sets no maximum and still enforces the section 3 sequence rule |
 | `sources` | official doc URLs only (see section 1), pages that really exist |
 
-Every step carries `say`: at most 60 visible words, one idea, plain words. The checker counts visible words and fails over 60. File stays under 100 KB. Ids inside track/module/lesson files must match their folder/file names.
+**Limits policy.** The checker enforces structure and safety only: the section 3 sequence rule, id and concept references, compile-and-run truth, the edit starter/solution contract, step-integrity rules (uniqueness, ranges, permutations), and a 2 MB lesson-file safety bound. Schema minimums still apply (for example at least 2 choices, at least 1 blank). Every count or length in this guide beyond those minimums is an aim, not a cap: authoring must not be bottlenecked by arbitrary maxima, because code runs on the learner's own machine.
 
-`say` may use the markdown-lite subset (capability slice 1): backtick spans for inline code, `**bold**` spans, and lines starting with `- ` as a bullet list (at most 4 bullets, one line each). Nothing else: no headings, links, tables, or raw HTML tags. The checker rejects unmatched backticks or `**`, `](` link syntax, a line starting with `#`, more than 4 bullets, and HTML tags; messages name the step. Word count strips backticks, `**`, and bullet dashes, so markup never inflates the count. Example: "The loop keeps only `for count < 3`, so the body must move `count`." Generic-type text such as `<String>` is plain text and stays legal; only real HTML tags are rejected.
+Every step carries `say`: aim for at most 60 visible words, one idea, plain words. The checker sets no word-count limit; the schema allows up to 4000 characters as a sanity bound only. Aim to keep the file under 100 KB. Ids inside track/module/lesson files must match their folder/file names.
+
+`say` may use the markdown-lite subset (capability slice 1): backtick spans for inline code, `**bold**` spans, and lines starting with `- ` as a bullet list (at most 4 bullets, one line each). Nothing else: no headings, links, tables, or raw HTML tags. The checker rejects unmatched backticks or `**`, `](` link syntax, a line starting with `#`, more than 4 bullets, and HTML tags; messages name the step. The 4000-character schema bound counts literal characters, markup included. Example: "The loop keeps only `for count < 3`, so the body must move `count`." Generic-type text such as `<String>` is plain text and stays legal; only real HTML tags are rejected. (The former word-count sentence is gone: no checker word limit remains.)
 
 ## 3. Sequence rule (checker-enforced)
 
@@ -45,21 +48,21 @@ Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fi
 
 | Type | Required fields beyond `type`/`say` | Checker behaviour |
 | --- | --- | --- |
-| `say` | none | word count only |
-| `showCode` | `lang`, `code`, `focus` (array of `{lines:[from,to], note, goal?}`, 1-based lines; `goal` at most 80 chars names the purpose of the range) | Always set `expectedOutput`: the checker compiles and runs `code` and compares trimmed stdout. Without `expectedOutput` the checker skips the run, so an unverified example can slip in. The player shows `goal` as the heading above `note` when present. |
-| `predict` | `lang`, `code`, `question`, `choices` (2-4, unique), `answerIndex`, `whyChosen`, `whyOthers` (exactly one line per wrong choice) | Runs `code`; `choices[answerIndex]` must equal the actual trimmed stdout. |
+| `say` | none | Markdown-lite and safety checks only (section 2); no word-count limit |
+| `showCode` | `lang`, `code`, `focus` (array of `{lines:[from,to], note, goal?}`, 1-based lines; `goal` names the purpose of the range (aim for at most 80 chars; schema allows 320)) | Always set `expectedOutput`: the checker compiles and runs `code` and compares trimmed stdout. Without `expectedOutput` the checker skips the run, so an unverified example can slip in. The player shows `goal` as the heading above `note` when present. |
+| `predict` | `lang`, `code`, `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (exactly one line per wrong choice) | Runs `code`; `choices[answerIndex]` must equal the actual trimmed stdout. |
 | `run` | `lang`, `code`, `expectedOutput`, `note` | Runs `code`; stdout must match `expectedOutput` under `normalize`. |
-| `fill` | `code` with `{{blankId}}` markers, `expectedOutput`, `blanks` (1-4; each `id`, `choices` 2-4, `answerIndex`, `why`). No `lang` field on fill. | Substitutes each blank's chosen choice, then compiles, runs, and compares to `expectedOutput`. |
-| `quiz` | `question`, `choices` (2-4, unique), `answerIndex`, `whyChosen`, `whyOthers` (one per wrong choice) | Shape only: unique choices, answer in range, `whyOthers` length. No code runs, so every quiz claim must be taught by an earlier step in the same lesson. |
+| `fill` | `code` with `{{blankId}}` markers, `expectedOutput`, `blanks` (at least 1; each `id`, `choices` at least 2 (aim 2 to 4), `answerIndex`, `why`). No `lang` field on fill. | Substitutes each blank's chosen choice, then compiles, runs, and compares to `expectedOutput`. |
+| `quiz` | `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (one per wrong choice) | Shape only: unique choices, answer in range, `whyOthers` length. No code runs, so every quiz claim must be taught by an earlier step in the same lesson. |
 | `edit` | `lang`, `starter`, `task` (one sentence), `solution`, `tests` (at least one `{name, files}`) | See section 6. `solution` must pass, `starter` must fail. |
 | `diagram` | `caption`, `visual{kind, nodes, edges, start, highlights}`, optional `stageNotes` (one string per highlight advance, parallel to `highlights`), optional `animate` (boolean) | See section 5. |
-| `recap` | `bullets` (3-5 short lines), `nextConcept` (concept id in this track, or `null`) | Bullet count; last step in the lesson. |
-| `parsons` | `lang`, `task`, `lines` (3-10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (up to 4 extra full permutations of the solution set), `distractors` (0-3 `{id, why}`) | Counts as do-class. See section 4a. |
-| `order` | `question`, `items` (3-8 `{id, text}`), `solutionOrder` (permutation of all item ids), `explanation` | Counts as predict-class. Set rules only (no compile): ids and texts unique, solution is a permutation, presented order differs from the solution. Items must have one unambiguous order taught earlier in the same lesson. |
-| `match` | `question`, `pairs` (2-6 `{id, left, right, why?}`), `options` (presentation order of all right values), `explanation`, optional `distractors` (0-3 extra right values) | Counts as predict-class. Set rules only: ids, lefts, and rights all unique; rights plus distractors disjoint; `options` is exactly that set as a permutation. Every pairing must be taught by an earlier step in the same lesson. |
-| `trace` | `lang`, `code`, `expectedOutput`, `frames` (2-8 `{afterLine, vars (1-6 {name, value, expr?}), note?}`), `questionFrame`, `questionVar`, `question`, `choices` (2-4), `answerIndex`, `whyChosen`, `whyOthers`, optional `normalize`, `probeCode` | Counts as predict-class. See section 4b. |
+| `recap` | `bullets` (at least 3 short lines; aim for 3 to 5), `nextConcept` (concept id in this track, or `null`) | Bullet count; last step in the lesson. |
+| `parsons` | `lang`, `task`, `lines` (at least 3; aim for 3 to 10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (extra full permutations of the solution set; aim for at most 4 extra), `distractors` (any number of `{id, why}`; aim for 0 to 3) | Counts as do-class. See section 4a. |
+| `order` | `question`, `items` (at least 3; aim for 3 to 8 `{id, text}`), `solutionOrder` (permutation of all item ids), `explanation` | Counts as predict-class. Set rules only (no compile): ids and texts unique, solution is a permutation, presented order differs from the solution. Items must have one unambiguous order taught earlier in the same lesson. |
+| `match` | `question`, `pairs` (at least 2; aim for 2 to 6 `{id, left, right, why?}`), `options` (presentation order of all right values), `explanation`, optional `distractors` (any number of extra right values; aim for 0 to 3) | Counts as predict-class. Set rules only: ids, lefts, and rights all unique; rights plus distractors disjoint; `options` is exactly that set as a permutation. Every pairing must be taught by an earlier step in the same lesson. |
+| `trace` | `lang`, `code`, `expectedOutput`, `frames` (at least 2; aim for 2 to 8 `{afterLine, vars (at least 1; aim for 1 to 6 {name, value, expr?}), note?}`), `questionFrame`, `questionVar`, `question`, `choices` (at least 2; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers`, optional `normalize`, `probeCode` | Counts as predict-class. See section 4b. |
 | `spotbug` | `lang`, `question`, `code` (at least 2 lines), `bugLine`, `fixedCode`, `expectedOutput`, `explanation`, optional `hint`, `normalize` | Satisfies no slot. See section 4c. |
-| `recall` | `mode` (`choice` blank `{id, choices, answerIndex, why}`, or `text` blank `{id, accepted (1-6), model, hint?}`), `template` with 1-3 `{{blankId}}` markers, `nextConcept`, optional text-mode `normalize` | Mid-lesson counts as predict-class; as the last step it replaces `recap`. See section 4d. |
+| `recall` | `mode` (`choice` blank `{id, choices, answerIndex, why}`, or `text` blank `{id, accepted (at least 1), model, hint?}`), `template` with at least 1 `{{blankId}}` marker (aim for 1 to 3), `nextConcept`, optional text-mode `normalize` | Mid-lesson counts as predict-class; as the last step it replaces `recap`. See section 4d. |
 
 ## 4a. Parsons rules
 
@@ -87,19 +90,47 @@ Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fi
 - `fixedCode` must compile and run to `expectedOutput`, and must differ from `code` only on `bugLine` (same line count; every other line identical after trimming trailing whitespace).
 - The buggy `code` must fail to compile or produce output that does not match `expectedOutput` under `normalize`. A buggy program that already prints the expected output fails the lesson: the bug proves nothing.
 - Prefer a wrong-output bug over a syntax bug unless the lesson is about that error.
-- `hint` (at most 120 chars) shows after the first wrong pick; `explanation` shows after a correct pick, reveal, or skip.
+- `hint` (aim for at most 120 chars; schema allows 480) shows after the first wrong pick; `explanation` shows after a correct pick, reveal, or skip.
 
 ## 4d. Recall rules
 
-- `template` holds 1 to 3 `{{blankId}}` markers; the marker set must equal the blank id set, each exactly once.
-- Choice mode: each blank is `{id, choices (2-4 unique), answerIndex, why}`; correct means the chosen index equals `answerIndex`.
-- Text mode: correct means the learner text equals an `accepted` entry after normalization (trim, collapse whitespace, case-fold unless `normalize.caseFold` is false, strip trailing sentence punctuation unless `normalize.stripPunctuation` is false; both default true). No fuzzy, substring, or LLM grading. Keep text blanks short (one to five words) and list common paraphrases in `accepted` (up to 6). `model` (at most 120 chars) must itself be an accepted answer after normalization, so the reveal can never show an answer the checker would mark wrong.
+- `template` holds at least 1 `{{blankId}}` marker (aim for 1 to 3); the marker set must equal the blank id set, each exactly once.
+- Choice mode: each blank is `{id, choices (at least 2 unique; aim for 2 to 4), answerIndex, why}`; correct means the chosen index equals `answerIndex`.
+- Text mode: correct means the learner text equals an `accepted` entry after normalization (trim, collapse whitespace, case-fold unless `normalize.caseFold` is false, strip trailing sentence punctuation unless `normalize.stripPunctuation` is false; both default true). No fuzzy, substring, or LLM grading. Keep text blanks short (one to five words) and list common paraphrases in `accepted` (no checker maximum). `model` (aim for at most 120 chars; schema allows 480) must itself be an accepted answer after normalization, so the reveal can never show an answer the checker would mark wrong.
 - Attempt-then-reveal: Check grades per blank; a wrong blank can be retried; Reveal is available after a committed check and is recorded as revealed, never correct.
 - As the last step, `recall` replaces `recap`: it carries `nextConcept` (must exist in the track, or `null`) and the player shows the lesson sources and Finish, exactly as `recap` does.
 
+## 4e. Fading ladder and test-out probes
+
+Guidance must fade per concept, not per learner. Evidence: the expertise reversal effect. High assistance helps learners with low prior knowledge on a concept and hinders learners who already have it (meta-analysis: d = 0.505 for low prior knowledge with high assistance, d = -0.428 for high prior knowledge; see research-lessons.md, Claim 1a). The same person is usually expert on some concepts in a track and a novice on others, so adaptivity is routed per concept, by performance, never by a global beginner or advanced label. This section is guidance for new lessons and new probes. It does not retrofit lessons that already ship.
+
+### Fading ladder across a concept's lessons
+
+Order the lessons that teach one concept as a ladder. Each later lesson starts one rung lower than the lesson before it. Fade inside a concept across lessons; do not repeat the identical worked-first sequence in every lesson of the concept.
+
+| Rung | Learner does | Typical steps |
+| --- | --- | --- |
+| 1. Worked | studies a complete example | `showCode` with `focus`, then a predict-class check |
+| 2. Completion | completes the missing last steps of a worked solution (backward fading: remove steps from the end first) | `fill`, `parsons` |
+| 3. Blank with checklist | writes the code from a skeleton starter, with a short checklist or subgoal labels naming what to do | `edit` with a working-shaped starter plus checklist text in `say` or the task |
+| 4. Independent | writes the code unaided from a spec sentence | `edit` with a bare skeleton or starter, no checklist |
+
+Never jump from rung 1 straight to rung 4 inside one concept. A learner who fails a step at a rung returns to the top of that rung, not to the start of the track.
+
+### Probe (test-out) authoring rules
+
+A probe lets a learner who already knows a concept prove it and skip the ladder for that concept. Finishing a probe lesson records the same finished record as any other lesson teaching the concept, so the concept counts as finished and its dependents unlock through the existing progress logic. No separate probe progress exists.
+
+- Designate a probe in two places: the concept in `module.json` gains `probeLessonId` (the lesson id), and that lesson gains `"probe": true`. The checker fails the track when `probeLessonId` names a missing lesson, a lesson teaching a different concept, or a lesson without `probe: true`. A `probe: true` lesson that no concept references is only a warning, for forward compatibility.
+- A probe is a production task, not a quiz. The learner must write or complete code. Recognition steps (`predict`, `quiz`, `match`, `order`) never prove a concept on their own: a learner can recognise correct output and still be unable to produce code.
+- Give the probe an `edit` step under the section 6 contract: `starter` fails its tests, `solution` passes them. The edit step is the decisive evidence; the surrounding steps still obey the section 3 sequence rule, because a designated existing lesson keeps its full shape.
+- One concept only. The probe task must be solvable with the target concept plus its prerequisites alone. Its tests check only the target concept's behaviour. A probe that secretly needs a later concept fails good learners for the wrong reason.
+- Keep the probe short. A learner who already knows the concept should clear it in a few minutes, like a first function in a new language, not re-sit the whole ladder.
+- Designating an existing lesson as a probe needs no new content when that lesson already has an `edit` step for the concept and its `concept` field is the target concept. The first designations (Go `variables`, Dart `functions`, Rust `functions`) reuse existing edit lessons this way.
+
 ## 5. Diagram rules
 
-`kind` is one of `boxes`, `flow`, `stack`, `timeline`. Each node: `id`, `label` (keep to about 6 words), optional `sub` (about 8 words). Each edge: `from`, `to` (both must be node ids), optional `label` (about 4 words). Node ids unique. Every node must appear in at least one `highlights` entry (the union of all highlight arrays covers every node). `start` lists node ids highlighted on first view. Authors never supply pixel coordinates; order the `nodes` array to place them. Use a diagram only where text carries the idea badly (decision flow, execution order, rebinding, ownership, timing). Optional `stageNotes` is parallel to `visual.highlights` (same length, each at most 120 chars); the player shows the current note and the play/scrub controls narrate it. Optional `animate: true` transitions highlights between stages instead of cutting (checker requires at least 2 highlights; playback respects the learner reduced-motion setting).
+`kind` is one of `boxes`, `flow`, `stack`, `timeline`. Each node: `id`, `label` (keep to about 6 words), optional `sub` (about 8 words). Each edge: `from`, `to` (both must be node ids), optional `label` (about 4 words). Node ids unique. Every node must appear in at least one `highlights` entry (the union of all highlight arrays covers every node). `start` lists node ids highlighted on first view. Authors never supply pixel coordinates; order the `nodes` array to place them. Use a diagram only where text carries the idea badly (decision flow, execution order, rebinding, ownership, timing). Optional `stageNotes` is parallel to `visual.highlights` (same length, each aim for at most 120 chars; schema allows 480); the player shows the current note and the play/scrub controls narrate it. Optional `animate: true` transitions highlights between stages instead of cutting (checker requires at least 2 highlights; playback respects the learner reduced-motion setting).
 
 ## 6. Edit-step contract
 
@@ -158,7 +189,7 @@ Disposition: omitted from module.json lessons list; module continues without it.
 
 ## 10. Review checklist (per module, Michael)
 
-- Each lesson teaches one concept and lands in the stated minutes range when clicked through.
+- Each lesson teaches one concept and lands in its stated minutes when clicked through.
 - Every prediction question can be answered from the steps before it.
 - Every diagram shows the idea without the caption doing all the work.
 - No copied text from official docs; lessons link to the docs in sources instead.

@@ -28,7 +28,8 @@
       "title": "Functions",
       "prerequisites": [
         "mutability"
-      ]
+      ],
+      "probeLessonId": "04-functions"
     }
   ],
   "lessons": [
