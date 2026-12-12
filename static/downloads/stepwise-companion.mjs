@@ -1,10 +1,10 @@
 // @bun
 // companion/index.ts
-import { randomBytes } from "crypto";
+import { randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
-import { mkdir as mkdir2, readFile, stat, writeFile as writeFile2 } from "fs/promises";
+import { chmod, mkdir as mkdir2, readFile, realpath, stat, writeFile as writeFile2 } from "fs/promises";
 import { homedir } from "os";
-import { dirname as dirname2, join as join2, resolve as resolve2 } from "path";
+import { dirname as dirname2, join as join2, resolve as resolve2, sep as sep2 } from "path";
 
 // src/lib/runner/profiles.ts
 import { createHash } from "crypto";
@@ -18,7 +18,9 @@ var INSTALL_URLS = {
   "go-run": "https://go.dev/doc/install",
   "go-test": "https://go.dev/doc/install",
   "rust-run": "https://www.rust-lang.org/tools/install",
-  "rust-test": "https://www.rust-lang.org/tools/install"
+  "rust-test": "https://www.rust-lang.org/tools/install",
+  "python-run": "https://www.python.org/downloads/",
+  "python-test": "https://www.python.org/downloads/"
 };
 var BINARIES = {
   "dart-run": "dart",
@@ -26,36 +28,67 @@ var BINARIES = {
   "go-run": "go",
   "go-test": "go",
   "rust-run": "cargo",
-  "rust-test": "cargo"
+  "rust-test": "cargo",
+  "python-run": "python3",
+  "python-test": "python3"
 };
 var TIMEOUTS = {
-  "dart-run": 15000,
-  "go-run": 15000,
-  "rust-run": 90000,
-  "dart-test": 60000,
-  "go-test": 60000,
-  "rust-test": 180000
+  "dart-run": 120000,
+  "go-run": 120000,
+  "rust-run": 120000,
+  "dart-test": 300000,
+  "go-test": 300000,
+  "rust-test": 300000,
+  "python-run": 120000,
+  "python-test": 300000
 };
 var OUTPUT_CAP = 1e5;
 function capOutput(text) {
   return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + `
 [truncated at 100 KB]` : text;
 }
+var MAX_ACTIVE_RUNS = 4;
+var MAX_RUN_WAITERS = 16;
+var RUN_WAITER_TIMEOUT_MS = 60000;
 var activeRuns = 0;
 var runWaiters = [];
 async function acquireRunSlot() {
-  if (activeRuns < 2) {
+  if (activeRuns < MAX_ACTIVE_RUNS && runWaiters.length === 0) {
     activeRuns++;
-    return;
+    return true;
   }
-  await new Promise((resolve) => runWaiters.push(resolve));
-  activeRuns++;
+  if (runWaiters.length >= MAX_RUN_WAITERS)
+    return false;
+  return new Promise((resolve) => {
+    const waiter = {
+      resolve,
+      timer: setTimeout(() => {
+        if (waiter.settled)
+          return;
+        waiter.settled = true;
+        const idx = runWaiters.indexOf(waiter);
+        if (idx >= 0)
+          runWaiters.splice(idx, 1);
+        resolve(false);
+      }, RUN_WAITER_TIMEOUT_MS),
+      settled: false
+    };
+    runWaiters.push(waiter);
+  });
 }
 function releaseRunSlot() {
+  while (runWaiters.length > 0) {
+    const next = runWaiters.shift();
+    if (next.settled)
+      continue;
+    next.settled = true;
+    clearTimeout(next.timer);
+    next.resolve(true);
+    return;
+  }
   activeRuns--;
-  const next = runWaiters.shift();
-  if (next)
-    next();
+  if (activeRuns < 0)
+    activeRuns = 0;
 }
 async function binaryExists(name) {
   return new Promise((resolve) => {
@@ -64,29 +97,74 @@ async function binaryExists(name) {
     p.on("close", (code) => resolve(code === 0));
   });
 }
-async function runCmd(argv, cwd, timeoutMs, env) {
+var STREAM_CAPTURE_CAP = 1e5;
+var TOTAL_OUTPUT_CAP = 5 * 1024 * 1024;
+function killProcessGroup(proc) {
+  try {
+    if (proc.pid !== undefined)
+      process.kill(-proc.pid, "SIGKILL");
+  } catch {
+    try {
+      proc.kill("SIGKILL");
+    } catch {}
+  }
+}
+async function runCmd(argv, cwd, timeoutMs, env, stdin) {
   const start = Date.now();
   return new Promise((resolve) => {
     const proc = spawn(argv[0], argv.slice(1), {
       cwd,
-      env: env ? { ...process.env, ...env } : process.env
+      env: env ? { ...process.env, ...env } : process.env,
+      detached: process.platform !== "win32"
     });
-    let stdout = "";
-    let stderr = "";
+    const stdoutChunks = [];
+    const stderrChunks = [];
+    let stdoutCaptured = 0;
+    let stderrCaptured = 0;
+    let totalReceived = 0;
+    let overflowKilled = false;
+    const onData = (isStdout) => (d) => {
+      totalReceived += d.length;
+      if (totalReceived > TOTAL_OUTPUT_CAP && !overflowKilled) {
+        overflowKilled = true;
+        killProcessGroup(proc);
+      }
+      const captured = isStdout ? stdoutCaptured : stderrCaptured;
+      if (captured >= STREAM_CAPTURE_CAP)
+        return;
+      const keep = d.subarray(0, STREAM_CAPTURE_CAP - captured);
+      if (isStdout) {
+        stdoutChunks.push(keep);
+        stdoutCaptured += keep.length;
+      } else {
+        stderrChunks.push(keep);
+        stderrCaptured += keep.length;
+      }
+    };
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
-      proc.kill("SIGKILL");
+      killProcessGroup(proc);
     }, timeoutMs);
-    proc.stdout.on("data", (d) => stdout += d.toString());
-    proc.stderr.on("data", (d) => stderr += d.toString());
+    proc.stdout.on("data", onData(true));
+    proc.stderr.on("data", onData(false));
+    if (proc.stdin) {
+      proc.stdin.on("error", () => {});
+      try {
+        proc.stdin.end(stdin ?? "");
+      } catch {}
+    }
     proc.on("error", (err) => {
       clearTimeout(timer);
+      const stdout = Buffer.concat(stdoutChunks).toString();
+      const stderr = Buffer.concat(stderrChunks).toString();
       resolve({ code: 127, stdout: capOutput(stdout), stderr: capOutput(stderr + String(err)), ms: Date.now() - start, timedOut: false });
     });
     proc.on("close", (code) => {
       clearTimeout(timer);
-      resolve({ code: code ?? 0, stdout: capOutput(stdout), stderr: capOutput(stderr), ms: Date.now() - start, timedOut });
+      const stdout = Buffer.concat(stdoutChunks).toString();
+      const stderr = Buffer.concat(stderrChunks).toString();
+      resolve({ code: code === null ? 1 : code, stdout: capOutput(stdout), stderr: capOutput(stderr), ms: Date.now() - start, timedOut });
     });
   });
 }
@@ -132,27 +210,29 @@ environment:
 dev_dependencies:
   test: any
 `;
-async function runProfileInner(profile, input) {
+async function runProfileInner(profile, input, timeoutOverrideMs) {
   const dir = await mkdtemp(join(tmpdir(), "stepwise-"));
-  const timeoutMs = TIMEOUTS[profile];
+  const timeoutMs = timeoutOverrideMs ?? TIMEOUTS[profile];
+  const overlay = input.files ?? {};
+  const runArgv = input.argv ?? [];
   try {
     let out;
     if (profile === "go-run") {
-      await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code });
-      out = await runCmd(["go", "run", "."], dir, timeoutMs);
+      await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...overlay });
+      out = await runCmd(["go", "run", ".", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "go-test") {
-      await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...input.testFiles ?? {} });
+      await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...overlay, ...input.testFiles ?? {} });
       out = await runCmd(["go", "test", "./..."], dir, timeoutMs);
       if (out.timedOut)
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else if (profile === "rust-run") {
-      const files = { "Cargo.toml": CARGO_TOML, "src/main.rs": input.code };
+      const files = { "Cargo.toml": CARGO_TOML, "src/main.rs": input.code, ...overlay };
       const cacheDir = await rustCacheDir(profile, files);
       await writeFiles(dir, files);
-      out = await runCmd(["cargo", "run", "--quiet"], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir });
+      out = await runCmd(["cargo", "run", "--quiet", ...runArgv.length > 0 ? ["--", ...runArgv] : []], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir }, input.stdin);
     } else if (profile === "rust-test") {
-      const files = { "Cargo.toml": CARGO_TOML, "src/lib.rs": input.code, ...input.testFiles ?? {} };
+      const files = { "Cargo.toml": CARGO_TOML, "src/lib.rs": input.code, ...overlay, ...input.testFiles ?? {} };
       const cacheDir = await rustCacheDir(profile, files);
       await writeFiles(dir, files);
       out = await runCmd(["cargo", "test", "--quiet"], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir });
@@ -160,11 +240,22 @@ async function runProfileInner(profile, input) {
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else if (profile === "dart-run") {
-      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code });
-      out = await runCmd(["dart", "main.dart"], dir, timeoutMs);
+      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code, ...overlay });
+      out = await runCmd(["dart", "main.dart", ...runArgv], dir, timeoutMs, undefined, input.stdin);
+    } else if (profile === "python-run") {
+      await writeFiles(dir, { "main.py": input.code, ...overlay, ...input.testFiles ?? {} });
+      out = await runCmd(["python3", "main.py", ...runArgv], dir, timeoutMs, undefined, input.stdin);
+    } else if (profile === "python-test") {
+      await writeFiles(dir, { "main.py": input.code, ...overlay, ...input.testFiles ?? {} });
+      out = await runCmd(["python3", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py", "-v"], dir, timeoutMs);
+      if (out.timedOut)
+        return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
+      return out.code === 0 ? { kind: "tests-passed", detail: out.stdout + out.stderr, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else {
-      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code, ...input.testFiles ?? {} });
+      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code, ...overlay, ...input.testFiles ?? {} });
       const pub = await runCmd(["dart", "pub", "get"], dir, timeoutMs);
+      if (pub.timedOut)
+        return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       if (pub.code !== 0) {
         return { kind: "tests-failed", detail: "dart pub get failed: " + pub.stderr, ms: pub.ms };
       }
@@ -180,20 +271,83 @@ async function runProfileInner(profile, input) {
     await rm(dir, { recursive: true, force: true });
   }
 }
-var KNOWN_PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test"];
+var KNOWN_PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test", "python-run", "python-test"];
 function isKnownProfile(name) {
   return KNOWN_PROFILES.includes(name);
 }
-async function runProfile(profile, input) {
+var MAX_INPUT_BYTES = 8 * 1024 * 1024;
+var MAX_PROJECT_FILES = 50;
+var MAX_PROJECT_FILE_BYTES = 1024 * 1024;
+var MAX_PROJECT_TOTAL_BYTES = 8 * 1024 * 1024;
+function isSafeProjectFilePath(path) {
+  if (typeof path !== "string" || path.length === 0)
+    return false;
+  if (path.startsWith("/") || path.startsWith("\\"))
+    return false;
+  if (/^[a-zA-Z]:/.test(path))
+    return false;
+  if (path.includes("\x00"))
+    return false;
+  return !path.split(/[\\/]/).includes("..");
+}
+function validateProjectFiles(files) {
+  if (files === undefined)
+    return true;
+  if (typeof files !== "object" || files === null || Array.isArray(files))
+    return false;
+  const entries = Object.entries(files);
+  if (entries.length > MAX_PROJECT_FILES)
+    return false;
+  let total = 0;
+  for (const [key, content] of entries) {
+    if (!isSafeProjectFilePath(key))
+      return false;
+    if (typeof content !== "string" || content.length > MAX_PROJECT_FILE_BYTES)
+      return false;
+    total += key.length + content.length;
+    if (total > MAX_PROJECT_TOTAL_BYTES)
+      return false;
+  }
+  return true;
+}
+async function runProfile(profile, input, options) {
   if (!isKnownProfile(profile)) {
     return { kind: "tool-missing", profile, installUrl: "" };
+  }
+  let inputBytes = Buffer.byteLength(input.code ?? "", "utf8");
+  if (input.testFiles) {
+    for (const [name, content] of Object.entries(input.testFiles)) {
+      inputBytes += Buffer.byteLength(name, "utf8") + Buffer.byteLength(content ?? "", "utf8");
+    }
+  }
+  if (input.files) {
+    for (const [name, content] of Object.entries(input.files)) {
+      inputBytes += Buffer.byteLength(name, "utf8") + Buffer.byteLength(content ?? "", "utf8");
+    }
+  }
+  if (input.argv !== undefined && (input.argv.length > 8 || input.argv.some((a) => typeof a !== "string" || a.length > 4096))) {
+    return { kind: "skipped", reason: "argv must be at most 8 strings of at most 4096 characters each." };
+  }
+  if (input.stdin !== undefined && input.stdin.length > 10 * 1024) {
+    return { kind: "skipped", reason: "stdin must be at most 10 KB." };
+  }
+  if (input.files !== undefined && !validateProjectFiles(input.files)) {
+    return { kind: "skipped", reason: "Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys." };
+  }
+  if (input.stdin)
+    inputBytes += Buffer.byteLength(input.stdin, "utf8");
+  if (inputBytes > MAX_INPUT_BYTES) {
+    return { kind: "skipped", reason: "Input too large: code plus test files exceed 8 MB." };
   }
   if (!await binaryExists(BINARIES[profile])) {
     return { kind: "tool-missing", profile, installUrl: INSTALL_URLS[profile] };
   }
-  await acquireRunSlot();
+  const acquired = await acquireRunSlot();
+  if (!acquired) {
+    return { kind: "skipped", reason: "Runner busy: all run slots are in use and the wait queue is full or timed out. Try again shortly." };
+  }
   try {
-    return await runProfileInner(profile, input);
+    return await runProfileInner(profile, input, options?.timeoutMs);
   } finally {
     releaseRunSlot();
   }
@@ -201,12 +355,13 @@ async function runProfile(profile, input) {
 var RUNNER_LANGUAGES = [
   { language: "Dart", bin: "dart", versionArgs: ["--version"], runProfile: "dart-run", installUrl: INSTALL_URLS["dart-run"] },
   { language: "Go", bin: "go", versionArgs: ["version"], runProfile: "go-run", installUrl: INSTALL_URLS["go-run"] },
-  { language: "Rust", bin: "cargo", versionArgs: ["--version"], runProfile: "rust-run", installUrl: INSTALL_URLS["rust-run"] }
+  { language: "Rust", bin: "cargo", versionArgs: ["--version"], runProfile: "rust-run", installUrl: INSTALL_URLS["rust-run"] },
+  { language: "Python", bin: "python3", versionArgs: ["--version"], runProfile: "python-run", installUrl: INSTALL_URLS["python-run"] }
 ];
 
 // companion/index.ts
-var PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test"];
-var MAX_CODE = 50 * 1024;
+var PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test", "python-run", "python-test"];
+var MAX_CODE = 1024 * 1024;
 var OUTPUT_CAP2 = 1e5;
 function configPath() {
   const fromEnv = process.env.STEPWISE_COMPANION_CONFIG;
@@ -229,6 +384,13 @@ async function loadOrCreateConfig(path) {
       token: typeof parsed.token === "string" && parsed.token.length > 0 ? parsed.token : randomBytes(16).toString("hex"),
       allowedOrigins: Array.isArray(parsed.allowedOrigins) ? parsed.allowedOrigins.filter((o) => typeof o === "string") : []
     };
+    try {
+      const st = await stat(path);
+      if ((st.mode & 63) !== 0) {
+        await chmod(path, 384);
+        console.warn("Warning: companion config " + path + " had loose permissions; tightened to 0o600.");
+      }
+    } catch {}
     return { config, created: false };
   }
   const config = {
@@ -236,14 +398,50 @@ async function loadOrCreateConfig(path) {
     token: randomBytes(16).toString("hex"),
     allowedOrigins: []
   };
-  await mkdir2(dirname2(path), { recursive: true });
+  await mkdir2(dirname2(path), { recursive: true, mode: 448 });
   await writeFile2(path, JSON.stringify(config, null, 2) + `
-`);
+`, { mode: 384 });
   return { config, created: true };
 }
 function capOutput2(text) {
   return text.length > OUTPUT_CAP2 ? text.slice(0, OUTPUT_CAP2) + `
 [truncated at 100 KB]` : text;
+}
+function killBunProc(proc) {
+  try {
+    process.kill(-proc.pid, "SIGKILL");
+  } catch {
+    try {
+      proc.kill();
+    } catch {}
+  }
+}
+async function collectCapped(stream, state, kill) {
+  const reader = stream.getReader();
+  const chunks = [];
+  let captured = 0;
+  for (;; ) {
+    const { done, value } = await reader.read();
+    if (done)
+      break;
+    state.total += value.byteLength;
+    if (state.total > 5000000 && !state.overflow) {
+      state.overflow = true;
+      kill();
+    }
+    if (captured >= OUTPUT_CAP2)
+      continue;
+    const keep = value.subarray(0, OUTPUT_CAP2 - captured);
+    chunks.push(keep);
+    captured += keep.byteLength;
+  }
+  const all = new Uint8Array(captured);
+  let off = 0;
+  for (const c of chunks) {
+    all.set(c, off);
+    off += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
 }
 async function binaryExists2(name) {
   const proc = Bun.spawn(["which", name], { stdout: "ignore", stderr: "ignore" });
@@ -251,11 +449,13 @@ async function binaryExists2(name) {
 }
 function folderCheckPlan(profile) {
   if (profile.startsWith("go"))
-    return { argv: ["go", "test", "./..."], binary: "go", timeoutMs: 60000 };
+    return { argv: ["go", "test", "./..."], binary: "go", timeoutMs: 300000 };
   if (profile.startsWith("rust"))
-    return { argv: ["cargo", "test", "--quiet"], binary: "cargo", timeoutMs: 180000 };
+    return { argv: ["cargo", "test", "--quiet"], binary: "cargo", timeoutMs: 300000 };
   if (profile.startsWith("dart"))
-    return { argv: ["dart", "test"], binary: "dart", timeoutMs: 60000 };
+    return { argv: ["dart", "test"], binary: "dart", timeoutMs: 300000 };
+  if (profile.startsWith("python"))
+    return { argv: ["python3", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py", "-v"], binary: "python3", timeoutMs: 300000 };
   return null;
 }
 function isValidTestFiles(value) {
@@ -264,12 +464,30 @@ function isValidTestFiles(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     return false;
   const entries = Object.entries(value);
-  if (entries.length > 10)
+  if (entries.length > 50)
     return false;
   return entries.every(([key, val]) => typeof val === "string" && val.length <= MAX_CODE && !key.startsWith("/") && !key.split("/").includes(".."));
 }
+function isValidProjectFiles(value) {
+  if (value === undefined)
+    return true;
+  return validateProjectFiles(value);
+}
+function isValidArgv(value) {
+  if (value === undefined)
+    return true;
+  return Array.isArray(value) && value.length <= 8 && value.every((a) => typeof a === "string" && a.length <= 4096);
+}
+function isValidStdin(value) {
+  if (value === undefined)
+    return true;
+  return typeof value === "string" && value.length <= 10 * 1024;
+}
 var configFile = configPath();
 var { config, created } = await loadOrCreateConfig(configFile);
+if (config.token.length < 16) {
+  console.warn("Warning: companion token is shorter than 16 characters (" + config.token.length + "). Consider rotating it in " + configFile + ".");
+}
 var port = envPort() ?? config.port;
 var allowedOrigins = config.allowedOrigins;
 function originAllowed(origin) {
@@ -291,7 +509,11 @@ function originRejected(req) {
   return null;
 }
 function tokenRejected(req) {
-  if (req.headers.get("x-stepwise-token") !== config.token) {
+  const provided = req.headers.get("x-stepwise-token") ?? "";
+  const a = Buffer.from(provided);
+  const b = Buffer.from(config.token);
+  const tokenOk = a.length === b.length && timingSafeEqual(a, b);
+  if (!tokenOk) {
     return jsonResponse({ error: "unauthorized", message: "Missing or wrong x-stepwise-token header." }, 401, req.headers.get("origin"));
   }
   return null;
@@ -340,10 +562,10 @@ var server = Bun.serve({
       if (typeof profile === "string" && profile.length > 0 && !PROFILES.includes(profile)) {
         return jsonResponse({ error: "unknown-profile", message: "No runner profile named " + profile + " in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts." }, 400, origin);
       }
-      if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles)) {
-        return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 50 KB and valid testFiles." }, 400, origin);
+      if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin)) {
+        return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), and stdin (at most 10 KB)." }, 400, origin);
       }
-      const result = await runProfile(profile, { code, testFiles: body.testFiles });
+      const result = await runProfile(profile, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin });
       return jsonResponse(result, 200, origin);
     }
     if (url.pathname === "/folder-check" && req.method === "POST") {
@@ -374,12 +596,15 @@ var server = Bun.serve({
         return jsonResponse({ kind: "error", detail: "Tool missing: " + plan.binary + " is not on PATH." }, 200, origin);
       }
       const start = Date.now();
-      const proc = Bun.spawn(plan.argv, { cwd: resolvedFolder, stdout: "pipe", stderr: "pipe" });
-      const timer = setTimeout(() => proc.kill(), plan.timeoutMs);
+      const spawnOpts = { cwd: resolvedFolder, stdout: "pipe", stderr: "pipe", detached: true };
+      const proc = Bun.spawn(plan.argv, spawnOpts);
+      const kill = () => killBunProc(proc);
+      const timer = setTimeout(kill, plan.timeoutMs);
+      const streamState = { total: 0, overflow: false };
       const [exitCode, stdout, stderr] = await Promise.all([
         proc.exited,
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text()
+        collectCapped(proc.stdout, streamState, kill),
+        collectCapped(proc.stderr, streamState, kill)
       ]);
       clearTimeout(timer);
       const detail = capOutput2(stdout + stderr);
@@ -411,16 +636,20 @@ var server = Bun.serve({
       let count = 0;
       for (const [rawPath, value] of Object.entries(body.files)) {
         count++;
-        if (count > 200) {
-          rejected.push({ path: rawPath, reason: "Batch limit is 200 files; this file was not sent." });
+        if (count > 1000) {
+          rejected.push({ path: rawPath, reason: "Batch limit is 1000 files; this file was not sent." });
           continue;
         }
         if (typeof value !== "string") {
           rejected.push({ path: rawPath, reason: "File content must be text." });
           continue;
         }
-        if (value.length > 100 * 1024) {
-          rejected.push({ path: rawPath, reason: "File is over 100 KB." });
+        if (value.length > 1024 * 1024) {
+          rejected.push({ path: rawPath, reason: "File is over 1 MB." });
+          continue;
+        }
+        if (!isSafeProjectFilePath(rawPath)) {
+          rejected.push({ path: rawPath, reason: "Path must be relative, non-empty, and contain no parent-directory segment on either separator." });
           continue;
         }
         const normalized = rawPath.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^content\//, "");
@@ -435,6 +664,12 @@ var server = Bun.serve({
         }
         try {
           await mkdir2(dirname2(target), { recursive: true });
+          const parentReal = await realpath(dirname2(target));
+          const rootReal = await realpath(contentRoot);
+          if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep2)) {
+            rejected.push({ path: rawPath, reason: "Path escapes the content folder through a symlink." });
+            continue;
+          }
           await writeFile2(target, value, "utf8");
           written.push(normalized);
         } catch (err) {
