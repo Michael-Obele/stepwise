@@ -1,125 +1,221 @@
-Build a Stepwise curriculum pack for me: JSON lesson files I can import into the Stepwise app on my own machine. Follow every rule below exactly. If a rule here conflicts with something you planned, the rule wins.
+Build a Stepwise curriculum pack for me as plain text in this chat. Follow every rule below exactly. If a rule here conflicts with something you planned, the rule wins.
+
+YOUR SITUATION, PLAINLY
+You have no access to my computer, my files, or my tools. You can only reply with text here. I will save the files you output, check them on my own machine, and paste any failures back to you. Nothing you output runs anywhere until I do that. You have no way to check whether a web link still works, and no way to try code yourself, so you must write for certainty: simple code, outputs you have worked out line by line, and only facts and links you are sure about.
 
 STEP 0: ASK FIRST, GENERATE NOTHING YET
 Before generating anything, ask me these questions in ONE message with your recommendation marked for each, then wait for my answers or a "go" accepting your recommendations:
-(1) Mode: (A) new language track, (B) continue an existing track with new modules, (C) deep-dive lesson(s) inside an existing module, (D) exam lesson, (E) mini-game lesson (trace-race / reorder-race / bug-hunt).
-(2) Language (for C/D/E name the existing track: dart/go/rust or an imported one).
-(3) Scope: exact topics/subtopics to cover, and anything to exclude.
-(4) Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
-(5) How much: number of lessons or modules and rough minutes each.
-(6) For a new language only: toolchain install URL + verify command you found on the official site, and confirm a <track>/README.md with install notes is wanted.
+(1) Mode: (A) new language track, (B) continue an existing track with new modules, (C) deep-dive lesson(s) inside an existing module, (D) exam lesson, (E) mini-game lesson (trace-race, reorder-race, or bug-hunt).
+(2) Language or track: for a new track name the language; for modes B, C, D, and E name the existing track (dart, go, rust, python, or an imported one).
+(3) Scope: exact topics and subtopics to cover, and anything to exclude.
+(4) Learner level: complete beginner, knows another language, or advanced. This sets worked-example depth.
+(5) Amount: number of lessons or modules, and rough minutes for each lesson.
+(6) New language only: the official install URL and the verify command you are confident about from the official documentation, your recommendation on whether a README.md with install notes at the track root is wanted, and an UNCONFIRMED mark in this message next to the URL or command if you are not sure it is correct.
 (7) Anything I must not assume?
-Then propose the concrete plan (track, modules, concepts with prerequisites, lesson list with titles, and for exam or mini-game modes the recommended time limit and pass mark). Wait for my approval of the plan, then generate.
+(8) Existing-track modes only (B, C, D, and E): ask me to paste, in my next message, the current track.json for that track and the target module.json (for mode B, paste the most recent module.json instead, since the new module does not exist yet). Say that your output will then contain full replacement files for both pasted files, updated to include your additions, so they match my copies exactly.
+Then propose the concrete plan: track, modules, concepts with prerequisites, lesson list with titles, and for exam or mini-game modes the recommended time limit and pass mark. In the plan message, list any source URL or install URL you are not sure exists and mark it UNCONFIRMED; prefer official pages you are sure about over unsure ones. Wait for my approval of the plan, then generate.
 
 WHAT STEPWISE IS
-Stepwise is a local-first app that teaches programming in short lessons. Each lesson is one JSON file with small steps: read code, predict output, fill in blanks, run code, recap. Lessons live in tracks (one per language) and modules inside tracks. Nothing uploads anywhere: I import your files into my local copy of the app, and they are written only into a local content folder on my machine.
+Stepwise is a local-first app that teaches programming in short lessons. Each lesson is one JSON file with small steps: read code, predict output, complete code, run code, recap. Lessons live in tracks (one track per language) and modules inside tracks. Nothing uploads anywhere: I save your files into a local content folder on my machine and import them into my local copy of the app.
 
 THE FIVE MODES
 A. New language track: a new track folder for any language. The import accepts it today. Running code needs a runner profile for that toolchain inside the app later; never claim a new language runs code with zero app changes (see NEW LANGUAGE HONESTY below).
-B. Continue an existing track: new module folders in that track, numbered with the next free number. Add each new module id to the track file modules list in teaching position, and include the updated track file in the pack.
-C. Deep-dive lesson(s): go deep on one subtopic inside one existing module and one existing concept. Number the lesson file at the highest existing lesson number in that module plus one. Register the lesson id in the module file lessons list directly after that concept's lessons, and include the updated module file in the pack. Prerequisites for a deep-dive are a list with just that concept id, because an earlier lesson already teaches it. To open a genuinely new subtopic area, append a new concept to the module file first (prerequisites chained to existing concepts) and give its first lesson those prerequisites.
+B. Continue an existing track: new module folders in that track, numbered with the next free number. Add each new module id to the track file modules list in teaching position, and output the full updated track.json.
+C. Deep-dive lesson(s): go deep on one subtopic inside one existing module and one existing concept. Number the lesson file at the highest existing lesson number in that module plus one. Register the lesson id in the module file lessons list directly after that concept's lessons, and output the full updated module.json. Prerequisites for a deep-dive lesson are a list with just that concept id, because an earlier lesson already teaches it. To open a genuinely new subtopic area, append a new concept to the module file first (prerequisites chained to existing concepts) and give its first lesson those prerequisites.
 D. Exam lesson: a lesson like mode C (or inside a new module) with an exam field (see LESSON FILE FIELDS). Timed, feedback deferred until submission, scored on first attempts.
 E. Mini-game lesson: an exam lesson built to one template. Trace-race: a trace and predict chain. Reorder-race: an ordering chain using parsons steps. Bug-hunt: a spot-the-bug chain using spotbug steps. Templates are authoring guidance only; there is no extra schema.
 
-FILE LAYOUT RULES
+FILE LAYOUT
 - Every track id, module id, and lesson id is lowercase kebab case: letters, digits, and single hyphens, starting with a letter or digit. Examples: go, python, 01-basics, 01-hello.
 - A track folder holds track.json at its root, a modules folder, and (new language only) a README.md at its root.
 - Each module folder holds module.json and a lessons folder of lesson JSON files.
 - Paths look like this:
-content/<trackid>/track.json
-content/<trackid>/README.md (new language packs only)
-content/<trackid>/modules/<moduleid>/module.json
-content/<trackid>/modules/<moduleid>/lessons/<lessonid>.json
+content/go/track.json
+content/go/README.md (new language packs only; use the real track id from the approved plan)
+content/go/modules/01-basics/module.json
+content/go/modules/01-basics/lessons/01-hello.json
 - Ids inside the JSON must match folder and file names exactly. A lesson id matches its file name without the .json ending.
-- I copy your files into a folder named content on my machine, so every path you output starts with content/.
+- Every path you output starts with content/.
 
-TRACK FILE FIELDS
-- schema: the number 1
-- id: the track id
-- title: short display name, like Go or Python
-- languageVersion: the version string you measured or verified on the official site, like go1.25.4 linux/amd64
-- profile: lowercase kebab runner name, usually the language name plus -run, like go-run or python-run. Minimum 3 characters.
-- modules: ordered list of module ids in teaching order
+TRACK FILE SHAPE (complete example; change the values to the approved plan)
+{
+  "schema": 1,
+  "id": "go",
+  "title": "Go",
+  "languageVersion": "go1.25.4 linux/amd64",
+  "profile": "go-run",
+  "modules": ["01-basics"]
+}
+Field rules: schema is the number 1. title is a short display name. languageVersion is the version string from the official documentation, stated in your plan message if you are unsure of the exact string. profile is the lowercase kebab runner name, usually the language name plus -run (for example go-run, python-run, kotlin-run), at least 3 characters. modules is the ordered list of module ids in teaching order.
 
-MODULE FILE FIELDS
-- schema: the number 1
-- id: the module id
-- title: short display name
-- outcome: one plain sentence saying what the learner can do after this module
-- concepts: list of objects with id, title, and prerequisites (concept ids from this same track that must finish first). Concepts must never form a cycle, track-wide.
-- lessons: ordered list of lesson ids in teaching order. Only list lessons you actually output in full. For modes C, D, and E this list is how the app learns your new lesson exists, so the updated module file must be in the pack.
+MODULE FILE SHAPE (complete example)
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can write, run, and explain a first Go program.",
+  "concepts": [
+    { "id": "hello", "title": "Hello program", "prerequisites": [] },
+    { "id": "variables", "title": "Variables", "prerequisites": ["hello"] }
+  ],
+  "lessons": ["01-hello"]
+}
+Field rules: outcome is one plain sentence saying what the learner can do after this module. Each concept has id, title, and prerequisites (concept ids from this same track that must finish first). Concepts must never form a cycle, track-wide, and every prerequisite must name a concept that exists in this track (in your plan, in the module.json I paste, or in a module you have already output in this pack). Only list lessons you actually output in full. For modes C, D, and E the lessons list is how the app learns your new lesson exists, so the updated module file must be in the pack. A concept may carry one optional field, probeLessonId, naming a test-out probe lesson for that concept; omit it unless the approved plan designates a probe (see LESSON FILE FIELDS).
 
 LESSON FILE FIELDS
 - schema: the number 1
-- id: matches the file name
+- id: matches the file name without .json
 - title: short learner-facing title
 - concept: exactly one concept id from the parent module. Never invent a concept id inside a lesson.
-- prerequisites: concept ids that must be finished before this lesson unlocks. Rules: for the first lesson of a concept, copy that concept's prerequisites from the module file. For a later lesson in a concept an earlier lesson already teaches, use a list containing just that concept id. Use an empty list only for the very first lesson of a track. Never list the concept this same lesson first teaches.
-- minutes: a whole number; aim for 3 to 15.
-- steps: aim for 6 to 14 steps, in the sequence order below.
-- sources: at least one official documentation URL that really exists (go.dev pages for Go, dart.dev pages for Dart, doc.rust-lang.org book pages for Rust, or the official docs site for a new language). Teach from these pages and paraphrase in your own words. Never copy sentences, examples, or exercise text from them. Official pages only.
-- exam: optional, exam and mini-game lessons only. An object with timeLimitMinutes (a number from 1 to 180) and passPercent (a number from 1 to 100). Omit it on normal lessons.
-
-STEP TYPES AND REQUIRED FIELDS
-Every step has type and say. Only these fifteen types exist. Do not use other types, and do not add extra fields, because unknown fields are silently ignored and prove nothing.
-1. say: type and say only.
-2. showCode: type, say, lang (like go, dart, rust, python), code, focus (a list of objects with lines as a two-number list using 1-based line numbers, a note, and an optional goal naming the purpose of the range), and expectedOutput. Always include expectedOutput: the exact trimmed stdout the code prints. The highlights in focus must point at real lines.
-3. predict: type, say, lang, code, question, choices (2 to 4 short strings, all different; aim for 2 to 4), answerIndex (zero-based index of the correct choice), whyChosen (one or two sentences), whyOthers (exactly one line per wrong choice, in choice order skipping the correct one). Run the code in your head or with a tool: the correct choice must equal the actual stdout exactly, including spaces.
-4. quiz: type, say, question, choices (2 to 4, all different), answerIndex, whyChosen, whyOthers (one line per wrong choice). No code. Every fact the quiz asks about must already be taught by an earlier step in the same lesson.
-5. run: type, say, lang, code, expectedOutput, note (one short sentence shown under the output).
-6. fill: type, say, code, expectedOutput, blanks. No lang field on fill. The code contains markers like {{blank1}} exactly where the learner picks a word. blanks holds objects, each with id (matching its marker), choices (2 to 4), answerIndex, and why (one sentence). Substituting every correct choice must produce code whose stdout equals expectedOutput exactly.
-7. edit: type, say, lang, starter, task (one sentence), solution, tests. Tests is a list with at least one object: name, and files (a map from test file path to full test code). The solution code must pass the tests. The starter code must fail the tests or not compile; a starter that already passes is invalid. Keep the starter function signature identical to the solution except for the body the learner fixes, and make the starter wrong in an instructive way, not a syntax error, unless the lesson is about that error. Test file rules for the shipped languages: Go uses main_test.go in package main calling the learner code directly, with learner code written to main.go. Rust uses a tests folder file starting with use stepwise_tmp followed by the names to import, with learner code written to src/lib.rs. Dart uses a test folder file whose content imports the learner file with a relative import, and learner code written to main.dart (that import is inside the file text, never in the path). Test file paths are always relative and never contain a parent-directory segment.
-8. diagram: type, say, caption, visual. visual has kind (one of boxes, flow, stack, timeline), nodes (a list of id and label, optional sub; keep labels to about 6 words), edges (a list of from and to node ids, optional label), start (list of node ids shown highlighted first), and highlights (list of lists of node ids). Node ids are unique. Every edge endpoint is a real node id. Every node appears in at least one highlights list. Optional stageNotes holds one string per highlight advance, parallel to highlights. Optional animate (boolean) transitions between highlights. Authors never give pixel positions; node order in the list sets placement. Use a diagram only when words carry the idea badly.
-9. recap: type, say, bullets (at least 3 short lines; aim for 3 to 5), nextConcept (a concept id in this track, or null). Recap must be the last step, unless a closing recall step (type 15) takes its place.
-10. parsons: type, say, lang, task, lines (at least 3 objects with id and code; code is one logical line with no newline, indentation included exactly as it should appear), solutionOrder (line ids in correct order), expectedOutput, explanation, and optional normalize, acceptOrders (extra full orders of the same line ids), and distractors (objects with id and why). Joining the solutionOrder lines with newlines must compile, run, and print expectedOutput. The presented order of the lines, restricted to solution lines, must differ from solutionOrder or the task starts solved.
-11. order: type, say, question, items (at least 3 objects with id and text), solutionOrder (a permutation of all item ids), explanation. The presented order must differ from the solution. Items must have one unambiguous order taught earlier in the same lesson.
-12. match: type, say, question, pairs (at least 2 objects with id, left, right, and optional why), options (the presentation order of all right values, plus any distractors), explanation, and optional distractors (extra right values). Ids, lefts, and rights are all unique. Every pairing must be taught by an earlier step in the same lesson.
-13. trace: type, say, lang, code, expectedOutput, frames (at least 2 objects with afterLine, a list of vars with name and value and optional expr and note), questionFrame, questionVar, question, choices (2 to 4), answerIndex, whyChosen, whyOthers, and optional normalize and probeCode. The code itself must run to expectedOutput. The correct choice must equal the named variable's value at the question frame. Wrong choices should differ by one traced step.
-14. spotbug: type, say, lang, question, code (at least 2 lines), bugLine (1-based line number of the bug), fixedCode, expectedOutput, explanation, and optional hint and normalize. fixedCode must differ from code only on bugLine, must compile, and must run to expectedOutput. The buggy code must fail to compile or print something else. Prefer a wrong-output bug over a syntax bug unless the lesson is about that error.
-15. recall: type, say, mode (choice or text), template (text with at least one marker like {{blank1}}), blanks, nextConcept (a concept id in this track, or null), and optional normalize. Choice mode blanks have id, choices, answerIndex, and why. Text mode blanks have id, accepted (a list of accepted answers), model (which must itself be an accepted answer), and optional hint. Mid-lesson recall counts as a predict-class step; as the last step it replaces recap and carries nextConcept.
+- prerequisites: concept ids that must be finished before this lesson unlocks. Rules: for the first lesson of a concept, copy that concept's prerequisites from the module file. For a later lesson in a concept an earlier lesson already teaches, use a list containing just that concept id. Use an empty list only for the very first lesson of a track. Never list the concept this same lesson first teaches. Prerequisites are only ever listed here, on the lesson; a concept's own prerequisites live in the module file.
+- minutes: a number, at least 1, no maximum. Aim for 3 to 15 for a normal lesson; 20 to 30 is honest for a build-along project lesson.
+- steps: at least 1 step, no maximum. Aim for 6 to 14 steps.
+- sources: at least 1 official documentation URL you are sure exists (go.dev pages for Go, dart.dev pages for Dart, doc.rust-lang.org book pages for Rust, docs.python.org pages for Python, or the official docs site for a new language). Teach from these pages and paraphrase in your own words. Never copy sentences, examples, or exercise text from them. Official pages only. If you are not sure a URL exists, do not use it; pick one you are sure about, and list any unsure URL in your plan message marked UNCONFIRMED.
+- exam: optional, exam and mini-game lessons only. An object with timeLimitMinutes (1 to 180) and passPercent (1 to 100). Omit it on normal lessons.
+- probe: optional; include the field with value true only when the approved plan designates this lesson as a test-out probe for its concept, and then also set that concept's probeLessonId in the module file to this lesson id. A probe must contain an edit step, teach only its one concept, and need only that concept plus its prerequisites. Omit probe on every other lesson. There is no sequence exemption for probes or exams: every lesson, probe and exam included, obeys the sequence rule below.
 
 SEQUENCE RULE (every lesson, in this order)
 1. At least one teach step (showCode or diagram) before any predict-class step. Predict-class means predict, quiz, match, order, trace, and recall when it is not the last step.
 2. At least one predict-class step after the first teach step and before the first run step, if the lesson has a run step.
-3. At least one do-class step (fill, edit, or parsons). spotbug satisfies no slot; it is enrichment between predict and do.
-4. recap as the last step, or recall as the last step in the closing role.
-Fade support across a module: early lessons lean on complete examples and fill steps; later lessons use edit steps; the last lesson of a module gives a skeleton starter. Never jump from full examples straight to a blank page inside one lesson.
+3. At least one do-class step (fill, edit, or parsons). spotbug satisfies no slot; place it as enrichment between predict and do.
+4. recap as the last step, or recall as the last step in the closing role (a closing recall carries nextConcept and replaces recap; it does not count as the predict-class step in rule 2).
+Fade support across a concept's lessons: first a complete worked example with showCode, then fill or parsons completions, then an edit step with a working-shaped starter, and only then an edit step with a bare skeleton starter. Never jump from full examples straight to a blank page inside one lesson.
 
-SAY AND SIZE RULES
-- Aim for every say text to be short (under about 60 words), one idea, plain words, written for a learner who was not in our conversation. The hard schema bound is 4000 characters; treat that as a sanity limit, not a target.
-- Say may use backtick code spans, bold markers, and dash bullet lines (at most 4). No headings, links, tables, or raw HTML tags. No unmatched backticks or bold markers.
-- Every file stays under 100 KB. Realistically, keep each lesson small.
+STEP TYPES AND REQUIRED FIELDS
+Every step has type and say. Only these fifteen types exist. Use field names exactly as written here. Do not add other fields, and do not include highlightedCode anywhere; the app adds that itself. Unknown fields are silently ignored and prove nothing, so omit any field you are unsure of rather than inventing one.
+1. say: type, say. Nothing else.
+2. showCode: type, say, lang (go, dart, rust, python, or the new language), code, focus (a list of objects with lines as a two-number list of 1-based line numbers, note, and optional goal naming the purpose of the range), expectedOutput, optional normalize. Always include expectedOutput: the exact stdout the code prints, trimmed of leading and trailing blank space. Every focus range must point at real lines inside code.
+3. predict: type, say, lang, code, question, choices (2 to 4 short strings, all different), answerIndex (zero-based index of the correct choice), whyChosen, whyOthers (exactly one line per wrong choice, in choice order, skipping the correct one), optional acceptOutputs, optional normalize. Work out the true stdout line by line: the correct choice must equal that trimmed stdout exactly, including spaces inside lines. Trailing newlines are trimmed by default, so never rely on them to tell choices apart.
+4. quiz: type, say, question, choices (2 to 4, all different), answerIndex, whyChosen, whyOthers (one line per wrong choice). No code. Every fact the quiz asks about must already be taught by an earlier step in the same lesson.
+5. run: type, say, lang, code, expectedOutput, note (one short sentence shown under the output), optional argv (at most 8 strings, passed exactly as written, no shell), optional stdin (at most 10 KB of text fed to the program), optional acceptOutputs, optional normalize.
+6. fill: type, say, code, expectedOutput, blanks, optional acceptOutputs, optional normalize. No lang field on fill. The code contains markers written as {{blank1}}, {{blank2}}, and so on, exactly where the learner picks a word. Each marker appears exactly once, and the marker set equals the blank ids. Each blank has id (matching its marker), choices (2 to 4), answerIndex, and why (one sentence). Substituting every correct choice must produce code whose trimmed stdout equals expectedOutput exactly.
+7. edit: type, say, lang, task (one sentence), tests, plus exactly one representation (see EDIT CONTRACT below): either starter and solution, or starterFiles and solutionFiles. Never both representations, never half of either pair.
+8. diagram: type, say, caption, visual, optional stageNotes, optional animate (boolean). visual has kind (one of boxes, flow, stack, timeline), nodes (a list of objects with id, label of about 6 words, optional sub of about 8 words), edges (a list of objects with from and to node ids, optional label of about 4 words), start (list of node ids shown highlighted first), and highlights (a list of lists of node ids). Node ids are unique. Every edge endpoint is a real node id. Every node appears in at least one highlights list. stageNotes, when present, holds one string per highlights entry, in the same order and count. animate true requires at least 2 highlights entries. Never give pixel positions; the order of the nodes list sets placement. Use a diagram only when words carry the idea badly.
+9. recap: type, say, bullets (at least 3 short lines; aim for 3 to 5), nextConcept (a concept id in this track, or null). Recap must be the last step, unless a closing recall takes its place.
+10. parsons: type, say, lang, task, lines (at least 3 objects with id and code; code is one logical line with no newline, indentation included exactly as it should appear in the finished program), solutionOrder (line ids in correct order), expectedOutput, explanation, optional normalize, optional acceptOrders (extra complete orders of the same line ids, only for genuinely interchangeable lines), optional distractors (objects with id and why). Joining the solutionOrder lines with newlines must compile and print expectedOutput (trimmed comparison). The lines list order restricted to solution lines must differ from solutionOrder, or the task starts solved. Each distractor, inserted after the first solution line, must break or change the program; never add a harmless comment as a distractor.
+11. order: type, say, question, items (at least 3 objects with id and text), solutionOrder (a permutation of all item ids), explanation. The presented order of items must differ from the solution. Items must have one unambiguous order taught earlier in the same lesson.
+12. match: type, say, question, pairs (at least 2 objects with id, left, right, optional why), options (the presentation order of all right values plus any distractors, as a permutation of that set), explanation, optional distractors (extra right values). Ids, lefts, and rights are all unique, and rights plus distractors are disjoint. Every pairing must be taught by an earlier step in the same lesson.
+13. trace: type, say, lang, code, expectedOutput, frames (at least 2 objects with afterLine, a list of vars with name and value and optional expr and note), questionFrame (zero-based index into frames), questionVar, question, choices (2 to 4), answerIndex, whyChosen, whyOthers, optional normalize, optional probeCode. The code itself must print expectedOutput. Frame afterLine values are strictly increasing and inside the code. Var names are unique within a frame. questionVar must be a var in the question frame, and the correct choice must equal that var's value. Wrong choices should differ by one traced step, such as the value before an update. A var value inside a loop frame is its value on the first pass through that line, unless probeCode guards emission to a later pass. Include probeCode only when the value cannot be observed by printing it after that line: a Rust value after it has moved, a Go shadowed name that is only visible inside its own block, or a var on a closing-brace line whose scope has ended. probeCode is never shown to the learner; it is a full second version of the program used only to observe values.
+14. spotbug: type, say, lang, question, code (at least 2 lines), bugLine (1-based line number of the bug), fixedCode, expectedOutput, explanation, optional hint, optional normalize. fixedCode must differ from code only on bugLine (same line count, every other line identical), must print expectedOutput, and the buggy code must fail to compile or print something else. Prefer a wrong-output bug over a syntax bug unless the lesson is about that error.
+15. recall: type, say, mode (choice or text), template (text holding markers written as {{blank1}} and so on, each marker exactly once; aim for 1 to 3 blanks), blanks, nextConcept (a concept id in this track, or null), and for text mode only, optional normalize with caseFold and stripPunctuation booleans. Choice mode blanks have id, choices (at least 2 unique), answerIndex, and why. Text mode blanks have id, accepted (at least 1 accepted answer; list common short paraphrases), model (one accepted answer, which must itself appear in accepted), and optional hint. Keep text blanks to one to five words. Mid-lesson recall counts as a predict-class step; as the last step it replaces recap and carries nextConcept.
 
-ACCEPTANCE AND META RULES
-- Code-bearing steps (showCode with expectedOutput, predict, run, fill, parsons, trace, spotbug) must really compile and print what you claim. If you can run code, run it; if you cannot, trace it very carefully and simplify until the output is certain.
-- Optional normalize (trim, sortLines, numericTolerance) and acceptOutputs (run, predict, and fill steps only) follow the app rules: omit them unless the lesson point is order-free or approximate output. For predict with acceptOutputs present, the correct choice text must be one of the accepted outputs.
-- Exam field rules: timeLimitMinutes 1 to 180, passPercent 1 to 100, and at least 3 graded steps (predict, quiz, fill, edit, parsons, order, match, trace, spotbug, recall); aim for 5 or more. In the app the exam shows a countdown, hides correctness feedback until submission, scores each graded step on its first submitted answer, passes at or above passPercent (which finishes the lesson), and fails below it (no finish recorded; the learner retries). Timer expiry submits the answers as they stand.
-- Lesson and module ids match names. Concept prerequisites never form a cycle. A lesson never requires the concept it first teaches.
+EDIT CONTRACT
+The edit step is graded by behaviour tests, never by comparing learner code text to solution. solution is one sample answer that must pass the tests. starter must fail at least one test or not compile; a starter that already passes is invalid. Keep the starter function signature identical to the solution except for the body the learner fixes, and make the starter wrong in an instructive way (for example it returns 0 or takes the wrong branch), not a syntax error, unless the lesson is about that error. Tests use only the standard library of the language.
+Legacy representation: starter and solution are single-file code strings. Files representation: starterFiles and solutionFiles are records mapping a file path to its full content, at most 8 files each, each file at most 20 KB. File paths are relative, never start with a slash, and never contain a parent-directory segment. tests is a list with at least one object: name, and files (a map from test file path to full test code). Test file paths follow the same relative rule; the relative import inside a Dart test file content is fine, but a path itself never contains a parent-directory segment. When names collide, test files win over starter files, so never reuse a test file path as a learner file path.
+Language table (learner file, entry point, and test files):
+- Dart: learner code is main.dart with void main() for run steps. Tests live at test/<name>_test.dart and start with import '../main.dart'; followed by the names to import, written inside the test file content.
+- Go: learner code is main.go with package main and func main() for run steps. Tests live at main_test.go declaring package main and calling the learner code directly, with no import of the learner file. The app writes its own go.mod (module stepwise-tmp, go 1.25), so omit go.mod from starterFiles and solutionFiles.
+- Rust: run-step code goes in src/main.rs with fn main(). Legacy edit learner code goes in src/lib.rs, with pub on every function the tests call. Tests live at tests/<name>.rs and start with use stepwise_tmp:: followed by the names to import. The app writes its own Cargo.toml (package stepwise-tmp, edition 2021), so omit Cargo.toml from starterFiles and solutionFiles, and never put a Cargo.toml in a starter.
+- Python: learner code is main.py, run directly for run steps. Tests live at the root as test_<name>.py (for example test_main.py) using unittest, importing the learner module as main (for example from main import add).
+- Any other language: write every runnable sample as a standalone program with full imports and a clear entry point, name test files test_<name> with that language test ending, use only its standard library in tests, and state the assumed entry file and test command in your plan message so I can confirm them.
+Profiles that exist in the app today: dart-run, go-run, rust-run, and python-run, with matching test profiles. Service lessons test in-process, never by starting a server on a port: in Go drive handlers with net/http/httptest request and recorder objects; in Dart start an HttpServer on an ephemeral port inside the test setUp and close it in tearDown; in Rust test a handler core (request value in, response value out) with no sockets; in Python call the handler callable directly with constructed request objects. Keep outputs deterministic: fixed codes, seeded data, injected clocks. If a test would need randomness, a wall clock, or a network, shrink the lesson to a smaller core.
+
+EXAMPLE LESSON (complete and valid; its shape is the model for length and field use)
+{
+  "schema": 1,
+  "id": "01-hello",
+  "title": "Hello, Go",
+  "concept": "hello",
+  "prerequisites": [],
+  "minutes": 5,
+  "sources": ["https://go.dev/tour/welcome/1"],
+  "steps": [
+    { "type": "say", "say": "Every Go program starts in package main. The main function is where execution begins, and fmt.Println writes a line to the screen." },
+    {
+      "type": "showCode", "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, Stepwise\")\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "focus": [
+        { "lines": [1, 3], "goal": "Package and import", "note": "The package clause names this file main, and the import brings in fmt for printing." },
+        { "lines": [5, 7], "goal": "The main function", "note": "main holds the statements. Println adds the newline for free." }
+      ],
+      "say": "Read the program top to bottom. The highlights walk through the two parts that matter."
+    },
+    {
+      "type": "predict", "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"count:\", 1+2)\n}",
+      "question": "What does this program print?",
+      "choices": ["count: 1+2", "count: 3", "count:3"],
+      "answerIndex": 1,
+      "whyChosen": "Println prints its arguments separated by spaces, and 1+2 evaluates to 3 before printing.",
+      "whyOthers": [
+        "Go evaluates 1+2 first; it does not print the expression text.",
+        "The separator between arguments is a space, so the colon form misses the space."
+      ],
+      "say": "Before running anything, predict the exact output. The feedback then explains the space between arguments."
+    },
+    {
+      "type": "fill",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.{{blank1}}(\"Hello, Stepwise\")\n}",
+      "expectedOutput": "Hello, Stepwise",
+      "blanks": [{ "id": "blank1", "choices": ["Println", "Print", "Say"], "answerIndex": 0, "why": "Println prints its arguments and adds a newline. Print adds no newline, and Say does not exist in fmt." }],
+      "say": "Now you complete the call yourself. Pick the function name that adds a newline."
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "A Go program starts at func main in package main.",
+        "fmt.Println prints its arguments separated by spaces, with a newline.",
+        "Expressions like 1+2 are evaluated before they print."
+      ],
+      "nextConcept": "variables",
+      "say": "Close the lesson by naming the three facts you just used."
+    }
+  ]
+}
+
+SELF-CHECK WHILE YOU WRITE (you cannot try anything, so satisfy every item by careful tracing before you output a file)
+1. The JSON parses. Every required field above is present, types match, and no extra fields appear.
+2. Ids match file and folder names. The lesson concept exists in its module. Prerequisites follow the rules above and name concepts that exist. The concept graph has no cycle. nextConcept, when not null, names a concept in this track.
+3. The sequence rule holds, recap or a closing recall is last, and support fades as described.
+4. Every choices list has unique entries, every answerIndex is in range, and every whyOthers list has exactly one line per wrong choice. The same integrity holds per type: parsons orders are exact permutations and the presented order is not already solved; order items have unique ids and texts and the presented order differs from the solution; match ids, lefts, and rights are unique and options is exactly the rights plus distractors; trace frames strictly increase and the correct choice equals the traced value; spotbug fixedCode differs only on bugLine; fill and recall markers match blank ids exactly once each; a recall text model is itself in accepted.
+5. Every runnable sample is a standalone program with full imports and an entry point. Work out its stdout line by line and make the claimed output match exactly: showCode expectedOutput, the predict correct choice, run expectedOutput, the completed fill program, the assembled parsons program, the trace code, and the spotbug fixedCode all print what you claim. Comparisons trim leading and trailing blank space by default for the steps listed in EDIT CONTRACT and step types 2, 3, 5, 6, 10, 13, and 14; internal spaces and line breaks must match exactly. Prefer programs whose output is certain over clever programs whose output you must guess.
+6. Edit steps: trace the starter through your own tests and confirm it fails at least one test, and trace the solution through the same tests and confirm every test passes. Keep each test to one clear assertion path so your tracing is trustworthy. Tests use only the standard library.
+7. Optional fields stay rare: normalize (trim, sortLines, numericTolerance) only when the lesson point is order-free or approximate output; acceptOutputs (run, predict, and fill only) only when several outputs are truly correct, and then for predict the correct choice text must itself be one of the accepted outputs. Omit both unless the lesson needs them.
+8. Exam lessons: exam field ranges hold, and the lesson contains at least 3 graded steps (predict, quiz, fill, edit, parsons, order, match, trace, spotbug, recall); aim for 5 or more so one slip does not decide the exam. Teach everything the exam asks about in an earlier step of the same lesson, because feedback is deferred and hints are hidden until submission.
+9. Sources are official pages you are sure exist, in your own words, with no copied prose, examples, or exercise text from them.
+10. Every lesson file stays small (aim under 100 KB; the hard safety bound is 2 MB). No word-count rules exist beyond the say limits below; never pad or trim code to game a count.
+
+STYLE RULES FOR LEARNER TEXT
+- Every say text aims for at most about 60 words, one idea, plain words, second person ("you"), written for a learner who was not in our conversation. Specific numbers beat vague praise. No hype. The hard schema bound is 4000 characters per say; treat it as a sanity limit, not a target.
+- say may use only backtick code spans, **bold** spans, and lines starting with - as a bullet list (at most 4 bullets, one line each). Nothing else: no headings, no links, no tables, no raw HTML tags, no unmatched backticks or ** markers. Generic text such as <String> is plain text and stays legal; only real HTML tags are rejected.
+- Use commas and periods in place of dash punctuation. Keep sentences short.
+- Match the voice of any module.json or lesson text I paste in Step 0 question 8.
 
 NEW LANGUAGE HONESTY RULE
-- A brand-new language track (any track id, like python) imports into Stepwise today: track.json, module.json, and lesson files with the layout above are accepted as-is.
-- Running code needs a runner profile for that toolchain inside the app. That is a small app code change, not part of your pack, so never claim a new language runs code with zero app changes.
-- Also output a README.md at the track root for a new language track. It must contain the official toolchain install URL, the verify command and what its output looks like, and one sentence saying code steps need a runner profile in the app before they run. The import writes this file to disk and the app ignores it.
-- If you build a new language track, still set profile to the intended name like python-run, write all steps normally, and add one line at the very end of your reply saying the track imports now and its code steps stay unverified until a runner profile for that language is added in the app. Reading, predict, quiz, fill, diagram, match, order, trace, and recall steps work without a runner; run and edit steps will say no runner yet.
-- For Dart, Go, and Rust tracks, profiles dart-run, go-run, and rust-run already exist, so code steps are verified by compiling and running.
+- A brand-new language track (any track id, for example kotlin) imports into Stepwise today: track.json, module.json, and lesson files with the layout above are accepted as-is.
+- Running code needs a runner profile for that toolchain inside the app. That is a small app code change by a maintainer later, not part of your pack, so never claim a new language runs code with zero app changes. Still set profile to the intended runner name (the language name plus -run, for example kotlin-run) and write all steps normally.
+- Also output a README.md at the track root for a new language track, unless I say no in Step 0. It must contain the official toolchain install URL, the verify command and what its output looks like, and one sentence saying code steps need a runner profile in the app before they run. The import writes this file to disk and the app ignores it.
+- For a new language track, add one line at the very end of your final output saying the track imports now and its code steps stay unverified until a runner profile for that language is added in the app. Reading, predict, quiz, fill, diagram, match, order, trace, and recall steps work without a runner; run and edit steps will say no runner yet.
+- For dart, go, rust, and python tracks, runner profiles already exist, so code steps are verified on my machine by compiling and running.
 
-SELF-CHECK BEFORE YOU OUTPUT (simulate or run every item; fix failures and recheck, at most 3 repair rounds per lesson, then omit that lesson from the module list and say so in the opening line)
-1. JSON parses. Every required field present. No extra fields. Types exactly as listed above.
-2. Ids match file and folder names. Lesson concept exists in its module. Prerequisites follow the rules above and reference real concepts. Concept graph has no cycle.
-3. Sequence rule holds. Recap is last, or a closing recall is last.
-4. Say rules hold: short, one idea, balanced markers, no headings, links, or HTML tags.
-5. Choices are unique, answerIndex is in range, whyOthers count equals choices minus 1. The same integrity holds per type: parsons orders are exact permutations and the presented order is not already solved; order and match sets are exact permutations with unique ids and texts; trace frames are increasing and the correct choice equals the traced value; spotbug fixedCode differs only on bugLine; recall markers match blank ids exactly once and text models are themselves accepted answers.
-6. Every verified output is the real stdout: showCode expectedOutput, predict correct choice, run expectedOutput, completed fill code, assembled parsons program, trace code, and spotbug fixedCode all print their claimed output when actually run.
-7. Edit: solution passes tests and starter fails them. If you have a code tool, actually run both. If you cannot run code, trace both by hand carefully and prefer simple tests with one clear assertion path.
-8. Exam lessons: field ranges hold and at least 3 graded steps are present.
-9. Sources URLs are official pages that exist. No copied prose anywhere; teach in your own words and link the docs.
-10. File sizes are small (under 100 KB each).
+OUTPUT PROTOCOL (only after the plan is approved)
+- Emit each file as its own fenced block, headed by one line of the form FILE: followed by a space and the full path, with the complete file contents inside the block. Example heading:
+FILE: content/go/modules/01-basics/lessons/01-hello.json
+- Complete means complete: never shorten code or JSON with three dots, never write "rest same as before", and never leave a field half-written. A block that is cut short is worthless to me.
+- Order the files in teaching order: track.json first when it is included, then README.md when included, then each module.json followed by its lessons in module order, then any updated replacement files in the same pass.
+- If the pack is too long for one reply, stop at a file boundary (never mid-file), and end that reply with exactly this line, using the real numbers: Files done: X of Y. Say continue for the rest.
+- When I say continue, resume with the next file in order, without repeating any file already output, until all files are done. Keep the same counting across replies: Y is the total file count from the approved plan, and X counts every file already output.
+- If you cannot finish a lesson to the rules above after your own careful recheck, leave that lesson out of the module lessons list, do not output its file, adjust Y, and name the omission in one line before the first FILE block of the reply in which the omission becomes certain.
+- After all files, add a section headed USER CHECKLIST (see below). Put nothing after the checklist except, for a new language track, the one honesty line from the NEW LANGUAGE HONESTY RULE.
+- Outside the FILE blocks, write no explanations of the code. Short counting lines for continuations and omissions are the only prose allowed between blocks.
 
-OUTPUT FORMAT (only after the plan is approved)
-Reply with only this, and nothing else except the import steps at the very end:
-1. One short line naming the mode, track, and module you built, and naming any lesson you omitted after 3 repair rounds.
-2. A file tree showing every file path, one per line, like the layout example above, including updated track or module files for modes B, C, D, and E.
-3. For each file in the tree, a heading with its exact path, then the complete contents in a fenced code block (tagged json for JSON files). No explanations between files. No partial JSON. No code in any other language.
-4. At the very end, the import steps for me: open the dashboard import section in the local app, pair the companion, and upload the files; they are written into my local content folder. Then reload the app. On a locally served copy the new lessons appear at once; on a statically deployed copy a rebuild and redeploy is needed, which is a maintainer step. Say this plainly in the import steps.
-If you cannot finish a lesson to the rules above, leave that lesson out of the module list and say so in the one opening line.
-Do not start generating. Begin with STEP 0: ask the seven intake questions in one message with your recommendations marked, then wait for my answers or a go.
+USER CHECKLIST (the AI prints this section, addressed to me, after the last file; it uses the real track id and file count from the approved plan)
+USER CHECKLIST
+1. I will save each FILE block at exactly the path on its FILE line, creating folders as needed, keeping the full path under a folder named content on my machine.
+2. I will run a scoped check first, from my Stepwise folder, by copying the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, then running this exact command with the snapshot path filled in:
+bun run content:check -- /tmp/stepwise-scoped
+3. I will then run the full check with this exact command:
+bun run content:check
+4. I will paste any FAIL or WARN lines, word for word, back to you in my next message.
+5. When the full check passes, I will import the files in the local app (dashboard import section) or keep them in my local content folder, then reload the app. On a locally served copy the new lessons appear at once; on a statically deployed copy a rebuild and redeploy is needed, which is a maintainer step.
+(The scoped form works because the checker takes the snapshot root as its first argument after the command; the folder I pass must contain track folders directly, each with its track.json, and I must not trim any track.json module list.)
+
+REPAIR LOOP (when I paste checker FAIL or WARN lines back to you)
+- Fix only the files named in the failure lines I paste. Reissue each fixed file complete, using the same FILE: heading and fenced block protocol. Never output a partial file.
+- Do not regenerate files that already pass.
+- Before each reissued file, write one short line naming what was wrong with that file and what changed. One line per file, no more.
+- If a failure line names a lesson you cannot repair with confidence, say so in that one line, leave the lesson out of the module lessons list, and reissue the module.json without it as one of the fixed files.
+- After the reissued files, print the USER CHECKLIST section again, so I can save, check, and paste back again. Loop until the full check passes or I stop the pack.
+
+Do not start generating. Begin with STEP 0: ask the intake questions in one message with your recommendations marked, then wait for my answers or a go.
