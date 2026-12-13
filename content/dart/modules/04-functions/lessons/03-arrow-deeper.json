@@ -109,7 +109,7 @@
             "'one item'"
           ],
           "answerIndex": 0,
-          "why": "The quoted string is the true branch value. Bare words are not that string, and one item is the false branch."
+          "why": "`'many items'` is a string literal, so it is the value taken when `count > 1` is true and `label(3)` returns many items. `many items` without quotes is a bare name and a separate word, so it does not form that string value. `'one item'` is the false branch value, taken for counts of 1 or less rather than for 3."
         }
       ]
     },

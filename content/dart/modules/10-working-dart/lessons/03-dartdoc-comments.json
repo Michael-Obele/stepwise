@@ -6,7 +6,7 @@
   "prerequisites": [
     "effective-style"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/tools/dart-doc"
   ],
@@ -109,7 +109,7 @@
             "print"
           ],
           "answerIndex": 0,
-          "why": "return hands n * 2 back from the braced body. An arrow cannot start a statement there, and print would not return an int."
+          "why": "`return` hands the value of `n * 2` back to the caller from this braced body, so `doubled(4)` receives 8. `=>` introduces an expression body for a function without braces, so it cannot start a statement inside the braced body shown here. `print` would display a value without returning an int to the caller of `doubled`. ([Official docs](https://dart.dev/tools/dart-doc))"
         }
       ]
     },

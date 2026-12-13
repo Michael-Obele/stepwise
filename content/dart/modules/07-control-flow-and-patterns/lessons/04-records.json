@@ -110,7 +110,7 @@
             "first"
           ],
           "answerIndex": 0,
-          "why": "$1 reads the first positional field. $2 would read 4, and first is not a record field."
+          "why": "`$1` reads the first positional field of the record `(3, 4)`, so `point.$1` gives 3 for the print. `$2` reads the second positional field, so it would give 4 rather than the first field asked for here. `first` is a bare name rather than a positional record field, so `point.first` has no such field to read."
         }
       ]
     },

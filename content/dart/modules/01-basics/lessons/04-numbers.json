@@ -86,7 +86,7 @@
             "%"
           ],
           "answerIndex": 0,
-          "why": "~/ truncates 3.5 to 3. Slash would print 3.5, and percent would print the remainder 1."
+          "why": "`~/` divides and drops the fraction, so `7 ~/ 2` gives the int 3. `/` gives the double 3.5 instead of that int. `%` gives the remainder 1 from dividing 7 by 2, so it prints 1 rather than 3."
         }
       ]
     },

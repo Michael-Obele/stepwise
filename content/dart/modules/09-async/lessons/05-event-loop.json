@@ -122,8 +122,8 @@
       "answerIndex": 0,
       "whyChosen": "Synchronous code runs first, microtasks run before timers, so the order is a, b, c. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
-        "The timer fires after microtasks, so c cannot precede b here.",
-        "b is a microtask; it cannot overtake the synchronous first print."
+        "The timer fires after microtasks, so c cannot precede b here. ([Official docs](https://dart.dev/language/async))",
+        "b is a microtask; it cannot overtake the synchronous first print. ([Official docs](https://dart.dev/language/async))"
       ]
     },
     {

@@ -109,7 +109,7 @@
             "var label ="
           ],
           "answerIndex": 0,
-          "why": "final stores the run-time result once. const cannot hold a function call, and the third choice repeats the name."
+          "why": "`final` stores the run time result of `topLabel()` once, so `label` receives `'Ada'` through a single assignment declaration. `const` would need a compile time constant value and cannot hold that function call result here. `var label =` repeats `label`, giving a duplicate declaration name before the assignment that follows it in the code. ([Official docs](https://dart.dev/effective-dart/style))"
         }
       ]
     },

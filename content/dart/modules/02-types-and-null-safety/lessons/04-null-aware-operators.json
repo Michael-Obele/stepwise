@@ -6,7 +6,7 @@
   "prerequisites": [
     "nullable-types"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/null-safety",
     "https://dart.dev/language/operators"
@@ -85,8 +85,8 @@
       "answerIndex": 1,
       "whyChosen": "?? returns the left side whenever it is not null; the fallback is only for null. ([Official docs](https://dart.dev/null-safety))",
       "whyOthers": [
-        "The fallback is used only when the left side is null.",
-        "null is returned only when both sides are null."
+        "The fallback is used only when the left side is null. ([Official docs](https://dart.dev/null-safety))",
+        "null is returned only when both sides are null. ([Official docs](https://dart.dev/null-safety))"
       ]
     },
     {
@@ -103,7 +103,7 @@
             "+"
           ],
           "answerIndex": 0,
-          "why": "?? supplies unknown when city is null. ?. needs a member name after it, and + cannot join null to a string."
+          "why": "?? supplies unknown when city is null. ?. needs a member name after it, and + cannot join null to a string. ([Official docs](https://dart.dev/null-safety))"
         }
       ]
     },

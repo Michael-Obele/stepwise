@@ -53,7 +53,7 @@
       "whyChosen": "The run-time int check blocks the bool, catch prints blocked, and the length is still 2. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "3 would mean the bool was stored, but the reified type blocks it.",
-        "Length 3 requires a successful add, which never happens."
+        "Length 3 requires a successful add, which never happens. ([Official docs](https://dart.dev/language/generics))"
       ]
     },
     {

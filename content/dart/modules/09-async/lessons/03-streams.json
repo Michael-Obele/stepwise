@@ -47,7 +47,7 @@
       "whyChosen": "Values arrive in source order, so 10 prints before 20. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Streams preserve emission order here; 20 does not jump ahead.",
-        "30 would be a sum, which this loop never computes."
+        "30 would be a sum, which this loop never computes. ([Official docs](https://dart.dev/language/async))"
       ]
     },
     {

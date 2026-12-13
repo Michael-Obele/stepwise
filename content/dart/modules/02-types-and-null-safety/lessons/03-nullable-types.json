@@ -87,7 +87,7 @@
             " "
           ],
           "answerIndex": 0,
-          "why": "The ? makes String nullable, so assigning null is allowed. ! would force a non-null type, and a plain String cannot be null."
+          "why": "The ? makes String nullable, so assigning null is allowed. ! would force a non-null type, and a plain String cannot be null. ([Official docs](https://dart.dev/null-safety))"
         }
       ]
     },

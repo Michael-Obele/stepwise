@@ -91,7 +91,7 @@
       "answerIndex": 0,
       "whyChosen": "A required named parameter must be supplied by its label name: ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
-        "A bare positional argument cannot fill a named parameter.",
+        "A bare positional argument cannot fill a named parameter. ([Official docs](https://dart.dev/language/functions))",
         "Supplying greeting alone still leaves the required name missing."
       ]
     },
@@ -109,7 +109,7 @@
             "\"name\""
           ],
           "answerIndex": 0,
-          "why": "name: labels the argument for the named parameter. Without the colon the call does not supply it."
+          "why": "`name:` labels the argument `'Ada'` for the required named parameter `name`, so `greet` receives it by name. `name` without the colon passes a positional value, and this function expects its first argument through a label. `\"name\"` puts the label inside quotes, so it is a string value rather than the `name:` label this call needs."
         }
       ]
     },

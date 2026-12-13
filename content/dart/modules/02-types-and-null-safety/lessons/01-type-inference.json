@@ -88,7 +88,7 @@
             "const"
           ],
           "answerIndex": 0,
-          "why": "var allows the later reassignment to 6. final and const would reject that reassignment."
+          "why": "`var` lets the declaration receive 5 first and then accept the later assignment that changes `total` to 6. `final` would lock the first value and reject the reassignment to 6. `const` would also reject that reassignment, and it needs a compile time constant value here."
         }
       ]
     },

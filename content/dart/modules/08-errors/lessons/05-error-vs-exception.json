@@ -109,7 +109,7 @@
             "FormatException"
           ],
           "answerIndex": 0,
-          "why": "Error catches the RangeError from the bad index. Exception and FormatException do not match that Error kind."
+          "why": "`Error` names the supertype caught here, so the `RangeError` from reading index 5 of a one element list lands in this handler. `Exception` sits in a different branch for ordinary exceptions and does not cover that `RangeError`. `FormatException` covers parse failures such as bad number text, so it does not match this bad index error either."
         }
       ]
     },

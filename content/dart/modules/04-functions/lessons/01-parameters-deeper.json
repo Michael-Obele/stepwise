@@ -86,7 +86,7 @@
             "bonus: 5"
           ],
           "answerIndex": 0,
-          "why": "10 fills base as an int. The string would be rejected, and named syntax does not belong in this positional call."
+          "why": "`10` passes the int 10 into the positional `base` parameter, so the call can add 5 to it. `'10'` is the string containing digits, so it would not fit the int type of `base`. `bonus: 5` uses named argument syntax for a parameter that is positional here, so this call form does not fit the signature."
         }
       ]
     },

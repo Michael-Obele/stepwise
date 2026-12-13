@@ -6,7 +6,7 @@
   "prerequisites": [
     "maps"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/collections",
     "https://dart.dev/libraries/dart-core"
@@ -110,7 +110,7 @@
             "+"
           ],
           "answerIndex": 0,
-          "why": "...rest spreads 20 and 30 in, giving length 3. A dot or plus cannot spread a list."
+          "why": "`...rest` spreads the elements 20 and 30 into the list literal, so `scores` holds 10, 20, and 30 with length 3. `.` starts member access rather than spreading, so it cannot insert the elements of `rest` into this literal. `+` joins or adds values and cannot insert the elements of `rest` one by one here. ([Official docs](https://dart.dev/language/collections))"
         }
       ]
     },

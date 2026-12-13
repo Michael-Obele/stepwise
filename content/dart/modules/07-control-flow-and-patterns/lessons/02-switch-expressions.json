@@ -87,7 +87,7 @@
             "'Mon'"
           ],
           "answerIndex": 0,
-          "why": "'Tue' is the string value for day 2. Bare Tue is not that string, and Mon belongs to day 1."
+          "why": "`'Tue'` is the string value returned for day 2, so `label(2)` takes that arm and returns the string Tue. `Tue` without quotes is a bare name rather than the string value for day 2, so it would not match the string result this arm returns. `'Mon'` is the string value for day 1, so it belongs to the first arm rather than the day 2 arm being completed."
         }
       ]
     },

@@ -71,7 +71,7 @@
       "whyChosen": "const values must be known at compile time, like the literal 3 or a fixed list. ([Official docs](https://dart.dev/language/type-system))",
       "whyOthers": [
         "A function call result is only known when the program runs, so it can be final, not const.",
-        "Print output happens at run time, after compilation, so it cannot be const."
+        "Print output happens at run time, after compilation, so it cannot be const. ([Official docs](https://dart.dev/language/type-system))"
       ]
     },
     {
@@ -88,7 +88,7 @@
             "var name ="
           ],
           "answerIndex": 0,
-          "why": "final sets the run-time result once. const cannot hold a function call result. The third choice repeats the variable name."
+          "why": "`final` stores the result of calling `readName()` once at run time. `const` would need a value known at compile time, so it cannot hold that function call result. `var name =` repeats `name`, giving two declarations for one variable in the same line. ([Official docs](https://dart.dev/language/type-system))"
         }
       ]
     },

@@ -116,7 +116,7 @@
             "with"
           ],
           "answerIndex": 0,
-          "why": "implements adds the Greeter contract alongside extends. A second extends is a syntax error, and Greeter is not a mixin here."
+          "why": "`implements` adds the `Greeter` contract beside the existing `extends Person`, so `Friendly` promises its own `greet` method. A second `extends` would name two superclasses, which violates the single superclass form used here. `with` would mix `Greeter` in as a mixin rather than adding a separate interface contract beside `extends Person`, which is the form this header needs to promise `greet`."
         }
       ]
     },

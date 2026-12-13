@@ -6,7 +6,7 @@
   "prerequisites": [
     "dart-analyze"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/tools/dart-format",
     "https://dart.dev/effective-dart/style"
@@ -84,7 +84,7 @@
             "."
           ],
           "answerIndex": 0,
-          "why": "A trailing comma after 2 is the formatted style. A semicolon would end the statement early, and a dot starts no argument."
+          "why": "A trailing comma `,` after the last argument `2` is the formatted style shown in the completed call `add(1, 2,)` here. A semicolon `;` in that slot would end the statement before the closing parenthesis, leaving the call unfinished. A dot `.` in that slot would start member access on `2`, and an argument list has no member to access there."
         }
       ]
     },

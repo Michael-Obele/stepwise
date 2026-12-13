@@ -109,7 +109,7 @@
             "{"
           ],
           "answerIndex": 0,
-          "why": "A colon introduces the initializer list. An equals sign or an opening brace would not start one."
+          "why": "A colon `:` before `x = 0, y = 0` starts the initializer list for `Point.origin`, so those assignments set the two final fields. An equals sign `=` would try to assign a value to the constructor itself rather than list field initializers. An opening brace `{` would start a constructor body, where field assignments of this form do not belong."
         }
       ]
     },

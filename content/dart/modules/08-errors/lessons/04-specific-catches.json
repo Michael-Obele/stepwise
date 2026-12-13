@@ -6,7 +6,7 @@
   "prerequisites": [
     "finally"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
@@ -75,7 +75,7 @@
       "answerIndex": 1,
       "whyChosen": "FormatException matches the specific on clause, so format prints. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
-        "other is the general catch, used only when no on clause matches.",
+        "other is the general catch, used only when no on clause matches. ([Official docs](https://dart.dev/language/error-handling))",
         "bad is the input text; the handler prints its own label."
       ]
     },
@@ -109,7 +109,7 @@
             "try"
           ],
           "answerIndex": 0,
-          "why": "on FormatException filters by type. catch takes a parenthesized variable, and try already opened the block above."
+          "why": "`on FormatException` starts a clause filtered to that exception type, so the parse failure from `'nope'` lands in the print for format. `catch` starts a general clause and expects a parenthesized handler variable here, so `catch FormatException` does not give the type filter needed. `try` already opened the block above, so a second `try` in this slot would not filter the thrown parse error."
         }
       ]
     },

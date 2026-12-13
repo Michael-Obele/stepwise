@@ -103,7 +103,7 @@
             " * "
           ],
           "answerIndex": 0,
-          "why": "Plus concatenates strings in Dart. Minus and star do not join strings."
+          "why": "` + ` joins two strings end to end, so `first` and `last` become one string. ` - ` is used with numbers and does not join text here. ` * ` is also a numeric operator here and does not join `first` and `last` into one string."
         }
       ]
     },

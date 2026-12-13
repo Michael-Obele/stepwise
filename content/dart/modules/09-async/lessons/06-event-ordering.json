@@ -121,7 +121,7 @@
       "whyChosen": "Synchronous prints run first in order, the microtask drains before the timer event, so the order is one, three, two, four. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The microtask is queued, not run, while synchronous code is still executing.",
-        "Timers fire after the microtask queue empties, so four cannot precede two."
+        "Timers fire after the microtask queue empties, so four cannot precede two. ([Official docs](https://dart.dev/language/async))"
       ]
     },
     {

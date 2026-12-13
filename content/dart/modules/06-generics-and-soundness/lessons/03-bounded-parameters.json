@@ -109,7 +109,7 @@
             "is"
           ],
           "answerIndex": 0,
-          "why": "extends writes the bound T extends num. implements and is do not declare a type parameter bound."
+          "why": "`extends` writes the bound in `T extends num`, limiting `T` to subtypes of `num` for this generic function. `implements` is used in a class header to take an interface, so it does not write a type parameter bound here. `is` tests a runtime type, so it also does not declare the bound between `T` and `num`."
         }
       ]
     },

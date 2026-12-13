@@ -75,7 +75,7 @@
       "answerIndex": 1,
       "whyChosen": "The captured count persists between calls, so the prints are 1 then 2. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
-        "0 would mean the increment never ran; the closure increments first.",
+        "0 would mean the increment never ran; the closure increments first. ([Official docs](https://dart.dev/language/functions))",
         "The same variable is reused, so the second call continues at 2."
       ]
     },
@@ -109,7 +109,7 @@
             "print(count);"
           ],
           "answerIndex": 0,
-          "why": "count++ moves the captured variable up before the return. Resetting to 0 would print 0 twice."
+          "why": "`count++;` adds 1 to the captured `count` before the closure returns it, so successive calls return 1 and then 2. `count = 0;` resets the captured variable to zero before each return, so calls would return 0 again rather than counting up. `print(count);` would display 0 inside the closure and the following `return count;` would still hand 0 back, so the counter does not move."
         }
       ]
     },

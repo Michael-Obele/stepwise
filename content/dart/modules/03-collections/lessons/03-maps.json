@@ -136,7 +136,7 @@
             "true"
           ],
           "answerIndex": 0,
-          "why": "15 is an int that fits the value type. The string and the boolean would be rejected."
+          "why": "`15` is an int, so it fits the map value type and `scores['Ada']` becomes 15 after the update. `'15'` is a string in quotes, so it would not fit the int value type. `true` is a boolean, so it would not fit there either and the assignment would be rejected."
         }
       ]
     },

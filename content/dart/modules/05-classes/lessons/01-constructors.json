@@ -117,7 +117,7 @@
       "answerIndex": 0,
       "whyChosen": "this.x and this.y are initializing formals: each argument is stored in its field. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
-        "Printing happens only in main, not in the constructor.",
+        "The constructor has no print call; it stores the arguments in the fields.",
         "One call creates one object with both fields filled."
       ]
     },

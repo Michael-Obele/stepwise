@@ -84,7 +84,7 @@
             "number"
           ],
           "answerIndex": 0,
-          "why": "int is a Dart type the analyzer recognizes. any and number are not Dart builtin types."
+          "why": "`int` is a builtin Dart type, so writing `int count = 3;` declares `count` with a type the analyzer recognizes for this integer value. `any` is not a builtin Dart type name, so the analyzer would have no such type for this declaration. `number` is also not a builtin Dart type name here, so it would not give `count` the integer type the analyzer expects."
         }
       ]
     },

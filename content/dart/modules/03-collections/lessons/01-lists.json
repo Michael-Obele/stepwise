@@ -149,7 +149,7 @@
             "40.5"
           ],
           "answerIndex": 0,
-          "why": "40 is an int that fits List<int>. The string and the double would be rejected."
+          "why": "`40` is an int, so it fits in `List<int>` and `scores.add(40)` grows the list to length 3. `'40'` is a string in quotes and would not fit the int element type. `40.5` is a double with a fraction, so it also falls outside `List<int>`."
         }
       ]
     },

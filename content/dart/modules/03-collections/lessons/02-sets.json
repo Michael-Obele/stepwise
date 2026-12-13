@@ -54,7 +54,7 @@
       "whyChosen": "java is not a member, so contains returns false. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "true would require java to be in the set, and it is not.",
-        "contains returns a boolean, never null."
+        "contains returns a boolean, never null. ([Official docs](https://dart.dev/language/collections))"
       ]
     },
     {
@@ -110,7 +110,7 @@
             "'json'"
           ],
           "answerIndex": 0,
-          "why": "dart is already a member, so the set keeps length 2. java or json would grow it to 3."
+          "why": "`'dart'` is already in the set `{ 'dart', 'code' }`, so `tags.add('dart')` adds a duplicate and the length stays 2. `'java'` is a new string, so adding it would grow the set to length 3. `'json'` is also new, so adding it would grow the set to length 3 as well."
         }
       ]
     },

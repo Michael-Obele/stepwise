@@ -91,8 +91,8 @@
       "answerIndex": 2,
       "whyChosen": "dart:core is imported automatically, so print, int, and String just work. ([Official docs](https://dart.dev/language/libraries))",
       "whyOthers": [
-        "dart:math must be imported to use max or min.",
-        "dart:convert must be imported to use jsonEncode or jsonDecode."
+        "dart:math must be imported to use max or min. ([Official docs](https://dart.dev/language/libraries))",
+        "dart:convert must be imported to use jsonEncode or jsonDecode. ([Official docs](https://dart.dev/language/libraries))"
       ]
     },
     {
@@ -109,7 +109,7 @@
             "'math'"
           ],
           "answerIndex": 0,
-          "why": "The quoted URI dart:math names the library. A bare word or the wrong URI would not import it."
+          "why": "`'dart:math'` is the quoted library URI for the built in math library, so importing it makes `max(2, 9)` available in this program. `math` without quotes is a bare name in the import directive, so it does not name a library URI to load. `'math'` is quoted text but lacks the `dart:` prefix, so it names the wrong library URI for this import."
         }
       ]
     },

@@ -77,7 +77,7 @@
       "whyChosen": "countTo(2) yields i = 1 then i = 2, and both print in order. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The counter starts at 1 and counts up, so order is not reversed.",
-        "0 is never yielded; the loop starts at i = 1."
+        "0 is never yielded; the loop starts at i = 1. ([Official docs](https://dart.dev/language/async))"
       ]
     },
     {
@@ -110,7 +110,7 @@
             "await"
           ],
           "answerIndex": 0,
-          "why": "yield* delegates to the inner stream, emitting 3 and 4. yield alone would try to emit the whole stream as one value."
+          "why": "`yield*` delegates to the inner stream from `Stream.fromIterable([3, 4])`, so values 3 and then 4 are emitted after the opening 1. `yield` alone would try to emit that whole stream as one value, so the loop would print the stream rather than its elements in place. `await` waits for a single future result and does not emit values into this async generator stream."
         }
       ]
     },

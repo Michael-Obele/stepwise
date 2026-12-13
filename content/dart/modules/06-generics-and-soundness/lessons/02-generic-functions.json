@@ -86,7 +86,7 @@
             "[T]"
           ],
           "answerIndex": 0,
-          "why": "<T>( declares the type parameter before the parameter list. The others do not declare it."
+          "why": "`<T>(` places the type parameter declaration between the function name `first` and its parameter list, so `List<T>` later refers to that declared `T`. `T ` alone would leave a bare name where the angle brackets belong and would not declare a type parameter. `[T]` uses square brackets for indexing or a list shape, so it also leaves `T` undeclared in this header."
         }
       ]
     },

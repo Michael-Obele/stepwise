@@ -110,7 +110,7 @@
             "7"
           ],
           "answerIndex": 0,
-          "why": "await unwraps the future to its int value. Without it, value would hold the Future object itself."
+          "why": "`await` pauses this async function until `Future<int>.value(7)` delivers its int, so `value` receives 7 and the print shows 7. `Future` without await would leave `value` referring to the future object itself rather than the int inside it. `7` placed before `Future<int>.value(7)` would leave two expressions side by side with no operator between them."
         }
       ]
     },

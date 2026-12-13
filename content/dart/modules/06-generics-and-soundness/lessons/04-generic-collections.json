@@ -109,7 +109,7 @@
             "bool"
           ],
           "answerIndex": 0,
-          "why": "String matches the name elements. int and bool would mismatch the string entries."
+          "why": "`String` fills the angle brackets so the list literal declares string elements, matching the names `'Ada'` and `'Grace'` stored in it. `int` would expect integer elements, so those string entries would not fit the declared element type. `bool` would expect true or false elements, so the stored names would not fit that type either."
         }
       ]
     },

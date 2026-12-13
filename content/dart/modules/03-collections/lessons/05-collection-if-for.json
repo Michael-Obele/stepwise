@@ -76,7 +76,7 @@
       "answerIndex": 1,
       "whyChosen": "A false collection if contributes no element, leaving 10 and 20. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
-        "The 5 appears only when the condition is true; false skips it.",
+        "The 5 appears only when the condition is true; false skips it. ([Official docs](https://dart.dev/language/collections))",
         "5 alone ignores the two literal elements around the if."
       ]
     },
