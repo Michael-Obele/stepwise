@@ -8,22 +8,22 @@
 		checked,
 		revealed,
 		skipped,
+		showAnswerAvailable = false,
 		examMode = false,
 		onPlacedChange,
 		onCheck,
-		onReveal,
-		onSkip
+		onReveal
 	}: {
 		step: OrderStep;
 		placed: string[];
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		examMode?: boolean;
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
-		onSkip: () => void;
 	} = $props();
 </script>
 
@@ -38,9 +38,9 @@
 	{checked}
 	{revealed}
 	{skipped}
+	{showAnswerAvailable}
 	{examMode}
 	{onPlacedChange}
 	{onCheck}
 	{onReveal}
-	{onSkip}
 />

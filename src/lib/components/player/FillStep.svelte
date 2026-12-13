@@ -8,6 +8,7 @@
 	import { buildFillCode } from '../../runner/snippet';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		answers,
@@ -15,6 +16,7 @@
 		skipped,
 		examMode = false,
 		lang = '',
+		showAnswerAvailable = false,
 		onAnswer,
 		onCheck,
 		onSkip
@@ -27,6 +29,7 @@
 		answers: Record<string, number>;
 		checked: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		onAnswer: (blankId: string, choiceIndex: number) => void;
 		onCheck: () => void;
 		onSkip: () => void;
@@ -133,7 +136,15 @@
 </div>
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
-	{#if checked && !examMode}
+	{#if skipped && !examMode}
+		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+			<p>Task skipped. Correct answers:</p>
+			<ul class="mt-1 list-disc space-y-1 pl-5">
+				{#each step.blanks as blank, bi}<li>Blank {bi + 1}: {blank.choices[blank.answerIndex]}</li>{/each}
+			</ul>
+			<p class="mt-1">Expected output was: {step.expectedOutput}</p>
+		</div>
+	{:else if checked && !examMode}
 		<ul class={checkedBoxClass}>
 			{#each step.blanks as blank, bi}
 				{#if answers[blank.id] === blank.answerIndex}
@@ -146,14 +157,7 @@
 				<li class="font-medium">All blanks correct. Expected output: {step.expectedOutput}</li>
 			{/if}
 		</ul>
-	{:else if skipped && !examMode}
-		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
-			<p>Task skipped. Correct answers:</p>
-			<ul class="mt-1 list-disc space-y-1 pl-5">
-				{#each step.blanks as blank, bi}<li>Blank {bi + 1}: {blank.choices[blank.answerIndex]}</li>{/each}
-			</ul>
-			<p class="mt-1">Expected output was: {step.expectedOutput}</p>
-		</div>
+
 	{/if}
 </div>
 
@@ -166,14 +170,9 @@
 		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Check</button>
 	{#if !allAnswered}<p id="fill-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick an answer for every blank first.</p>{/if}
-	{#if !skipped && !examMode}
-		<button
-			type="button"
-			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Skip task</button>
-	{/if}
 </div>
+
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} onShowAnswer={onSkip} />
 
 {#if !examMode && allAnswered}
 	{#if noRunner}

@@ -8,22 +8,22 @@
 		checked,
 		revealed,
 		skipped,
+		showAnswerAvailable = false,
 		examMode = false,
 		onPlacedChange,
 		onCheck,
-		onReveal,
-		onSkip
+		onReveal
 	}: {
 		step: ParsonsStep;
 		placed: string[];
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		examMode?: boolean;
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
-		onSkip: () => void;
 	} = $props();
 	const distractorWhy = $derived(Object.fromEntries((step.distractors ?? []).map((d) => [d.id, d.why])));
 </script>
@@ -43,9 +43,9 @@
 	{checked}
 	{revealed}
 	{skipped}
+	{showAnswerAvailable}
 	{examMode}
 	{onPlacedChange}
 	{onCheck}
 	{onReveal}
-	{onSkip}
 />

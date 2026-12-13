@@ -2,17 +2,22 @@
 	import type { QuizStep } from '../../content/types';
 	import SayText from './SayText.svelte';
 	import ChoiceList from './ChoiceList.svelte';
-	import { choiceFeedback } from './feedback';
+	import { choiceFeedback, revealedChoiceFeedback } from './feedback';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		picked,
 		name,
 		onPick,
-		examMode = false
-	}: { step: QuizStep; picked: number | undefined; name: string; onPick: (index: number) => void; examMode?: boolean } = $props();
-	const feedback = $derived(examMode ? '' : choiceFeedback(step, picked));
+		examMode = false,
+		skipped = false,
+		showAnswerAvailable = false,
+		onShowAnswer = () => {}
+	}: { step: QuizStep; picked: number | undefined; name: string; onPick: (index: number) => void; examMode?: boolean; skipped?: boolean; showAnswerAvailable?: boolean; onShowAnswer?: () => void } = $props();
+	const feedback = $derived(examMode ? '' : skipped ? revealedChoiceFeedback(step) : choiceFeedback(step, picked));
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">{step.question}</p>
-<ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
+<ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} correctIndex={step.answerIndex} revealed={skipped && !examMode} />
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} {onShowAnswer} />

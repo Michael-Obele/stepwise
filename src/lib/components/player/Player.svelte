@@ -28,7 +28,7 @@
 	import SpotbugStep from './SpotbugStep.svelte';
 	import RecallStep from './RecallStep.svelte';
 	import { normalizeRecallAnswer } from './feedback';
-	import { examResume, lastSubStageFor } from '../../progress/logic';
+	import { canShowAnswer, examResume, lastSubStageFor } from '../../progress/logic';
 	import ThemeToggle from '../ThemeToggle.svelte';
 
 	let {
@@ -86,7 +86,7 @@
 		if (s?.type === 'recall' && s.mode === 'text' && recallTextByStep[stepIndex] && Object.keys(recallTextByStep[stepIndex]).length > 0) record.recallText = { ...recallTextByStep[stepIndex] };
 		if (s?.type === 'recall' && recallRevealed[stepIndex]) record.revealed = true;
 		// L10: persist per-step flags so a reload restores check/skip/attest state.
-		const skippedFlag = fillSkipped[stepIndex] ?? editSkipped[stepIndex] ?? reorderSkipped[stepIndex] ?? matchSkipped[stepIndex] ?? spotSkipped[stepIndex] ?? recallSkipped[stepIndex];
+		const skippedFlag = fillSkipped[stepIndex] ?? editSkipped[stepIndex] ?? reorderSkipped[stepIndex] ?? matchSkipped[stepIndex] ?? spotSkipped[stepIndex] ?? recallSkipped[stepIndex] ?? choiceSkipped[stepIndex];
 		if (skippedFlag !== undefined) record.skipped = Boolean(skippedFlag);
 		const checkedFlag = fillChecked[stepIndex] ?? reorderChecked[stepIndex] ?? matchChecked[stepIndex] ?? spotChecked[stepIndex] ?? recallChecked[stepIndex];
 		if (checkedFlag !== undefined) record.checked = Boolean(checkedFlag);
@@ -133,6 +133,7 @@
 			const attested: number[] = [];
 			const verified: number[] = [];
 			lesson.steps.forEach((s, i) => {
+				if ((s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') && choiceSkipped[i]) skipped.push(i);
 				if (s.type === 'fill' && fillSkipped[i]) skipped.push(i);
 				if ((s.type === 'parsons' || s.type === 'order') && reorderSkipped[i]) skipped.push(i);
 				if (s.type === 'match' && matchSkipped[i]) skipped.push(i);
@@ -262,6 +263,7 @@
 					else if (hs?.type === 'match') matchSkipped[i] = true;
 					else if (hs?.type === 'spotbug') spotSkipped[i] = true;
 					else if (hs?.type === 'recall') recallSkipped[i] = true;
+					else if (hs?.type === 'predict' || hs?.type === 'quiz' || hs?.type === 'trace') choiceSkipped[i] = true;
 				}
 				if (rec.checked) {
 					if (hs?.type === 'fill') fillChecked[i] = true;
@@ -286,7 +288,8 @@
 				previouslyFinished = true;
 				for (const i of fin.skipped) {
 					const s = lesson.steps[i];
-					if (s?.type === 'fill') fillSkipped[i] = true;
+					if (s?.type === 'predict' || s?.type === 'quiz' || s?.type === 'trace') choiceSkipped[i] = true;
+					else if (s?.type === 'fill') fillSkipped[i] = true;
 					else if (s?.type === 'edit') editSkipped[i] = true;
 					else if (s?.type === 'parsons' || s?.type === 'order') reorderSkipped[i] = true;
 					else if (s?.type === 'match') matchSkipped[i] = true;
@@ -370,6 +373,10 @@
 	let focusIndex = $state(0);
 	let diagramStage = $state(0);
 	let picked = $state<Record<number, number>>({});
+	// Predict/quiz/trace reveal outcome (mirrors fillSkipped): persisted
+	// via the answer record's skipped flag; attempts are NOT persisted.
+	let choiceSkipped = $state<Record<number, boolean>>({});
+	let failedAttemptsByStep = $state<Record<number, number>>({});
 	let fillAnswers = $state<Record<number, Record<string, number>>>({});
 	let fillChecked = $state<Record<number, boolean>>({});
 	let fillSkipped = $state<Record<number, boolean>>({});
@@ -475,6 +482,14 @@
 		if (pending) { pendingExamChecks.delete(stepIndex); pending.resolve(); }
 	}
 
+	// Show-answer friction gate counter: session-only failed attempts per
+	// step. Never incremented in exam mode; a reload resets the gate
+	// (only the revealed/skipped outcome itself persists).
+	function recordFailedAttempt(stepIndex: number): void {
+		if (examMode) return;
+		failedAttemptsByStep[stepIndex] = (failedAttemptsByStep[stepIndex] ?? 0) + 1;
+	}
+
 	function recordExamAttempt(stepIndex: number, correct: boolean): void {
 		if (!examMode || examResult) return;
 		if (examFirstAttempt[stepIndex] !== undefined) return;
@@ -522,6 +537,8 @@
 		examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
 		examFirstAttempt = {};
 		picked = {};
+		choiceSkipped = {};
+		failedAttemptsByStep = {};
 		fillAnswers = {};
 		fillChecked = {};
 		fillSkipped = {};
@@ -653,7 +670,7 @@
 			if (step.type === 'recap') return false;
 			return true;
 		}
-		if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined;
+		if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined || Boolean(choiceSkipped[index]);
 		if (step.type === 'spotbug') return Boolean(spotSkipped[index]) || Boolean(spotRevealed[index]) || (Boolean(spotChecked[index]) && spotLineByStep[index] === step.bugLine);
 		if (step.type === 'recall') return Boolean(recallSkipped[index]) || Boolean(recallRevealed[index]) || (Boolean(recallChecked[index]) && recallStepAllCorrect(index));
 		if (step.type === 'fill') return Boolean(fillSkipped[index]) || (Boolean(fillChecked[index]) && fillAllCorrect);
@@ -675,8 +692,32 @@
 		return true;
 	});
 
+	// Friction gate for the current step: 2+ failed attempts, never in
+	// exam mode, never once correct or already skipped/revealed.
+	const showAnswerGateVisible = $derived.by(() => {
+		if (!step || examMode) return false;
+		const t = step.type;
+		if (!['predict', 'quiz', 'trace', 'fill', 'parsons', 'order', 'match', 'spotbug', 'recall'].includes(t)) return false;
+		const alreadyDone =
+			t === 'predict' || t === 'quiz' || t === 'trace'
+				? Boolean(choiceSkipped[index])
+				: t === 'fill'
+					? Boolean(fillSkipped[index])
+					: t === 'parsons' || t === 'order'
+						? Boolean(reorderSkipped[index] || reorderRevealed[index])
+						: t === 'match'
+							? Boolean(matchSkipped[index] || matchRevealed[index])
+							: t === 'spotbug'
+								? Boolean(spotSkipped[index] || spotRevealed[index])
+								: Boolean(recallSkipped[index] || recallRevealed[index]);
+		return (
+			canShowAnswer({ attempts: failedAttemptsByStep[index] ?? 0, examMode, alreadyCorrect: stepCurrentlyCorrect(index) }) &&
+			!alreadyDone
+		);
+	});
+
 	const traceMaxStage = $derived(step && step.type === 'trace' ? Math.max(0, step.frames.length - 1) : 0);
-	const traceBlockedAtQuestion = $derived(step?.type === 'trace' && traceStage >= step.questionFrame && picked[index] === undefined);
+	const traceBlockedAtQuestion = $derived(step?.type === 'trace' && traceStage >= step.questionFrame && picked[index] === undefined && !choiceSkipped[index]);
 	const diagramMaxStage = $derived(step && step.type === 'diagram' ? step.visual.highlights.length : 0);
 	const showCodeMax = $derived(step && step.type === 'showCode' ? Math.max(0, step.focus.length - 1) : 0);
 
@@ -744,7 +785,7 @@
 		if (finished || !step) return;
 		if (step.type === 'trace' && traceStage < traceMaxStage) {
 			// L8: a pick is required before advancing beyond the question frame.
-			if (traceStage >= step.questionFrame && picked[index] === undefined) return;
+			if (traceStage >= step.questionFrame && picked[index] === undefined && !choiceSkipped[index]) return;
 			traceStage++;
 			return;
 		}
@@ -798,7 +839,7 @@
 					traceMaxStage: target?.type === 'trace' ? Math.max(0, target.frames.length - 1) : 0,
 					questionFrame: target?.type === 'trace' ? target.questionFrame : 0
 				},
-				picked[targetIndex] !== undefined
+				picked[targetIndex] !== undefined || Boolean(choiceSkipped[targetIndex])
 			);
 			index = targetIndex;
 			focusIndex = landing.focus;
@@ -944,10 +985,18 @@
 					<PredictStep examMode={examMode}
 						{step}
 						picked={picked[index]}
+						skipped={Boolean(choiceSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
+						onShowAnswer={() => {
+							choiceSkipped[index] = true;
+							flushPersist(index);
+						}}
 						name={'predict-' + index}
 						onPick={(ci) => {
 						picked[index] = ci;
-						recordExamAttempt(index, stepCurrentlyCorrect(index));
+						const correctNow = stepCurrentlyCorrect(index);
+						recordExamAttempt(index, correctNow);
+						if (!correctNow) recordFailedAttempt(index);
 						schedulePersist(index);
 					}}
 					/>
@@ -955,10 +1004,18 @@
 					<QuizStep examMode={examMode}
 						{step}
 						picked={picked[index]}
+						skipped={Boolean(choiceSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
+						onShowAnswer={() => {
+							choiceSkipped[index] = true;
+							flushPersist(index);
+						}}
 						name={'quiz-' + index}
 						onPick={(ci) => {
 						picked[index] = ci;
-						recordExamAttempt(index, stepCurrentlyCorrect(index));
+						const correctNow = stepCurrentlyCorrect(index);
+						recordExamAttempt(index, correctNow);
+						if (!correctNow) recordFailedAttempt(index);
 						schedulePersist(index);
 					}}
 					/>
@@ -968,10 +1025,13 @@
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}
 						skipped={Boolean(fillSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
 						onAnswer={(blankId, ci) => setFillAnswer(index, blankId, ci)}
 						onCheck={() => {
 							fillChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onSkip={() => {
@@ -1018,6 +1078,7 @@
 					<ParsonsStep examMode={examMode}
 						{step}
 						placed={placedByStep[index] ?? []}
+						showAnswerAvailable={showAnswerGateVisible}
 						checked={Boolean(reorderChecked[index])}
 						revealed={Boolean(reorderRevealed[index])}
 						skipped={Boolean(reorderSkipped[index])}
@@ -1027,15 +1088,13 @@
 						}}
 						onCheck={() => {
 							reorderChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onReveal={() => {
 							reorderRevealed[index] = true;
-							flushPersist(index);
-						}}
-						onSkip={() => {
-							reorderSkipped[index] = true;
 							flushPersist(index);
 						}}
 					/>
@@ -1043,6 +1102,7 @@
 					<OrderStep examMode={examMode}
 						{step}
 						placed={placedByStep[index] ?? step.items.map((it) => it.id)}
+						showAnswerAvailable={showAnswerGateVisible}
 						checked={Boolean(reorderChecked[index])}
 						revealed={Boolean(reorderRevealed[index])}
 						skipped={Boolean(reorderSkipped[index])}
@@ -1052,15 +1112,13 @@
 						}}
 						onCheck={() => {
 							reorderChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onReveal={() => {
 							reorderRevealed[index] = true;
-							flushPersist(index);
-						}}
-						onSkip={() => {
-							reorderSkipped[index] = true;
 							flushPersist(index);
 						}}
 					/>
@@ -1071,6 +1129,7 @@
 						checked={Boolean(matchChecked[index])}
 						revealed={Boolean(matchRevealed[index])}
 						skipped={Boolean(matchSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
 						onSelect={(pairId, right) => {
 							if (!matchSelections[index]) matchSelections[index] = {};
 							matchSelections[index][pairId] = right;
@@ -1082,15 +1141,13 @@
 						}}
 						onCheck={() => {
 							matchChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onReveal={() => {
 							matchRevealed[index] = true;
-							flushPersist(index);
-						}}
-						onSkip={() => {
-							matchSkipped[index] = true;
 							flushPersist(index);
 						}}
 					/>
@@ -1098,11 +1155,19 @@
 					<TraceStep examMode={examMode}
 						{step}
 						picked={picked[index]}
+						skipped={Boolean(choiceSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
+						onShowAnswer={() => {
+							choiceSkipped[index] = true;
+							flushPersist(index);
+						}}
 						name={'trace-' + index}
 						stage={traceStage}
 						onPick={(ci) => {
 							picked[index] = ci;
-						recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							schedulePersist(index);
 						}}
 					/>
@@ -1113,22 +1178,21 @@
 						checked={Boolean(spotChecked[index])}
 						revealed={Boolean(spotRevealed[index])}
 						skipped={Boolean(spotSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
 						onPick={(line) => {
 							spotLineByStep[index] = line;
 							schedulePersist(index);
 						}}
 						onCheck={() => {
 							spotChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onReveal={() => {
 							spotLineByStep[index] = step.bugLine;
 							spotRevealed[index] = true;
-							flushPersist(index);
-						}}
-						onSkip={() => {
-							spotSkipped[index] = true;
 							flushPersist(index);
 						}}
 					/>
@@ -1140,6 +1204,7 @@
 						checked={Boolean(recallChecked[index])}
 						revealed={Boolean(recallRevealed[index])}
 						skipped={Boolean(recallSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
 						closing={isLast}
 						{nextConcept}
 						{finished}
@@ -1157,15 +1222,13 @@
 						}}
 						onCheck={() => {
 							recallChecked[index] = true;
-							recordExamAttempt(index, stepCurrentlyCorrect(index));
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
 							flushPersist(index);
 						}}
 						onReveal={() => {
 							recallRevealed[index] = true;
-							flushPersist(index);
-						}}
-						onSkip={() => {
-							recallSkipped[index] = true;
 							flushPersist(index);
 						}}
 						onFinish={() => void (examMode ? submitExam() : finishLesson())}

@@ -209,3 +209,20 @@ export function lastSubStageFor(
 	}
 	return { focus: 0, diagram: 0, trace: 0 };
 }
+
+export interface ShowAnswerGateInput {
+	attempts: number;
+	examMode: boolean;
+	alreadyCorrect: boolean;
+}
+
+/**
+ * Friction gate for "Show answer" (pure): the answer may be shown only
+ * after at least 2 failed attempts on the step, never in exam mode, and
+ * never when the current answer is already correct. Attempts are
+ * session-only state in Player (a reload resets the gate); only the
+ * revealed/skipped outcome persists.
+ */
+export function canShowAnswer({ attempts, examMode, alreadyCorrect }: ShowAnswerGateInput): boolean {
+	return attempts >= 2 && !examMode && !alreadyCorrect;
+}

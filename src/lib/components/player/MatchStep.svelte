@@ -1,18 +1,19 @@
 <script lang="ts">
 	import type { MatchStep } from '../../content/types';
 	import SayText from './SayText.svelte';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		selections,
 		checked,
 		revealed,
 		skipped,
+		showAnswerAvailable = false,
 		examMode = false,
 		onSelect,
 		onSelectionsChange,
 		onCheck,
-		onReveal,
-		onSkip
+		onReveal
 	}: {
 		step: MatchStep;
 		examMode?: boolean;
@@ -20,11 +21,11 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		onSelect: (pairId: string, right: string) => void;
 		onSelectionsChange: (selections: Record<string, string>) => void;
 		onCheck: () => void;
 		onReveal: () => void;
-		onSkip: () => void;
 	} = $props();
 
 	const allChosen = $derived(step.pairs.every((pr) => selections[pr.id] !== undefined && selections[pr.id] !== ''));
@@ -114,17 +115,7 @@
 			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</button>
 		{#if !allChosen}<p id="match-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Choose a pair for every item first.</p>{/if}
-		{#if !examMode}
-		<button
-			type="button"
-			onclick={reveal}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Reveal</button>
-		<button
-			type="button"
-			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Skip task</button>
-		{/if}
 	{/if}
 </div>
+
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !locked && !doneCorrect} onShowAnswer={reveal} />

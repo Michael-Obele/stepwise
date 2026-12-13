@@ -7,7 +7,9 @@
 		name,
 		legend,
 		feedback,
-		onSelect
+		onSelect,
+		correctIndex = -1,
+		revealed = false
 	}: {
 		choices: string[];
 		selected: number | undefined;
@@ -15,6 +17,10 @@
 		legend: string;
 		feedback: string;
 		onSelect: (index: number) => void;
+		// Friction-gated reveal: when revealed, the correct choice is
+		// highlighted (and badged) even though it was not picked.
+		correctIndex?: number;
+		revealed?: boolean;
 	} = $props();
 
 	const verdictPrefix = $derived.by(() => {
@@ -38,9 +44,13 @@
 	<div role="radiogroup" aria-label={legend} class="flex flex-col gap-2">
 		{#each choices as choice, i}
 			<label
-				class="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-4 py-2 text-left focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {selected === i
+				class="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-4 py-2 text-left focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {revealed && i === correctIndex
 					? 'border-emerald-700 bg-emerald-50 font-medium dark:bg-emerald-950'
-					: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
+					: revealed && selected === i
+						? 'border-red-400 bg-red-50 font-medium dark:border-red-700 dark:bg-red-950'
+						: selected === i
+							? 'border-emerald-700 bg-emerald-50 font-medium dark:bg-emerald-950'
+							: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
 			>
 				<input
 					type="radio"
@@ -50,7 +60,7 @@
 					onchange={() => onSelect(i)}
 					class="mt-1 h-4 w-4 shrink-0 accent-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				/>
-				<span class="min-w-0 break-words">{choice}</span>
+				<span class="min-w-0 break-words">{choice}{#if revealed && i === correctIndex}<span class="ml-2 rounded bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">Correct answer</span>{/if}</span>
 			</label>
 		{/each}
 	</div>

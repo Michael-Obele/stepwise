@@ -19,6 +19,17 @@ export function normalizeRecallAnswer(text: string, n?: { caseFold?: boolean; st
 	return out;
 }
 
+/**
+ * Feedback after a friction-gated reveal: names the correct answer and
+ * why it is correct. Prefixed like an incorrect verdict because a shown
+ * answer counts as skipped, not correct.
+ */
+export function revealedChoiceFeedback(step: ChoiceStepLike): string {
+	const answer = step.choices[step.answerIndex] ?? '';
+	const prefix = '! Not quite \u2014 Correct answer: ' + answer + '.';
+	return step.whyChosen ? prefix + ' ' + step.whyChosen : prefix;
+}
+
 export function choiceFeedback(step: ChoiceStepLike, picked: number | undefined): string {
 	const verdict = choiceVerdict(step, picked);
 	if (verdict === null) return '';

@@ -10,6 +10,7 @@
 	import type { RunResult } from '../../runner/profiles';
 	import { buildAssembledCode } from '../../runner/snippet';
 	import OutputPanel from './OutputPanel.svelte';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 
 	type Item = { id: string; label: string };
 	let {
@@ -24,12 +25,12 @@
 		checked,
 		revealed,
 		skipped,
+		showAnswerAvailable = false,
 		examMode = false,
 		lang = undefined,
 		onPlacedChange,
 		onCheck,
-		onReveal,
-		onSkip
+		onReveal
 	}: {
 		items: Item[];
 		mode: 'parsons' | 'order';
@@ -42,6 +43,7 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		examMode?: boolean;
 		// Run is parsons-only: ParsonsStep passes step.lang. Order items are
 		// prose event labels, not code, so OrderStep passes no lang and the
@@ -50,7 +52,6 @@
 		onPlacedChange: (placed: string[]) => void;
 		onCheck: () => void;
 		onReveal: () => void;
-		onSkip: () => void;
 	} = $props();
 
 	const byId = $derived(new Map(items.map((it) => [it.id, it])));
@@ -310,19 +311,9 @@
 		>Check</button>
 	{#if mode === 'parsons' && unplacedSolution.length > 0}<p id="reorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place every solution line first.</p>{/if}
 	{/if}
-	{#if !examMode && !locked && !doneCorrect}
-		<button
-			type="button"
-			onclick={reveal}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Reveal</button>
-		<button
-			type="button"
-			onclick={onSkip}
-			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Skip task</button>
-	{/if}
 </div>
+
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !locked && !doneCorrect} onShowAnswer={reveal} />
 
 {#if !examMode && lang !== undefined && allSolutionPlaced}
 	{#if profile === null}

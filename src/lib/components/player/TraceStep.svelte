@@ -9,14 +9,18 @@
 	import SayText from './SayText.svelte';
 	import CodeBlock from './CodeBlock.svelte';
 	import ChoiceList from './ChoiceList.svelte';
-	import { choiceFeedback } from './feedback';
+	import { choiceFeedback, revealedChoiceFeedback } from './feedback';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		picked,
 		name,
 		stage,
 		onPick,
-		examMode = false
+		examMode = false,
+		skipped = false,
+		showAnswerAvailable = false,
+		onShowAnswer = () => {}
 	}: {
 		step: TraceStep;
 		examMode?: boolean;
@@ -24,12 +28,16 @@
 		name: string;
 		stage: number;
 		onPick: (index: number) => void;
+		skipped?: boolean;
+		showAnswerAvailable?: boolean;
+		onShowAnswer?: () => void;
 	} = $props();
 
 	const frame = $derived(step.frames[Math.min(stage, step.frames.length - 1)]);
 	const isQuestionFrame = $derived(stage === step.questionFrame);
 	// The asked value stays hidden at the question frame until the learner commits a choice.
-	const hideAsked = $derived(isQuestionFrame && (picked === undefined || examMode));
+	// A gated reveal (skipped) shows the asked value even before a pick.
+	const hideAsked = $derived(isQuestionFrame && !skipped && (picked === undefined || examMode));
 	const summary = $derived.by(() => {
 		if (!frame) return '';
 		const parts = frame.vars.map((v) => {
@@ -38,7 +46,7 @@
 		});
 		return 'After line ' + frame.afterLine + ': ' + parts.join(', ') + '.';
 	});
-	const feedback = $derived(examMode ? '' : choiceFeedback(step, picked));
+	const feedback = $derived(examMode ? '' : skipped ? revealedChoiceFeedback(step) : choiceFeedback(step, picked));
 	// Run only after a pick at/after the question frame; before that the
 	// program output would answer the prediction. Exam stays run-free.
 	// Runs never check or persist anything.
@@ -118,7 +126,8 @@
 
 	{#if isQuestionFrame}
 		<p class="mb-3 font-medium">{step.question}</p>
-		<ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} />
+		<ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} correctIndex={step.answerIndex} revealed={skipped && !examMode} />
+		<ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} {onShowAnswer} />
 		{#if picked === undefined}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Pick an answer to unlock Next.</p>{/if}
 	{:else if stage < step.questionFrame}
 		<p class="text-xs text-neutral-500 dark:text-neutral-400">Press Next to step through the frames. The prediction question comes at frame {step.questionFrame + 1}.</p>

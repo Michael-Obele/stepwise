@@ -2,6 +2,7 @@
 	import type { RecallStep } from '../../content/types';
 	import SayText from './SayText.svelte';
 	import { normalizeRecallAnswer } from './feedback';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		choiceAnswers,
@@ -9,6 +10,7 @@
 		checked,
 		revealed,
 		skipped,
+		showAnswerAvailable = false,
 		examMode = false,
 		submitted = false,
 		closing = false,
@@ -20,7 +22,6 @@
 		onText,
 		onCheck,
 		onReveal,
-		onSkip,
 		onFinish
 	}: {
 		step: RecallStep;
@@ -29,6 +30,7 @@
 		checked: boolean;
 		revealed: boolean;
 		skipped: boolean;
+		showAnswerAvailable?: boolean;
 		examMode?: boolean;
 		submitted?: boolean;
 		closing?: boolean;
@@ -40,7 +42,6 @@
 		onText: (blankId: string, text: string) => void;
 		onCheck: () => void;
 		onReveal: () => void;
-		onSkip: () => void;
 		onFinish?: () => void;
 	} = $props();
 
@@ -186,21 +187,8 @@
 				class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>Check</button>
 			{#if !allAnswered}<p id="recall-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">{step.mode === 'choice' ? 'Pick an answer for every blank first.' : 'Fill in every blank first.'}</p>{/if}
-			{#if checked && !examMode}
-				<button
-					type="button"
-					onclick={reveal}
-					class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-				>Reveal</button>
-			{/if}
-			{#if !examMode}
-			<button
-				type="button"
-				onclick={onSkip}
-				class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-			>Skip task</button>
-			{/if}
 		</div>
+		<ShowAnswerGate visible={showAnswerAvailable && !examMode && !locked && !done} onShowAnswer={reveal} />
 	{/if}
 </form>
 
@@ -231,7 +219,7 @@
 				onclick={onFinish}
 				class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
-			{#if !done}<p id="recall-finish-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall, reveal it, or skip the task to finish.'}</p>{/if}
+			{#if !done}<p id="recall-finish-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall; after two tries you can show the answer to finish.'}</p>{/if}
 		{/if}
 	</div>
 {/if}
