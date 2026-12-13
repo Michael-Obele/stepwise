@@ -11,7 +11,9 @@
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
 	import { getSettingValue, putSettingValue } from '../../progress/store';
-	let { step, focusIndex, storageKey }: { step: ShowCodeStep; focusIndex: number; storageKey: string } = $props();
+	import AiExplainPanel from './AiExplainPanel.svelte';
+	import { extractStepContext } from '../../ai/explain';
+	let { step, focusIndex, storageKey, aiStorageKey, trackTitle, lessonTitle, examMode = false, probe = false }: { step: ShowCodeStep; focusIndex: number; storageKey: string; aiStorageKey: string; trackTitle: string; lessonTitle: string; examMode?: boolean; probe?: boolean } = $props();
 
 	const TRY_IT_CAP = 16000;
 	const lineCount = $derived(step.code.split('\n').length);
@@ -92,6 +94,7 @@
 	const profile = $derived(runProfileForLang(step.lang));
 	const noRunner = $derived(profile === null);
 	const runnable = $derived(hasEntrypoint(step.lang, tryText));
+	const aiContext = $derived(extractStepContext(step) + (tryText ? '\n\nCurrent code in the editor:\n' + tryText : ''));
 
 	// Shared snippet runner (companion first, app-server fallback);
 	// the submit callback is component-bound (remote form fields + tick).
@@ -194,4 +197,7 @@
 			class="rounded-lg border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Try it</button>
 	</div>
+{/if}
+{#if !examMode && !probe}
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="showCode" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

@@ -11,6 +11,8 @@
 	import DocsLine from './DocsLine.svelte';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
+	import AiExplainPanel from './AiExplainPanel.svelte';
+	import { extractStepContext } from '../../ai/explain';
 	let {
 		step,
 		answers,
@@ -20,6 +22,10 @@
 		lang = '',
 		sources = [],
 		showAnswerAvailable = false,
+		trackTitle,
+		lessonTitle,
+		aiStorageKey,
+		probe = false,
 		onAnswer,
 		onCheck,
 		onSkip
@@ -34,6 +40,10 @@
 		checked: boolean;
 		skipped: boolean;
 		showAnswerAvailable?: boolean;
+		trackTitle: string;
+		lessonTitle: string;
+		aiStorageKey: string;
+		probe?: boolean;
 		onAnswer: (blankId: string, choiceIndex: number) => void;
 		onCheck: () => void;
 		onSkip: () => void;
@@ -47,6 +57,11 @@
 	const profile = $derived(runProfileForLang(lang));
 	const noRunner = $derived(profile === null);
 	const substitutedCode = $derived(buildFillCode(step.code, step.blanks, answers));
+	const aiContext = $derived.by(() => {
+		const base = extractStepContext(step);
+		const hasSelection = step.blanks.some((b) => answers[b.id] !== undefined);
+		return hasSelection ? base + '\n\nCode with your current picks:\n' + substitutedCode : base;
+	});
 	const runnable = $derived(hasEntrypoint(lang, substitutedCode));
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
@@ -283,4 +298,7 @@
 			<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} onRetry={() => void execute()} /></div>
 		{/if}
 	{/if}
+{/if}
+{#if !examMode && !probe}
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="fill" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

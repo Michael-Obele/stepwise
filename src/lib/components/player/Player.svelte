@@ -994,7 +994,7 @@
 				{#if step.type === 'say'}
 					<SayStep {step} />
 				{:else if step.type === 'showCode'}
-					<ShowCodeStep {step} {focusIndex} storageKey={'stepwise:tryit:' + trackId + ':' + lesson.id + ':' + index} />
+					<ShowCodeStep {step} {focusIndex} storageKey={'stepwise:tryit:' + trackId + ':' + lesson.id + ':' + index} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title} examMode={examMode} probe={lesson.probe ?? false} />
 				{:else if step.type === 'predict'}
 					<PredictStep examMode={examMode}
 						{step}
@@ -1036,7 +1036,7 @@
 					}}
 					/>
 				{:else if step.type === 'fill'}
-					<FillStep examMode={examMode} lang={trackId}
+					<FillStep examMode={examMode} lang={trackId} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title} probe={lesson.probe ?? false}
 						sources={lesson.sources}
 						{step}
 						answers={fillAnswers[index] ?? {}}
@@ -1086,7 +1086,7 @@
 						}}
 					/>
 				{:else if step.type === 'run'}
-					<RunStep {step} sources={lesson.sources} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]}
+					<RunStep {step} sources={lesson.sources} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title} examMode={examMode} probe={lesson.probe ?? false}
 						onArgvChange={(argv) => { runArgvByStep[index] = argv; schedulePersist(index); }}
 						onStdinChange={(stdin) => { runStdinByStep[index] = stdin; schedulePersist(index); }} />
 				{:else if step.type === 'diagram'}
@@ -1257,7 +1257,7 @@
 						<p>Unknown step type: <span class="font-mono">{String((step as unknown as { type?: unknown }).type ?? 'unknown')}</span>. This step cannot be rendered. The lesson data needs a step type the player knows; other steps still work.</p>
 					</div>
 				{/if}
-			{#if step.type !== 'edit' && !examMode && !lesson.probe}
+			{#if step.type !== 'edit' && step.type !== 'showCode' && step.type !== 'fill' && step.type !== 'run' && !examMode && !lesson.probe}
 				<div class="mt-4"><AiExplainPanel trackTitle={breadcrumbTrack} lessonTitle={lesson.title} stepType={step.type} contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} /></div>
 			{/if}
 			{/key}

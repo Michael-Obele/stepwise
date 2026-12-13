@@ -10,13 +10,20 @@
 	import OutputPanel from './OutputPanel.svelte';
 	import DocsLine from './DocsLine.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
+	import AiExplainPanel from './AiExplainPanel.svelte';
+	import { extractStepContext } from '../../ai/explain';
 	let {
 		step,
 		initialArgv,
 		initialStdin,
 		onArgvChange,
 		onStdinChange,
-		sources = []
+		sources = [],
+		aiStorageKey,
+		trackTitle,
+		lessonTitle,
+		examMode = false,
+		probe = false
 	}: {
 		step: RunStep;
 		// Persisted learner edits (Player-owned). When present they seed the
@@ -26,6 +33,11 @@
 		onArgvChange?: (argv: string[]) => void;
 		onStdinChange?: (stdin: string) => void;
 		sources?: string[];
+		aiStorageKey: string;
+		trackTitle: string;
+		lessonTitle: string;
+		examMode?: boolean;
+		probe?: boolean;
 	} = $props();
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
@@ -75,6 +87,12 @@
 		)
 	);
 	let stdinText = $state(untrack(() => initialStdin ?? step.stdin ?? ''));
+	const aiContext = $derived.by(() => {
+		let context = extractStepContext(step);
+		if (argvText.trim().length > 0) context += '\n\nCurrent arguments:\n' + argvText;
+		if (stdinText.length > 0) context += '\n\nCurrent standard input:\n' + stdinText;
+		return context;
+	});
 	function parseArgvInput(text: string): string[] | null {
 		const trimmed = text.trim();
 		if (trimmed === '') return [];
@@ -206,4 +224,7 @@
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} onRetry={() => void execute()} />
+{#if !examMode && !probe}
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} /></div>
+{/if}
 {#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}

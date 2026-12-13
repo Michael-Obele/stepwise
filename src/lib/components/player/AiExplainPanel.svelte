@@ -131,6 +131,14 @@
 		}
 	}
 
+	function handleQuestionKeydown(event: KeyboardEvent): void {
+		if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+			event.preventDefault();
+			if (asking) return;
+			void ask();
+		}
+	}
+
 	function clearSavedAnswer(): void {
 		if (disabledReason || asking) return;
 		requestSeq++;
@@ -166,9 +174,11 @@
 			<textarea
 				id="ai-explain-question"
 				bind:value={question}
+				onkeydown={handleQuestionKeydown}
 				rows={2}
 				class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 			></textarea>
+			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Ctrl+Enter to send.</p>
 		</div>
 		<button
 			type="button"
