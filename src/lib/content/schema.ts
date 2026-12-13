@@ -422,7 +422,22 @@ export const lessonSchema = v.object({
 	// Authored-content caps removed: no maximum on minutes or steps. Minimums and the checker sequence rules still apply.
 	minutes: v.pipe(v.number(), v.minValue(1)),
 	steps: v.pipe(v.array(stepSchema), v.minLength(1)),
-	sources: v.pipe(v.array(str), v.minLength(1)),
+	sources: v.pipe(
+		v.array(
+			v.pipe(
+				v.string(),
+				v.minLength(1),
+				v.check((s) => {
+					try {
+						return new URL(s).protocol === 'https:';
+					} catch {
+						return false;
+					}
+				}, 'source must be an https URL'),
+			),
+		),
+		v.minLength(1),
+	),
 });
 
 export { v };

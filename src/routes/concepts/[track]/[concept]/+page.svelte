@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { finishedConceptIds, lessonIsLocked, missingPrerequisites, nextLessonInOrder } from '../../../../lib/progress/logic';
 	import { loadProgress } from '../../../../lib/progress/store';
+	import { safeSources } from '../../../../lib/content/sourceHref';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -13,15 +14,6 @@
 	let finishedKeys = $state<Set<string>>(new Set());
 	const finishedConcepts = $derived(finishedConceptIds(data.allLessons, finishedKeys));
 	const nextLesson = $derived(mounted ? nextLessonInOrder(data.allLessons, finishedKeys) : undefined);
-	function shortSourceLabel(source: string): string {
-		try {
-			const url = new URL(source);
-			const path = url.pathname.replace(/\/$/, '');
-			return path.length > 0 ? url.host + path : url.host;
-		} catch {
-			return source.replace(/^https?:\/\//, '').replace(/\/$/, '');
-		}
-	}
 	function isFinished(lessonId: string): boolean {
 		return finishedKeys.has(data.track.id + '/' + lessonId);
 	}
@@ -64,6 +56,7 @@
 				{@const missing = missingTitles(lesson)}
 				{@const locked = mounted && lessonIsLocked({ trackId: lesson.trackId, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 				{@const finished = mounted && isFinished(lesson.lessonId)}
+				{@const safe = safeSources(lesson.sources)}
 				<li class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 					<div class="flex flex-wrap items-center gap-2">
 						<a
@@ -104,17 +97,17 @@
 							{#each lesson.recapBullets as bullet}<li>{bullet}</li>{/each}
 						</ul>
 					{/if}
-					{#if lesson.sources.length > 0}
+					{#if safe.length > 0}
 						<p class="mt-3 text-sm font-medium text-neutral-700 dark:text-neutral-300">Official sources</p>
 						<ul class="mt-1 space-y-1 text-sm">
-							{#each lesson.sources as source}
+							{#each safe as entry}
 								<li>
 									<a
-										href={source}
-										title={source}
+										href={entry.href}
+										title={entry.href}
 										target="_blank"
 										rel="noreferrer noopener"
-										class="break-all rounded-sm text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{shortSourceLabel(source)}</a
+										class="break-all rounded-sm text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{entry.label}</a
 									>
 								</li>
 							{/each}
