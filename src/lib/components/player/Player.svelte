@@ -166,6 +166,10 @@
 			}
 		}
 		finished = true;
+		// Keep index on a real step at finish: the counter, progress bar,
+		// and step lookup all derive from it, so it must never sit past the
+		// last step once the lesson is finished.
+		index = Math.min(index, Math.max(0, lesson.steps.length - 1));
 	}
 
 	onMount(async () => {
@@ -738,16 +742,19 @@
 		return 0;
 	});
 	const progressPercent = $derived.by(() => {
+		if (finished) return 100;
 		if (total <= 0) return 0;
 		const fraction = isSubStageStep ? (index + (subStage + 1) / (subMax + 1)) / total : (index + 1) / total;
 		return Math.min(100, Math.max(0, fraction * 100));
 	});
 	const counterText = $derived.by(() => {
+		if (finished) return 'Finished';
 		const base = 'Step ' + (index + 1) + ' of ' + total;
 		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 part ' + (subStage + 1) + ' of ' + (subMax + 1);
 		return base;
 	});
 	const shortCounterText = $derived.by(() => {
+		if (finished) return 'Finished';
 		const base = (index + 1) + '/' + total;
 		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 ' + (subStage + 1) + '/' + (subMax + 1);
 		return base;
@@ -785,6 +792,8 @@
 	function advance() {
 		if (recordProgress && !hydrated) return;
 		if (examResult) return;
+		// Single bounded increment owner: index never passes the last step.
+		if (index > total - 1) index = Math.max(0, total - 1);
 		if (finished || !step) return;
 		if (step.type === 'trace' && traceStage < traceMaxStage) {
 			// L8: a pick is required before advancing beyond the question frame.
@@ -974,6 +983,9 @@
 	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5">
 		{#if recordProgress && !hydrated}
 			<p class="text-sm text-neutral-600 dark:text-neutral-400">Loading your progress…</p>
+		{:else if finished && !examMode}
+			<h2 class="text-lg font-semibold">{lesson.probe ? 'Concept tested out' : 'Lesson complete'}</h2>
+			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{#if nextLesson}Next lesson: {nextLesson.title}.{:else if nextConcept}Next concept: {nextConcept.title}.{:else if lesson.probe}You have tested out of this concept.{:else}You have finished this lesson.{/if}</p>
 		{:else if step}
 			{#if previouslyFinished && !finished}
 				<p class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Previously finished. You can retake this lesson; finishing again updates your finish date.</p>

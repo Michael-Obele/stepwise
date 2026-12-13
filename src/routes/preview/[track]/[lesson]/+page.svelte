@@ -70,7 +70,8 @@
 </div>
 
 {#if renderableLesson}
-	<Player
+	{#key data.trackId + ':' + (renderableLesson?.id ?? 'none')}
+<Player
 		lesson={renderableLesson}
 		trackId={data.trackId}
 		trackTitle={data.trackTitle}
@@ -79,6 +80,7 @@
 		nextLesson={data.nextLesson}
 		recordProgress={false}
 	/>
+{/key}
 {:else}
 	<p class="mx-auto mt-6 w-full max-w-3xl px-4 text-sm text-neutral-700 dark:text-neutral-300">
 		This draft cannot be rendered yet because its steps are missing or not a list. Fix the warnings above, then reload.

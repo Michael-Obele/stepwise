@@ -4,6 +4,7 @@
 	let { data }: PageProps = $props();
 </script>
 
+{#key data.trackId + ':' + data.lesson.id}
 <Player
 	lesson={data.lesson}
 	trackId={data.trackId}
@@ -13,3 +14,4 @@
 	nextLesson={data.nextLesson}
 	nextConcept={data.nextConcept}
 />
+{/key}
