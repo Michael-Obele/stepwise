@@ -103,7 +103,7 @@
       "type": "predict",
       "say": "Predict the boolean. The width method compares the stored width against five.",
       "lang": "rust",
-      "code": "struct Rectangle { width: u32, height: u32 }\n\nimpl Rectangle {\n    fn wide(&self) -> bool { self.width > 5 }\n}\n\nfn main() {\n    let rect = Rectangle { width: 3, height: 4 };\n    println!(\"{}\", rect.wide());\n}",
+      "code": "struct Rectangle { width: u32 }\n\nimpl Rectangle {\n    fn wide(&self) -> bool { self.width > 5 }\n}\n\nfn main() {\n    let rect = Rectangle { width: 3 };\n    println!(\"{}\", rect.wide());\n}",
       "question": "What does this program print?",
       "choices": [
         "false",

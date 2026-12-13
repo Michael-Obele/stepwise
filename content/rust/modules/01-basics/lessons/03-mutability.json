@@ -138,24 +138,24 @@
     {
       "type": "showCode",
       "lang": "rust",
-      "say": "Here mut does the changing instead. One binding, reassigned in place, then printed.",
-      "expectedOutput": "stepwise",
-      "code": "fn main() {\n    let mut name = \"rust\";\n    name = \"stepwise\";\n    println!(\"{}\", name);\n}",
+      "say": "Here mut does the changing instead. One binding prints rust, is reassigned in place, then prints stepwise.",
+      "expectedOutput": "rust\nstepwise",
+      "code": "fn main() {\n    let mut name = \"rust\";\n    println!(\"{}\", name);\n    name = \"stepwise\";\n    println!(\"{}\", name);\n}",
       "focus": [
         {
           "lines": [
             2,
-            3
+            4
           ],
-          "note": "mut on line 2 allows the reassignment on line 3 to replace rust with stepwise."
+          "note": "mut on line 2 allows the reassignment on line 4 to replace rust with stepwise after the first print reads it."
         }
       ]
     },
     {
       "type": "fill",
-      "say": "Complete the declaration yourself. The next line reassigns the variable, so the binding must allow it.",
-      "code": "fn main() {\n    let {{blank1}} total = 1;\n    total = 2;\n    println!(\"{}\", total);\n}",
-      "expectedOutput": "2",
+      "say": "Complete the declaration yourself. A later line reassigns the variable, so the binding must allow it.",
+      "code": "fn main() {\n    let {{blank1}} total = 1;\n    println!(\"{}\", total);\n    total = 2;\n    println!(\"{}\", total);\n}",
+      "expectedOutput": "1\n2",
       "blanks": [
         {
           "id": "blank1",
@@ -165,7 +165,7 @@
             "var"
           ],
           "answerIndex": 0,
-          "why": "`mut` makes the binding reassignable, so `total = 2` compiles and prints 2. Without `mut`, rustc rejects the reassignment with E0384 (cannot assign twice to immutable variable `total`). `final` is not a Rust keyword, and `var` does not declare a binding in current Rust. See [Rust Book: Variables and mutability](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html)."
+          "why": "`mut` makes the binding reassignable, so `total = 2` compiles and the program prints 1, then 2. Without `mut`, rustc rejects the reassignment with E0384 (cannot assign twice to immutable variable `total`). `final` is not a Rust keyword, and `var` does not declare a binding in current Rust. See [Rust Book: Variables and mutability](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html)."
         }
       ]
     },

@@ -419,6 +419,19 @@ async function runAndCompare(
 		fail(at, what + ' produced no stdout; stderr: ' + r.stderr.trim().slice(0, 200));
 		return;
 	}
+	// Success samples ship warning-free: a run that prints the expected stdout
+	// but leaves warnings (for example Rust unused_assignments) on stderr fails
+	// here, at this one shared site, for every expect-success caller above
+	// (showCode, predict, run, fill substituted, parsons solution/acceptOrders,
+	// trace code, spotbug fixedCode). Intentional-error executions never reach
+	// this helper: spotbug buggy code, parsons distractors, and edit starters
+	// run through their own probes, and edit demo mains already fail on any
+	// stderr at their call site.
+	if (r.stderr.trim() !== '') {
+		const firstStderrLine = r.stderr.trim().split('\n')[0].trim().slice(0, 200);
+		fail(at, what + ' must run without warnings on stderr (shipped sample code compiles and runs warning-free); first stderr line: ' + firstStderrLine);
+		return;
+	}
 	const accepted = accepts?.filter((a) => outputsMatch(r.stdout, a, normalize)) ?? [];
 	if (!outputsMatch(r.stdout, expected, normalize) && accepted.length === 0) {
 		fail(

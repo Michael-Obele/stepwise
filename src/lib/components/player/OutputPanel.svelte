@@ -27,8 +27,21 @@
 		const key = result.profile.replace(/-(run|test)$/, '').toLowerCase();
 		return TOOL_NAMES[key] ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : result.profile);
 	});
+	// Stderr classification for a ran step: error-shaped text (an "error[..]" or
+	// "error:.." marker, or a line starting with "error") gets the error
+	// treatment; warning-only text (contains "warning", no error shape) gets
+	// the amber Warnings heading and no "Your code has an error" line. Mixed
+	// error+warning stderr is error-shaped, so warnings ride along under it.
+	const stderrIsErrorShaped = $derived.by(() => {
+		if (result?.kind !== 'ran') return false;
+		return /error(\[|:)/i.test(result.stderr) || result.stderr.split('\n').some((line) => line.trimStart().toLowerCase().startsWith('error'));
+	});
+	const stderrIsWarningOnly = $derived.by(() => {
+		if (result?.kind !== 'ran' || !hasStderr || stderrIsErrorShaped) return false;
+		return /warning/i.test(result.stderr);
+	});
 	const ranErrorLine = $derived.by(() => {
-		if (result?.kind !== 'ran' || !/error/i.test(result.stderr)) return '';
+		if (result?.kind !== 'ran' || stderrIsWarningOnly || !/error/i.test(result.stderr)) return '';
 		return result.stdout.length === 0
 			? 'Your code has an error. The message below says where.'
 			: 'Your code printed something, then stopped with an error. Details below.';
@@ -37,7 +50,10 @@
 		if (!result) return 'neutral';
 		if (result.kind === 'tests-passed') return 'passed';
 		if (result.kind === 'tests-failed') return 'failed';
-		if (result.kind === 'tool-missing' || result.kind === 'skipped' || result.kind === 'timeout' || hasStderr) return 'warning';
+		// Ran stderr: warning-only keeps the amber warning tone; any other
+		// stderr is error-shaped treatment (red failed tone).
+		if (result.kind === 'ran' && hasStderr) return stderrIsWarningOnly ? 'warning' : 'failed';
+		if (result.kind === 'tool-missing' || result.kind === 'skipped' || result.kind === 'timeout') return 'warning';
 		return 'neutral';
 	});
 	const sectionToneClass = $derived(
@@ -59,7 +75,9 @@
 	});
 	const errorCodes = $derived.by(() => {
 		if (!result) return [];
-		if (result.kind === 'ran') return extractRustErrorCodes(result.stderr + '\n' + result.stdout);
+		// E-code chips belong to error-shaped runs only; a warning-only run
+		// shows no compiler-explanation chips.
+		if (result.kind === 'ran') return stderrIsWarningOnly ? [] : extractRustErrorCodes(result.stderr + '\n' + result.stdout);
 		if (result.kind === 'tests-failed') return extractRustErrorCodes(result.detail);
 		return [];
 	});
@@ -106,7 +124,7 @@
 				<p class="mt-1 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">What your code printed</p>
 				<pre class="mt-1 overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{result.stdout.length > 0 ? result.stdout : '(no stdout)'}</pre>
 				{#if result.stderr.trim().length > 0}
-					<p class="mt-3 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">Error output</p>
+					<p class="mt-3 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">{stderrIsWarningOnly ? 'Warnings' : 'Error output'}</p>
 					<p class="mt-1 font-mono text-sm font-semibold break-words whitespace-pre-wrap">{stderrFirstLine}</p>
 					{#if stderrRest.trim().length > 0}<pre class="mt-1 overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{stderrRest}</pre>{/if}
 				{/if}

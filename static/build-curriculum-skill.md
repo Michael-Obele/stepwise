@@ -173,6 +173,8 @@ Choices: 2 to 4, unique. `answerIndex` in range. `whyOthers` has exactly one lin
 
 Code steps run only through a runner profile: `dart-run`/`dart-test`, `go-run`/`go-test`, or `rust-run`/`rust-test` today (see `src/lib/runner/profiles.ts`). The checker compiles and runs every code-bearing step, every edit solution, and every edit starter for tracks with a known profile.
 
+**Warning-free success samples (checker-enforced).** Shipped sample code must compile and run without warnings on stderr: `showCode` and `run` code, `fill` code with correct choices substituted, `parsons` assembled programs, `trace` code, `spotbug` `fixedCode`, predict code, `edit` starter and solution code presented as runnable, and `demo.main` must produce no stderr warnings. Leave no unused assignments, imports, or variables, and read every binding before reassigning it or letting it go out of scope (print a mutable variable's first value before reassigning it, or declare the binding and assign after). The checker fails a success-path run that leaves warnings on stderr, naming the lesson, step, and first stderr line. A `spotbug` buggy program is the exception: it is the exercise, not a success sample, so a warning-causing pattern may appear there only as the bug being taught.
+
 New language path, stated plainly:
 
 - A pack for any new track id (for example `python`) imports into Stepwise today. Import accepts any lowercase kebab track id with the same folder layout.
@@ -190,6 +192,7 @@ A full new language is Mode A: a new track folder under `content/<track>/...` pl
 - Either one pack file per Single-file pack format above (dashboard pick or `bun run content:import`), or folder is `content/<track>/...` exactly as in File layout, or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
 - Every id matches its folder or file name. Every listed lesson file exists. Every concept id a lesson uses exists in its module.
 - `bun run content:check` passes in a repo clone (skips allowed only for a track with no runner profile yet, and named in the report).
+- Warning-free self-check: every success sample traces clean on stderr (no unused assignments, imports, or variables; every binding read before reassignment or scope end), with the spotbug buggy program as the only exception.
 - No copied prose from official docs; lessons link to the docs in `sources` instead. Every lesson carries 2 to 4 official sources, and why or explanation fields that explain an error or rule end with the matching source link.
 - Report includes the checker PASS output pasted verbatim, plus lessons omitted after 3 repair rounds, if any.
 

@@ -80,20 +80,20 @@
       "type": "showCode",
       "say": "Read each construction. Start carries nothing, while Score wraps its number inside the variant.",
       "lang": "rust",
-      "code": "enum Event {\n    Start,\n    Score(u32),\n}\n\nfn main() {\n    let b = Event::Score(7);\n    println!(\"{}\", match b { Event::Score(n) => n, Event::Start => 0 });\n}",
+      "code": "#[allow(dead_code)]\nenum Event {\n    Start,\n    Score(u32),\n}\n\nfn main() {\n    let b = Event::Score(7);\n    println!(\"{}\", match b { Event::Score(n) => n, Event::Start => 0 });\n}",
       "expectedOutput": "7",
       "focus": [
         {
           "lines": [
-            3,
-            3
+            4,
+            4
           ],
           "note": "The Score variant carries one u32 payload."
         },
         {
           "lines": [
-            8,
-            8
+            9,
+            9
           ],
           "note": "The match arm binds the payload to n."
         }
@@ -103,7 +103,7 @@
       "type": "predict",
       "say": "Predict the matched number. Up is handled by the first arm of the match.",
       "lang": "rust",
-      "code": "enum Dir { Up, Down }\n\nfn main() {\n    let d = Dir::Up;\n    println!(\"{}\", match d { Dir::Up => 1, Dir::Down => 2 });\n}",
+      "code": "#[allow(dead_code)]\nenum Dir { Up, Down }\n\nfn main() {\n    let d = Dir::Up;\n    println!(\"{}\", match d { Dir::Up => 1, Dir::Down => 2 });\n}",
       "question": "What does this program print?",
       "choices": [
         "1",
@@ -136,7 +136,7 @@
     {
       "type": "fill",
       "say": "Construct the carrying variant yourself. Choose the variant that stores seven.",
-      "code": "enum Event { Start, Score(u32) }\n\nfn main() {\n    let e = Event::{{blank1}}(7);\n    println!(\"{}\", match e { Event::Score(n) => n, Event::Start => 0 });\n}",
+      "code": "#[allow(dead_code)]\nenum Event { Start, Score(u32) }\n\nfn main() {\n    let e = Event::{{blank1}}(7);\n    println!(\"{}\", match e { Event::Score(n) => n, Event::Start => 0 });\n}",
       "expectedOutput": "7",
       "blanks": [
         {
@@ -155,7 +155,7 @@
       "type": "run",
       "say": "Carry text inside a variant. The match arm binds the String payload for printing.",
       "lang": "rust",
-      "code": "enum Msg { Text(String), Done }\n\nfn main() {\n    let m = Msg::Text(String::from(\"hi\"));\n    println!(\"{}\", match m { Msg::Text(t) => t, Msg::Done => String::from(\"end\") });\n}",
+      "code": "#[allow(dead_code)]\nenum Msg { Text(String), Done }\n\nfn main() {\n    let m = Msg::Text(String::from(\"hi\"));\n    println!(\"{}\", match m { Msg::Text(t) => t, Msg::Done => String::from(\"end\") });\n}",
       "expectedOutput": "hi",
       "note": "Press Run. The Text arm bound hi and printed it."
     },

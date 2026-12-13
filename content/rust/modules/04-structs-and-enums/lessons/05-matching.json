@@ -82,8 +82,8 @@
       "type": "showCode",
       "say": "Read the arms in order. Each Light variant maps to the wait time its handler returns.",
       "lang": "rust",
-      "code": "#[derive(Clone, Copy)]\nenum Light { Red, Yellow, Green }\n\nfn wait(l: Light) -> i32 {\n    match l {\n        Light::Red => 5,\n        Light::Yellow => 2,\n        Light::Green => 0,\n    }\n}\n\nfn main() {\n    println!(\"{}\", wait(Light::Red));\n}",
-      "expectedOutput": "5",
+      "code": "#[derive(Clone, Copy)]\nenum Light { Red, Yellow, Green }\n\nfn wait(l: Light) -> i32 {\n    match l {\n        Light::Red => 5,\n        Light::Yellow => 2,\n        Light::Green => 0,\n    }\n}\n\nfn main() {\n    println!(\"{} {} {}\", wait(Light::Red), wait(Light::Yellow), wait(Light::Green));\n}",
+      "expectedOutput": "5 2 0",
       "focus": [
         {
           "lines": [

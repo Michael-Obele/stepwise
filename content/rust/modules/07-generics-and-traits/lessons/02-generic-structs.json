@@ -89,20 +89,20 @@
     },
     {
       "type": "predict",
-      "say": "Predict the first field. A Pair of strings stores rust in first.",
+      "say": "Predict both fields. A Pair of strings stores rust first and go second.",
       "lang": "rust",
-      "code": "struct Pair<T> { first: T, second: T }\n\nfn main() {\n    let p = Pair { first: String::from(\"rust\"), second: String::from(\"go\") };\n    println!(\"{}\", p.first);\n}",
+      "code": "struct Pair<T> { first: T, second: T }\n\nfn main() {\n    let p = Pair { first: String::from(\"rust\"), second: String::from(\"go\") };\n    println!(\"{} {}\", p.first, p.second);\n}",
       "question": "What does this program print?",
       "choices": [
+        "rust go",
         "rust",
-        "go",
-        "Pair"
+        "go"
       ],
       "answerIndex": 0,
-      "whyChosen": "The first field holds the string rust, which is what prints. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
+      "whyChosen": "The fields print in order: first holds rust and second holds go. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
-        "go is stored in second, not printed here.",
-        "You print a field value, not the struct name."
+        "Printing p.first alone would miss the second field.",
+        "go is the second field, printed after rust."
       ]
     },
     {
@@ -124,8 +124,8 @@
     {
       "type": "fill",
       "say": "Complete the generic declaration yourself. Choose the parameter name used by both fields.",
-      "code": "struct Pair<{{blank1}}> { first: T, second: T }\n\nfn main() {\n    let p: Pair<i32> = Pair { first: 3, second: 4 };\n    println!(\"{}\", p.first);\n}",
-      "expectedOutput": "3",
+      "code": "struct Pair<{{blank1}}> { first: T, second: T }\n\nfn main() {\n    let p: Pair<i32> = Pair { first: 3, second: 4 };\n    println!(\"{} {}\", p.first, p.second);\n}",
+      "expectedOutput": "3 4",
       "blanks": [
         {
           "id": "blank1",

@@ -145,7 +145,7 @@
       "type": "run",
       "say": "Call a mutating closure once through FnMut. The counter capture moves from 0 to 1.",
       "lang": "rust",
-      "code": "fn apply_mut<F: FnMut() -> i32>(mut f: F) -> i32 { f() }\n\nfn main() {\n    let mut n = 0;\n    let mut next = || { n += 1; n };\n    println!(\"{}\", apply_mut(next));\n}",
+      "code": "fn apply_mut<F: FnMut() -> i32>(mut f: F) -> i32 { f() }\n\nfn main() {\n    let mut n = 0;\n    let next = || { n += 1; n };\n    println!(\"{}\", apply_mut(next));\n}",
       "expectedOutput": "1",
       "note": "Press Run. next incremented its captured n and returned 1."
     },

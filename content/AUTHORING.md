@@ -81,6 +81,12 @@ Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fi
 | `spotbug` | `lang`, `question`, `code` (at least 2 lines), `bugLine`, `fixedCode`, `expectedOutput`, `explanation`, optional `hint`, `normalize` | Satisfies no slot. See section 4c. |
 | `recall` | `mode` (`choice` blank `{id, choices, answerIndex, why}`, or `text` blank `{id, accepted (at least 1), model, hint?}`), `template` with at least 1 `{{blankId}}` marker (aim for 1 to 3), `nextConcept`, optional text-mode `normalize` | Mid-lesson counts as predict-class; as the last step it replaces `recap`. See section 4d. |
 
+### Warning-free success samples (checker-enforced)
+
+Every shipped success sample must also run with empty stderr. The checker fails a success-path run that prints the expected stdout but leaves warnings on stderr (for example Rust `unused_assignments`), naming the lesson, step, and first stderr line. That covers `showCode` code with `expectedOutput`, `predict` code, `run` code, `fill` code with the correct choices substituted, assembled `parsons` programs (`solutionOrder` and `acceptOrders`), `trace` code, `spotbug` `fixedCode`, and `demo.main` runs (already stderr-gated). Leave no unused assignments, imports, or variables, and read every binding before reassigning it or letting it go out of scope: print a mutable variable's first value before reassigning it, or declare the binding and assign after. Hand-check this while drafting (section 8), the same way you hand-check stdout.
+
+The only exception is intentional-error code that is the exercise itself: a `spotbug` buggy program, a `parsons` distractor probe, and an `edit` starter that must fail its tests. Those executions stay outside the guard by construction. A warning-causing pattern may appear there only when the warning or failure is the bug being taught, never in a success sample.
+
 ## 4a. Parsons rules
 
 - The player presents `lines` in authored array order (no runtime shuffle). That presented order, restricted to solution lines, must differ from `solutionOrder`, or the task is already solved and the checker fails the lesson.

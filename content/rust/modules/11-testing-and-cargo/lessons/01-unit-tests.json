@@ -81,20 +81,20 @@
       "type": "showCode",
       "say": "Read the tests module in place. This binary build excludes it; under cargo test, it_adds would run and assert.",
       "lang": "rust",
-      "code": "fn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"tests pass\");\n}",
+      "code": "#[allow(dead_code)]\nfn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"tests pass\");\n}",
       "expectedOutput": "tests pass",
       "focus": [
         {
           "lines": [
-            3,
-            3
+            4,
+            4
           ],
           "note": "The module compiles only for test builds."
         },
         {
           "lines": [
-            8,
-            8
+            9,
+            9
           ],
           "note": "The test asserts the sum, failing loudly otherwise."
         }
@@ -137,7 +137,7 @@
     {
       "type": "fill",
       "say": "Mark the test function yourself. Choose the attribute cargo test looks for.",
-      "code": "fn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[{{blank1}}]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"pass\");\n}",
+      "code": "#[allow(dead_code)]\nfn add(a: i32, b: i32) -> i32 { a + b }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[{{blank1}}]\n    fn it_adds() {\n        assert_eq!(add(2, 3), 5);\n    }\n}\n\nfn main() {\n    println!(\"pass\");\n}",
       "expectedOutput": "pass",
       "blanks": [
         {
