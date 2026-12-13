@@ -475,7 +475,7 @@ bun install</code></pre>
 			machine, for this site). Clearing browser data for the site deletes them.
 		</p>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			To keep a backup or move to another browser, use Settings on the home page: Export progress downloads one JSON file, and
+			To keep a backup or move to another browser, use Your data at the top of your <a href="/dashboard#your-data" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>: Export progress downloads one JSON file, and
 			Import progress reads that file back. Import replaces current progress after you confirm, so export first if unsure.
 		</p>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">

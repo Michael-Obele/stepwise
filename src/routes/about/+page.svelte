@@ -162,7 +162,7 @@
 	const faqs = [
 		{
 			q: 'Where does my progress go?',
-			a: 'In this browser only; no account and no server copy. Clearing site data deletes it. Settings on the home page exports one JSON backup.'
+			a: 'In this browser only; no account and no server copy. Clearing site data deletes it. Your data at the top of the dashboard exports one JSON backup.'
 		},
 		{
 			q: 'Can I skip ahead or take an exam?',

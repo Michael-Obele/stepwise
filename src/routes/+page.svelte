@@ -18,21 +18,14 @@
         recentFinishedLessons,
     } from "../lib/progress/logic";
     import {
-        downloadProgressExport,
-        parseProgress,
-        progressCounts,
         type AnswerRecord,
         type FinishedRecord,
-        type ProgressExport,
         type ReducedMotion,
     } from "../lib/progress/exportImport";
     import {
-        clearProgress,
         loadProgress,
         putReducedMotion,
-        replaceProgress,
     } from "../lib/progress/store";
-    import RunnerStatus from "../lib/components/RunnerStatus.svelte";
     import SavingStatus from "../lib/components/SavingStatus.svelte";
     import type { PageProps } from "./$types";
 
@@ -69,10 +62,6 @@
     let searchStarted = $state(false);
     let activeResult = $state(0);
 
-    let importPending = $state<ProgressExport | null>(null);
-    let importError = $state("");
-    let importMessage = $state("");
-    let resetConfirm = $state(false);
     let installCopiedId = $state("");
     let installCopyFailed = $state(false);
 
@@ -307,58 +296,6 @@
         }
     }
 
-    async function handleImportFile(event: Event): Promise<void> {
-        const input = event.currentTarget as HTMLInputElement;
-        const file = input.files?.[0];
-        importMessage = "";
-        if (!file) return;
-        if (file.size > 2_000_000) {
-            importPending = null;
-            importError =
-                "That file is too large to be a Stepwise progress export.";
-            input.value = "";
-            return;
-        }
-        const text = await file.text();
-        input.value = "";
-        try {
-            importPending = parseProgress(text);
-            importError = "";
-        } catch (err) {
-            importPending = null;
-            importError = err instanceof Error ? err.message : String(err);
-        }
-    }
-
-    async function confirmImport(): Promise<void> {
-        if (!importPending) return;
-        const counts = progressCounts(importPending);
-        try {
-            // importPending is $state: IndexedDB cannot clone reactive proxies,
-            // so save a plain snapshot (svelte-idb put throws otherwise).
-            await replaceProgress($state.snapshot(importPending));
-        } catch (err) {
-            importError = err instanceof Error ? err.message : String(err);
-            return;
-        }
-        importPending = null;
-        importMessage =
-            counts.finished +
-            " finished-lesson records, " +
-            counts.answers +
-            " answers imported from the file.";
-        try {
-            await refreshProgress();
-        } catch {
-            storageError =
-                "Progress was written but could not be re-read in this browser.";
-        }
-    }
-
-    async function confirmReset(): Promise<void> {
-        await clearProgress();
-        window.location.reload();
-    }
 </script>
 
 <svelte:head>
@@ -1259,152 +1196,6 @@
 
             <div
                 class="mt-6 border-t border-neutral-200 pt-8 sm:mt-8 dark:border-pine-800"
-            >
-                <h3 class="font-medium">Progress file</h3>
-                <div class="mt-2 flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        onclick={() => void downloadProgressExport()}
-                        class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
-                    >
-                        Export progress
-                    </button>
-                    <label
-                        class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-pine-800"
-                    >
-                        Import progress
-                        <input
-                            type="file"
-                            accept=".json,application/json"
-                            class="sr-only"
-                            onchange={(e) => void handleImportFile(e)}
-                        />
-                    </label>
-                </div>
-                {#if importError}
-                    <p
-                        class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-                        role="alert"
-                    >
-                        {importError} Your current progress is untouched.
-                    </p>
-                {/if}
-                {#if importMessage}
-                    <p
-                        class="mt-3 text-sm text-emerald-800 dark:text-emerald-300"
-                        aria-live="polite"
-                    >
-                        {importMessage}
-                    </p>
-                {/if}
-                <p class="sr-only" aria-live="polite">
-                    {importPending
-                        ? "Import ready: " +
-                          progressCounts(importPending).finished +
-                          " finished-lesson records, " +
-                          progressCounts(importPending).answers +
-                          " answers in the file. Confirm to replace current progress."
-                        : ""}
-                </p>
-                {#if importPending}
-                    {@const counts = progressCounts(importPending)}
-                    <div
-                        class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950"
-                    >
-                        <p class="text-sm text-amber-950 dark:text-amber-100">
-                            Import {counts.finished} finished-lesson records and {counts.answers}
-                            answers from the file? This replaces your current progress.
-                        </p>
-                        <p class="mt-1 text-sm text-amber-950 dark:text-amber-100">
-                            Import also resets your demo pick and lesson positions.
-                            They are not part of the progress file.
-                        </p>
-                        <p class="mt-1 text-sm text-amber-950 dark:text-amber-100">
-                            Your theme choice and companion token and port survive
-                            import. The motion setting in the file replaces your
-                            current motion setting, or it resets to the system
-                            default when the file has none.
-                        </p>
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            <button
-                                type="button"
-                                onclick={() => void confirmImport()}
-                                class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-                            >
-                                Confirm import
-                            </button>
-                            <button
-                                type="button"
-                                onclick={() => (importPending = null)}
-                                class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-                {/if}
-            </div>
-
-            <div
-                class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800"
-            >
-                <h3 class="font-medium">Reset</h3>
-                {#if resetConfirm}
-                    <div
-                        class="mt-2 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950"
-                    >
-                        <p
-                            class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-                        >
-                            Delete all finished lessons, answers, and settings saved
-                            in this browser, including your motion setting, demo
-                            pick, and lesson positions?
-                        </p>
-                        <p
-                            class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-                        >
-                            Your theme choice and companion token and port, saved
-                            outside progress storage, survive reset.
-                        </p>
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            <button
-                                type="button"
-                                onclick={() => void confirmReset()}
-                                class="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none"
-                            >
-                                Yes, reset progress
-                            </button>
-                            <button
-                                type="button"
-                                onclick={() => (resetConfirm = false)}
-                                class="inline-flex min-h-11 items-center rounded-lg border border-red-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-                {:else}
-                    <button
-                        type="button"
-                        onclick={() => (resetConfirm = true)}
-                        class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-red-700 px-4 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300"
-                    >
-                        Reset progress
-                    </button>
-                {/if}
-            </div>
-
-            <div
-                class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800"
-            >
-                <h3 class="font-medium">Runner status</h3>
-                <div class="mt-3 max-w-xl">
-                    <RunnerStatus />
-                </div>
-            </div>
-
-            <div
-                class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800"
             >
                 <h3 class="font-medium">Motion</h3>
                 <div

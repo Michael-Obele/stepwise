@@ -4,9 +4,9 @@
 	import SavingStatus from '../../lib/components/SavingStatus.svelte';
 	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
-	import { loadProgress } from '../../lib/progress/store';
-	import { downloadProgressExport } from '../../lib/progress/exportImport';
-	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
+	import { clearProgress, loadProgress, replaceProgress } from '../../lib/progress/store';
+	import { downloadProgressExport, parseProgress, progressCounts } from '../../lib/progress/exportImport';
+	import type { AnswerRecord, FinishedRecord, ProgressExport } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { isPackJson, parsePack } from '../../lib/content/pack';
 	import { createZipBlob } from '../../lib/content/zip';
@@ -23,6 +23,12 @@
 	let finishedRecords = $state<FinishedRecord[]>([]);
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state('');
+	// Progress file import/reset, moved from the landing Settings section.
+	// Prefixed state: plain importError already belongs to curriculum import below.
+	let progressImportPending = $state<ProgressExport | null>(null);
+	let progressImportError = $state('');
+	let progressImportMessage = $state('');
+	let progressResetConfirm = $state(false);
 	let aiBaseUrl = $state('https://api.openai.com/v1');
 	let aiModel = $state('');
 	let aiKey = $state('');
@@ -464,6 +470,68 @@
 		}
 	}
 
+	async function refreshProgressAfterImport(): Promise<void> {
+		const progress = await loadProgress();
+		finishedRecords = progress.finished;
+		answerRecords = progress.answers;
+		const motion = progress.settings.find((s) => s.id === 'reducedMotion')?.reducedMotion;
+		if (motion) {
+			document.documentElement.dataset.motion = motion;
+		} else {
+			// Import without a motion setting (or none saved yet): fall back to
+			// the system default in this session too, matching the import copy.
+			document.documentElement.dataset.motion = 'system';
+		}
+	}
+
+	async function handleImportFile(event: Event): Promise<void> {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		progressImportMessage = '';
+		if (!file) return;
+		if (file.size > 2_000_000) {
+			progressImportPending = null;
+			progressImportError = 'That file is too large to be a Stepwise progress export.';
+			input.value = '';
+			return;
+		}
+		const text = await file.text();
+		input.value = '';
+		try {
+			progressImportPending = parseProgress(text);
+			progressImportError = '';
+		} catch (err) {
+			progressImportPending = null;
+			progressImportError = err instanceof Error ? err.message : String(err);
+		}
+	}
+
+	async function confirmImport(): Promise<void> {
+		if (!progressImportPending) return;
+		const counts = progressCounts(progressImportPending);
+		try {
+			// progressImportPending is $state: IndexedDB cannot clone reactive
+			// proxies, so save a plain snapshot (svelte-idb put throws otherwise).
+			await replaceProgress($state.snapshot(progressImportPending));
+		} catch (err) {
+			progressImportError = err instanceof Error ? err.message : String(err);
+			return;
+		}
+		progressImportPending = null;
+		progressImportMessage =
+			counts.finished + ' finished-lesson records, ' + counts.answers + ' answers imported from the file.';
+		try {
+			await refreshProgressAfterImport();
+		} catch {
+			storageError = 'Progress was written but could not be re-read in this browser.';
+		}
+	}
+
+	async function confirmReset(): Promise<void> {
+		await clearProgress();
+		window.location.reload();
+	}
+
 </script>
 
 <svelte:head>
@@ -474,7 +542,6 @@
 	/>
 </svelte:head>
 
-
 <main class="mx-auto w-full max-w-6xl px-4 py-10">
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Your dashboard</p>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your progress, on this machine</h1>
@@ -482,10 +549,58 @@
 		Everything here runs locally. Progress stays in this browser, and lesson code runs only through the companion or the local app server on this machine; nothing is sent to a Stepwise server.
 	</p>
 	<SavingStatus />
-	<div class="mt-4">
-		<button type="button" onclick={() => void downloadProgressExport()} class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Export progress</button>
-		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
-	</div>
+	<section id="your-data" aria-labelledby="your-data-heading" class="mt-8 scroll-mt-24">
+		<h2 id="your-data-heading" class="text-2xl font-semibold">Your data</h2>
+		<div class="mt-4">
+			<button type="button" onclick={() => void downloadProgressExport()} class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Export progress</button>
+			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
+		</div>
+
+		<div class="mt-6 border-t border-neutral-200 pt-8 dark:border-pine-800">
+			<h3 class="font-medium">Progress file</h3>
+			<div class="mt-2 flex flex-wrap gap-2">
+				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-pine-800">
+					Import progress
+					<input type="file" accept=".json,application/json" class="sr-only" onchange={(e) => void handleImportFile(e)} />
+				</label>
+			</div>
+			{#if progressImportError}
+				<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressImportError} Your current progress is untouched.</p>
+			{/if}
+			{#if progressImportMessage}
+				<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{progressImportMessage}</p>
+			{/if}
+			<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
+			{#if progressImportPending}
+				{@const counts = progressCounts(progressImportPending)}
+				<div class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+					<p class="text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers from the file? This replaces your current progress.</p>
+					<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Import also resets your demo pick and lesson positions. They are not part of the progress file.</p>
+					<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Your theme choice and companion token and port survive import. The motion setting in the file replaces your current motion setting, or it resets to the system default when the file has none.</p>
+					<div class="mt-2 flex flex-wrap gap-2">
+						<button type="button" onclick={() => void confirmImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Confirm import</button>
+						<button type="button" onclick={() => (progressImportPending = null)} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Cancel</button>
+					</div>
+				</div>
+			{/if}
+		</div>
+
+		<div class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800">
+			<h3 class="font-medium">Reset</h3>
+			{#if progressResetConfirm}
+				<div class="mt-2 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
+					<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete all finished lessons, answers, and settings saved in this browser, including your motion setting, demo pick, and lesson positions?</p>
+					<p class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Your theme choice and companion token and port, saved outside progress storage, survive reset.</p>
+					<div class="mt-2 flex flex-wrap gap-2">
+						<button type="button" onclick={() => void confirmReset()} class="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none">Yes, reset progress</button>
+						<button type="button" onclick={() => (progressResetConfirm = false)} class="inline-flex min-h-11 items-center rounded-lg border border-red-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800">Cancel</button>
+					</div>
+				</div>
+			{:else}
+				<button type="button" onclick={() => (progressResetConfirm = true)} class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-red-700 px-4 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300">Reset progress</button>
+			{/if}
+		</div>
+	</section>
 
 	{#if storageError}
 		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
@@ -596,20 +711,13 @@
 		</div>
 	</section>
 
-	<section id="import-curriculum" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
-		<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
-		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
-		</p>
-		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.
-		</p>
+	<section aria-labelledby="companion-settings" class="mt-12 scroll-mt-24">
+		<h3 id="companion-settings" class="scroll-mt-24 text-base font-medium">Companion settings</h3>
 		{#if mounted && !tokenSaved}
 			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/guide#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide companion section</a> for the full steps.
 			</p>
 		{/if}
-		<h3 id="companion-settings" class="mt-6 scroll-mt-24 text-base font-medium">Companion settings</h3>
 		<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
 			<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
 			<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
@@ -626,135 +734,151 @@
 				tokenSaved = !!getCompanionToken();
 			}}
 		/>
-
-		<div class="mt-4">
-			<label for="paste-pack" class="text-sm font-medium">Paste a pack file</label>
-			<textarea id="paste-pack" bind:value={pasteText} rows={6} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
-			<button type="button" onclick={parsePastedPack} class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Parse pasted pack</button>
-			{#if pasteError}<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
-		</div>
-
-		<div class="mt-4 flex flex-wrap gap-2">
-			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
-				Choose lesson files
-				<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
-			</label>
-			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-visible:ring-emerald-700 dark:border-neutral-700">
-				Choose a folder
-				<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
-			</label>
-			{#if staged.length > 0}
-				<button type="button" onclick={() => { staged = []; importResult = null; importError = ''; }} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear list</button>
-			{/if}
-		</div>
-		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium based browsers. In other browsers, choose the JSON files directly; keep their paths like go/modules/01-basics/lessons/01-hello.json.</p>
-
-		<p class="sr-only" aria-live="polite">{staged.length > 0 ? okCount + ' of ' + staged.length + ' files ready to import.' : ''}</p>
-		{#if staged.length > 0}
-			<ul aria-label="Files ready to import" class="mt-4 flex flex-col gap-2">
-				{#each staged as file (file.rawPath + '|' + file.path)}
-					<li class="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
-						{#if file.ok}
-							<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
-						{:else}
-							<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
-						{/if}
-						<span class="font-mono text-xs break-all">{file.path}</span>
-						{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
-					</li>
-				{/each}
-			</ul>
-			<div class="mt-3 flex flex-wrap items-center gap-3">
-				<button type="button" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</button>
-				<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
-			</div>
-			<div class="mt-3">
-				<button type="button" onclick={downloadStagedZip} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">Download expanded files (.zip)</button>
-				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
-			</div>
-		{/if}
-
-		{#if importError}
-			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
-		{/if}
-
-		{#if importResult}
-			<div class="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
-				{#if importResult.targetDir}
-					<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
-				{/if}
-				{#if importResult.written.length > 0}
-					<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
-					<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">
-						{#each importResult.written as path (path)}<li>{path}</li>{/each}
-					</ul>
-				{:else}
-					<p class="text-sm text-emerald-950 dark:text-emerald-100">No files were written.</p>
-				{/if}
-				{#if importResult.rejected.length > 0}
-					<p class="mt-3 text-sm font-medium text-red-900 dark:text-red-100">Rejected by the companion:</p>
-					<ul class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100">
-						{#each importResult.rejected as item (item.path)}<li><span class="font-mono">{item.path}</span>: {item.reason}</li>{/each}
-					</ul>
-				{/if}
-				<p class="mt-3 text-sm text-emerald-950 dark:text-emerald-100">Reload the app to see new lessons served locally; if you built the site statically, rebuild it.</p>
-			</div>
-		{/if}
-
-		<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
-			<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
-			<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
-			</p>
-			<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
-				<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>
-				<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
-			</ol>
-		</details>
 	</section>
 
-	<section id="ai-settings" aria-labelledby="ai-settings-heading" class="mt-12 scroll-mt-24">
-		<h2 id="ai-settings-heading" class="text-2xl font-semibold">AI help (your own key)</h2>
-		<div class="mt-4 flex max-w-2xl flex-col gap-4">
-			<div>
-				<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
-				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+	<details class="mt-12">
+		<summary class="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Advanced: add lessons and AI help</summary>
+		<section id="import-curriculum" aria-labelledby="import-heading" class="mt-6 scroll-mt-24">
+			<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
+			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
+			</p>
+			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.
+			</p>
+
+			<div class="mt-4">
+				<label for="paste-pack" class="text-sm font-medium">Paste a pack file</label>
+				<textarea id="paste-pack" bind:value={pasteText} rows={6} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
+				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Draft saves in this browser automatically.</p>
+				<button type="button" onclick={parsePastedPack} class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Parse pasted pack</button>
+				{#if pasteError}<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
 			</div>
-			<div>
-				<label for="ai-model" class="text-sm font-medium">Model</label>
-				<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+
+			<div class="mt-4 flex flex-wrap gap-2">
+				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+					Choose lesson files
+					<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+				</label>
+				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-visible:ring-emerald-700 dark:border-neutral-700">
+					Choose a folder
+					<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+				</label>
+				{#if staged.length > 0}
+					<button type="button" onclick={() => { staged = []; importResult = null; importError = ''; }} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear list</button>
+				{/if}
 			</div>
-			<div>
-				<label for="ai-key" class="text-sm font-medium">API key</label>
-				<div class="mt-1 flex gap-2">
-					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
-					<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
+			<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium based browsers. In other browsers, choose the JSON files directly; keep their paths like go/modules/01-basics/lessons/01-hello.json.</p>
+			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Staged files are not kept after reload. Import or remove them before leaving this page.</p>
+
+			<p class="sr-only" aria-live="polite">{staged.length > 0 ? okCount + ' of ' + staged.length + ' files ready to import.' : ''}</p>
+			{#if staged.length > 0}
+				<ul aria-label="Files ready to import" class="mt-4 flex flex-col gap-2">
+					{#each staged as file (file.rawPath + '|' + file.path)}
+						<li class="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
+							{#if file.ok}
+								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
+							{:else}
+								<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
+							{/if}
+							<span class="font-mono text-xs break-all">{file.path}</span>
+							{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
+						</li>
+					{/each}
+				</ul>
+				<div class="mt-3 flex flex-wrap items-center gap-3">
+					<button type="button" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</button>
+					<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
+				</div>
+				<div class="mt-3">
+					<button type="button" onclick={downloadStagedZip} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">Download expanded files (.zip)</button>
+					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
+				</div>
+			{/if}
+
+			{#if importError}
+				<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
+			{/if}
+
+			{#if importResult}
+				<div class="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
+					{#if importResult.targetDir}
+						<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
+					{/if}
+					{#if importResult.written.length > 0}
+						<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
+						<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">
+							{#each importResult.written as path (path)}<li>{path}</li>{/each}
+						</ul>
+					{:else}
+						<p class="text-sm text-emerald-950 dark:text-emerald-100">No files were written.</p>
+					{/if}
+					{#if importResult.rejected.length > 0}
+						<p class="mt-3 text-sm font-medium text-red-900 dark:text-red-100">Rejected by the companion:</p>
+						<ul class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100">
+							{#each importResult.rejected as item (item.path)}<li><span class="font-mono">{item.path}</span>: {item.reason}</li>{/each}
+						</ul>
+					{/if}
+					<p class="mt-3 text-sm text-emerald-950 dark:text-emerald-100">Reload the app to see new lessons served locally; if you built the site statically, rebuild it.</p>
+				</div>
+			{/if}
+
+			<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
+				<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+				<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+					This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
+				</p>
+				<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+					<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
+					<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>
+					<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
+				</ol>
+			</details>
+		</section>
+
+		<section id="ai-settings" aria-labelledby="ai-settings-heading" class="mt-12 scroll-mt-24">
+			<h2 id="ai-settings-heading" class="text-2xl font-semibold">AI help (your own key)</h2>
+			<div class="mt-4 flex max-w-2xl flex-col gap-4">
+				<div>
+					<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
+					<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				</div>
+				<div>
+					<label for="ai-model" class="text-sm font-medium">Model</label>
+					<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				</div>
+				<div>
+					<label for="ai-key" class="text-sm font-medium">API key</label>
+					<div class="mt-1 flex gap-2">
+						<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+						<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
+					</div>
+				</div>
+				<div>
+					<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>
+					<textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
 				</div>
 			</div>
-			<div>
-				<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>
-				<textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<button type="button" onclick={saveAiSettings} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</button>
+				<button type="button" disabled={aiTesting} onclick={() => void testAiConnection()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiTesting ? 'Testing connection...' : 'Test connection'}</button>
+				<button type="button" onclick={clearAiSettings} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear saved key</button>
 			</div>
-		</div>
-		<div class="mt-4 flex flex-wrap gap-2">
-			<button type="button" onclick={saveAiSettings} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</button>
-			<button type="button" disabled={aiTesting} onclick={() => void testAiConnection()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiTesting ? 'Testing connection...' : 'Test connection'}</button>
-			<button type="button" onclick={clearAiSettings} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear saved key</button>
-		</div>
-		<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Your key stays in this browser on this device. It is never sent to Stepwise and is not included in progress export. Questions go directly to the address above.
-		</p>
-		{#if aiError}<p class="mt-3 max-w-2xl rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
-		{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
-	</section>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+				Your key stays in this browser on this device. It is never sent to Stepwise and is not included in progress export. Questions go directly to the address above.
+			</p>
+			{#if aiError}<p class="mt-3 max-w-2xl rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
+			{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
+		</section>
+
+	</details>
 
 	<section aria-labelledby="quick-links-heading" class="mt-12">
 		<h2 id="quick-links-heading" class="text-2xl font-semibold">Quick links</h2>
 		<ul class="mt-4 flex flex-col gap-1">
 			<li><a href="/guide" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Read the setup guide</a></li>
 			<li><a href="/guide#build-with-ai" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a></li>
-			<li><a href="/#settings" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Manage progress in Settings on home</a></li>
+			<li><a href="#your-data" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Manage progress in Your data above</a></li>
 		</ul>
 	</section>
 
