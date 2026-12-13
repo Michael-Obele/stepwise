@@ -29,6 +29,7 @@
   "lessons": [
     "01-project-store",
     "02-project-handlers",
-    "03-project-integration"
+    "03-project-integration",
+    "04-project-cli-import"
   ]
 }

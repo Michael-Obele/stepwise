@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "04-project-cli-import",
+  "title": "Project CLI import: argv and stdin",
+  "concept": "shortener-errors",
+  "prerequisites": [
+    "shortener-errors"
+  ],
+  "minutes": 32,
+  "sources": [
+    "https://pkg.go.dev/os#Args",
+    "https://pkg.go.dev/strings#Fields",
+    "https://pkg.go.dev/bufio#Scanner"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "One more door for the shortener: a bulk import. Each import line holds a code and a URL, and a small front end reads a code from argv and a URL from stdin."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "splitLine splits the line with strings.Fields. A two-field line returns its code and URL, and main prints all three results.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc splitLine(line string) (string, string, bool) {\n\tfields := strings.Fields(line)\n\tif len(fields) != 2 {\n\t\treturn \"\", \"\", false\n\t}\n\treturn fields[0], fields[1], true\n}\n\nfunc main() {\n\tcode, url, ok := splitLine(\"abc123 https://example.com\")\n\tfmt.Println(code, url, ok)\n}",
+      "expectedOutput": "abc123 https://example.com true",
+      "focus": [
+        {
+          "lines": [
+            9,
+            13
+          ],
+          "note": "Fields splits on spaces, and the guard returns blanks with false for a different field count.",
+          "goal": "Split and guard"
+        },
+        {
+          "lines": [
+            17,
+            18
+          ],
+          "note": "The literal line gives code abc123, its URL, and true.",
+          "goal": "Read the results"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "go",
+      "say": "The line holds one field, so the length guard fires. Predict all three printed values.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc splitLine(line string) (string, string, bool) {\n\tfields := strings.Fields(line)\n\tif len(fields) != 2 {\n\t\treturn \"\", \"\", false\n\t}\n\treturn fields[0], fields[1], true\n}\n\nfunc main() {\n\tcode, url, ok := splitLine(\"onlyone\")\n\tfmt.Println(code == \"\", url == \"\", ok)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "true true false",
+        "onlyone onlyone true",
+        "true true true"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "strings.Fields splits the line into one field, the guard returns empty strings and false, and the comparisons print true true false. ([Official docs](https://pkg.go.dev/strings#Fields))",
+      "whyOthers": [
+        "One field fails the length-2 guard, so the guard branch returns blanks and false.",
+        "The third value is ok from the guard branch, which prints false for a short line."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on argv before you run the front end.",
+      "question": "In a Go program run with the argument gopl, what is os.Args[1]?",
+      "choices": [
+        "gopl, the first argument after the program name",
+        "the program name",
+        "the first line of standard input"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Args[0] holds the program name, so Args[1] is the first real argument, gopl here. ([Official docs](https://pkg.go.dev/os#Args))",
+      "whyOthers": [
+        "The program name sits at Args[0], one slot earlier.",
+        "Standard input arrives through os.Stdin, a separate reader."
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "go",
+      "say": "Now run a front end that reads its code from argv and its URL from stdin. argv carries gopl, and stdin holds one URL line.",
+      "code": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tcode := \"abc123\"\n\tif len(os.Args) > 1 {\n\t\tcode = os.Args[1]\n\t}\n\turl := \"https://example.com\"\n\tscanner := bufio.NewScanner(os.Stdin)\n\tif scanner.Scan() {\n\t\tif text := strings.TrimSpace(scanner.Text()); text != \"\" {\n\t\t\turl = text\n\t\t}\n\t}\n\tfmt.Println(code, url)\n}",
+      "expectedOutput": "gopl https://example.org",
+      "note": "Press Run. argv[1] supplies gopl, and the first stdin line supplies the URL.",
+      "argv": [
+        "gopl"
+      ],
+      "stdin": "https://example.org\n"
+    },
+    {
+      "type": "edit",
+      "lang": "go",
+      "say": "main.go and store.go are your finished shortener from lesson three. Add cli.go for bulk imports, one code-and-URL line per link. The example split a line with strings.Fields and returned false for a different field count. Your parseImport follows that shape.",
+      "task": "Implement parseImport in cli.go so a line with exactly a code and a URL returns both with true, and any other field count returns empty strings with false.",
+      "starterFiles": {
+        "main.go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\tvar in struct {\n\t\tURL string `json:\"url\"`\n\t}\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.URL == \"\" {\n\t\thttp.Error(w, \"url required\", http.StatusBadRequest)\n\t\treturn\n\t}\n\ts.Set(\"abc123\", in.URL)\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\turl, ok := s.Get(r.PathValue(\"code\"))\n\tif !ok {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\thttp.Redirect(w, r, url, http.StatusFound)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n",
+        "cli.go": "package main\n\n// parseImport splits one bulk-import line into its code and URL.\n// A valid line holds exactly two fields: the code, then the URL.\nfunc parseImport(line string) (string, string, bool) {\n\t// Split line into fields. Return the two fields with true when\n\t// there are exactly two, and empty strings with false otherwise.\n\treturn \"\", \"\", false\n}\n"
+      },
+      "solutionFiles": {
+        "main.go": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\tvar in struct {\n\t\tURL string `json:\"url\"`\n\t}\n\tif err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.URL == \"\" {\n\t\thttp.Error(w, \"url required\", http.StatusBadRequest)\n\t\treturn\n\t}\n\ts.Set(\"abc123\", in.URL)\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\t_ = json.NewEncoder(w).Encode(map[string]string{\"code\": \"abc123\"})\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\turl, ok := s.Get(r.PathValue(\"code\"))\n\tif !ok {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\thttp.Redirect(w, r, url, http.StatusFound)\n}\n",
+        "store.go": "package main\n\nimport \"sync\"\n\ntype store struct {\n\tmu sync.Mutex\n\tm map[string]string\n}\n\nfunc newStore() *store {\n\treturn &store{m: make(map[string]string)}\n}\n\nfunc (s *store) Set(code string, url string) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.m[code] = url\n}\n\nfunc (s *store) Get(code string) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\turl, ok := s.m[code]\n\treturn url, ok\n}\n",
+        "cli.go": "package main\n\nimport \"strings\"\n\n// parseImport splits one bulk-import line into its code and URL.\n// A valid line holds exactly two fields: the code, then the URL.\nfunc parseImport(line string) (string, string, bool) {\n\tfields := strings.Fields(line)\n\tif len(fields) != 2 {\n\t\treturn \"\", \"\", false\n\t}\n\treturn fields[0], fields[1], true\n}\n"
+      },
+      "tests": [
+        {
+          "name": "cli-import",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestParseImport(t *testing.T) {\n\tcode, url, ok := parseImport(\"abc123 https://example.com\")\n\tif !ok || code != \"abc123\" || url != \"https://example.com\" {\n\t\tt.Errorf(\"parseImport valid line = %q, %q, %v; want abc123, https://example.com, true\", code, url, ok)\n\t}\n}\n\nfunc TestParseImportRejectsBadLines(t *testing.T) {\n\tfor _, line := range []string{\"\", \"onlyone\", \"a b c\"} {\n\t\tcode, url, ok := parseImport(line)\n\t\tif ok || code != \"\" || url != \"\" {\n\t\t\tt.Errorf(\"parseImport(%q) = %q, %q, %v; want empty, empty, false\", line, code, url, ok)\n\t\t}\n\t}\n}\n\nfunc TestParseImportIntoStore(t *testing.T) {\n\tcode, url, ok := parseImport(\"gopl https://example.org\")\n\tif !ok {\n\t\tt.Fatal(\"parseImport gopl line: ok = false, want true\")\n\t}\n\ts := newStore()\n\ts.Set(code, url)\n\tgot, found := s.Get(\"gopl\")\n\tif !found || got != \"https://example.org\" {\n\t\tt.Errorf(\"store after import = %q, %v; want https://example.org, true\", got, found)\n\t}\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tscanner := bufio.NewScanner(os.Stdin)\n\tnext := func(fallback string) string {\n\t\tif scanner.Scan() {\n\t\t\tif text := strings.TrimSpace(scanner.Text()); text != \"\" {\n\t\t\t\treturn text\n\t\t\t}\n\t\t}\n\t\treturn fallback\n\t}\n\tcode := next(\"abc123\")\n\turl := next(\"https://example.com\")\n\tline := code + \" \" + url\n\timportedCode, importedURL, ok := parseImport(line)\n\tif !ok {\n\t\tfmt.Println(\"bad import\")\n\t\treturn\n\t}\n\ts := newStore()\n\ts.Set(importedCode, importedURL)\n\tgot, found := s.Get(importedCode)\n\tfmt.Println(importedCode, got, found)\n}\n",
+        "inputs": [
+          {
+            "id": "code",
+            "label": "Import code",
+            "default": "abc123"
+          },
+          {
+            "id": "url",
+            "label": "URL to import",
+            "default": "https://example.com"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "say": "The front end reads argv and stdin, and parseImport reads bulk-import lines. The shortener now has a command-line door.",
+      "bullets": [
+        "os.Args[1] is the first argument after the program name.",
+        "A scanner reads stdin line by line, starting with the first line.",
+        "strings.Fields splits an import line into code and URL fields."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

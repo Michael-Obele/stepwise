@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "id": "06-exam-working-dart",
+  "title": "Exam: working Dart",
+  "concept": "dart-format",
+  "prerequisites": [
+    "dart-format"
+  ],
+  "minutes": 12,
+  "exam": {
+    "timeLimitMinutes": 10,
+    "passPercent": 70
+  },
+  "sources": [
+    "https://dart.dev/language/libraries",
+    "https://dart.dev/effective-dart/style",
+    "https://dart.dev/tools/dart-doc",
+    "https://dart.dev/tools/dart-format"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "This timed exam checks working Dart: imports, prefixes, style, and doc comments. Feedback waits until you submit."
+    },
+    {
+      "type": "showCode",
+      "lang": "dart",
+      "say": "dart:math supplies max after the import. The doc comment above bigger names its parameters, and main prints the larger value.",
+      "code": "import 'dart:math';\n\n/// Returns the larger of [a] and [b].\nint bigger(int a, int b) {\n  return max(a, b);\n}\n\nvoid main() {\n  print(bigger(3, 7));\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "note": "The import makes max from dart:math available in this file.",
+          "goal": "Import the library"
+        },
+        {
+          "lines": [
+            3,
+            6
+          ],
+          "note": "The /// comment documents bigger, and max returns the larger argument.",
+          "goal": "Read the documented function"
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "bigger(3, 7) passes the larger value 7 to print.",
+          "goal": "Call and print"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "dart",
+      "say": "This import carries the prefix math. Predict the printed line.",
+      "code": "import 'dart:math' as math;\n\nvoid main() {\n  print(math.min(4, 6));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "4",
+        "6",
+        "math.min(4, 6)"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "math.min(4, 6) returns 4, the smaller argument, and print shows 4. ([Official docs](https://dart.dev/language/libraries))",
+      "whyOthers": [
+        "6 is the larger argument, which max returns.",
+        "The prefixed call evaluates to 4; Dart prints the value, not the call text."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One question on the doc comment form shown above bigger.",
+      "question": "Which prefix starts a dartdoc comment?",
+      "choices": [
+        "//",
+        "///",
+        "#"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Three slashes start a dartdoc comment for the declaration below it. ([Official docs](https://dart.dev/tools/dart-doc))",
+      "whyOthers": [
+        "// starts an ordinary comment, and dartdoc passes over it.",
+        "# is not a Dart comment prefix."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the declaration yourself. pickLabel() produces its value when the program runs.",
+      "code": "String pickLabel() {\n  return 'Ready';\n}\n\nvoid main() {\n  {{blank1}} label = pickLabel();\n  print(label);\n}",
+      "expectedOutput": "Ready",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "final",
+            "const",
+            "var"
+          ],
+          "answerIndex": 0,
+          "why": "final stores the run-time result in label once. const would need a compile-time value, and var would leave label open to reassignment later. ([Official docs](https://dart.dev/effective-dart/style))"
+        }
+      ]
+    },
+    {
+      "type": "parsons",
+      "lang": "dart",
+      "say": "Assemble the bigger program yourself. One tray line does not belong.",
+      "task": "Assemble a program that imports dart:math, defines bigger, and prints bigger(3, 7).",
+      "lines": [
+        {
+          "id": "main-close",
+          "code": "}"
+        },
+        {
+          "id": "print-call",
+          "code": "  print(bigger(3, 7));"
+        },
+        {
+          "id": "extra-print",
+          "code": "  print(bigger(9, 2));"
+        },
+        {
+          "id": "bigger-open",
+          "code": "int bigger(int a, int b) {"
+        },
+        {
+          "id": "import-line",
+          "code": "import 'dart:math';"
+        },
+        {
+          "id": "return-line",
+          "code": "  return max(a, b);"
+        },
+        {
+          "id": "bigger-close",
+          "code": "}"
+        },
+        {
+          "id": "main-open",
+          "code": "void main() {"
+        }
+      ],
+      "solutionOrder": [
+        "import-line",
+        "bigger-open",
+        "return-line",
+        "bigger-close",
+        "main-open",
+        "print-call",
+        "main-close"
+      ],
+      "expectedOutput": "7",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "This print call belongs to a different program. Placing it at the top level breaks the assembled program."
+        }
+      ],
+      "explanation": "The import comes first, then bigger returns max(a, b), and main prints bigger(3, 7) for 7. The extra print stays in the tray."
+    },
+    {
+      "type": "edit",
+      "lang": "dart",
+      "say": "Import dart:math yourself. The starter returns a and leaves b unused in the result.",
+      "task": "Import dart:math and make bigger return the larger of a and b with max.",
+      "starter": "int bigger(int a, int b) {\n  return a;\n}\n\nvoid main() {}\n",
+      "solution": "import 'dart:math';\n\nint bigger(int a, int b) {\n  return max(a, b);\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('bigger returns the larger argument', () {\n    expect(bigger(3, 7), 7);\n    expect(bigger(9, 2), 9);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Submit when you reach this step. The score counts your first attempt on each graded step.",
+      "bullets": [
+        "A prefixed import reaches library names through its prefix.",
+        "/// comments document the declaration below them.",
+        "final stores a run-time result in a fixed binding."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

@@ -45,6 +45,7 @@
     "02-effective-style",
     "03-dartdoc-comments",
     "04-dart-analyze",
-    "05-dart-format"
+    "05-dart-format",
+    "06-exam-working-dart"
   ]
 }
