@@ -47,6 +47,8 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
+		"@ai-sdk/openai-compatible": "^3.0.105",
+		"ai": "^7.1.5",
 		"layerchart": "^2.16.0",
 		"motion-sv": "^0.2.2",
 		"runed": "^0.38.0",

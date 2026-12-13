@@ -27,6 +27,7 @@
 	let aiError = $state('');
 	let aiStatus = $state('');
 	let aiTesting = $state(false);
+	let aiKeyVisible = $state(false);
 
 	const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
 	const activity = $derived(activityByLesson(finishedRecords, answerRecords));
@@ -647,7 +648,10 @@
 			</div>
 			<div>
 				<label for="ai-key" class="text-sm font-medium">API key</label>
-				<input id="ai-key" type="password" autocomplete="off" bind:value={aiKey} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				<div class="mt-1 flex gap-2">
+					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} class="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+					<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
+				</div>
 			</div>
 			<div>
 				<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>

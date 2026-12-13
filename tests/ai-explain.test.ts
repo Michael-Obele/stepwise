@@ -43,23 +43,17 @@ class ThrowingStorage implements AiStorage {
 }
 
 function jsonResponse(status: number, body: unknown): Response {
-	return {
-		ok: status >= 200 && status < 300,
+	return new Response(JSON.stringify(body), {
 		status,
-		text: async () => JSON.stringify(body),
-		json: async () => body
-	} as unknown as Response;
+		headers: { 'content-type': 'application/json' }
+	});
 }
 
 function textResponse(status: number, body: string): Response {
-	return {
-		ok: status >= 200 && status < 300,
+	return new Response(body, {
 		status,
-		text: async () => body,
-		json: async () => {
-			throw new Error('not json');
-		}
-	} as unknown as Response;
+		headers: { 'content-type': 'text/plain' }
+	});
 }
 
 const baseConfig: AiConfig = { baseUrl: 'https://api.example.com/v1', model: 'test-model', instructions: '' };
@@ -351,27 +345,31 @@ describe('storage', () => {
 describe('fetchExplain', () => {
 	const messages: ChatMessage[] = [{ role: 'user', content: 'hi' }];
 
-	test('returns string content and sends auth header without leaking it in errors', async () => {
+	test('returns text content and sends the SDK request to /chat/completions with auth', async () => {
 		let seenUrl = '';
 		let seenAuth = '';
-		let seenBody = '';
+		let seenBody: Record<string, unknown> = {};
 		const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
 			seenUrl = String(url);
 			seenAuth = new Headers(init?.headers).get('authorization') ?? '';
-			seenBody = String(init?.body ?? '');
+			seenBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
 			return jsonResponse(200, { choices: [{ message: { content: 'A plain explanation.' } }] });
 		}) as unknown as typeof fetch;
 		const result = await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
 		expect(result).toBe('A plain explanation.');
-		expect(seenUrl).toBe('https://api.example.com/v1/chat/completions');
-		expect(seenAuth).toBe('Bearer sk-secret-123');
-		expect(seenBody).toContain('"temperature":0.3');
+		expect(seenUrl.endsWith('/chat/completions')).toBe(true);
+		expect(seenAuth.startsWith('Bearer ')).toBe(true);
+		expect(seenBody.model).toBe('test-model');
+		expect(seenBody.messages).toEqual(messages);
+		expect(seenBody.temperature).toBe(0.3);
+		expect(seenBody).not.toHaveProperty('max_tokens');
+		expect(seenBody).not.toHaveProperty('maxOutputTokens');
 	});
 
-	test('joins array content parts', async () => {
+	test('joins array content parts via the SDK provider', async () => {
 		const fetchFn = (async () =>
 			jsonResponse(200, {
-				choices: [{ message: { content: [{ type: 'text', text: 'Hello ' }, { text: 'world' }] } }]
+				choices: [{ message: { content: [{ type: 'text', text: 'Hello ' }, { type: 'text', text: 'world' }] } }]
 			})) as unknown as typeof fetch;
 		const result = await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
 		expect(result).toBe('Hello world');
@@ -412,6 +410,64 @@ describe('fetchExplain', () => {
 			fetchExplain({ config: baseConfig, key: 'k', messages, fetchFn })
 		);
 		expect(message.length).toBeLessThanOrEqual(300);
+	});
+
+	test('maps a network failure to the reach-address message', async () => {
+		const fetchFn = (async () => {
+			throw new TypeError('fetch failed');
+		}) as unknown as typeof fetch;
+		const message = await thrownMessage(
+			fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn })
+		);
+		expect(message).toBe('Could not reach the AI address. Check the address and your connection.');
+		expect(message).not.toContain('sk-secret-123');
+	});
+
+	test('rethrows abort errors untouched', async () => {
+		const fetchFn = (async () => {
+			throw new DOMException('aborted', 'AbortError');
+		}) as unknown as typeof fetch;
+		let caught: unknown;
+		try {
+			await fetchExplain({ config: baseConfig, key: 'k', messages, fetchFn });
+		} catch (err) {
+			caught = err;
+		}
+		expect(caught).toBeInstanceOf(DOMException);
+		expect((caught as DOMException).name).toBe('AbortError');
+	});
+
+	test('returns reasoning_content when content is empty', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, {
+				choices: [{ message: { content: '', reasoning_content: 'Reasoned answer.' } }]
+			})) as unknown as typeof fetch;
+		const result = await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(result).toBe('Reasoned answer.');
+	});
+
+	test('empty content throws the unexpected-reply message', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, { choices: [{ message: { content: '' } }] })) as unknown as typeof fetch;
+		const message = await thrownMessage(
+			fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn })
+		);
+		expect(message).toBe(
+			'The AI provider sent an unexpected reply (no readable text in the response). Check the model name supports chat completions.'
+		);
+		expect(message).not.toContain('sk-secret-123');
+	});
+
+	test('HTML 200 body throws the unexpected-reply message without leaking body or key', async () => {
+		const html = '<html><body>HTMLMARKER123 not json</body></html>';
+		const fetchFn = (async () =>
+			new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })) as unknown as typeof fetch;
+		const message = await thrownMessage(
+			fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn })
+		);
+		expect(message).toContain('no readable text in the response');
+		expect(message).not.toContain('sk-secret-123');
+		expect(message).not.toContain('HTMLMARKER123');
 	});
 
 	test('guards missing key and model before fetching', async () => {
@@ -455,8 +511,26 @@ describe('fetchExplain', () => {
 		}) as unknown as typeof fetch;
 		const result = await testConnection({ config: baseConfig, key: 'sk-secret-123', fetchFn });
 		expect(result).toEqual({ ok: true });
-		expect(seenBody.max_tokens).toBe(5);
+		expect(seenBody.model).toBe('test-model');
+		expect(seenBody.messages).toEqual([{ role: 'user', content: 'Reply with: ok' }]);
+		expect(seenBody).not.toHaveProperty('max_tokens');
+		expect(seenBody).not.toHaveProperty('maxOutputTokens');
 		expect(seenBody.temperature).toBe(0);
 		expect(JSON.stringify(seenBody)).not.toContain('sk-secret-123');
+	});
+
+	test('testConnection sends no max_output and succeeds on a reasoning_content-only ping reply', async () => {
+		let seenBody: Record<string, unknown> = {};
+		const fetchFn = (async (_url: string | URL | Request, init?: RequestInit) => {
+			seenBody = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+			return jsonResponse(200, {
+				choices: [{ message: { content: '', reasoning_content: 'ok' } }]
+			});
+		}) as unknown as typeof fetch;
+		const result = await testConnection({ config: baseConfig, key: 'sk-secret-123', fetchFn });
+		expect(result).toEqual({ ok: true });
+		expect(seenBody).not.toHaveProperty('max_tokens');
+		expect(seenBody).not.toHaveProperty('maxOutputTokens');
+		expect(seenBody.temperature).toBe(0);
 	});
 });

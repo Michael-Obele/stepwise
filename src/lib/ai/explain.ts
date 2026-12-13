@@ -23,7 +23,6 @@ const CONTEXT_CAP = 8000;
 const QUESTION_CAP = 1000;
 const INSTRUCTIONS_CAP = 1000;
 const PROVIDER_MESSAGE_CAP = 300;
-const PROVIDER_BODY_CAP = 262144;
 
 function defaultAiConfig(): AiConfig {
 	return { baseUrl: DEFAULT_AI_BASE_URL, model: '', instructions: '' };
@@ -365,7 +364,6 @@ export interface FetchExplainArgs {
 
 interface RequestChatArgs extends FetchExplainArgs {
 	temperature: number;
-	maxTokens?: number;
 }
 
 function mappedStatusError(status: number): string {
@@ -375,41 +373,24 @@ function mappedStatusError(status: number): string {
 	return 'AI request failed (HTTP ' + status + ').';
 }
 
-function providerMessageFromBody(body: unknown, key: string): string | undefined {
-	if (!isRecord(body)) return undefined;
-	let message: string | undefined;
-	const errorValue = body.error;
-	if (typeof errorValue === 'string' && errorValue.trim().length > 0) {
-		message = errorValue;
-	} else if (isRecord(errorValue)) {
-		message = nonEmptyString(errorValue.message);
-	}
-	if (!message) message = nonEmptyString(body.message);
-	if (!message) return undefined;
+function scrubProviderMessage(message: string, key: string): string {
 	const trimmedKey = key.trim();
-	if (trimmedKey.length > 0) message = message.split(trimmedKey).join('[redacted]');
-	return message.trim().slice(0, PROVIDER_MESSAGE_CAP);
+	const scrubbed = trimmedKey.length > 0 ? message.split(trimmedKey).join('[redacted]') : message;
+	return scrubbed.trim().slice(0, PROVIDER_MESSAGE_CAP);
 }
 
-function contentFromBody(body: unknown): string | undefined {
-	if (!isRecord(body)) return undefined;
-	const choices = body.choices;
-	if (!Array.isArray(choices) || choices.length === 0) return undefined;
-	const first = choices[0];
-	if (!isRecord(first)) return undefined;
-	const message = first.message;
-	if (!isRecord(message)) return undefined;
-	const content = message.content;
-	if (typeof content === 'string') return content.length > 0 ? content : undefined;
-	if (Array.isArray(content)) {
-		const parts = content
-			.filter(isRecord)
-			.map((part) => nonEmptyString(part.text))
-			.filter((value): value is string => value !== undefined);
-		return parts.length > 0 ? parts.join('') : undefined;
+function statusFromError(err: unknown): number | undefined {
+	if (!isRecord(err)) return undefined;
+	if (typeof err.statusCode === 'number') return err.statusCode;
+	if (typeof err.status === 'number') return err.status;
+	if (isRecord(err.response) && typeof err.response.statusCode === 'number') {
+		return err.response.statusCode;
 	}
 	return undefined;
 }
+
+const UNEXPECTED_REPLY_MESSAGE =
+	'The AI provider sent an unexpected reply (no readable text in the response). Check the model name supports chat completions.';
 
 async function requestChat(args: RequestChatArgs): Promise<string> {
 	const key = (args.key ?? '').trim();
@@ -419,66 +400,68 @@ async function requestChat(args: RequestChatArgs): Promise<string> {
 	// Revalidate at call time, not only when saving, so a tampered stored
 	// address can never be fetched. Both fetchExplain and testConnection
 	// reach the network only through here, and validateBaseUrl throws its
-	// plain error before any fetch.
+	// plain error before any SDK import or fetch.
 	const baseUrl = validateBaseUrl(args.config.baseUrl ?? '');
-	const doFetch = args.fetchFn ?? fetch;
-	let response: Response;
+	let resultText = '';
+	let resultReasoning: string | undefined;
 	try {
-		response = await doFetch(baseUrl + '/chat/completions', {
-			method: 'POST',
-			headers: {
-				Authorization: 'Bearer ' + key,
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify({
-				model,
-				messages: args.messages,
-				temperature: args.temperature,
-				...(args.maxTokens !== undefined ? { max_tokens: args.maxTokens } : {})
-			}),
-			...(args.signal ? { signal: args.signal } : {})
+		// Dynamic imports keep the SDK out of the initial dashboard and
+		// player chunks until the learner first asks for AI help or tests
+		// the connection.
+		const [{ generateText }, { createOpenAICompatible }] = await Promise.all([
+			import('ai'),
+			import('@ai-sdk/openai-compatible')
+		]);
+		const provider = createOpenAICompatible({
+			name: 'custom',
+			baseURL: baseUrl,
+			apiKey: key,
+			...(args.fetchFn ? { fetch: args.fetchFn } : {})
 		});
+		const result = await generateText({
+			model: provider(model),
+			messages: args.messages,
+			temperature: args.temperature,
+			// One attempt only. The SDK otherwise retries retryable failures
+			// with backoff and wraps the last error in a RetryError, which
+			// would lose the status code mapped below.
+			maxRetries: 0,
+			// buildExplainMessages puts the system prompt in messages, which
+			// the SDK otherwise rejects in the messages field.
+			allowSystemInMessages: true,
+			...(args.signal ? { abortSignal: args.signal } : {})
+		});
+		resultText = result.text;
+		resultReasoning = result.reasoningText;
 	} catch (err) {
-		if (err instanceof Error && err.name === 'AbortError') throw err;
-		throw new Error('Could not reach the AI address. Check the address and your connection.');
-	}
-
-	let body: unknown = null;
-	let raw = '';
-	if (typeof response.text === 'function') {
-		try {
-			// Cap the provider body before parsing so an oversized reply cannot
-			// force an unbounded parse; a truncated body fails to parse below
-			// and falls through to the status mapping, as unparseable bodies do.
-			raw = (await response.text()).slice(0, PROVIDER_BODY_CAP);
-		} catch {
-			raw = '';
+		if (typeof err === 'object' && err !== null && 'name' in err && err.name === 'AbortError') {
+			throw err;
 		}
-	}
-	if (raw.length > 0) {
-		try {
-			body = JSON.parse(raw) as unknown;
-		} catch {
-			body = null;
+		const status = statusFromError(err);
+		if (status !== undefined && status >= 200 && status < 300) {
+			// The provider answered success but the body was not readable
+			// chat JSON (for example an HTML error page from a gateway).
+			throw new Error(UNEXPECTED_REPLY_MESSAGE);
 		}
-	} else if (typeof response.json === 'function') {
-		try {
-			body = await response.json();
-		} catch {
-			body = null;
+		if (status !== undefined) {
+			// APICallError.message carries the provider error message (and is
+			// empty when the body was not provider-shaped JSON). The response
+			// body and request values are never read here, as they may contain
+			// the key, so scrubbing the message is mandatory.
+			const providerMessage = err instanceof Error ? err.message : '';
+			if (providerMessage.trim().length > 0) {
+				throw new Error(scrubProviderMessage(providerMessage, key));
+			}
+			throw new Error(mappedStatusError(status));
 		}
+		if (err instanceof TypeError) {
+			throw new Error('Could not reach the AI address. Check the address and your connection.');
+		}
+		throw new Error(UNEXPECTED_REPLY_MESSAGE);
 	}
-
-	if (!response.ok) {
-		const providerMessage = providerMessageFromBody(body, key);
-		if (providerMessage) throw new Error(providerMessage);
-		throw new Error(mappedStatusError(response.status));
-	}
-	const content = contentFromBody(body);
-	if (content === undefined) {
-		throw new Error('The AI provider sent an unexpected reply.');
-	}
-	return content;
+	if (resultText.length > 0) return resultText;
+	if (resultReasoning && resultReasoning.length > 0) return resultReasoning;
+	throw new Error(UNEXPECTED_REPLY_MESSAGE);
 }
 
 export function fetchExplain(args: FetchExplainArgs): Promise<string> {
@@ -497,8 +480,7 @@ export async function testConnection(args: {
 		signal: args.signal,
 		fetchFn: args.fetchFn,
 		messages: [{ role: 'user', content: 'Reply with: ok' }],
-		temperature: 0,
-		maxTokens: 5
+		temperature: 0
 	});
 	return { ok: true };
 }
