@@ -310,3 +310,113 @@ export function parsePack(text: string): ParsePackResult {
 	if (capError) return { ok: false, error: capError };
 	return { ok: true, files };
 }
+
+export type ResolveSingleResult = { ok: true; file: PackFile } | { ok: false; error: string };
+
+// Resolve one pasted lesson JSON to the existing lesson file it updates.
+// The lesson id must already exist in the catalog: new lessons need a full
+// pack with the updated module file. Pure: no filesystem, no app imports.
+export function parseSingleLessonPaste(
+	text: string,
+	catalogLessons: ReadonlyArray<{ trackId: string; moduleId: string; lessonId: string }>,
+	selectedTrackId?: string | null
+): ResolveSingleResult {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(text);
+	} catch (err) {
+		return {
+			ok: false,
+			error: 'That is not valid JSON: ' + (err instanceof Error ? err.message : String(err))
+		};
+	}
+	const result = v.safeParse(lessonSchema, parsed);
+	if (!result.success) {
+		return { ok: false, error: 'That lesson JSON is invalid at ' + issueAt(result.issues) + '.' };
+	}
+	const id = (parsed as { id: string }).id;
+	const candidates = catalogLessons.filter((c) => c.lessonId === id);
+	const chosen =
+		candidates.find((c) => c.trackId === selectedTrackId) ??
+		(candidates.length === 1 ? candidates[0] : undefined);
+	if (!chosen) {
+		if (candidates.length === 0) {
+			return {
+				ok: false,
+				error:
+					'Lesson "' +
+					id +
+					'" is not in any track yet. New lessons need a full pack with the updated module file (see guide step 4).'
+			};
+		}
+		return {
+			ok: false,
+			error:
+				'Lesson "' +
+				id +
+				'" exists in ' +
+				candidates.map((c) => c.trackId).join(', ') +
+				'. Pick its track above, then paste again.'
+		};
+	}
+	return {
+		ok: true,
+		file: {
+			path: chosen.trackId + '/modules/' + chosen.moduleId + '/lessons/' + id + '.json',
+			content: JSON.stringify(parsed, null, 2) + '\n'
+		}
+	};
+}
+
+// Resolve one pasted module.json to the existing module file it updates.
+// The module id must already exist in a track: new modules need a full pack.
+// Like the loose-file picker path, this does not check that the lesson files
+// listed in the module exist. Pure: no filesystem, no app imports.
+export function parseSingleModulePaste(
+	text: string,
+	tracksWithModule: ReadonlyArray<{ trackId: string; moduleId: string }>,
+	selectedTrackId?: string | null
+): ResolveSingleResult {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(text);
+	} catch (err) {
+		return {
+			ok: false,
+			error: 'That is not valid JSON: ' + (err instanceof Error ? err.message : String(err))
+		};
+	}
+	const result = v.safeParse(moduleSchema, parsed);
+	if (!result.success) {
+		return { ok: false, error: 'That module JSON is invalid at ' + issueAt(result.issues) + '.' };
+	}
+	const id = (parsed as { id: string }).id;
+	const candidates = tracksWithModule.filter((c) => c.moduleId === id);
+	const chosen =
+		candidates.find((c) => c.trackId === selectedTrackId) ??
+		(candidates.length === 1 ? candidates[0] : undefined);
+	if (!chosen) {
+		if (candidates.length === 0) {
+			return {
+				ok: false,
+				error: 'Module "' + id + '" is not in any track yet. New modules need a full pack.'
+			};
+		}
+		return {
+			ok: false,
+			error:
+				'Module "' +
+				id +
+				'" exists in ' +
+				candidates.map((c) => c.trackId).join(', ') +
+				'. Pick its track above, then paste again.'
+		};
+	}
+	return {
+		ok: true,
+		file: {
+			path: chosen.trackId + '/modules/' + id + '/module.json',
+			content: JSON.stringify(parsed, null, 2) + '\n'
+		}
+	};
+}
