@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { companionBaseUrl, companionHealth, getCompanionHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
+	import { COMPANION_HOST_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
-	let draftHost = $state('127.0.0.1');
+	let draftHost = $state(
+		typeof window !== 'undefined' ? defaultCompanionHost(window.location.hostname) : '127.0.0.1',
+	);
 	let hostProblem = $state('');
 	let draftPort = $state<number>(18923);
 	let status = $state('No companion token saved in this browser yet.');
@@ -30,7 +32,19 @@
 	}
 	onMount(async () => {
 		currentOrigin = window.location.origin;
-		draftHost = getCompanionHost();
+		// A saved host wins; otherwise prefill from this page's hostname so a
+		// phone that opened the site via this PC's LAN address defaults to it.
+		const savedHost =
+			typeof localStorage !== 'undefined' && localStorage.getItem(COMPANION_HOST_KEY) !== null
+				? getCompanionHost()
+				: null;
+		// A saved loopback address is certainly wrong when this page itself was
+		// opened over a private LAN address (a phone), so the page host wins then.
+		draftHost =
+			savedHost !== null &&
+			!(savedHost === '127.0.0.1' && isPrivateLanHost(window.location.hostname))
+				? savedHost
+				: defaultCompanionHost(window.location.hostname);
 		draftPort = Number.parseInt(getCompanionPort(), 10);
 		const token = getCompanionToken();
 		if (token) {

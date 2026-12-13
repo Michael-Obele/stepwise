@@ -93,6 +93,57 @@ export function normalizeCompanionHost(input: string): string | null {
 	return trimmed;
 }
 
+/**
+ * True when a hostname is a private LAN address on the user's own network:
+ * 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12 (172.16-172.31), or a name
+ * ending in ".local". Empty or non-string input is not a private LAN host.
+ */
+export function isPrivateLanHost(hostname: string): boolean {
+	if (typeof hostname !== 'string') return false;
+	const trimmed = hostname.trim().toLowerCase();
+	if (trimmed.length === 0) return false;
+	if (trimmed.endsWith('.local') && trimmed.length > '.local'.length) return true;
+	const labels = trimmed.split('.');
+	if (labels.length !== 4 || !labels.every((label) => /^\d+$/.test(label))) return false;
+	const octets = labels.map((label) => Number.parseInt(label, 10));
+	if (octets.some((octet) => octet > 255)) return false;
+	const [first, second] = octets;
+	if (first === 192 && second === 168) return true;
+	if (first === 10) return true;
+	if (first === 172 && second >= 16 && second <= 31) return true;
+	return false;
+}
+
+/**
+ * Companion host to prefill in pairing for a page served from pageHostname.
+ * Loopback page hostnames (localhost, 127.0.0.1, ::1, [::1]) default to
+ * 127.0.0.1, and a private LAN page hostname (see isPrivateLanHost)
+ * defaults to itself, so a phone that opened the site via this PC's LAN
+ * address prefills that address instead of the phone's own loopback.
+ * Public hostnames must NOT default to themselves: the companion runs on
+ * the user's own PC, not on the deployed site (e.g. opening
+ * stepws.netlify.app on a phone does not make Netlify host a companion),
+ * so anything else falls back to 127.0.0.1 for the user to correct.
+ */
+export function defaultCompanionHost(pageHostname: string): string {
+	if (typeof pageHostname !== 'string') return DEFAULT_COMPANION_HOST;
+	const trimmed = pageHostname.trim();
+	if (trimmed.length === 0) return DEFAULT_COMPANION_HOST;
+	const lower = trimmed.toLowerCase();
+	const unbracketed =
+		lower.startsWith('[') && lower.endsWith(']') ? trimmed.slice(1, -1) : trimmed;
+	const unbracketedLower = unbracketed.toLowerCase();
+	if (
+		unbracketedLower === 'localhost' ||
+		unbracketedLower === '127.0.0.1' ||
+		unbracketedLower === '::1'
+	) {
+		return DEFAULT_COMPANION_HOST;
+	}
+	if (isPrivateLanHost(unbracketed)) return unbracketed;
+	return DEFAULT_COMPANION_HOST;
+}
+
 function validCompanionPort(port: string | number | null | undefined): string {
 	if (port === undefined || port === null) return DEFAULT_COMPANION_PORT;
 	const trimmed = String(port).trim();

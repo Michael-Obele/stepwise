@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, getCompanionBaseUrl, getCompanionHost, normalizeCompanionHost, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, normalizeCompanionHost, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY } from '../src/lib/runner/clientRun';
 
 const originalFetch = globalThis.fetch;
 
@@ -132,6 +132,47 @@ describe('normalizeCompanionHost', () => {
 	test('rejects empty labels and bad labels', () => {
 		for (const bad of ['a..b', '.host', 'host.', '-host', 'host-', 'a_b', '999.1.1.1', '1.2.3', '1.2.3.4.5']) {
 			expect(normalizeCompanionHost(bad)).toBeNull();
+		}
+	});
+});
+
+describe('isPrivateLanHost / defaultCompanionHost', () => {
+	test('private LAN addresses are recognised and default to themselves', () => {
+		for (const host of ['192.168.0.125', '10.0.0.5', '172.16.0.1', '172.31.255.255', 'my-pc.local']) {
+			expect(isPrivateLanHost(host)).toBe(true);
+			expect(defaultCompanionHost(host)).toBe(host);
+		}
+	});
+
+	test('non-LAN and loopback hostnames are not private LAN', () => {
+		for (const host of [
+			'172.32.0.1',
+			'192.167.0.1',
+			'stepws.netlify.app',
+			'localhost',
+			'127.0.0.1',
+			'::1',
+			'[::1]',
+			'',
+		]) {
+			expect(isPrivateLanHost(host)).toBe(false);
+		}
+		expect(isPrivateLanHost(undefined as unknown as string)).toBe(false);
+	});
+
+	test('loopback and public page hostnames default to 127.0.0.1', () => {
+		for (const host of [
+			'localhost',
+			'LOCALHOST',
+			'127.0.0.1',
+			'::1',
+			'[::1]',
+			'172.32.0.1',
+			'192.167.0.1',
+			'stepws.netlify.app',
+			'',
+		]) {
+			expect(defaultCompanionHost(host)).toBe('127.0.0.1');
 		}
 	});
 });
