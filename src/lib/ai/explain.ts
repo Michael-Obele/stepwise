@@ -78,11 +78,19 @@ export function saveAiConfig(config: AiConfig, storage?: AiStorage): boolean {
 	}
 }
 
+export function cleanAiKey(raw: string): string {
+	let k = raw.trim();
+	if (k.length >= 2 && ((k[0] === '"' && k[k.length - 1] === '"') || (k[0] === "'" && k[k.length - 1] === "'"))) {
+		k = k.slice(1, -1).trim();
+	}
+	return k;
+}
+
 export function loadAiKey(storage?: AiStorage): string {
 	try {
 		const store = storageOrDefault(storage);
 		if (!store) return '';
-		return store.getItem(AI_KEY_KEY) ?? '';
+		return cleanAiKey(store.getItem(AI_KEY_KEY) ?? '');
 	} catch {
 		return '';
 	}
@@ -92,7 +100,7 @@ export function saveAiKey(key: string, storage?: AiStorage): boolean {
 	try {
 		const store = storageOrDefault(storage);
 		if (!store) return false;
-		store.setItem(AI_KEY_KEY, key);
+		store.setItem(AI_KEY_KEY, cleanAiKey(key));
 		return true;
 	} catch {
 		// Storage unavailable. The key simply does not persist.
@@ -449,10 +457,16 @@ async function requestChat(args: RequestChatArgs): Promise<string> {
 			// body and request values are never read here, as they may contain
 			// the key, so scrubbing the message is mandatory.
 			const providerMessage = err instanceof Error ? err.message : '';
-			if (providerMessage.trim().length > 0) {
-				throw new Error(scrubProviderMessage(providerMessage, key));
-			}
-			throw new Error(mappedStatusError(status));
+			const baseMessage =
+				providerMessage.trim().length > 0
+					? scrubProviderMessage(providerMessage, key)
+					: mappedStatusError(status);
+			throw new Error(
+				status === 401
+					? baseMessage +
+						' Check the key belongs to this address and was pasted without extra characters.'
+					: baseMessage
+			);
 		}
 		if (err instanceof TypeError) {
 			throw new Error('Could not reach the AI address. Check the address and your connection.');

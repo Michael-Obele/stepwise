@@ -391,7 +391,7 @@ describe('fetchExplain', () => {
 			(async () => textResponse(status, 'not json at all')) as unknown as typeof fetch;
 		expect(
 			await thrownMessage(fetchExplain({ config: baseConfig, key: 'k', messages, fetchFn: make(401) }))
-		).toBe('The AI address rejected the key. Check the key and try again.');
+		).toBe('The AI address rejected the key. Check the key and try again. Check the key belongs to this address and was pasted without extra characters.');
 		expect(
 			await thrownMessage(fetchExplain({ config: baseConfig, key: 'k', messages, fetchFn: make(404) }))
 		).toBe('Model or address not found. Check the model name and address.');
@@ -533,4 +533,12 @@ describe('fetchExplain', () => {
 		expect(seenBody).not.toHaveProperty('maxOutputTokens');
 		expect(seenBody.temperature).toBe(0);
 	});
+});
+
+test('cleanAiKey trims whitespace and one pair of surrounding quotes on save and load', () => {
+	const storage = new StubStorage();
+	expect(saveAiKey('  "sk-secret-123"  ', storage)).toBe(true);
+	expect(loadAiKey(storage)).toBe('sk-secret-123');
+	storage.setItem('stepwise-ai-key', '  sk-other\n');
+	expect(loadAiKey(storage)).toBe('sk-other');
 });
