@@ -45,6 +45,20 @@ In order, every lesson must contain:
 
 Support fading across a module (authoring rule, not checker-enforced): early lessons lean on complete `showCode` plus `fill`; middle lessons add `edit` with a working-shaped starter; the module's final lesson states its edit task as a spec sentence with a starter that is only a skeleton. Never jump from full examples straight to a blank page inside one lesson.
 
+
+### Beginner coverage rules (checker warnings, R1-R8)
+
+The checker emits these as WARN lines (non-failing in this slice; shipped lessons still exit 0). Treat each warning as a real defect: fix the lesson, do not ignore the warning.
+
+- First use in graded code: a watchlist token (for example Go :=, defer, func(, Rust pub , ->, ::, unwrap(, Dart ?., ??, =>, Python def, None) whose first track appearance is inside a graded step (predict, quiz, fill, trace, edit, run) with no gloss in the lesson warns once per token. Gloss at first use in at most 10 plain words; never debut a token in an edit starter.
+- Why links: a lesson whose why fields carry no source link warns, as does a why that states a rule (panics, cannot, must, only when, never, always) with no link, or a linked URL missing from sources. End every whyChosen with its matching source link; link whyOthers, blank why, and explanation when they state a rule.
+- Source quality: duplicate source pages (after stripping #anchor and trailing slash), bare pkg.go.dev package roots with no #symbol anchor, bare dart.dev roots, and go.dev tutorial roots beyond module 0 all warn. List unique pages and at least one symbol-anchored reference.
+- Honest minutes: declared minutes more than 40% (and at least 2 minutes) away from round(learnerWords/45 + displayCodeLines/6 + editSolutionLines/4) warns. Learner words count say, task, why/explanation, and choices; display code lines count showCode/run/predict code plus edit starter lines; edit solution lines count the solution (or sum of solutionFiles).
+- Fill why: a fill blank why that does not mention each wrong choice warns, as does a why under 6 words per choice. Name each wrong choice failure mode in separate clauses.
+- Edit shows output: an edit starter function with no earlier step code showing its output warns, and each watchlist token the solution introduces unseen warns. Show the function earlier, keep the solution to at most one unseen construct, and name shape changes (closure to method, Lock to defer, value to pointer) in the edit say.
+- Diagram budget: more than 1 diagram before the first showCode/predict step, or more than 2 diagrams in a lesson, warns. Diagrams do not count as construct teaching.
+- False absolutes: recap bullets or why fields using always, never, every, or only warn once per lesson with a count. Restate only shown facts, scoped to what the lesson showed.
+
 ## 4. Step types and fields
 
 Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.

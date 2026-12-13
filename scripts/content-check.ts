@@ -99,6 +99,210 @@ function checkWhyRich(at: string, text: string): void {
 	if ((text.match(/\]\(/g) ?? []).length !== found) fail(at, 'why has a malformed link (missing closing parenthesis)');
 }
 
+
+// --- Beginner coverage WARN rules R1-R8 (WARN only in this slice) ---
+// Every rule below ships as warn() only: shipped lessons currently violate
+// several of them, so content fixes and any FAIL flip belong to a later slice.
+// These helpers integrate with the existing per-lesson loop and warn()
+// aggregation (warnings print as WARN lines and never change the exit code).
+const BEGINNER_TOKENS: Record<string, string[]> = {
+	go: [':=', 'defer', 'func(', 'struct {', 'json:', 'PathValue', 'ServeMux', '<-', 'make(', 'range '],
+	rust: ['pub ', '->', '::', 'unwrap(', '.get(', 'vec!', '&mut', 'impl ', 'dyn ', 'Option<', 'Result<'],
+	dart: ['void ', 'var ', 'final ', 'String?', '?.', '??', '=>', 'late '],
+	python: ['def ', 'None'],
+};
+const R1_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'trace', 'edit', 'run']);
+
+function trackLanguage(track: Track): string {
+	if (track.id in BEGINNER_TOKENS) return track.id;
+	return track.profile.replace(/-(run|test)$/, '');
+}
+function tokensIn(text: string, tokens: string[]): string[] { return tokens.filter((t) => text.includes(t)); }
+function tokenPresentInTexts(texts: string[], tokens: string[]): string[] { return tokens.filter((t) => texts.some((x) => x.includes(t))); }
+
+// Learner-visible code strings only: hidden solutions and demo mains excluded.
+function learnerCodeStrings(step: Lesson['steps'][number]): string[] {
+	switch (step.type) {
+		case 'showCode': case 'predict': case 'run': case 'fill': case 'trace': return [step.code];
+		case 'spotbug': return [step.code, step.fixedCode];
+		case 'parsons': return step.lines.map((l) => l.code);
+		case 'edit': return 'starterFiles' in step ? Object.values(step.starterFiles) : [step.starter];
+		default: return [];
+	}
+}
+function gradedFirstUseStrings(step: Lesson['steps'][number]): string[] {
+	switch (step.type) {
+		case 'predict': case 'trace': return [step.code, ...step.choices];
+		case 'quiz': return [...step.choices];
+		case 'fill': return [step.code, ...step.blanks.flatMap((b) => b.choices)];
+		case 'edit': return learnerCodeStrings(step);
+		case 'run': return [step.code];
+		default: return learnerCodeStrings(step);
+	}
+}
+function whyFields(lesson: Lesson): { label: string; text: string }[] {
+	const out: { label: string; text: string }[] = [];
+	lesson.steps.forEach((s, i) => {
+		const base = 'step[' + i + ']';
+		if (s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') {
+			out.push({ label: base + ' whyChosen', text: s.whyChosen });
+			s.whyOthers.forEach((w, wi) => out.push({ label: base + ' whyOthers[' + wi + ']', text: w }));
+		} else if (s.type === 'fill') {
+			for (const b of s.blanks) out.push({ label: base + ' blank ' + b.id + ' why', text: b.why });
+		} else if (s.type === 'recall' && s.mode === 'choice') {
+			for (const b of s.blanks) out.push({ label: base + ' blank ' + b.id + ' why', text: b.why });
+		} else if (s.type === 'parsons') {
+			out.push({ label: base + ' explanation', text: s.explanation });
+			for (const d of s.distractors ?? []) out.push({ label: base + ' distractor ' + d.id + ' why', text: d.why });
+		} else if (s.type === 'order' || s.type === 'spotbug') {
+			out.push({ label: base + ' explanation', text: s.explanation });
+		} else if (s.type === 'match') {
+			out.push({ label: base + ' explanation', text: s.explanation });
+			for (const pr of s.pairs) if (pr.why !== undefined) out.push({ label: base + ' pair ' + pr.id + ' why', text: pr.why });
+		}
+	});
+	return out;
+}
+function linkedUrls(text: string): string[] { return [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1].trim()); }
+function firstUseStem(token: string): string {
+	const t = token.trim();
+	const stem = t.replace(/^[^\w]+/, '').replace(/[^\w]+$/, '');
+	return stem || t;
+}
+// R1 gloss heuristic (deliberately simple; limits: verb list includes broad words such as "is", stem is a substring match, gloss anywhere in lesson counts. Warning heuristic only, so false positives/negatives possible.)
+function hasGloss(lesson: Lesson, token: string): boolean {
+	const texts: string[] = [];
+	for (const s of lesson.steps) {
+		texts.push(s.say);
+		if (s.type === 'showCode') for (const f of s.focus) texts.push(f.note, f.goal ?? '');
+		if (s.type === 'edit' || s.type === 'parsons') texts.push(s.task);
+	}
+	for (const w of whyFields(lesson)) texts.push(w.text);
+	const verbRe = /\b(means|is|called|where|when|makes|gives|holds)\b/i;
+	const stem = firstUseStem(token).toLowerCase();
+	const needle = token.trim().toLowerCase();
+	const sentences = texts.join('\n').split(/(?<=[.!?])\s+|\n+/);
+	return sentences.some((sent) => { const low = sent.toLowerCase(); return verbRe.test(sent) && (low.includes(needle) || (stem !== '' && low.includes(stem))); });
+}
+function checkFirstUse(track: Track, lesson: Lesson, at: string, trackSeen: Set<string>): void {
+	const tokens = BEGINNER_TOKENS[trackLanguage(track)];
+	if (!tokens) return;
+	const preSeen = new Set(trackSeen);
+	const taughtBeforeGraded = new Set<string>();
+	const candidates = new Set<string>();
+	const lessonSeen = new Set<string>();
+	for (const step of lesson.steps) {
+		const graded = R1_GRADED_TYPES.has(step.type);
+		const texts = graded ? gradedFirstUseStrings(step) : learnerCodeStrings(step);
+		const present = tokenPresentInTexts(texts, tokens);
+		for (const t of present) lessonSeen.add(t);
+		if (graded) { for (const t of present) if (!preSeen.has(t) && !taughtBeforeGraded.has(t)) candidates.add(t); }
+		else { for (const t of present) taughtBeforeGraded.add(t); }
+	}
+	for (const t of tokens) if (candidates.has(t) && !hasGloss(lesson, t)) warn(at, 'first use of ' + JSON.stringify(t) + ' in a graded step with no gloss in this lesson');
+	for (const t of lessonSeen) trackSeen.add(t);
+}
+function checkWhySourceLinks(lesson: Lesson, at: string): void {
+	const whys = whyFields(lesson).filter((w) => w.text.trim() !== '');
+	if (whys.length === 0) return;
+	const allLinks = whys.flatMap((w) => linkedUrls(w.text));
+	if (allLinks.length === 0) warn(at, 'no source link in any why field');
+	const ruleRe = /panics|cannot|must|only when|is fails|never|always/i;
+	if (whys.some((w) => ruleRe.test(w.text) && linkedUrls(w.text).length === 0)) warn(at, 'why states a rule without a source link');
+	const sourceSet = new Set(lesson.sources);
+	for (const url of new Set(allLinks)) if (!sourceSet.has(url)) warn(at, 'why link URL not in lesson.sources: ' + url);
+}
+function checkSourceQuality(lesson: Lesson, at: string, moduleIndex: number): void {
+	const normalized = lesson.sources.map((u) => u.split('#')[0].replace(/\/+$/, ''));
+	const unique = new Set(normalized);
+	if (unique.size < lesson.sources.length) warn(at, 'duplicate source page: ' + unique.size + ' unique source page(s) for ' + lesson.sources.length + ' declared sources');
+	for (const src of lesson.sources) {
+		if (/^https:\/\/pkg\.go\.dev\/[^/#]+\/?$/.test(src)) warn(at, 'source ' + src + ' is a bare pkg.go.dev package root needing a symbol anchor (add #Symbol)');
+		if (/^https:\/\/dart\.dev(\/language)?\/?$/.test(src)) warn(at, 'source ' + src + ' is a bare dart.dev root; link a specific language page');
+		if (moduleIndex > 0 && /^https:\/\/go\.dev\/doc\/tutorial/.test(src)) warn(at, 'source ' + src + ' is a go.dev tutorial page beyond module 0; link the specific tutorial page for this lesson or a reference page');
+	}
+}
+function countWords(texts: string[]): number { return texts.join('\n').split(/\s+/).filter(Boolean).length; }
+function countLines(code: string): number { return code === '' ? 0 : code.split('\n').length; }
+function checkHonestMinutes(lesson: Lesson, at: string): void {
+	// R4 learnerWords: word count over say, task, why*/explanation, and choices text of all steps. Tunable constants: 45 words/min reading, 6 display code lines/min, 4 edit solution lines/min.
+	const texts: string[] = [];
+	const choiceTexts = (s: Lesson['steps'][number]): string[] => {
+		if (s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') return [...s.choices];
+		if (s.type === 'fill') return s.blanks.flatMap((b) => b.choices);
+		if (s.type === 'recall' && s.mode === 'choice') return s.blanks.flatMap((b) => b.choices);
+		return [];
+	};
+	for (const s of lesson.steps) { texts.push(s.say, ...choiceTexts(s)); if (s.type === 'edit' || s.type === 'parsons') texts.push(s.task); }
+	for (const w of whyFields(lesson)) texts.push(w.text);
+	const learnerWords = countWords(texts);
+	let displayCodeLines = 0; let editSolutionLines = 0;
+	for (const s of lesson.steps) {
+		if (s.type === 'showCode' || s.type === 'run' || s.type === 'predict') displayCodeLines += countLines(s.code);
+		if (s.type === 'edit') {
+			if ('starterFiles' in s) { displayCodeLines += Object.values(s.starterFiles).reduce((n, c) => n + countLines(c), 0); editSolutionLines += Object.values(s.solutionFiles).reduce((n, c) => n + countLines(c), 0); }
+			else { displayCodeLines += countLines(s.starter); editSolutionLines += countLines(s.solution); }
+		}
+	}
+	const est = Math.round(learnerWords / 45 + displayCodeLines / 6 + editSolutionLines / 4);
+	const diff = Math.abs(lesson.minutes - est);
+	if (est > 0 && diff / est > 0.4 && diff >= 2) warn(at, 'declared minutes ' + lesson.minutes + ' differ from estimated ' + est + ' minutes by >40% (learner words ' + learnerWords + ', display code lines ' + displayCodeLines + ', edit solution lines ' + editSolutionLines + ')');
+}
+function checkFillWhyCompleteness(lesson: Lesson, at: string): void {
+	lesson.steps.forEach((s, i) => {
+		if (s.type !== 'fill') return;
+		const sat = at + ' step[' + i + ']';
+		for (const b of s.blanks) {
+			const whyLower = b.why.toLowerCase();
+			const missing = b.choices.filter((c, ci) => ci !== b.answerIndex && !whyLower.includes(c.trim().toLowerCase().slice(0, 12)));
+			if (missing.length > 0) warn(sat, 'fill blank ' + b.id + ' why does not mention wrong choice(s): ' + missing.join(', '));
+			const wc = countWords([b.why]);
+			if (wc < b.choices.length * 6) warn(sat, 'fill blank ' + b.id + ' why has ' + wc + ' words for ' + b.choices.length + ' choices (aim at least ' + b.choices.length * 6 + ')');
+		}
+	});
+}
+function checkEditShowsOutput(track: Track, lesson: Lesson, at: string): void {
+	const tokens = BEGINNER_TOKENS[trackLanguage(track)] ?? [];
+	lesson.steps.forEach((s, i) => {
+		if (s.type !== 'edit') return;
+		const sat = at + ' step[' + i + ']';
+		const starterText = learnerCodeStrings(s).join('\n');
+		const solutionText = 'starterFiles' in s ? Object.values(s.solutionFiles).join('\n') : s.solution;
+		const earlierText = lesson.steps.slice(0, i).flatMap((st) => learnerCodeStrings(st)).join('\n');
+		const m = /\bfn\s+(\w+)|func\s+(\w+)|def\s+(\w+)/.exec(starterText);
+		const name = m?.[1] ?? m?.[2] ?? m?.[3];
+		// Dart typed/arrow signatures do not match this regex; skip the name check if none.
+		if (name && !earlierText.includes(name)) warn(sat, 'edit starter function ' + name + ' does not appear in earlier step code in this lesson (no shown output earlier)');
+		const combined = earlierText + '\n' + starterText;
+		for (const t of tokensIn(solutionText, tokens)) if (!combined.includes(t)) warn(sat, 'solution introduces ' + JSON.stringify(t) + ' unseen');
+	});
+}
+function checkDiagramBudget(lesson: Lesson, at: string): void {
+	const total = lesson.steps.filter((s) => s.type === 'diagram').length;
+	const firstCodeIdx = lesson.steps.findIndex((s) => s.type === 'showCode' || s.type === 'predict');
+	const before = firstCodeIdx === -1 ? total : lesson.steps.slice(0, firstCodeIdx).filter((x) => x.type === 'diagram').length;
+	if (before > 1) warn(at, 'diagram budget: ' + before + ' diagrams before first showCode/predict step (max 1)');
+	if (total > 2) warn(at, 'diagram budget: ' + total + ' diagrams in lesson (max 2)');
+}
+function checkFalseAbsolutes(lesson: Lesson, at: string): void {
+	const texts: string[] = [];
+	for (const s of lesson.steps) if (s.type === 'recap') texts.push(...s.bullets);
+	for (const w of whyFields(lesson)) texts.push(w.text);
+	let count = 0;
+	for (const t of texts) count += (t.match(/\b(always|never|every|only)\b/gi) ?? []).length;
+	if (count > 0) warn(at, 'false-absolute language in recap/why fields: ' + count + ' occurrence(s) of always/never/every/only');
+}
+function checkBeginnerCoverage(track: Track, lesson: Lesson, at: string, moduleIndex: number, trackSeen: Set<string>): void {
+	checkFirstUse(track, lesson, at, trackSeen);
+	checkWhySourceLinks(lesson, at);
+	checkSourceQuality(lesson, at, moduleIndex);
+	checkHonestMinutes(lesson, at);
+	checkFillWhyCompleteness(lesson, at);
+	checkEditShowsOutput(track, lesson, at);
+	checkDiagramBudget(lesson, at);
+	checkFalseAbsolutes(lesson, at);
+}
+
 function sameSet(a: string[], b: string[]): boolean {
 	return a.length === b.length && a.every((x) => b.includes(x));
 }
@@ -565,6 +769,7 @@ async function main(): Promise<void> {
 		if (track.id !== trackId) fail(trackAt, 'id must match folder name ' + trackId);
 		const allConcepts: { id: string; prerequisites: string[]; probeLessonId?: string; at: string }[] = [];
 		const trackLessonProbes: { id: string; concept: string; probe?: boolean; at: string }[] = [];
+		const trackSeenTokens = new Set<string>();
 		for (const moduleId of track.modules) {
 			if (!KEBAB_ID_RE.test(moduleId)) { fail('content/' + trackId + '/' + moduleId + '/module.json', 'module id must be kebab-case: ' + moduleId); continue; }
 			const moduleAt = 'content/' + trackId + '/' + moduleId + '/module.json';
@@ -788,6 +993,7 @@ async function main(): Promise<void> {
 				});
 				checkSequence(lesson, at);
 				checkExam(lesson, at);
+				checkBeginnerCoverage(track, lesson, at, track.modules.indexOf(moduleId), trackSeenTokens);
 				await checkLessonCode(track, lesson, at);
 			}
 		}

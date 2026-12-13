@@ -152,6 +152,19 @@ Every lesson, in order:
 
 Every `say`: aim for at most 60 visible words, one idea, plain words. That word count is guidance only: the checker sets no word-count limit, the schema allows up to 4000 characters as a sanity bound only, and the checker enforces that 4000-character bound plus the rich-text safety rules (no unmatched backticks or `**`, no link syntax, headings, raw HTML tags, or more than 4 bullets). Aim to keep every lesson file under 100 KB.
 
+
+Beginner coverage rules (checker WARN, R1-R8; fix every warning before shipping):
+
+- Construct-coverage: the plan message lists new constructs plus the teaching lesson per construct; graded code (predict/quiz/fill/trace/edit/run, incl. starter and choices) may only use constructs taught earlier in the lesson or prerequisites.
+- Gloss magic tokens (:=, defer, pub, ->, ::, unwrap(, ?., ??, =>, def, None) at first use in the track in at most 10 plain words; never debut one in an edit starter.
+- Every whyChosen ends with a matching source link in sources; whyOthers, blank why, and explanation link when stating a rule.
+- Sources are unique pages (anchors/trailing slashes do not make a new page) with at least one symbol-anchored reference; no bare pkg.go.dev/dart.dev roots, no go.dev tutorial roots beyond module 0.
+- Minutes formula: est = round(learnerWords/45 + displayCodeLines/6 + editSolutionLines/4); declared minutes within 40% of est (learnerWords = say/task/why/explanation/choices words; displayCodeLines = showCode/run/predict code lines + edit starter lines; editSolutionLines = solution or sum of solutionFiles lines).
+- Fill why names each wrong choice failure mode in separate clauses (aim at least 6 words per choice).
+- Edit function must have shown output earlier; solution introduces at most one unseen construct; name shape changes in edit say (closure->method, Lock->defer, value->pointer); edit tests include a case not stated earlier.
+- Diagram budget: max 1 before first code step, max 2 per lesson; diagrams do not count as construct teaching.
+- Recap restates only shown facts; no absolutes (always/never/every/only) without a shown exception.
+
 Prerequisites: for the first lesson of a concept use that concept's prerequisites from `module.json`; for a later lesson in a concept an earlier lesson already teaches, use `[concept]`. Empty only for the first lesson of a track. Never require the concept this same lesson first teaches.
 
 Choices: 2 to 4, unique. `answerIndex` in range. `whyOthers` has exactly one line per wrong choice. `predict` runs its code, so the correct choice must equal the actual trimmed stdout. `showCode` should always set `expectedOutput`, or the checker skips the verification run. `fill` code uses `{{blankId}}` markers matching `blanks` ids (1 to 4 blanks, no `lang` field on fill). `edit` needs a `solution` that passes its tests and a `starter` that fails them; a starter that already passes fails validation. An edit step whose code has no entrypoint of its own, in any language (a Rust `pub fn` with no `fn main`, a Go helper with no `func main`, Python defs with no `__main__` guard, Dart helpers with no `void main`), MUST carry `demo: { main, inputs? }`: `main` (1 to 16000 characters) is a full entrypoint snippet that reads one stdin line per `inputs` entry (at most 6, each `{id, label, default?}`) in declared order, calls the lesson code, and prints the result; the checker runs it against the solution on the input defaults and fails unless it exits cleanly. Omit `demo` when the starter already has a main; the checker fails both mistakes. Rust demo mains are `src/main.rs` contents using the lib crate (`use stepwise_tmp::...`); Go demo mains are an extra `package main` file with `func main` (written as `demo_main.go`); Python demo mains append under a `__main__` guard; Dart demo mains define `void main()`. See AUTHORING.md sections 4 to 7 for diagram, edit, `normalize`, and `acceptOutputs` rules.
