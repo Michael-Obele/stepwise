@@ -28,14 +28,16 @@
             2,
             3
           ],
-          "note": "count is inferred as an integer and ratio as a float; no type annotations are written."
+          "note": "count is inferred as an integer and ratio as a float; no type annotations are written.",
+          "goal": "Store inferred number values"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The two placeholders print count and ratio in order."
+          "note": "The two placeholders print count and ratio in order.",
+          "goal": "Show both stored values"
         }
       ]
     },

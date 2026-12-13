@@ -28,14 +28,16 @@
             2,
             4
           ],
-          "note": "count is an i32, and i32 is Copy: assigning it copies the value, so count and copied both print 10."
+          "note": "count is an i32, and i32 is Copy: assigning it copies the value, so count and copied both print 10.",
+          "goal": "Copy count into copied"
         },
         {
           "lines": [
             5,
             7
           ],
-          "note": "word is a String, and assigning it moves the value to moved, which is the name that prints rust."
+          "note": "word is a String, and assigning it moves the value to moved, which is the name that prints rust.",
+          "goal": "Move word into moved"
         }
       ]
     },

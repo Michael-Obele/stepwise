@@ -95,14 +95,16 @@
             1,
             1
           ],
-          "note": "The return type states the value may be absent."
+          "note": "The return type states the value may be absent.",
+          "goal": "State value may be missing"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "Some wraps the found first element."
+          "note": "Some wraps the found first element.",
+          "goal": "Wrap found first element"
         }
       ]
     },

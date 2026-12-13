@@ -88,14 +88,16 @@
             1,
             1
           ],
-          "note": "The struct definition names each field and its type."
+          "note": "The struct definition names each field and its type.",
+          "goal": "Name Rectangle fields and types"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "Dot access reads the width field of this instance."
+          "note": "Dot access reads the width field of this instance.",
+          "goal": "Read fields from rect"
         }
       ]
     },

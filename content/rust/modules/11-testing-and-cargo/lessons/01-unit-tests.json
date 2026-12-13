@@ -89,14 +89,16 @@
             4,
             4
           ],
-          "note": "The module compiles only for test builds."
+          "note": "The module compiles only for test builds.",
+          "goal": "Limit module to test builds"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "The test asserts the sum, failing loudly otherwise."
+          "note": "The test asserts the sum, failing loudly otherwise.",
+          "goal": "Check add result with assert"
         }
       ]
     },

@@ -77,14 +77,16 @@
             7,
             7
           ],
-          "note": "main's return type hands its outcome to the runtime."
+          "note": "main's return type hands its outcome to the runtime.",
+          "goal": "Hand main outcome to runtime"
         },
         {
           "lines": [
             1,
             1
           ],
-          "note": "Returning run()'s Result propagates success or failure unchanged."
+          "note": "Returning run()'s Result propagates success or failure unchanged.",
+          "goal": "Propagate run result unchanged"
         }
       ]
     },

@@ -79,14 +79,16 @@
             4,
             4
           ],
-          "note": "The variants enumerate the distinguishable causes."
+          "note": "The variants enumerate the distinguishable causes.",
+          "goal": "List distinguishable error causes"
         },
         {
           "lines": [
             6,
             6
           ],
-          "note": "Display turns each variant into printable reason text."
+          "note": "Display turns each variant into printable reason text.",
+          "goal": "Turn variants into printable text"
         }
       ]
     },

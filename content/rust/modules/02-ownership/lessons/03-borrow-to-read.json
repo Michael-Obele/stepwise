@@ -91,21 +91,24 @@
             1,
             3
           ],
-          "note": "&String is a borrow: text_len can read the length through it without becoming the owner."
+          "note": "&String is a borrow: text_len can read the length through it without becoming the owner.",
+          "goal": "Read length through a borrow"
         },
         {
           "lines": [
             6,
             8
           ],
-          "note": "&word lends the String for one call, then word prints because the caller kept it."
+          "note": "&word lends the String for one call, then word prints because the caller kept it.",
+          "goal": "Lend word for one call"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "word is still usable here because the borrow ended when text_len returned."
+          "note": "word is still usable here because the borrow ended when text_len returned.",
+          "goal": "Show word remains usable"
         }
       ]
     },

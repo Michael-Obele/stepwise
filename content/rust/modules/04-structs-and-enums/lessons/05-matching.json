@@ -90,14 +90,16 @@
             5,
             5
           ],
-          "note": "Matching tries each Light pattern against the value."
+          "note": "Matching tries each Light pattern against the value.",
+          "goal": "Try patterns against Light"
         },
         {
           "lines": [
             6,
             6
           ],
-          "note": "The Red arm returns its wait value 5."
+          "note": "The Red arm returns its wait value 5.",
+          "goal": "Return wait value for Red"
         }
       ]
     },

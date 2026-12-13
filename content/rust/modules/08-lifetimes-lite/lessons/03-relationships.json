@@ -78,14 +78,16 @@
             2,
             2
           ],
-          "note": "The body compares lengths; the annotation does not."
+          "note": "The body compares lengths; the annotation does not.",
+          "goal": "Choose longer input by length"
         },
         {
           "lines": [
             1,
             1
           ],
-          "note": "The result is tied to the inputs' shared 'a scope."
+          "note": "The result is tied to the inputs' shared 'a scope.",
+          "goal": "Tie result to input scope"
         }
       ]
     },

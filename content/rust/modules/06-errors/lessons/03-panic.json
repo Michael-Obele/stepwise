@@ -90,14 +90,16 @@
             2,
             2
           ],
-          "note": "The panic! macro aborts the current calculation with this message."
+          "note": "The panic! macro aborts the current calculation with this message.",
+          "goal": "Stop on zero with panic"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "Non-zero input takes this branch, returning 25 for n=4."
+          "note": "Non-zero input takes this branch, returning 25 for n=4.",
+          "goal": "Divide 100 by nonzero input"
         }
       ]
     },

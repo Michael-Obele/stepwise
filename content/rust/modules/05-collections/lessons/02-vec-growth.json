@@ -100,14 +100,16 @@
             2,
             2
           ],
-          "note": "An empty Vec owns no buffer yet, so its length is 0."
+          "note": "An empty Vec owns no buffer yet, so its length is 0.",
+          "goal": "Start with empty Vec"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The first push allocates storage and stores one element."
+          "note": "The first push allocates storage and stores one element.",
+          "goal": "Allocate storage on first push"
         }
       ]
     },

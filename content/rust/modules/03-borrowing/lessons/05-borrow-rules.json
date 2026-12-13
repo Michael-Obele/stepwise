@@ -88,14 +88,16 @@
             3,
             3
           ],
-          "note": "The first shared borrow reads word without moving it."
+          "note": "The first shared borrow reads word without moving it.",
+          "goal": "Take first shared borrow"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "A second shared borrow coexists with the first."
+          "note": "A second shared borrow coexists with the first.",
+          "goal": "Take second shared borrow"
         }
       ]
     },

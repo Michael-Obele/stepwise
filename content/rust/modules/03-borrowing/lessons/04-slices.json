@@ -79,14 +79,16 @@
             3,
             3
           ],
-          "note": "The ..5 range views the first five bytes as a &str slice."
+          "note": "The ..5 range views the first five bytes as a &str slice.",
+          "goal": "View first five bytes"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "The 6.. range views the tail, whose length is 8."
+          "note": "The 6.. range views the tail, whose length is 8.",
+          "goal": "View tail after space"
         }
       ]
     },

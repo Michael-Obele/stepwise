@@ -76,14 +76,16 @@
             4,
             4
           ],
-          "note": "The empty map starts with no entries."
+          "note": "The empty map starts with no entries.",
+          "goal": "Start with empty map"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "get returns Some(&5) for the stored red key."
+          "note": "get returns Some(&5) for the stored red key.",
+          "goal": "Look up stored red value"
         }
       ]
     },

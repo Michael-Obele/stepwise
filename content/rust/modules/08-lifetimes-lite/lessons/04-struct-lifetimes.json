@@ -76,14 +76,16 @@
             1,
             1
           ],
-          "note": "The struct declares the lifetime parameter 'a."
+          "note": "The struct declares the lifetime parameter 'a.",
+          "goal": "Declare struct lifetime parameter"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "The field promise ties the borrow to 'a."
+          "note": "The field promise ties the borrow to 'a.",
+          "goal": "Tie field borrow to lifetime"
         }
       ]
     },

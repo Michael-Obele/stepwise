@@ -90,14 +90,16 @@
             3,
             3
           ],
-          "note": "filter drops is, whose length is only 2."
+          "note": "filter drops is, whose length is only 2.",
+          "goal": "Drop short words with filter"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "join is the final consumer printing survivors."
+          "note": "join is the final consumer printing survivors.",
+          "goal": "Join survivors for printing"
         }
       ]
     },
@@ -113,7 +115,8 @@
             3,
             3
           ],
-          "note": "The closure folds each item into the running accumulator."
+          "note": "The closure folds each item into the running accumulator.",
+          "goal": "Fold items into running total"
         }
       ]
     },

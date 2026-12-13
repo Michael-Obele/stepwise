@@ -77,14 +77,16 @@
             1,
             1
           ],
-          "note": "The bound requires T to be movable across threads."
+          "note": "The bound requires T to be movable across threads.",
+          "goal": "Require T movable across threads"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "String satisfies Send, so this call compiles."
+          "note": "String satisfies Send, so this call compiles.",
+          "goal": "Check String can send"
         }
       ]
     },

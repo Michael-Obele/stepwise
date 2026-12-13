@@ -78,21 +78,24 @@
             2,
             2
           ],
-          "note": "The vec! macro builds a Vec with three i32 elements."
+          "note": "The vec! macro builds a Vec with three i32 elements.",
+          "goal": "Build Vec with three values"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "push appends 40 as the fourth element."
+          "note": "push appends 40 as the fourth element.",
+          "goal": "Append 40 to Vec"
         },
         {
           "lines": [
             5,
             6
           ],
-          "note": "pop removes the last item and returns it. unwrap takes the value out of the Option. It panics if there is none, so call it only when you know a value is there."
+          "note": "pop removes the last item and returns it. unwrap takes the value out of the Option. It panics if there is none, so call it only when you know a value is there.",
+          "goal": "Remove and show last value"
         }
       ]
     },

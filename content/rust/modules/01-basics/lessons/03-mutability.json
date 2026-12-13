@@ -90,14 +90,16 @@
             2,
             2
           ],
-          "note": "The first let binds x to 5."
+          "note": "The first let binds x to 5.",
+          "goal": "Bind x to 5"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "The second let shadows x with a new binding holding 6."
+          "note": "The second let shadows x with a new binding holding 6.",
+          "goal": "Shadow x with new value"
         }
       ]
     },
@@ -147,7 +149,8 @@
             2,
             4
           ],
-          "note": "mut on line 2 allows the reassignment on line 4 to replace rust with stepwise after the first print reads it."
+          "note": "mut on line 2 allows the reassignment on line 4 to replace rust with stepwise after the first print reads it.",
+          "goal": "Allow later reassignment with mut"
         }
       ]
     },

@@ -78,14 +78,16 @@
             1,
             1
           ],
-          "note": "One input and one output reference: elision links them."
+          "note": "One input and one output reference: elision links them.",
+          "goal": "Link input and output lifetimes"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "The returned slice borrows from the input s."
+          "note": "The returned slice borrows from the input s.",
+          "goal": "Borrow slice from input"
         }
       ]
     },

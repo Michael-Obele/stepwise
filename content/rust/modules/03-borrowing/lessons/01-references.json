@@ -77,14 +77,16 @@
             1,
             1
           ],
-          "note": "The parameter is a reference, so the caller keeps the String."
+          "note": "The parameter is a reference, so the caller keeps the String.",
+          "goal": "Borrow String as parameter"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "Borrowing with &word passes the reference, not the owned String."
+          "note": "Borrowing with &word passes the reference, not the owned String.",
+          "goal": "Call len_of with borrow"
         }
       ]
     },

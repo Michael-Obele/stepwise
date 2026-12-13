@@ -90,14 +90,16 @@
             3,
             3
           ],
-          "note": "filter keeps only the even borrowed values."
+          "note": "filter keeps only the even borrowed values.",
+          "goal": "Keep even values with filter"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "sum is the consumer that pulls every yielded value."
+          "note": "sum is the consumer that pulls every yielded value.",
+          "goal": "Pull values through sum"
         }
       ]
     },

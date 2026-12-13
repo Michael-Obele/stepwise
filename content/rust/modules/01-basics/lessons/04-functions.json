@@ -28,14 +28,16 @@
             1,
             1
           ],
-          "note": "Parameters a and b are i32, and the arrow declares an i32 return type."
+          "note": "Parameters a and b are i32, and the arrow declares an i32 return type.",
+          "goal": "Declare add inputs and result"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "a + b with no semicolon is the return expression; the value goes back to the caller."
+          "note": "a + b with no semicolon is the return expression; the value goes back to the caller.",
+          "goal": "Return sum to caller"
         }
       ]
     },

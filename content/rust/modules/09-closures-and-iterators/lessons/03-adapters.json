@@ -89,14 +89,16 @@
             2,
             2
           ],
-          "note": "filter keeps only even numbers from the range."
+          "note": "filter keeps only even numbers from the range.",
+          "goal": "Keep even numbers with filter"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "count is the consumer that pulls the chain."
+          "note": "count is the consumer that pulls the chain.",
+          "goal": "Count filtered values with count"
         }
       ]
     },

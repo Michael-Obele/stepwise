@@ -94,14 +94,16 @@
             2,
             2
           ],
-          "note": "spawn starts the closure on a new thread immediately."
+          "note": "spawn starts the closure on a new thread immediately.",
+          "goal": "Start worker thread immediately"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "join waits and unwraps the worker's returned sum 10."
+          "note": "join waits and unwraps the worker's returned sum 10.",
+          "goal": "Collect worker sum after join"
         }
       ]
     },

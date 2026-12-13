@@ -76,14 +76,16 @@
             5,
             5
           ],
-          "note": "The worker receives its own Arc handle to the same Mutex."
+          "note": "The worker receives its own Arc handle to the same Mutex.",
+          "goal": "Clone Arc handle for worker"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "lock returns the guard every writer must hold."
+          "note": "lock returns the guard every writer must hold.",
+          "goal": "Lock counter before writing"
         }
       ]
     },

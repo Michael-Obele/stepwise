@@ -90,14 +90,16 @@
             5,
             5
           ],
-          "note": "The fenced line is the doc test cargo test executes."
+          "note": "The fenced line is the doc test cargo test executes.",
+          "goal": "Run example as doc test"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "The documented function the example calls."
+          "note": "The documented function the example calls.",
+          "goal": "Define documented add function"
         }
       ]
     },

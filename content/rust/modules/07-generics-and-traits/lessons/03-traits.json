@@ -76,14 +76,16 @@
             1,
             1
           ],
-          "note": "The trait declares the describe method signature."
+          "note": "The trait declares the describe method signature.",
+          "goal": "Declare describe method signature"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "This impl supplies describe for Book specifically."
+          "note": "This impl supplies describe for Book specifically.",
+          "goal": "Supply describe for Book"
         }
       ]
     },

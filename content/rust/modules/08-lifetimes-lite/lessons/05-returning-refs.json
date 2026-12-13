@@ -77,14 +77,16 @@
             2,
             2
           ],
-          "note": "The empty case returns the fallback input reference."
+          "note": "The empty case returns the fallback input reference.",
+          "goal": "Return fallback input reference"
         },
         {
           "lines": [
             1,
             1
           ],
-          "note": "Both branches return references inside the inputs' scope."
+          "note": "Both branches return references inside the inputs' scope.",
+          "goal": "Return reference inside input scope"
         }
       ]
     },

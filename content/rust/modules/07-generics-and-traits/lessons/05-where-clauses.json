@@ -77,14 +77,16 @@
             10,
             10
           ],
-          "note": "The where keyword opens the bound list below the signature."
+          "note": "The where keyword opens the bound list below the signature.",
+          "goal": "Open bound list after signature"
         },
         {
           "lines": [
             11,
             11
           ],
-          "note": "This bound requires T to implement Describe, as before."
+          "note": "This bound requires T to implement Describe, as before.",
+          "goal": "Restate Describe bound below"
         }
       ]
     },

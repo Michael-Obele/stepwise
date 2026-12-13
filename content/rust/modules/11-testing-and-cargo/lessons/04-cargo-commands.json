@@ -93,14 +93,16 @@
             1,
             1
           ],
-          "note": "The compiled function cargo build would link into the binary."
+          "note": "The compiled function cargo build would link into the binary.",
+          "goal": "Define area for binary"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "cargo run executes main and prints 12."
+          "note": "cargo run executes main and prints 12.",
+          "goal": "Run main and show area"
         }
       ]
     },

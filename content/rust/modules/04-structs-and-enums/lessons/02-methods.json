@@ -88,14 +88,16 @@
             3,
             3
           ],
-          "note": "The impl block attaches methods to the Rectangle type."
+          "note": "The impl block attaches methods to the Rectangle type.",
+          "goal": "Attach methods to Rectangle"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The receiver borrows the instance as self."
+          "note": "The receiver borrows the instance as self.",
+          "goal": "Borrow self in area"
         }
       ]
     },

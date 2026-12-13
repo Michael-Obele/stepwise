@@ -76,14 +76,16 @@
             1,
             1
           ],
-          "note": "The lifetime parameter 'a is declared on the function."
+          "note": "The lifetime parameter 'a is declared on the function.",
+          "goal": "Declare shared lifetime parameter"
         },
         {
           "lines": [
             1,
             1
           ],
-          "note": "The result reference carries the same lifetime name."
+          "note": "The result reference carries the same lifetime name.",
+          "goal": "Tie result to shared lifetime"
         }
       ]
     },

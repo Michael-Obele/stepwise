@@ -104,14 +104,16 @@
             4,
             4
           ],
-          "note": "The test-style assert mirrors the cargo test gate passing."
+          "note": "The test-style assert mirrors the cargo test gate passing.",
+          "goal": "Mirror test gate with assert"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "The release binary prints the same computed 12."
+          "note": "The release binary prints the same computed 12.",
+          "goal": "Print computed area in main"
         }
       ]
     },

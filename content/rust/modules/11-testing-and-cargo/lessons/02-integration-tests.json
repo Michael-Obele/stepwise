@@ -77,14 +77,16 @@
             2,
             2
           ],
-          "note": "The public function builds the greeting String."
+          "note": "The public function builds the greeting String.",
+          "goal": "Build greeting in greet"
         },
         {
           "lines": [
             6,
             6
           ],
-          "note": "The binary calls it like an integration test would."
+          "note": "The binary calls it like an integration test would.",
+          "goal": "Call greet from main"
         }
       ]
     },

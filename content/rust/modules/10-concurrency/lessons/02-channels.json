@@ -89,14 +89,16 @@
             2,
             2
           ],
-          "note": "channel() creates the (Sender, Receiver) pair."
+          "note": "channel() creates the (Sender, Receiver) pair.",
+          "goal": "Create channel sender and receiver"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "The receiver loop yields values in send order until tx drops."
+          "note": "The receiver loop yields values in send order until tx drops.",
+          "goal": "Receive values in send order"
         }
       ]
     },

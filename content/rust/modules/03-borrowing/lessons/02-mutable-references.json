@@ -77,14 +77,16 @@
             1,
             1
           ],
-          "note": "The parameter type &mut i32 marks this as the exclusive, writable borrow."
+          "note": "The parameter type &mut i32 marks this as the exclusive, writable borrow.",
+          "goal": "Mark exclusive writable borrow"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "Writing through the star-operator changes the caller's count."
+          "note": "Writing through the star-operator changes the caller's count.",
+          "goal": "Change caller value in place"
         }
       ]
     },

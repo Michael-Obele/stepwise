@@ -77,14 +77,16 @@
             3,
             3
           ],
-          "note": "push_str appends the borrowed text acean to s."
+          "note": "push_str appends the borrowed text acean to s.",
+          "goal": "Append text with push_str"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "push appends the single char exclamation mark."
+          "note": "push appends the single char exclamation mark.",
+          "goal": "Append one char with push"
         }
       ]
     },

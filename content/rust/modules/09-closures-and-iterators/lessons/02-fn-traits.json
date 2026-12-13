@@ -78,14 +78,16 @@
             1,
             1
           ],
-          "note": "The bound promises F can be called repeatedly with an i32."
+          "note": "The bound promises F can be called repeatedly with an i32.",
+          "goal": "Promise callable F repeatedly"
         },
         {
           "lines": [
             6,
             6
           ],
-          "note": "The closure argument fixes F and triples 4."
+          "note": "The closure argument fixes F and triples 4.",
+          "goal": "Pass tripling closure to apply"
         }
       ]
     },

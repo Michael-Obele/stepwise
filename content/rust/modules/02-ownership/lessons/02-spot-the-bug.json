@@ -28,21 +28,24 @@
             2,
             2
           ],
-          "note": "greeting owns the new String here."
+          "note": "greeting owns the new String here.",
+          "goal": "Create the greeting String"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "This assignment moves ownership to message. greeting is now invalid."
+          "note": "This assignment moves ownership to message. greeting is now invalid.",
+          "goal": "Move greeting into message"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "message, the new owner, prints the text."
+          "note": "message, the new owner, prints the text.",
+          "goal": "Print the new owner"
         }
       ]
     },

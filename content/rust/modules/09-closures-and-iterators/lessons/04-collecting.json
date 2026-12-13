@@ -76,14 +76,16 @@
             2,
             2
           ],
-          "note": "The binding type instructs collect to build a Vec."
+          "note": "The binding type instructs collect to build a Vec.",
+          "goal": "Collect squares into Vec"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "Each item is squared before collection."
+          "note": "Each item is squared before collection.",
+          "goal": "Square each item with map"
         }
       ]
     },

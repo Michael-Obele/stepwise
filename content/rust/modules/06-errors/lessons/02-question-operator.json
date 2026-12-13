@@ -89,14 +89,16 @@
             2,
             2
           ],
-          "note": "? unwraps the parsed Ok, or returns Err immediately."
+          "note": "? unwraps the parsed Ok, or returns Err immediately.",
+          "goal": "Unwrap Ok or return Err"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Both values extracted, so the function returns their sum."
+          "note": "Both values extracted, so the function returns their sum.",
+          "goal": "Return sum as Ok"
         }
       ]
     },

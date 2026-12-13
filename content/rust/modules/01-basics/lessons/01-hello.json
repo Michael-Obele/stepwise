@@ -25,14 +25,16 @@
             1,
             3
           ],
-          "note": "fn main is the entry point in src/main.rs; execution starts here. fn names a function, and main is its name."
+          "note": "fn main is the entry point in src/main.rs; execution starts here. fn names a function, and main is its name.",
+          "goal": "Start execution in main"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "println! prints its text and adds a newline. println! is a macro, where a macro is code that writes code for you. The semicolon ends the statement. Later, let name = \"Ada\" stores text under a name, and {} inside a string is filled by the value after the comma."
+          "note": "println! prints its text and adds a newline. println! is a macro, where a macro is code that writes code for you. The semicolon ends the statement. Later, let name = \"Ada\" stores text under a name, and {} inside a string is filled by the value after the comma.",
+          "goal": "Print the greeting line"
         }
       ]
     },

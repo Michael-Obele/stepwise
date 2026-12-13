@@ -88,14 +88,16 @@
             4,
             4
           ],
-          "note": "The Score variant carries one u32 payload."
+          "note": "The Score variant carries one u32 payload.",
+          "goal": "Carry payload in Score"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "The match arm binds the payload to n."
+          "note": "The match arm binds the payload to n.",
+          "goal": "Bind Score payload to n"
         }
       ]
     },

@@ -89,14 +89,16 @@
             4,
             4
           ],
-          "note": "Joining h1 returns its value 10 into the print."
+          "note": "Joining h1 returns its value 10 into the print.",
+          "goal": "Join first worker result"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Joining h2 returns 20 second, fixing the output order."
+          "note": "Joining h2 returns 20 second, fixing the output order.",
+          "goal": "Join second worker result"
         }
       ]
     },

@@ -33,14 +33,16 @@
             1,
             3
           ],
-          "note": "rect_area is a pure helper: given width and height it returns their product."
+          "note": "rect_area is a pure helper: given width and height it returns their product.",
+          "goal": "Compute rectangle area product"
         },
         {
           "lines": [
             5,
             6
           ],
-          "note": "The assert mirrors a passing test, then the same call prints 12."
+          "note": "The assert mirrors a passing test, then the same call prints 12.",
+          "goal": "Check area with assert_eq"
         }
       ]
     },

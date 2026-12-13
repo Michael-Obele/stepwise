@@ -77,14 +77,16 @@
             9,
             9
           ],
-          "note": "The bound requires T to implement Describe."
+          "note": "The bound requires T to implement Describe.",
+          "goal": "Require Describe bound on T"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "The body calls the guaranteed method through the reference."
+          "note": "The body calls the guaranteed method through the reference.",
+          "goal": "Call guaranteed describe method"
         }
       ]
     },

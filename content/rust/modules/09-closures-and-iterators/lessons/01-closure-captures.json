@@ -76,14 +76,16 @@
             3,
             3
           ],
-          "note": "The body uses captured x alongside parameter n."
+          "note": "The body uses captured x alongside parameter n.",
+          "goal": "Capture x in closure body"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The call adds captured 3 to argument 4."
+          "note": "The call adds captured 3 to argument 4.",
+          "goal": "Call closure with captured x"
         }
       ]
     },

@@ -89,14 +89,16 @@
             1,
             1
           ],
-          "note": "The return type is the owned String, not a reference to it."
+          "note": "The return type is the owned String, not a reference to it.",
+          "goal": "Return owned String type"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "The final expression moves s out to the caller."
+          "note": "The final expression moves s out to the caller.",
+          "goal": "Move s to caller"
         }
       ]
     },

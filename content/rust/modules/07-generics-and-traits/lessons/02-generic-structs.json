@@ -76,14 +76,16 @@
             1,
             1
           ],
-          "note": "The struct declaration introduces the type parameter T."
+          "note": "The struct declaration introduces the type parameter T.",
+          "goal": "Introduce type parameter T"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "The literal fixes T to i32 for this instance."
+          "note": "The literal fixes T to i32 for this instance.",
+          "goal": "Create Pair of i32 fields"
         }
       ]
     },

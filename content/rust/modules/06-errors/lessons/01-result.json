@@ -76,14 +76,16 @@
             1,
             1
           ],
-          "note": "The signature promises an i32 on success or a String reason on failure."
+          "note": "The signature promises an i32 on success or a String reason on failure.",
+          "goal": "Promise success or failure type"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "Ok wraps the successful halved value."
+          "note": "Ok wraps the successful halved value.",
+          "goal": "Wrap success in Ok"
         }
       ]
     },
