@@ -157,16 +157,16 @@
 </svelte:head>
 
 <div
-	class="sticky top-14 z-30 hidden border-b border-neutral-200 bg-white/80 backdrop-blur md:block dark:border-pine-800 dark:bg-pine-950/80"
+	class="sticky top-14 z-30 min-w-0 max-w-full border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80"
 >
-	<nav aria-label="Guide sections" class="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-1 px-4 py-2">
-		<a href="#install" aria-current={activeGuideSection === 'install' ? 'true' : undefined} onclick={() => (activeGuideSection = 'install')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'install' && GUIDE_ACTIVE_PILL)}>Install</a>
+	<nav aria-label="Guide sections" class="mx-auto flex w-full max-w-3xl min-w-0 flex-nowrap items-center gap-1 overflow-x-auto px-4 py-2 md:flex-wrap md:overflow-visible">
+		<a href="#install" aria-current={activeGuideSection === 'install' ? 'true' : undefined} onclick={() => (activeGuideSection = 'install')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'install' && GUIDE_ACTIVE_PILL)}>Install</a>
 		<a href="#downloads" aria-current={activeGuideSection === 'downloads' ? 'true' : undefined} onclick={() => (activeGuideSection = 'downloads')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'downloads' && GUIDE_ACTIVE_PILL)}>Downloads</a>
 		<a href="#import" aria-current={activeGuideSection === 'import' ? 'true' : undefined} onclick={() => (activeGuideSection = 'import')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'import' && GUIDE_ACTIVE_PILL)}>Add a language</a>
 		<a href="#toolchains" aria-current={activeGuideSection === 'toolchains' ? 'true' : undefined} onclick={() => (activeGuideSection = 'toolchains')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'toolchains' && GUIDE_ACTIVE_PILL)}>Toolchains</a>
-		<a href="#companion" aria-current={activeGuideSection === 'companion' ? 'true' : undefined} onclick={() => (activeGuideSection = 'companion')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'companion' && GUIDE_ACTIVE_PILL)}>Companion</a>
-		<a href="#manual" aria-current={activeGuideSection === 'manual' ? 'true' : undefined} onclick={() => (activeGuideSection = 'manual')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'manual' && GUIDE_ACTIVE_PILL)}>Manual folders</a>
-		<a href="#progress" aria-current={activeGuideSection === 'progress' ? 'true' : undefined} onclick={() => (activeGuideSection = 'progress')} class={cn('inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'progress' && GUIDE_ACTIVE_PILL)}>Progress</a>
+		<a href="#companion" aria-current={activeGuideSection === 'companion' ? 'true' : undefined} onclick={() => (activeGuideSection = 'companion')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'companion' && GUIDE_ACTIVE_PILL)}>Companion</a>
+		<a href="#manual" aria-current={activeGuideSection === 'manual' ? 'true' : undefined} onclick={() => (activeGuideSection = 'manual')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'manual' && GUIDE_ACTIVE_PILL)}>Manual folders</a>
+		<a href="#progress" aria-current={activeGuideSection === 'progress' ? 'true' : undefined} onclick={() => (activeGuideSection = 'progress')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'progress' && GUIDE_ACTIVE_PILL)}>Progress</a>
 		<a href="#build-with-ai" aria-current={activeGuideSection === 'build-with-ai' ? 'true' : undefined} onclick={() => (activeGuideSection = 'build-with-ai')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'build-with-ai' && GUIDE_ACTIVE_PILL)}>Build with AI</a>
 		<a href="#troubleshooting" aria-current={activeGuideSection === 'troubleshooting' ? 'true' : undefined} onclick={() => (activeGuideSection = 'troubleshooting')} class={cn('inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:px-3 dark:text-neutral-400 dark:hover:text-neutral-100', activeGuideSection === 'troubleshooting' && GUIDE_ACTIVE_PILL)}>Troubleshooting</a>
 	</nav>
@@ -184,13 +184,29 @@
 		toolchain at all.
 	</p>
 
-	<section id="install" aria-labelledby="start-heading" class="mt-12 scroll-mt-24">
-		<h2 id="start-heading" class="text-2xl font-semibold">Step 0: No clone needed</h2>
+	<p class="mt-4 font-medium">Do these in order:</p>
+	<ol class="mt-2 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
+		<li><a href="#install" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">No clone needed</a>: install Bun and one language toolchain, run the <a href="#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">companion</a> on your computer, and pair it in a code step.</li>
+		<li><a href="#downloads" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Downloads</a> and <a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install a language toolchain</a>: get the companion file and install the one language you want to learn first.</li>
+		<li><a href="#run-heading" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Run the app</a>: if you serve Stepwise yourself, start it on your computer and open the address it prints.</li>
+		<li><a href="#run-code-heading" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Run code three ways</a>: use the <a href="#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">companion</a>, the local app server, or <a href="#manual" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">manual folders</a>; you only need one working.</li>
+		<li><a href="#progress" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Progress</a>: learn in the browser; your progress saves in this browser only.</li>
+		<li><a href="#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a>: optional, unless you want to <a href="#import" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">add a language or new lessons</a>.</li>
+		<li>Optional branch: <a href="#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Run the whole app yourself (optional)</a>: clone Stepwise to serve, develop, or check lessons on your own machine.</li>
+	</ol>
+	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Troubleshooting at the end of this guide is help when something goes wrong, not a step: <a href="#troubleshooting" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Troubleshooting</a>.</p>
+
+	<section id="install" aria-labelledby="start-heading" class="mt-12 scroll-mt-32">
+		<h2 id="start-heading" class="text-2xl font-semibold">No clone needed</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Open this site in your browser and learn. To run lesson code, install Bun and one language toolchain from the official links below,
 			download the companion file, run it on your machine, and pair it in any lesson step that runs code. That is the whole setup.
 			You never need to clone a repo unless you want to serve the whole app yourself; that optional path is further down this page.
 		</p>
+		<div class="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-pine-800 dark:bg-pine-950">
+			<p class="font-medium">On a phone?</p>
+			<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Reading and predict steps work in the browser now, with no setup. Code steps run on your computer through the companion below. If you open this site from a public https address, a phone browser cannot talk to a companion on your home network; serve Stepwise from your computer on your home network instead, with the LAN address from the companion section below.</p>
+		</div>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Install Bun, then install Dart, Go, Rust, or Python; you only need the language you want to learn first.</li>
 			<li>Download <a href="/downloads/stepwise-companion.mjs" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">stepwise-companion.mjs</a> and run <code class="font-mono">bun stepwise-companion.mjs</code>. It listens on this machine only and prints a pairing token.</li>
@@ -201,7 +217,7 @@
 		</ol>
 	</section>
 
-	<section id="downloads" aria-labelledby="downloads-heading" class="mt-12 scroll-mt-24">
+	<section id="downloads" aria-labelledby="downloads-heading" class="mt-12 scroll-mt-32">
 		<h2 id="downloads-heading" class="text-2xl font-semibold">Downloads</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Everything you need, each with what it is for. The companion and the skill are single files; the rest go to official installers.</p>
 		<div class="mt-6 flex flex-col gap-4">
@@ -256,7 +272,7 @@ python3 --version</code></pre>
 		</div>
 	</section>
 
-	<section id="import" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
+	<section id="import" aria-labelledby="import-heading" class="mt-12 scroll-mt-32">
 		<h2 id="import-heading" class="text-2xl font-semibold">Add a language or new lessons</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">This starts here, from the onboarding page. No clone needed:</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -293,9 +309,9 @@ python3 --version</code></pre>
 		<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">Dashboard import validates structure and schema only, with no compile proof and no sequence check; run <code class="font-mono">bun run content:check</code> in a local copy for compile proof. The clone and no-clone paths are spelled out under Build lessons with any AI below.</p>
 	</section>
 
-	<section id="clone" aria-labelledby="clone-heading" class="mt-12 scroll-mt-24">
+	<section id="clone" aria-labelledby="clone-heading" class="mt-12 scroll-mt-32">
 		<h2 id="clone-heading" class="text-2xl font-semibold">Run the whole app yourself (optional)</h2>
-		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Only if you want to serve Stepwise from your own machine, develop lessons against the checker, or add a runner profile. Following Step 0 above is enough to learn. Clone path:</p>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Only if you want to serve Stepwise from your own machine, develop lessons against the checker, or add a runner profile. Following No clone needed above is enough to learn. Clone path:</p>
 
 		<h3 class="mt-6 font-medium">Install Bun</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -317,8 +333,8 @@ bun install</code></pre>
 		</p>
 	</section>
 
-	<section id="toolchains" aria-labelledby="toolchains-heading" class="mt-12 scroll-mt-24">
-		<h2 id="toolchains-heading" class="text-2xl font-semibold">2. Install a language toolchain</h2>
+	<section id="toolchains" aria-labelledby="toolchains-heading" class="mt-12 scroll-mt-32">
+		<h2 id="toolchains-heading" class="text-2xl font-semibold">Install a language toolchain</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Install at least one. Each link goes to the official install page for that language. After installing, run the verify
 			command in a new terminal. A version line means the tool is on your PATH.
@@ -329,7 +345,7 @@ bun install</code></pre>
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Dart</h3>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-						Install from <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dart.dev/get-dart</a>
+						Install from <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dart.dev/get-dart</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>dart --version</code></pre>
 					{@render copyCommandButton('verify-dart', 'dart --version', 'Copy Dart verify command')}
@@ -341,7 +357,7 @@ bun install</code></pre>
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Go</h3>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-						Install from <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">go.dev/doc/install</a>
+						Install from <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">go.dev/doc/install</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>go version</code></pre>
 					{@render copyCommandButton('verify-go', 'go version', 'Copy Go verify command')}
@@ -353,7 +369,7 @@ bun install</code></pre>
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Rust (through Cargo)</h3>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-						Install from <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">rust-lang.org/tools/install</a>
+						Install from <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">rust-lang.org/tools/install</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>cargo --version</code></pre>
 					{@render copyCommandButton('verify-cargo', 'cargo --version', 'Copy Cargo verify command')}
@@ -365,7 +381,7 @@ bun install</code></pre>
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Python</h3>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-						Install from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">www.python.org/downloads</a>
+						Install from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">www.python.org/downloads</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>python3 --version</code></pre>
 					{@render copyCommandButton('verify-python', 'python3 --version', 'Copy Python verify command')}
@@ -376,7 +392,7 @@ bun install</code></pre>
 	</section>
 
 	<section aria-labelledby="run-heading" class="mt-12">
-		<h2 id="run-heading" class="text-2xl font-semibold">3. Run the app</h2>
+		<h2 id="run-heading" class="scroll-mt-32 text-2xl font-semibold">Run the app</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			In the repo folder, start the dev server and open the address it prints:
 		</p>
@@ -389,12 +405,14 @@ bun install</code></pre>
 	</section>
 
 	<section aria-labelledby="run-code-heading" class="mt-12">
-		<h2 id="run-code-heading" class="text-2xl font-semibold">4. Run code three ways</h2>
+		<h2 id="run-code-heading" class="scroll-mt-32 text-2xl font-semibold">Run code three ways</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			With a token saved, Run and Check steps try the companion first, then the app server. Manual exercise folders are the third path, and they apply to edit steps only; run and predict steps have no folder path. You only need one of them working.
 		</p>
 
-		<h3 id="companion" class="mt-6 scroll-mt-24 font-medium">Way 1: the companion, on your machine</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Some edit steps with starter code you cannot compile yet still have a working Run button: the lesson ships a demo main that prints the result.</p>
+
+		<h3 id="companion" class="mt-6 scroll-mt-32 font-medium">Way 1: the companion, on your machine</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			With a token saved, a small program on your machine runs the code first. By default it listens on
 			127.0.0.1 only. To pair it:
@@ -425,6 +443,7 @@ bun install</code></pre>
 		</p>
 
 		<h4 class="mt-6 font-medium">Learn from your phone (same Wi-Fi)</h4>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">This needs Stepwise served from your computer on your home network, as the phone box at the top of this guide explains.</p>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>On the PC, start the companion bound to the LAN with <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0</code>. On Linux/macOS: <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0 stepwise-companion</code>. On Windows PowerShell: <code class="font-mono">$env:STEPWISE_COMPANION_HOST="0.0.0.0"; stepwise-companion</code>. It prints LAN addresses like <code class="font-mono">http://192.168.1.20:18923</code>.</li>
 			<li>On the phone, on the same Wi-Fi, open the site, then open a lesson and its Companion section.</li>
@@ -436,20 +455,21 @@ bun install</code></pre>
 		<h3 class="mt-6 font-medium">Way 2: the app server, running locally</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If no companion answers, the app server is tried next. When you serve Stepwise from your own machine with the command above, that local app server runs your code with
-			the toolchains from step 2. No pairing step. This only works when the page you open is served by that local dev server.
+			the toolchains installed above. No pairing step. This only works when the page you open is served by that local dev server.
 		</p>
 
-		<h3 id="manual" class="mt-6 scroll-mt-24 font-medium">Way 3: manual exercise folders</h3>
+		<h3 id="manual" class="mt-6 scroll-mt-32 font-medium">Way 3: manual exercise folders</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Edit steps can give you a downloadable exercise folder: starter code, the visible tests, and a README with the check
 			command for that language (<code class="font-mono">dart test</code>, <code class="font-mono">go test ./...</code>, <code class="font-mono">cargo test</code>, or
 			<code class="font-mono">python3 -m unittest discover -s . -p "test_*.py" -v</code>). Unzip it, edit the starter file, run the check in that folder, then paste the
 			result back in the lesson as your own attested result. This path needs no server and no companion, just the toolchain.
 		</p>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Stuck on a step? Most steps have an AI help panel. It needs your own AI key from a provider you choose; set it once on the <a href="/dashboard#ai-settings" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.</p>
 	</section>
 
-	<section id="progress" aria-labelledby="progress-heading" class="mt-12 scroll-mt-24">
-		<h2 id="progress-heading" class="text-2xl font-semibold">5. Progress</h2>
+	<section id="progress" aria-labelledby="progress-heading" class="mt-12 scroll-mt-32">
+		<h2 id="progress-heading" class="text-2xl font-semibold">Progress</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			There are no accounts. Finished lessons, answers, and settings save in this browser only (IndexedDB storage on this
 			machine, for this site). Clearing browser data for the site deletes them.
@@ -466,8 +486,8 @@ bun install</code></pre>
 		</p>
 	</section>
 
-	<section id="build-with-ai" aria-labelledby="build-with-ai-heading" class="mt-12 scroll-mt-24">
-		<h2 id="build-with-ai-heading" class="text-2xl font-semibold">6. Build lessons with any AI</h2>
+	<section id="build-with-ai" aria-labelledby="build-with-ai-heading" class="mt-12 scroll-mt-32">
+		<h2 id="build-with-ai-heading" class="text-2xl font-semibold">Build lessons with any AI</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			You can grow Stepwise yourself. Give any AI this contract, let it draft lesson files, then check them on your own machine, then import the pack on your
 			<a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.
@@ -545,55 +565,71 @@ Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pr
 		</div>
 	</section>
 
-	<section id="troubleshooting" aria-labelledby="troubleshooting-heading" class="mt-12 scroll-mt-24">
-		<h2 id="troubleshooting-heading" class="text-2xl font-semibold">7. Troubleshooting</h2>
+	<section id="troubleshooting" aria-labelledby="troubleshooting-heading" class="mt-12 scroll-mt-32">
+		<h2 id="troubleshooting-heading" class="text-2xl font-semibold">Troubleshooting</h2>
 
-		<h3 class="mt-6 font-medium">The dev port is busy</h3>
+		<ul class="mt-3 list-disc space-y-1 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			<li><a href="#trouble-the-dev-port-is-busy" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">The dev port is busy</a></li>
+			<li><a href="#trouble-a-lesson-says-the-tool-is-missing" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">A lesson says the tool is missing</a></li>
+			<li><a href="#trouble-the-companion-says-origin-not-allowed" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">The companion says origin-not-allowed</a></li>
+			<li><a href="#trouble-the-companion-token-does-not-work" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">The companion token does not work</a></li>
+			<li><a href="#trouble-the-companion-is-not-reachable" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">The companion is not reachable</a></li>
+			<li><a href="#trouble-the-companion-port-is-already-in-use" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">The companion port is already in use</a></li>
+			<li><a href="#trouble-progress-cannot-be-saved-or-read-in-this-browser" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Progress cannot be saved or read in this browser</a></li>
+			<li><a href="#trouble-a-run-timed-out-or-the-runner-is-busy" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">A run timed out, or the runner is busy</a></li>
+			<li><a href="#trouble-a-check-failed-and-the-error-is-unclear" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">A check failed and the error is unclear</a></li>
+			<li><a href="#trouble-import-rejected-a-file" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Import rejected a file</a></li>
+		</ul>
+
+		<h3 id="trouble-the-dev-port-is-busy" class="mt-6 scroll-mt-32 font-medium">The dev port is busy</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Start the server on a free port and open that address:
 		</p>
 		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun run dev --port 5201 --host 127.0.0.1</code></pre>
 
-		<h3 class="mt-6 font-medium">A lesson says the tool is missing</h3>
+		<h3 id="trouble-a-lesson-says-the-tool-is-missing" class="mt-6 scroll-mt-32 font-medium">A lesson says the tool is missing</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			That state means the program trying to run your code (the local app server or the companion) cannot find the Dart, Go, Cargo, or Python (python3) binary on its PATH. Install the toolchain from step 2, open a new terminal so PATH updates, then restart the dev
+			That state means the program trying to run your code (the local app server or the companion) cannot find the Dart, Go, Cargo, or Python (python3) binary on its PATH. Install the toolchain above, open a new terminal so PATH updates, then restart the dev
 			server or companion. Steps that do not run code still finish without the tool.
 		</p>
 
-		<h3 class="mt-6 font-medium">The companion says origin-not-allowed</h3>
+		<h3 id="trouble-the-companion-says-origin-not-allowed" class="mt-6 scroll-mt-32 font-medium">The companion says origin-not-allowed</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			A page served from localhost normally needs no origin edit: on a loopback bind with an empty <code class="font-mono">allowedOrigins</code>, localhost, 127.0.0.1, and [::1] origins are accepted. If you see <code class="font-mono">origin-not-allowed</code>, the app is likely deployed or the companion is in LAN mode. Edit <code class="font-mono">~/.config/stepwise/companion.json</code>,
 			add the exact origin of the page you opened to <code class="font-mono">allowedOrigins</code> (for example
 			<code class="font-mono">"allowedOrigins": ["http://127.0.0.1:5200"]</code> with your real page address), save, then restart the companion. The error message names the origin it refused.
 		</p>
 
-		<h3 class="mt-6 font-medium">The companion token does not work</h3>
+		<h3 id="trouble-the-companion-token-does-not-work" class="mt-6 scroll-mt-32 font-medium">The companion token does not work</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If the Companion section says "Companion reachable, but this token was rejected," copy the token again from
 			<code class="font-mono">~/.config/stepwise/companion.json</code> (also printed on the first run), paste it, save, and check again. Check the port matches that file too (default 18923).
 		</p>
 
-		<h3 class="mt-6 font-medium">The companion is not reachable</h3>
+		<h3 id="trouble-the-companion-is-not-reachable" class="mt-6 scroll-mt-32 font-medium">The companion is not reachable</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If the Companion section says "Companion not reachable," start it with <code class="font-mono">stepwise-companion</code> (curl install), <code class="font-mono">bun stepwise-companion.mjs</code> (downloaded file), or <code class="font-mono">bun run companion</code> (repo clone), leave it running, then check again.
 		</p>
 
-		<h3 class="mt-6 font-medium">The companion port is already in use</h3>
+		<h3 id="trouble-the-companion-port-is-already-in-use" class="mt-6 scroll-mt-32 font-medium">The companion port is already in use</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Stop the other companion, or set <code class="font-mono">STEPWISE_COMPANION_PORT</code> before starting (for example 18924), or change <code class="font-mono">port</code> in the config file. Restart the companion, then set that same port in the Companion section, save, and check.
 		</p>
 
-		<h3 class="mt-6 font-medium">Progress cannot be saved or read in this browser</h3>
+		<h3 id="trouble-progress-cannot-be-saved-or-read-in-this-browser" class="mt-6 scroll-mt-32 font-medium">Progress cannot be saved or read in this browser</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If a banner says "Progress cannot be saved in this browser (IndexedDB unavailable)" or "Progress cannot be read in this browser," private mode or blocked storage is stopping saves. Lessons still work there, but progress will not persist; open a normal window or allow storage for this site.
 		</p>
 
-		<h3 class="mt-6 font-medium">A run timed out, or the runner is busy</h3>
+		<h3 id="trouble-a-run-timed-out-or-the-runner-is-busy" class="mt-6 scroll-mt-32 font-medium">A run timed out, or the runner is busy</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			"Timed out after ... seconds" and "Not run. Runner busy" mean the step took a while or every run slot was busy. Wait and retry; if it keeps timing out, download the manual exercise folder, run its check locally, and paste the attested result back to finish.
 		</p>
 
-		<h3 class="mt-6 font-medium">Import rejected a file</h3>
+		<h3 id="trouble-a-check-failed-and-the-error-is-unclear" class="mt-6 scroll-mt-32 font-medium">A check failed and the error is unclear</h3>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Open the step, run Check again, and use Copy fix prompt to paste the code and error into an AI chat.</p>
+
+		<h3 id="trouble-import-rejected-a-file" class="mt-6 scroll-mt-32 font-medium">Import rejected a file</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			The dashboard marks rejected files and lists the reason under each one, and the companion result lists "Rejected by the companion" per path. Fix the named file (run <code class="font-mono">bun run content:check</code> in a clone, or ask the AI to reissue that file complete), then import again.
 		</p>
