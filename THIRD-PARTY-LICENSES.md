@@ -88,15 +88,13 @@ Source and licence basis: `components.json` in the repo root names registry `htt
 
 ### Fancy components under `src/lib/components/fancy/`
 
-These five component groups were copied into the repo as project source from the sv-animations fancy components. No licence header is present in the installed files in this repo; the licence basis below is the upstream licence for the source they were copied from.
+These three component groups were copied into the repo as project source from the sv-animations fancy components. No licence header is present in the installed files in this repo; the licence basis below is the upstream licence for the source they were copied from.
 
 | Folder | Files |
 | --- | --- |
-| `fancy/pixelate-svg-filter` | `pixelate-svg-filter.svelte`, `index.ts` |
 | `fancy/pixel-trail` | `pixel-trail.svelte`, `pixel-dot.svelte`, `index.ts` |
 | `fancy/scramble-in` | `scramble-in.svelte`, `index.ts` |
 | `fancy/text-highlighter` | `text-highlighter.svelte`, `index.ts` |
-| `fancy/underline-animation` | `center-underline.svelte`, `comes-in-goes-out-underline.svelte`, `goes-out-comes-in-underline.svelte`, `index.ts` |
 
 Licence: MIT. Copyright (c) 2026 Sikandar Bhide, per upstream LICENSE at https://raw.githubusercontent.com/SikandarJODD/animations/master/LICENSE accessed 2026-12-12. Source repo: https://github.com/SikandarJODD/animations. Site: https://sv-animations.vercel.app/fancy. The upstream site credits Daniel Petho as the original creator of the Fancy Components.
 
