@@ -66,6 +66,7 @@
     let searchIndex = $state<SearchEntry[]>([]);
     let searchError = $state("");
     let searchLoading = $state(true);
+    let searchStarted = $state(false);
     let activeResult = $state(0);
 
     let importPending = $state<ProgressExport | null>(null);
@@ -144,6 +145,33 @@
             heroTrackWords.at(-1)
         );
     });
+    const heroEyebrow = $derived(
+        [...data.tracks.map((t) => t.title), "any language"].join(" · "),
+    );
+    const trackStatusLabel = $derived.by(() => {
+        const joinNames = (names: string[]): string => {
+            if (names.length <= 1) return names[0] ?? "";
+            if (names.length === 2) return names[0] + " and " + names[1];
+            return names.slice(0, -1).join(", ") + ", and " + names.at(-1);
+        };
+        const completeNames = data.tracks
+            .filter((t) => trackLessonCount(t.id) >= 40)
+            .map((t) => t.title);
+        const starterNames = data.tracks
+            .filter((t) => trackLessonCount(t.id) < 40)
+            .map((t) => t.title);
+        const parts: string[] = [];
+        if (completeNames.length > 0)
+            parts.push(joinNames(completeNames) + " complete");
+        if (starterNames.length > 0)
+            parts.push(
+                joinNames(starterNames) +
+                    (starterNames.length === 1
+                        ? " starter pack"
+                        : " starter packs"),
+            );
+        return parts.join(", ");
+    });
     const marqueeItems = $derived([
         ...data.tracks.map((t) => t.title),
         "Any language",
@@ -220,17 +248,28 @@
                 "Progress cannot be saved in this browser (IndexedDB unavailable). Lessons still work.";
         }
         mounted = true;
+        // A restored query needs its index now; an empty search stays lazy
+        // until the input is focused or typed in (see loadSearchIndex).
+        if (searchQuery.trim()) void loadSearchIndex();
+    });
+
+    async function loadSearchIndex(): Promise<void> {
+        if (searchStarted) return;
+        searchStarted = true;
+        searchLoading = true;
+        searchError = "";
         try {
             const res = await fetch("/api/search-index");
             if (!res.ok) throw new Error("status " + res.status);
             searchIndex = (await res.json()) as SearchEntry[];
         } catch {
+            searchStarted = false;
             searchError =
                 "Search index could not load. Track pages below still list every lesson.";
         } finally {
             searchLoading = false;
         }
-    });
+    }
 
     function handleSearchKeydown(event: KeyboardEvent): void {
         if (event.key === "ArrowDown" && searchResults.length > 0) {
@@ -273,6 +312,13 @@
         const file = input.files?.[0];
         importMessage = "";
         if (!file) return;
+        if (file.size > 2_000_000) {
+            importPending = null;
+            importError =
+                "That file is too large to be a Stepwise progress export.";
+            input.value = "";
+            return;
+        }
         const text = await file.text();
         input.value = "";
         try {
@@ -347,7 +393,7 @@
                     <p
                         class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
                     >
-                        Dart · Go · Rust · any language
+                        {heroEyebrow}
                     </p>
                     <h1
                         id="hero-heading"
@@ -376,11 +422,13 @@
                                     }}
                                 /></div
                             >{/if}</span> {totalLessons} lessons
-                        across {data.tracks.length} tracks today: Dart, Go, and Rust complete,
-                        Python starter pack. Stepwise can learn any language next. With the
-                        companion (a helper app on your computer) or a local copy, your
-                        machine runs the code and it never reaches us. A deployed copy
-                        without the companion cannot run code steps.
+                        across {data.tracks.length} tracks today:
+                        {trackStatusLabel}. Stepwise can learn any language next.
+                        <span class="hidden sm:inline"
+                            >With the companion (a helper app on your computer) or a local
+                            copy, your machine runs the code and it never reaches us. A
+                            deployed copy without the companion cannot run code steps.</span
+                        >
                     </div>
                     <div class="mt-6 flex flex-wrap gap-3">
                         {#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
@@ -405,7 +453,7 @@
                             href="/guide#install"
                             class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                         >
-                            Set up in your browser
+                            How code runs on your machine
                         </a>
                     </div>
                 </Reveal>
@@ -654,9 +702,10 @@
                     <p
                         class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        The usual shape is see, predict, then write. Most
-                        lessons start with a predict step. Short steps. No long
-                        pages to skim.
+                        The usual shape is see, predict, then write. Lessons
+                        open with a short read, then predict is the first task
+                        in almost every lesson. Short steps. No long pages to
+                        skim.
                     </p>
                 </Reveal>
             </div>
@@ -879,7 +928,9 @@
                 <input
                     type="search"
                     value={searchQuery}
+                    onfocus={() => void loadSearchIndex()}
                     oninput={(e) => {
+                        void loadSearchIndex();
                         searchQuery = (e.currentTarget as HTMLInputElement).value;
                         activeResult = 0;
                         try {

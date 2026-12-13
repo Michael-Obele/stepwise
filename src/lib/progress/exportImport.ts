@@ -80,9 +80,9 @@ const stepIndex = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 const finishedValueSchema = v.object({
 	finishedAt: isoString,
-	skipped: v.array(stepIndex),
-	attested: v.array(stepIndex),
-	verified: v.array(stepIndex),
+	skipped: v.pipe(v.array(stepIndex), v.maxLength(1000)),
+	attested: v.pipe(v.array(stepIndex), v.maxLength(1000)),
+	verified: v.pipe(v.array(stepIndex), v.maxLength(1000)),
 });
 
 // Mirrors validateProjectFiles in runner/profiles.ts without importing its
@@ -116,7 +116,9 @@ const answerValueSchema = v.object({
 	pairs: v.optional(v.record(v.string(), v.string())),
 	spotLine: v.optional(stepIndex),
 	recallChoice: v.optional(v.record(v.string(), stepIndex)),
-	recallText: v.optional(v.record(v.string(), v.string())),
+	recallText: v.optional(
+		v.record(v.string(), v.pipe(v.string(), v.maxLength(10000))),
+	),
 	revealed: v.optional(v.boolean()),
 	skipped: v.optional(v.boolean()),
 	checked: v.optional(v.boolean()),
