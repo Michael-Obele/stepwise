@@ -34,6 +34,12 @@
 	// AI settings load synchronously in onMount (before any await) so typed
 	// values are never overwritten; dirtied fields keep the user's typing.
 	let aiLoaded = $state(false);
+	// Paste-text autosave gate: pasteText itself loads synchronously at its
+	// declaration below (guarded localStorage read), so no typing can be
+	// clobbered by a late load; this flag only keeps the autosave effect
+	// from running before onMount has opened the gate.
+	let pasteLoaded = $state(false);
+	const DASHBOARD_PASTE_KEY = 'stepwise:dashboard-paste';
 	let aiDirty = $state({ baseUrl: false, model: false, key: false, instructions: false });
 	// After Clear, autosave stays suppressed until the next user edit so the
 	// cleared defaults are not immediately written back to storage.
@@ -98,6 +104,7 @@
 	});
 
 	onMount(async () => {
+		pasteLoaded = true;
 		// Load saved AI settings FIRST, synchronously, before any await, so
 		// nothing typed in the meantime is overwritten (per-field dirty guard).
 		const savedAi = loadAiConfig();
@@ -141,7 +148,28 @@
 	let importError = $state('');
 	let companionDown = $state(false);
 	let importResult = $state<ImportResult | null>(null);
-	let pasteText = $state('');
+	let pasteText = $state((() => {
+		try {
+			return typeof localStorage === 'undefined' ? '' : (localStorage.getItem(DASHBOARD_PASTE_KEY) ?? '');
+		} catch {
+			return '';
+		}
+	})());
+	// Debounced autosave of the paste box only. Staged files are deliberately
+	// NOT persisted: their contents can exceed storage limits.
+	$effect(() => {
+		const text = pasteText;
+		if (!pasteLoaded) return;
+		const timer = setTimeout(() => {
+			try {
+				if (text.length > 0) localStorage.setItem(DASHBOARD_PASTE_KEY, text);
+				else localStorage.removeItem(DASHBOARD_PASTE_KEY);
+			} catch {
+				// Storage unavailable: the paste simply does not persist.
+			}
+		}, 400);
+		return () => clearTimeout(timer);
+	});
 	let pasteError = $state('');
 
 	function normalizePath(raw: string): string {

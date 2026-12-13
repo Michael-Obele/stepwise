@@ -1,21 +1,25 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import {
+		AI_ANSWER_Q_CAP,
 		buildExplainMessages,
 		fetchExplain,
 		loadAiConfig,
 		loadAiKey,
+		validateAiAnswerRecord,
 		validateBaseUrl,
 		type AiConfig
 	} from '../../ai/explain';
+	import { deleteSettingValue, getSettingValue, putSettingValue } from '../../progress/store';
 	import { toast } from 'svelte-sonner';
 	import MarkdownText from './MarkdownText.svelte';
 
-	let { trackTitle, lessonTitle, stepType, contextText, disabledReason = undefined }: {
+	let { trackTitle, lessonTitle, stepType, contextText, storageKey, disabledReason = undefined }: {
 		trackTitle: string;
 		lessonTitle: string;
 		stepType: string;
 		contextText: string;
+		storageKey: string;
 		disabledReason?: string;
 	} = $props();
 
@@ -29,6 +33,26 @@
 	onMount(() => {
 		config = loadAiConfig();
 		savedKey = loadAiKey();
+		// Restore this step's saved answer (if any). When the panel is
+		// suppressed (exam via EditStep's disabledReason), no load or write
+		// runs: the ask path is unreachable there by construction, and this
+		// guard keeps persistence entirely out of that branch. In Player's
+		// exam/probe lessons the panel is not mounted at all.
+		if (disabledReason) return;
+		const keyAtMount = storageKey;
+		void getSettingValue<unknown>(keyAtMount)
+			.then((raw) => {
+				const valid = validateAiAnswerRecord(raw);
+				if (!valid) return;
+				// Guards: same key as at mount, no newer answer, no ask in
+				// flight, and the question field untouched (typing wins).
+				if (keyAtMount !== storageKey || answer || asking) return;
+				if (!question) question = valid.q;
+				answer = valid.a;
+			})
+			.catch(() => {
+				// Storage unavailable: the panel simply starts empty.
+			});
 	});
 
 	const hasKey = $derived(savedKey.trim().length > 0);
@@ -53,7 +77,8 @@
 	});
 
 	async function ask(): Promise<void> {
-		if (!config || !ready) return;
+		if (!config || !ready || disabledReason) return;
+		const questionAtAsk = question;
 		controller?.abort();
 		const myController = new AbortController();
 		controller = myController;
@@ -81,6 +106,15 @@
 			});
 			if (mySeq !== requestSeq) return;
 			answer = text;
+			// Persist only a successful, non-stale answer. Errors, aborts and
+			// superseded requests return or throw above before this point.
+			void putSettingValue(storageKey, {
+				q: questionAtAsk.slice(0, AI_ANSWER_Q_CAP),
+				a: text,
+				at: Date.now()
+			}).catch(() => {
+				// Storage unavailable: the answer still shows for this visit.
+			});
 		} catch (err) {
 			if (mySeq !== requestSeq) return;
 			if (err instanceof Error && err.name === 'AbortError') {
@@ -95,6 +129,17 @@
 			toast.dismiss(toastId);
 			if (mySeq === requestSeq) asking = false;
 		}
+	}
+
+	function clearSavedAnswer(): void {
+		if (disabledReason || asking) return;
+		requestSeq++;
+		void deleteSettingValue(storageKey).catch(() => {
+			// Storage unavailable: local state still clears below.
+		});
+		question = '';
+		answer = '';
+		error = '';
 	}
 </script>
 
@@ -138,6 +183,11 @@
 		{/if}
 		{#if answer}
 			<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100"><MarkdownText text={answer} /></div>
+			<button
+				type="button"
+				onclick={clearSavedAnswer}
+				class="mt-1 inline-flex min-h-11 items-center text-sm text-neutral-600 underline dark:text-neutral-400 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			>Clear saved answer</button>
 		{/if}
 	{/if}
 </details>

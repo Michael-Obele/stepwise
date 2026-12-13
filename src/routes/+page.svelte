@@ -160,6 +160,18 @@
     }
 
     onMount(async () => {
+        // Restore the landing search from this browser session (session
+        // scoped on purpose: a new browser session starts clean). Only
+        // fills an untouched query, so typing can never be clobbered.
+        try {
+            const savedSearch =
+                typeof sessionStorage === "undefined"
+                    ? null
+                    : sessionStorage.getItem("stepwise:landing-search");
+            if (savedSearch && !searchQuery) searchQuery = savedSearch;
+        } catch {
+            // Storage unavailable: search simply starts empty.
+        }
         try {
             await refreshProgress();
         } catch {
@@ -802,6 +814,11 @@
                     oninput={(e) => {
                         searchQuery = (e.currentTarget as HTMLInputElement).value;
                         activeResult = 0;
+                        try {
+                            sessionStorage.setItem("stepwise:landing-search", searchQuery);
+                        } catch {
+                            // Storage unavailable: search simply does not persist.
+                        }
                     }}
                     onkeydown={handleSearchKeydown}
                     placeholder="Search by title, concept, or a word from a lesson…"

@@ -401,7 +401,7 @@
 {/if}
 
 {#if !lesson.probe}
-<div class="mt-4"><AiExplainPanel trackTitle={trackId} lessonTitle={lesson.title} stepType="edit" contextText={aiContext} disabledReason={examMode ? 'AI help is not available during an exam.' : undefined} /></div>
+<div class="mt-4"><AiExplainPanel trackTitle={trackId} lessonTitle={lesson.title} stepType="edit" contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + stepIndex} disabledReason={examMode ? 'AI help is not available during an exam.' : undefined} /></div>
 {/if}
 
 <div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">

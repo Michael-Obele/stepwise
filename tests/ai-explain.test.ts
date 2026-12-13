@@ -12,6 +12,7 @@ import {
 	saveAiConfig,
 	saveAiKey,
 	testConnection,
+	validateAiAnswerRecord,
 	validateBaseUrl,
 	type AiConfig,
 	type AiStorage,
@@ -305,6 +306,33 @@ describe('mergeLoadedAiField', () => {
 	test('with no saved value the current value is kept', () => {
 		expect(mergeLoadedAiField(undefined, 'https://api.openai.com/v1', false)).toBe('https://api.openai.com/v1');
 		expect(mergeLoadedAiField(undefined, '', false)).toBe('');
+	});
+});
+
+describe('validateAiAnswerRecord', () => {
+	test('accepts a valid record at the caps', () => {
+		expect(validateAiAnswerRecord({ q: 'why?', a: 'because', at: 123 })).toEqual({ q: 'why?', a: 'because', at: 123 });
+		expect(validateAiAnswerRecord({ q: '', a: 'x'.repeat(20000), at: 0 })).toEqual({ q: '', a: 'x'.repeat(20000), at: 0 });
+		expect(validateAiAnswerRecord({ q: 'q'.repeat(1000), a: 'a', at: 1 })?.q.length).toBe(1000);
+	});
+
+	test('rejects oversize fields instead of truncating them', () => {
+		expect(validateAiAnswerRecord({ q: 'q'.repeat(1001), a: 'a', at: 1 })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 'a'.repeat(20001), at: 1 })).toBeNull();
+	});
+
+	test('rejects wrong types and corrupt shapes', () => {
+		expect(validateAiAnswerRecord(null)).toBeNull();
+		expect(validateAiAnswerRecord(undefined)).toBeNull();
+		expect(validateAiAnswerRecord('nope')).toBeNull();
+		expect(validateAiAnswerRecord([1, 2])).toBeNull();
+		expect(validateAiAnswerRecord({ q: 1, a: 'a', at: 1 })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 2, at: 1 })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 'a', at: 'now' })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 'a' })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: '', at: 1 })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 'a', at: Number.NaN })).toBeNull();
+		expect(validateAiAnswerRecord({ q: 'q', a: 'a', at: -1 })).toBeNull();
 	});
 });
 

@@ -10,7 +10,10 @@
 	import CompanionPairing from './CompanionPairing.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
-	let { step, focusIndex }: { step: ShowCodeStep; focusIndex: number } = $props();
+	import { getSettingValue, putSettingValue } from '../../progress/store';
+	let { step, focusIndex, storageKey }: { step: ShowCodeStep; focusIndex: number; storageKey: string } = $props();
+
+	const TRY_IT_CAP = 16000;
 	const lineCount = $derived(step.code.split('\n').length);
 	const highlighted = $derived.by(() => {
 		const range = step.focus[focusIndex];
@@ -24,24 +27,66 @@
 	});
 	const current = $derived(step.focus[focusIndex]);
 
-	// Try-it mode: local experimentation only; never persisted or graded.
-	// Edits survive Back to reading while this step stays mounted and are
-	// discarded on step change (Player keys steps by index; trackedStep
-	// also resets if the step prop changes within one mount).
+	// Try-it mode: local experimentation only; never graded. The edited code
+	// persists per lesson step in the IDB settings store under storageKey
+	// (stepwise:tryit:<track>:<lesson>:<stepIndex>, threaded in by Player),
+	// so it survives navigation and remounts. A saved value wins over the
+	// step's starter code on load. There is no reset-to-starter action in
+	// this component ("Back to reading" only leaves try mode), so there is
+	// no reset path that needs to delete the stored value.
 	let trying = $state(false);
 	let tryText = $state(untrack(() => step.code));
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
-	let trackedStep = step;
+	// Load gate: autosave must not overwrite the stored text with starter
+	// defaults before the saved value has had its chance to load.
+	let tryLoaded = $state(false);
+	let tryLoadSeq = 0;
+	function loadTryIt(key: string, initialCode: string): void {
+		const mySeq = ++tryLoadSeq;
+		tryLoaded = false;
+		void getSettingValue<unknown>(key)
+			.then((saved) => {
+				if (mySeq !== tryLoadSeq || key !== storageKey) return;
+				// Saved text wins over the starter code, but never over code
+				// the learner already typed before the load resolved.
+				if (typeof saved === 'string' && saved.length <= TRY_IT_CAP && tryText === initialCode) {
+					tryText = saved;
+				}
+			})
+			.catch(() => {
+				// Storage unavailable: the starter code stays.
+			})
+			.then(() => {
+				if (mySeq === tryLoadSeq && key === storageKey) tryLoaded = true;
+			});
+	}
+	loadTryIt(untrack(() => storageKey), untrack(() => step.code));
+	// Debounced autosave of try-it edits (only after the load gate opens).
 	$effect(() => {
-		if (step !== trackedStep) {
+		const text = tryText;
+		const key = storageKey;
+		if (!tryLoaded) return;
+		const timer = setTimeout(() => {
+			void putSettingValue(key, text.slice(0, TRY_IT_CAP)).catch(() => {
+				// Storage unavailable: edits still work for this visit.
+			});
+		}, 400);
+		return () => clearTimeout(timer);
+	});
+	let trackedStep = untrack(() => step);
+	let trackedStorageKey = untrack(() => storageKey);
+	$effect(() => {
+		if (step !== trackedStep || storageKey !== trackedStorageKey) {
 			trackedStep = step;
+			trackedStorageKey = storageKey;
 			trying = false;
 			tryText = step.code;
 			busy = false;
 			result = undefined;
 			via = undefined;
+			loadTryIt(storageKey, step.code);
 		}
 	});
 	const profile = $derived(runProfileForLang(step.lang));

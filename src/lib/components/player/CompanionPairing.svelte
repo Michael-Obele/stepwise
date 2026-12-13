@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { COMPANION_HOST_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
+	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
@@ -18,6 +18,35 @@
 	let siteCopied = $state(false);
 	let snippetCopied = $state(false);
 	let copyFailed = $state(false);
+	// Unsaved pairing drafts survive navigation in localStorage (same
+	// posture as the saved token). Precedence per field on load: saved
+	// endpoint value > draft > smart/initial default. The autosave effect
+	// is gated until drafts have loaded, and suppressed after a successful
+	// Save (which clears the draft keys) until the next user edit.
+	const DRAFT_TOKEN_KEY = 'stepwise-companion-draft-token';
+	const DRAFT_HOST_KEY = 'stepwise-companion-draft-host';
+	const DRAFT_PORT_KEY = 'stepwise-companion-draft-port';
+	let draftsLoaded = $state(false);
+	let draftAutosaveSuppressed = $state(false);
+	$effect(() => {
+		const token = draft;
+		const host = draftHost;
+		const port = draftPort;
+		if (!draftsLoaded || draftAutosaveSuppressed) return;
+		const timer = setTimeout(() => {
+			try {
+				if (token.trim().length > 0) localStorage.setItem(DRAFT_TOKEN_KEY, token);
+				else localStorage.removeItem(DRAFT_TOKEN_KEY);
+				if (host.trim().length > 0) localStorage.setItem(DRAFT_HOST_KEY, host);
+				else localStorage.removeItem(DRAFT_HOST_KEY);
+				if (Number.isFinite(port)) localStorage.setItem(DRAFT_PORT_KEY, String(port));
+				else localStorage.removeItem(DRAFT_PORT_KEY);
+			} catch {
+				// Storage unavailable (private mode, quota): drafts simply do not persist.
+			}
+		}, 400);
+		return () => clearTimeout(timer);
+	});
 	const allowedOriginsSnippet = $derived('"allowedOrigins": ["' + (currentOrigin || originProblem?.origin || '') + '"]');
 	async function copyText(text: string, which: 'site' | 'snippet'): Promise<void> {
 		try {
@@ -40,14 +69,48 @@
 				? getCompanionHost()
 				: null;
 		// A saved loopback address is certainly wrong when this page itself was
-		// opened over a private LAN address (a phone), so the page host wins then.
-		draftHost =
+		// opened over a private LAN address (a phone), so it loses then. A
+		// draft host counts as unsaved, so it beats the LAN-page smart
+		// default when there is no (effective) saved host: the draft was
+		// typed by this user on this device. The loopback demotion applies
+		// only to the saved value, never to a draft.
+		const readDraft = (key: string): string | null => {
+			try {
+				return typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
+			} catch {
+				return null;
+			}
+		};
+		const draftHostSaved = readDraft(DRAFT_HOST_KEY);
+		const savedHostDemoted =
 			savedHost !== null &&
-			!(savedHost === '127.0.0.1' && isPrivateLanHost(window.location.hostname))
-				? savedHost
-				: defaultCompanionHost(window.location.hostname);
-		draftPort = Number.parseInt(getCompanionPort(), 10);
+			savedHost === '127.0.0.1' &&
+			isPrivateLanHost(window.location.hostname);
+		if (savedHost !== null && !savedHostDemoted) {
+			draftHost = savedHost;
+		} else if (draftHostSaved !== null && draftHostSaved.trim().length > 0) {
+			draftHost = draftHostSaved;
+		} else {
+			draftHost = defaultCompanionHost(window.location.hostname);
+		}
+		// Port: a saved port key wins; otherwise a valid draft port; otherwise
+		// the default. (getCompanionPort() alone cannot tell "saved 18923"
+		// from "no port saved", so saved-ness is checked by key presence.)
+		const hasSavedPort = readDraft(COMPANION_PORT_KEY) !== null;
+		const draftPortSaved = readDraft(DRAFT_PORT_KEY);
+		const parsedDraftPort =
+			draftPortSaved !== null && /^\d+$/.test(draftPortSaved.trim())
+				? Number.parseInt(draftPortSaved.trim(), 10)
+				: Number.NaN;
+		draftPort =
+			hasSavedPort ||
+			!(Number.isInteger(parsedDraftPort) && parsedDraftPort >= 1 && parsedDraftPort <= 65535)
+				? Number.parseInt(getCompanionPort(), 10)
+				: parsedDraftPort;
+		// Token: saved token wins; otherwise the unsaved draft token.
 		const token = getCompanionToken();
+		draft = token ?? readDraft(DRAFT_TOKEN_KEY) ?? '';
+		draftsLoaded = true;
 		if (token) {
 			status = 'Companion token saved in this browser.';
 			await checkConnection();
@@ -130,6 +193,17 @@
 		saveCompanionToken(draft);
 		saveCompanionPort(draftPort);
 		saveCompanionHost(draftHost);
+		// Saved values now win on load, so the drafts are redundant: clear
+		// them and suppress autosave until the next user edit, or the effect
+		// would immediately rewrite them from the current field values.
+		draftAutosaveSuppressed = true;
+		try {
+			localStorage.removeItem(DRAFT_TOKEN_KEY);
+			localStorage.removeItem(DRAFT_HOST_KEY);
+			localStorage.removeItem(DRAFT_PORT_KEY);
+		} catch {
+			// Storage unavailable: there was nowhere for drafts to persist.
+		}
 		status = draft.trim().length > 0 ? 'Token saved in this browser.' : 'Token cleared from this browser.';
 		toast.success(status);
 		onTokenSaved?.();
@@ -151,6 +225,7 @@
 				id="companion-token"
 				type="password"
 				bind:value={draft}
+				oninput={() => (draftAutosaveSuppressed = false)}
 				aria-label="Companion token"
 				placeholder="Pairing token"
 				autocomplete="off"
@@ -166,7 +241,10 @@
 				id="companion-address"
 				type="text"
 				bind:value={draftHost}
-				oninput={() => (hostProblem = '')}
+				oninput={() => {
+					hostProblem = '';
+					draftAutosaveSuppressed = false;
+				}}
 				aria-label="Companion address"
 				placeholder="127.0.0.1"
 				inputmode="text"
@@ -184,6 +262,7 @@
 				min="1"
 				max="65535"
 				bind:value={draftPort}
+				oninput={() => (draftAutosaveSuppressed = false)}
 				aria-label="Companion port"
 				inputmode="numeric"
 				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"

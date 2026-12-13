@@ -118,6 +118,31 @@ export function mergeLoadedAiField(saved: string | undefined, current: string, d
 	return saved;
 }
 
+export interface AiAnswerRecord {
+	q: string;
+	a: string;
+	at: number;
+}
+
+export const AI_ANSWER_Q_CAP = 1000;
+export const AI_ANSWER_A_CAP = 20000;
+
+/**
+ * Validate a stored AI answer record ({ q, a, at }) before restoring it.
+ * Contract: any wrong type, empty answer, non-finite timestamp, or oversize
+ * field (q over 1000 chars, a over 20000 chars) is corrupt and yields null.
+ * Oversize is rejected, never truncated, so a tampered record cannot
+ * silently change what the learner asked or read.
+ */
+export function validateAiAnswerRecord(raw: unknown): AiAnswerRecord | null {
+	if (!isRecord(raw)) return null;
+	const { q, a, at } = raw;
+	if (typeof q !== 'string' || q.length > AI_ANSWER_Q_CAP) return null;
+	if (typeof a !== 'string' || a.length === 0 || a.length > AI_ANSWER_A_CAP) return null;
+	if (typeof at !== 'number' || !Number.isFinite(at) || at < 0) return null;
+	return { q, a, at };
+}
+
 export function clearAiConfig(storage?: AiStorage): boolean {
 	const store = storageOrDefault(storage);
 	if (!store) return false;

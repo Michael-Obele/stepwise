@@ -30,7 +30,6 @@
 	import RecallStep from './RecallStep.svelte';
 	import { normalizeRecallAnswer } from './feedback';
 	import { canShowAnswer, examResume, lastSubStageFor } from '../../progress/logic';
-	import ThemeToggle from '../ThemeToggle.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import { extractStepContext } from '../../ai/explain';
 
@@ -954,7 +953,6 @@
 					<span aria-live="polite" class="sr-only">{examResult ? (examResult.passed ? 'Exam passed. Score ' + examResult.percent + ' percent.' : 'Exam not passed. Score ' + examResult.percent + ' percent.') : examMinuteAnnounced && remainingSeconds > 0 ? 'One minute remaining.' : ''}</span>
 				{/if}
 				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
-				<ThemeToggle />
 			</div>
 		</div>
 		<div
@@ -984,7 +982,7 @@
 				{#if step.type === 'say'}
 					<SayStep {step} />
 				{:else if step.type === 'showCode'}
-					<ShowCodeStep {step} {focusIndex} />
+					<ShowCodeStep {step} {focusIndex} storageKey={'stepwise:tryit:' + trackId + ':' + lesson.id + ':' + index} />
 				{:else if step.type === 'predict'}
 					<PredictStep examMode={examMode}
 						{step}
@@ -1248,7 +1246,7 @@
 					</div>
 				{/if}
 			{#if step.type !== 'edit' && !examMode && !lesson.probe}
-				<div class="mt-4"><AiExplainPanel trackTitle={breadcrumbTrack} lessonTitle={lesson.title} stepType={step.type} contextText={aiContext} /></div>
+				<div class="mt-4"><AiExplainPanel trackTitle={breadcrumbTrack} lessonTitle={lesson.title} stepType={step.type} contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} /></div>
 			{/if}
 			{/key}
 		{/if}
