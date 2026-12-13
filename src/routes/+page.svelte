@@ -7,6 +7,8 @@
     import ScrambleIn from "../lib/components/landing/ScrambleIn.svelte";
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
+    import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
+    import { GridPattern } from "#lib/components/magic/grid-pattern/index.js";
     import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
     import {
         activityByLesson,
@@ -103,6 +105,10 @@
     });
 
     const totalLessons = $derived(data.catalogLessons.length);
+    const marqueeItems = $derived([
+        ...data.tracks.map((t) => t.title),
+        "Any language",
+    ]);
     const totalModules = $derived(
         data.tracks.reduce((sum, t) => sum + t.modules.length, 0),
     );
@@ -408,10 +414,13 @@
         </div>
     </section>
 
+    <LanguageMarquee items={marqueeItems} />
+
     <section
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-8 sm:pt-10 pb-8 sm:pb-10"
+        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 pt-8 sm:pt-10 pb-8 sm:pb-10"
     >
-        <div class="mx-auto w-full max-w-6xl px-4">
+        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
+        <div class="relative mx-auto w-full max-w-6xl px-4">
             <Reveal>
                 <div class="mx-auto max-w-3xl">
                     <PixelArt />
@@ -589,10 +598,11 @@
     <section
         id="how"
         aria-labelledby="how-heading"
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
+        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
     >
+        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
         <div
-            class="mx-auto w-full max-w-6xl px-4 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20"
+            class="relative mx-auto w-full max-w-6xl px-4 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20"
         >
             <div class="lg:sticky lg:top-28 lg:self-start">
                 <Reveal>
@@ -736,9 +746,10 @@
 
     <section
         aria-labelledby="tracks-heading"
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-12 sm:pt-16"
+        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 pt-12 sm:pt-16"
     >
-        <div class="mx-auto w-full max-w-6xl px-4">
+        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
+        <div class="relative mx-auto w-full max-w-6xl px-4">
             <Reveal class="max-w-[42rem]">
                 <h2
                     id="tracks-heading"
@@ -1232,9 +1243,10 @@
     <section
         id="settings"
         aria-label="Settings"
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16 pb-12 sm:pb-16"
+        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16 pb-12 sm:pb-16"
     >
-        <div class="mx-auto w-full max-w-6xl px-4">
+        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
+        <div class="relative mx-auto w-full max-w-6xl px-4">
             <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
             <p
                 class="mt-1 max-w-[42rem] text-sm text-neutral-600 dark:text-neutral-400"
