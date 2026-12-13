@@ -12,6 +12,29 @@
 
 	let { data }: PageProps = $props();
 
+	type ChartTab = 'modules' | 'steps' | 'minutes';
+	const chartTabs: Array<{ id: ChartTab; label: string }> = [
+		{ id: 'modules', label: 'Lessons per module' },
+		{ id: 'steps', label: 'Steps by type' },
+		{ id: 'minutes', label: 'Minutes per track' }
+	];
+	let activeTab = $state<ChartTab>('modules');
+
+	function onChartTabKeydown(event: KeyboardEvent): void {
+		const order = chartTabs.map((t) => t.id);
+		const current = order.indexOf(activeTab);
+		let nextIndex: number | null = null;
+		if (event.key === 'ArrowRight') nextIndex = (current + 1) % order.length;
+		else if (event.key === 'ArrowLeft') nextIndex = (current - 1 + order.length) % order.length;
+		else if (event.key === 'Home') nextIndex = 0;
+		else if (event.key === 'End') nextIndex = order.length - 1;
+		else return;
+		event.preventDefault();
+		const next = order[nextIndex];
+		activeTab = next;
+		document.getElementById('chart-tab-' + next)?.focus();
+	}
+
 	const totalLessons = $derived(data.catalogLessons.length);
 	const trackNames = $derived(data.tracks.map((t) => t.title).join(', '));
 	// Lessons per module number, per track. catalogLessons moduleId plus the
@@ -167,20 +190,43 @@
 	<section aria-labelledby="curriculum-numbers-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
 			<h2 id="curriculum-numbers-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="The curriculum in numbers" /></h2>
-			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">All three charts count the shipped catalog: lessons per module, steps by type, and minutes per track.</p>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">One chart at a time. Pick what you want to count:</p>
 		</Reveal>
 		<Reveal class="mt-8">
-			<ModuleChart
-				rows={moduleChartRows}
-				tracks={data.tracks}
-				takeaway={moduleChartTakeaway}
-			/>
-		</Reveal>
-		<Reveal class="mt-8">
-			<StepMixChart rows={data.stepMix} takeaway={stepMixTakeaway} />
-		</Reveal>
-		<Reveal class="mt-8">
-			<TrackMinutesChart rows={trackMinutesRows} takeaway={trackMinutesTakeaway} />
+			<!-- svelte-ignore a11y_interactive_supports_focus -- tablist pattern: roving tabindex tabs are focusable, the list itself is not -->
+			<div role="tablist" aria-label="Curriculum charts" class="flex flex-wrap gap-3" onkeydown={onChartTabKeydown}>
+				{#each chartTabs as tab (tab.id)}
+					<button
+						id={'chart-tab-' + tab.id}
+						type="button"
+						role="tab"
+						aria-selected={activeTab === tab.id}
+						aria-controls={'chart-panel-' + tab.id}
+						tabindex={activeTab === tab.id ? 0 : -1}
+						onclick={() => (activeTab = tab.id)}
+						class="inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab === tab.id ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200' : 'border-neutral-300 text-neutral-600 hover:border-emerald-600 dark:border-pine-800 dark:text-neutral-400 dark:hover:border-emerald-500'}"
+					>
+						{tab.label}
+					</button>
+				{/each}
+			</div>
+			{#if activeTab === 'modules'}
+				<div role="tabpanel" id="chart-panel-modules" aria-labelledby="chart-tab-modules" class="mt-6 min-h-[30rem]">
+					<ModuleChart
+						rows={moduleChartRows}
+						tracks={data.tracks}
+						takeaway={moduleChartTakeaway}
+					/>
+				</div>
+			{:else if activeTab === 'steps'}
+				<div role="tabpanel" id="chart-panel-steps" aria-labelledby="chart-tab-steps" class="mt-6 min-h-[30rem]">
+					<StepMixChart rows={data.stepMix} takeaway={stepMixTakeaway} />
+				</div>
+			{:else}
+				<div role="tabpanel" id="chart-panel-minutes" aria-labelledby="chart-tab-minutes" class="mt-6 min-h-[30rem]">
+					<TrackMinutesChart rows={trackMinutesRows} takeaway={trackMinutesTakeaway} />
+				</div>
+			{/if}
 		</Reveal>
 	</section>
 
