@@ -135,7 +135,7 @@
             "on"
           ],
           "answerIndex": 0,
-          "why": "impl Describe for Book begins the impl of Describe for the Book type."
+          "why": "impl Describe for Book begins the impl of Describe for the Book type, linking trait to type in the header. with does not link a trait to a type in an impl header, so impl Describe with Book is not the Rust form. on is plain English here, and Rust impl headers use for in that position before the type name."
         }
       ]
     },

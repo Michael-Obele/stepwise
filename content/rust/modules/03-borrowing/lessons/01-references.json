@@ -136,7 +136,7 @@
             "*&word"
           ],
           "answerIndex": 0,
-          "why": "&word passes an immutable reference, which is exactly the &String parameter type."
+          "why": "&word passes an immutable reference, which matches the &String parameter type len_of expects. word passes the owned String itself, so its type is String rather than &String. *&word goes back to the owned String value, so that form also has type String and does not match the parameter."
         }
       ]
     },

@@ -130,7 +130,7 @@
       "whyChosen": "&self is shorthand for &Rectangle, so the method borrows the whole instance. ([Official docs](https://doc.rust-lang.org/book/ch05-03-method-syntax.html))",
       "whyOthers": [
         "&self borrows; plain self would move ownership into the method.",
-        "self reaches every field, not just the first one."
+        "self reaches the fields used here, not just the first one."
       ]
     },
     {
@@ -147,7 +147,7 @@
             "&Rectangle"
           ],
           "answerIndex": 0,
-          "why": "&self borrows the rectangle for reading, which is what area needs."
+          "why": "&self borrows the rectangle for reading, which is what area needs to multiply width by height. self by itself would take the rectangle by value, moving it into the method rather than borrowing it for a read. &Rectangle names the struct type, so it does not work as a receiver shorthand in this signature."
         }
       ]
     },

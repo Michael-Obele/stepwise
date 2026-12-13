@@ -6,7 +6,7 @@
   "prerequisites": [
     "traits"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-02-traits.html",
     "https://doc.rust-lang.org/book/ch10-01-syntax.html"
@@ -136,7 +136,7 @@
             "Display"
           ],
           "answerIndex": 0,
-          "why": "The body calls describe, so the bound must require the Describe trait."
+          "why": "The body calls describe, so the bound is the Describe trait, giving show a promise that item has a describe method. Debug covers formatting with {:?}, and the body prints the String from describe rather than debug formatting item. Display covers formatting with {}, and nothing in show prints item directly with Display. ([Official docs](https://doc.rust-lang.org/book/ch10-02-traits.html))"
         }
       ]
     },

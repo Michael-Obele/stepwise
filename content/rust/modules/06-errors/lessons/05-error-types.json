@@ -104,8 +104,8 @@
       "answerIndex": 0,
       "whyChosen": "Odd input returns CalcError::Odd, whose Display text is odd input. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
-        "Zero is returned only for n == 0, and 7 is not zero.",
-        "No halved value exists for odd input, so 3 never prints."
+        "Zero is returned for n == 0, and 7 is not zero.",
+        "No halved value exists for odd input, so 3 does not print. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))"
       ]
     },
     {
@@ -138,7 +138,7 @@
             "Even"
           ],
           "answerIndex": 0,
-          "why": "Odd input returns the Odd variant, printed here through Debug as Err(Odd)."
+          "why": "Odd input returns the Odd variant, printed here through Debug as Err(Odd). Zero is the variant for n == 0 in the first branch, and half(7) does not take that branch. Even is not a variant in CalcError here, since the enum has Odd and Zero, and even input takes the Ok branch."
         }
       ]
     },

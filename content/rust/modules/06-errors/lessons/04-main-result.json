@@ -103,7 +103,7 @@
       "whyChosen": "run returns Err for x, so the match takes the Err arm and prints -1. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "The match discards the message and prints its fallback value.",
-        "Errors are values here; nothing panics on the Err path."
+        "Errors are values here; nothing panics on the Err path. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))"
       ]
     },
     {
@@ -136,7 +136,7 @@
             "println!(\"ok\")"
           ],
           "answerIndex": 0,
-          "why": "run() returns the Result main must return, after printing 42."
+          "why": "run() returns the Result main needs to return, after run prints 42, so main hands that Result to the runtime. Ok(()) on its own builds a success Result with no call to run, so 42 does not print first. println!(\"ok\") prints a line and gives (), which does not match the Result type main returns. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))"
         }
       ]
     },

@@ -115,7 +115,7 @@
       "whyChosen": "The borrow lives inside the block and reads the length 4 before it ends. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "You print the length stored in n, not the string text.",
-        "The reference never escapes its scope, so nothing dangles here."
+        "The reference stays inside its scope, so nothing dangles here. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))"
       ]
     },
     {
@@ -148,7 +148,7 @@
             "\"kept\""
           ],
           "answerIndex": 0,
-          "why": "Returning the owned String moves it to the caller, so it stays alive after owned returns."
+          "why": "Returning the owned String moves it to the caller, so it stays alive after owned returns and main can print kept. &String::from(\"kept\") would return a reference to a temporary String made inside owned, leaving the caller with a reference to dropped data. \"kept\" is a &str literal with a different type from the declared String return."
         }
       ]
     },

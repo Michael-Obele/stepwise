@@ -138,7 +138,7 @@
             ".."
           ],
           "answerIndex": 0,
-          "why": "The range ..5 ends at byte 5, giving the first five bytes: hello."
+          "why": "The range ..5 ends at byte 5, giving the first five bytes: hello. 5.. starts at byte 5, so it gives the text from byte 5 onward rather than the first word. .. covers the whole string hello rust, so it views more text than the first word."
         }
       ]
     },

@@ -153,7 +153,7 @@
             "finish"
           ],
           "answerIndex": 0,
-          "why": "join() waits for the thread and returns its value inside a Result."
+          "why": "join() waits for the thread and returns its value inside a Result, so unwrap gives v = 10. wait is not a JoinHandle method in Rust, so handle.wait() does not collect the thread result here. finish is not the JoinHandle method for collecting a spawned thread value in this code."
         }
       ]
     },

@@ -6,7 +6,7 @@
   "prerequisites": [
     "borrow-rules"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch05-01-defining-structs.html",
     "https://doc.rust-lang.org/book/ch05-02-example-structs.html"
@@ -147,7 +147,7 @@
             "height()"
           ],
           "answerIndex": 0,
-          "why": "The field holding 50 is named height in the struct definition."
+          "why": "The field holding 50 is named height in the struct definition, matching Rectangle { width: 30, height: 50 }. widht is a misspelling of width, and width already has the value 30 in the same literal. height() looks like a method call, but this slot needs a field name followed by a colon."
         }
       ]
     },

@@ -119,8 +119,8 @@
       "answerIndex": 0,
       "whyChosen": "Sharing 'a restricts the returned reference to the region where both borrows are valid. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
-        "Length equality is never required; abc and de shared 'a happily.",
-        "They are different values; only their scopes are related."
+        "Length equality is never required; abc and de shared 'a happily. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
+        "They are different values; their scopes are what is related."
       ]
     },
     {
@@ -137,7 +137,7 @@
             "String"
           ],
           "answerIndex": 0,
-          "why": "&'a str states the result borrows within the inputs' shared scope."
+          "why": "&'a str states the result borrows within the inputs' shared scope, tying the return to 'a. &str without 'a leaves the return lifetime separate from the input lifetimes in this signature. String is the owned type, so returning String does not match the borrowed values the branches return."
         }
       ]
     },

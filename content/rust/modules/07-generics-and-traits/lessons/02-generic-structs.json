@@ -6,7 +6,7 @@
   "prerequisites": [
     "generic-functions"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-01-syntax.html"
   ],
@@ -135,7 +135,7 @@
             "i32"
           ],
           "answerIndex": 0,
-          "why": "Declaring <T> introduces the parameter both fields refer to."
+          "why": "Declaring <T> introduces the parameter both fields refer to, so Pair holds two values of one shared type. U declares a different parameter name, and the fields here refer to T rather than U. i32 is a concrete type, and Pair<i32> in main supplies i32 as the argument for T after the declaration."
         }
       ]
     },

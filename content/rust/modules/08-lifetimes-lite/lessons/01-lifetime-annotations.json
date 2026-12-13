@@ -118,7 +118,7 @@
       "whyChosen": "'a is a programmer-chosen name for the lifetime region these references share. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "Lengths are compared in the body with .len(); 'a names scopes, not sizes.",
-        "'static is a different, specific lifetime for never-dropped data."
+        "'static is a different, specific lifetime for data that lives for the whole program. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))"
       ]
     },
     {
@@ -135,7 +135,7 @@
             "a"
           ],
           "answerIndex": 0,
-          "why": "<'a> declares the lifetime parameter the three references share."
+          "why": "<'a> declares the lifetime parameter the three references share in longest. T declares a type parameter, and the references here name 'a, so T leaves 'a without a declaration. a by itself lacks the apostrophe that marks a lifetime name, so bare a does not declare the lifetime the signature uses."
         }
       ]
     },

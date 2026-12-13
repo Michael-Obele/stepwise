@@ -120,8 +120,8 @@
       "answerIndex": 0,
       "whyChosen": "An empty slice returns None, and the None arm yields -1. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
-        "0 is the Some arm's would-be default here only for found values; the empty case uses -1.",
-        "None is handled by the match arm, so nothing panics."
+        "0 is the Some arm's would-be default here for found values; the empty case uses -1.",
+        "None is handled by the match arm, so nothing panics. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))"
       ]
     },
     {
@@ -136,7 +136,7 @@
       "answerIndex": 0,
       "whyChosen": "The type exposes Some and None, so the compiler requires both cases to be handled. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
-        "unwrap skips the absent case and panics on None; Option's point is handling it.",
+        "unwrap skips the absent case and panics on None; Option's point is handling it. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
         "A sentinel hides absence in the value; Option makes absence explicit in the type."
       ]
     },
@@ -154,7 +154,7 @@
             "None"
           ],
           "answerIndex": 0,
-          "why": "Some(n) constructs the present-value variant of Option<i32>."
+          "why": "Some(n) constructs the present-value variant of Option<i32>, so wrap(5) reaches the Some(n) match arm and prints 5. n on its own is the plain i32 argument, which does not have the Option<i32> return type. None is the absent-value variant, so it reaches the None arm and prints 0 instead."
         }
       ]
     },

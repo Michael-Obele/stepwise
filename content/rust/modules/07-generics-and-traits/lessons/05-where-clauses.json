@@ -136,7 +136,7 @@
             "if"
           ],
           "answerIndex": 0,
-          "why": "The where keyword introduces the bound list under the signature."
+          "why": "The where keyword introduces the bound list under the signature, where T: Describe appears below the parameters. with does not introduce a bound list in this position, so that header form is not valid Rust here. if starts a conditional expression, so it does not introduce the type bound under the signature."
         }
       ]
     },

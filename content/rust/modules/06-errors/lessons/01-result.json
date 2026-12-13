@@ -118,7 +118,7 @@
       "whyChosen": "The first parameter is the Ok value type and the second is the Err reason type. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "Ok carries the success value first; Err carries the reason second.",
-        "String appears only inside Err."
+        "String appears inside Err in this code."
       ]
     },
     {
@@ -135,7 +135,7 @@
             "Val"
           ],
           "answerIndex": 0,
-          "why": "Ok wraps the successful value in a Result; Some belongs to Option."
+          "why": "Ok wraps the successful value in a Result, so halve(8) returns Ok(4) for the match arm that binds v. Some belongs to Option, the present value type, so Some(...) does not fit this Result return. Val is not a variant of Result at all, so Val(n / 2) does not name the success case."
         }
       ]
     },

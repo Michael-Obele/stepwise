@@ -132,10 +132,10 @@
         "cargo fmt and cargo build"
       ],
       "answerIndex": 0,
-      "whyChosen": "check verifies types without codegen, and clippy only reports lint suggestions. ([Official docs](https://doc.rust-lang.org/book/ch01-03-hello-cargo.html))",
+      "whyChosen": "check verifies types without codegen, and clippy reports lint suggestions. ([Official docs](https://doc.rust-lang.org/book/ch01-03-hello-cargo.html))",
       "whyOthers": [
         "build and run both produce and execute a binary.",
-        "fmt only reformats; build still compiles a binary."
+        "fmt reformats code; build still compiles a binary."
       ]
     },
     {
@@ -152,7 +152,7 @@
             "%"
           ],
           "answerIndex": 0,
-          "why": "Multiplication gives the area 3 * 4 = 12 that main prints."
+          "why": "Multiplication gives the area 3 * 4 = 12 that main prints. + would add, giving 3 + 4 = 7 rather than the product. % would give the remainder from division, and 3 % 4 is 3 rather than 12."
         }
       ]
     },

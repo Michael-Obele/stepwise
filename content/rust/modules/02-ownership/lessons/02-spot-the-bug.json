@@ -89,7 +89,7 @@
       "whyChosen": "The assignment moved the String into copied, so copied is the owner that can print. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
         "word lost ownership in the move, so using it fails to compile.",
-        "A String has one owner at a time, so only copied can print it."
+        "A String has one owner at a time, so copied can print it."
       ]
     },
     {
@@ -106,7 +106,7 @@
             "len"
           ],
           "answerIndex": 0,
-          "why": "Assigning name moves the String into moved, the new owner."
+          "why": "Assigning name moves the String into moved, the new owner, so the next line can print the text moved holds. moved as the source would refer to itself before it exists, so that form does not work. len names a String method, not a binding holding the cargo text."
         },
         {
           "id": "blank2",
@@ -116,7 +116,7 @@
             "len"
           ],
           "answerIndex": 0,
-          "why": "moved owns the String now, so it prints cargo. name was moved from."
+          "why": "moved owns the String now, so it prints cargo. name was moved from, so using name here reads a binding that no longer owns the value. len would give the text length as a number, not the cargo text println receives."
         }
       ]
     },

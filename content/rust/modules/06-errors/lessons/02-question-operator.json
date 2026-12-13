@@ -114,7 +114,7 @@
       "answerIndex": 0,
       "whyChosen": "The failed parse makes ? return Err, and main's Err arm prints -1. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
-        "? exits the function on Err, so a+2 never runs.",
+        "? exits the function on Err, so a+2 does not run on that path. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
         "? propagates the error as a value; it does not panic."
       ]
     },
@@ -130,7 +130,7 @@
       "answerIndex": 0,
       "whyChosen": "? returns the error from the enclosing function, so that function's return type must accept it. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
-        "Plain main returns (), which cannot carry the Err value out.",
+        "Plain main returns (), which cannot carry the Err value out. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
         "Loops do not change ?; the enclosing function's type governs it."
       ]
     },
@@ -148,7 +148,7 @@
             "."
           ],
           "answerIndex": 0,
-          "why": "? returns the Err from read_pair at once, so main prints its fallback -1."
+          "why": "? returns the Err from read_pair at once, so main prints its fallback -1 for the input x. ! in this spot does not forward the Err to the caller the way ? does in a Result function. . alone starts method access and needs a method name after it, so it does not handle the parse result."
         }
       ]
     },

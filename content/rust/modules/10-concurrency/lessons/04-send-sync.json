@@ -136,7 +136,7 @@
             "Clone"
           ],
           "answerIndex": 0,
-          "why": "Send is the promise that a value may move to another thread."
+          "why": "Send is the promise that a value may move to another thread, so assert_send::<i32>() checks that move promise. Sync is the promise that references to a value may be shared across threads, which is a different promise from moving the value. Clone covers making a copy of a value, and assert_send checks thread movement rather than copying here."
         }
       ]
     },

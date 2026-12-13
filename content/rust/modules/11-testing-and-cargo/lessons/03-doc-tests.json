@@ -149,7 +149,7 @@
             "4"
           ],
           "answerIndex": 0,
-          "why": "add(2, 3) is 5, the value the doc example asserts."
+          "why": "add(2, 3) is 5, the value the doc example asserts. 2 as the second argument gives add(2, 2) = 4, so the assert_eq! check against 5 does not pass. 4 as the second argument gives add(2, 4) = 6, so that form also misses the asserted 5."
         }
       ]
     },

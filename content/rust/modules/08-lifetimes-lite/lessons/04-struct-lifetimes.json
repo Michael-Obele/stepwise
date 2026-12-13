@@ -101,7 +101,7 @@
       "answerIndex": 0,
       "whyChosen": "The ..4 slice of rustacean is rust, which head returns. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
-        "head slices only four bytes; the whole word is not returned.",
+        "head slices four bytes; the whole word is not returned.",
         "acean starts at byte 4; the slice starts at byte 0."
       ]
     },
@@ -135,7 +135,7 @@
             "a"
           ],
           "answerIndex": 0,
-          "why": "<'a> declares the lifetime parameter used by the text field."
+          "why": "<'a> declares the lifetime parameter used by the text field in Excerpt. T declares a type parameter, and the field here names 'a, so T leaves 'a without a declaration. a by itself lacks the apostrophe that marks a lifetime name, so bare a does not declare the lifetime the field uses."
         }
       ]
     },

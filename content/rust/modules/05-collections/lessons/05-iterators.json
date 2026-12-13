@@ -116,7 +116,7 @@
       "whyChosen": "Doubling gives 2, 4, 6, 8, whose sum is 20. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "map runs before sum, so the total is doubled relative to 1+2+3+4.",
-        "8 is only the last doubled value, not the sum."
+        "8 is the last doubled value, not the sum."
       ]
     },
     {
@@ -149,7 +149,7 @@
             "collect"
           ],
           "answerIndex": 0,
-          "why": "map transforms each borrowed value, turning 1, 2, 3 into 2, 3, 4 for a sum of 9."
+          "why": "map transforms each borrowed value, turning 1, 2, 3 into 2, 3, 4 for a sum of 9. filter would keep items where a test passes and does not change 1 into 2. collect gathers items into a collection, so it does not add one to each value before sum runs."
         }
       ]
     },

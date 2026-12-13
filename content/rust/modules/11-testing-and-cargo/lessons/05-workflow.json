@@ -130,7 +130,7 @@
       "whyChosen": "Both gates agree: the assert passes silently and 10 prints. ([Official docs](https://doc.rust-lang.org/book/ch11-02-running-tests.html))",
       "whyOthers": [
         "area multiplies 5 by 2; release mode changes speed, not arithmetic.",
-        "Asserts print nothing on success, so only 10 appears."
+        "Asserts print nothing on success, so 10 appears."
       ]
     },
     {
@@ -163,7 +163,7 @@
             "-"
           ],
           "answerIndex": 0,
-          "why": "3 * 4 is 12, satisfying the assert and the printed value."
+          "why": "3 * 4 is 12, satisfying the assert and the printed value. + would add, giving 3 + 4 = 7, so assert_eq! against 12 does not pass. - would subtract, giving 3 - 4 = -1, so that operator also misses the expected 12."
         }
       ]
     },
@@ -212,7 +212,7 @@
       "bullets": [
         "fmt, check, clippy, test, then release build.",
         "Fix the first failing gate before proceeding.",
-        "Tests and doc examples guard every change."
+        "Tests and doc examples help catch mistakes in changes."
       ],
       "nextConcept": null
     }

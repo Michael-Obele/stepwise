@@ -114,7 +114,7 @@
       "answerIndex": 0,
       "whyChosen": "A single sender's sends arrive in order: 3 first, then 4. ([Official docs](https://doc.rust-lang.org/book/ch16-02-message-passing.html))",
       "whyOthers": [
-        "One sender cannot reorder its own sends in the queue.",
+        "One sender cannot reorder its own sends in the queue. ([Official docs](https://doc.rust-lang.org/book/ch16-02-message-passing.html))",
         "The loop ends when tx drops, after both sends."
       ]
     },
@@ -148,7 +148,7 @@
             "sync"
           ],
           "answerIndex": 0,
-          "why": "mpsc::channel() creates the multi-producer, single-consumer pair."
+          "why": "mpsc::channel() creates the multi-producer, single-consumer pair, giving tx for sending and rx for receiving. thread names the thread module, so thread::channel() does not build this pair. sync is the parent module in the import, and channel lives under mpsc inside sync rather than at sync::channel()."
         }
       ]
     },

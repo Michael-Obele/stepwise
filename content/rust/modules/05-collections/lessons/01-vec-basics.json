@@ -126,8 +126,8 @@
       "answerIndex": 0,
       "whyChosen": "Indexing bounds-checks and panics when the position does not exist. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
       "whyOthers": [
-        "None is what v.get(10) returns; plain indexing panics instead.",
-        "Indexing never clamps to the last element."
+        "None is what v.get(10) returns; plain indexing panics instead. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
+        "Indexing never clamps to the last element. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))"
       ]
     },
     {

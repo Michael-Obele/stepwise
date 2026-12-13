@@ -101,7 +101,7 @@
       "answerIndex": 0,
       "whyChosen": "map uppercases each word, and Debug prints the collected Vec. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
-        "collect keeps map's transforms; lowercase never reaches the Vec.",
+        "collect keeps map's transforms; lowercase does not reach the Vec. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
         "Debug of a Vec prints brackets and quoted strings."
       ]
     },
@@ -135,7 +135,7 @@
             "count"
           ],
           "answerIndex": 0,
-          "why": "collect builds the annotated Vec<i32> from the mapped stream."
+          "why": "collect builds the annotated Vec<i32> from the mapped stream, gathering 2, 4, and 6 into doubled. sum adds numeric items and gives one total, so sum does not build the Vec<i32> that doubled declares. count gives the number of items, so count returns 3 rather than the doubled values."
         }
       ]
     },

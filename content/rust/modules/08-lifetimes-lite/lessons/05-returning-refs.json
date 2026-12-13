@@ -102,7 +102,7 @@
       "answerIndex": 0,
       "whyChosen": "a is non-empty, so the else branch returns a and prints main. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
-        "x is only the fallback for an empty first input.",
+        "x is the fallback for an empty first input.",
         "Both returns borrow from inputs, so nothing dangles."
       ]
     },
@@ -136,7 +136,7 @@
             "String"
           ],
           "answerIndex": 0,
-          "why": "&'a str ties the result to the shared input lifetime both branches use."
+          "why": "&'a str ties the result to the shared input lifetime both branches use, covering a and b. &'b str names a lifetime 'b that pick does not declare, so the return would refer to a lifetime with no declaration. String is the owned type, so returning String does not match the borrowed values the branches return."
         }
       ]
     },

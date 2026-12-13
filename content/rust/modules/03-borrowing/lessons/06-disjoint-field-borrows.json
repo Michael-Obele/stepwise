@@ -134,7 +134,7 @@
             "pair"
           ],
           "answerIndex": 0,
-          "why": "*r += 20 writes through r, so r must be &mut pair.right. A shared & cannot write."
+          "why": "*r += 20 writes through r, so r is &mut pair.right, adding 20 to right and taking it from 2 to 22. A shared & gives read access, so it does not allow that write. pair on its own is the owned struct value, so r would hold a copied i32 from pair.right rather than a reference to borrow and write through. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))"
         }
       ]
     },

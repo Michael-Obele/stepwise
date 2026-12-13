@@ -136,7 +136,7 @@
             "'r'"
           ],
           "answerIndex": 0,
-          "why": "A string literal \"rust\" is the &str argument greet expects."
+          "why": "A string literal \"rust\" is the &str argument greet expects, so format builds hello, rust. rust without quotes names a variable, and no variable named rust exists in main. 'r' is a char literal holding one character, so its type is char rather than &str."
         }
       ]
     },

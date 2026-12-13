@@ -309,7 +309,7 @@
       "answerIndex": 2,
       "whyChosen": "Assignment moved the String into b. The old name a is invalid afterwards. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
-        "For a String, assignment moves ownership, so the old name cannot be used freely.",
+        "For a String, assignment moves ownership, so the old name cannot be used freely. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
         "Printing len still uses a, so that also fails to compile."
       ],
       "say": "One check on the old name. Moving is not copying, so the source stops working."

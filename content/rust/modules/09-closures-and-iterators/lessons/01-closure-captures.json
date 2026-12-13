@@ -115,9 +115,9 @@
         "Not captured; the variable is copied in"
       ],
       "answerIndex": 0,
-      "whyChosen": "Reading needs only a shared borrow, so the compiler captures by reference. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
+      "whyChosen": "Reading needs a shared borrow, so the compiler captures by reference. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
       "whyOthers": [
-        "move is forced only with the move keyword or when values must be owned.",
+        "move is forced with the move keyword or when values must be owned. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
         "The variable stays outside; the closure borrows it."
       ]
     },
@@ -135,7 +135,7 @@
             "double"
           ],
           "answerIndex": 0,
-          "why": "x is the captured outer variable holding 3, so 4 + x prints 7."
+          "why": "x is the captured outer variable holding 3, so 4 + x prints 7 when double(4) runs. y is not a variable in main, so adding y has no captured value to use. double names the closure itself, so n + double would try to add the closure rather than the captured 3."
         }
       ]
     },

@@ -137,7 +137,7 @@
             "&mut str"
           ],
           "answerIndex": 0,
-          "why": "&str is the borrowed slice input rule 2 handles without annotations."
+          "why": "&str is the borrowed slice input rule 2 handles without annotations, matching the &str return. String is the owned type, so a String argument does not match the borrowed input this signature teaches. &mut str is a mutable borrow, and first_word takes a shared borrowed slice for reading the first four bytes."
         }
       ]
     },

@@ -124,7 +124,7 @@
             "len"
           ],
           "answerIndex": 0,
-          "why": "HashMap::from builds the map from pairs. get reads a value back, and len counts entries."
+          "why": "HashMap::from builds the map from pairs, so the Ana entry with value 12 is stored. get reads a value back by key, which is the job done after the map exists on the next line. len counts entries in an existing map, so len does not build a HashMap from the array of pairs."
         }
       ]
     },

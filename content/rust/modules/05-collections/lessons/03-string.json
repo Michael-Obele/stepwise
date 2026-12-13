@@ -136,7 +136,7 @@
             "add_str"
           ],
           "answerIndex": 0,
-          "why": "push_str appends a &str slice; push takes a single char instead."
+          "why": "push_str appends a &str slice, so the argument \"acean\" joins rust to form rustacean. push takes a single char instead, so it does not accept the text acean as one argument. add_str is not a String method in this code, so s.add_str(...) does not work here."
         }
       ]
     },

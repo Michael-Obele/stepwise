@@ -159,7 +159,7 @@
             "grow"
           ],
           "answerIndex": 0,
-          "why": "push(9) stores the first element, taking len from 0 to 1."
+          "why": "push(9) stores the first element, taking len from 0 to 1, so println prints 1. pop removes an element from the end, and this Vec starts empty, so pop has nothing to return. grow is not a Vec method for storing a value in this call."
         }
       ]
     },

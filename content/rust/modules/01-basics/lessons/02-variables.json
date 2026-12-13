@@ -87,7 +87,7 @@
             "let"
           ],
           "answerIndex": 0,
-          "why": "Binding count makes count + 1 evaluate to 42. println and let cannot be the bound name this line needs."
+          "why": "Binding count makes count + 1 evaluate to 42. println and let cannot be the bound name this line needs. ([Official docs](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html))"
         }
       ]
     },

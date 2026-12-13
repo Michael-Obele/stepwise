@@ -137,7 +137,7 @@
             "Iterator"
           ],
           "answerIndex": 0,
-          "why": "Fn(i32) -> i32 promises repeatable calls taking and returning i32."
+          "why": "Fn(i32) -> i32 promises repeatable calls taking and returning i32, matching f(x) in apply. Display covers formatting a value as text, and apply calls f rather than formatting it. Iterator covers producing a sequence of items, and F here is a single callable closure argument rather than an iterator."
         }
       ]
     },

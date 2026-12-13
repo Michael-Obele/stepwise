@@ -70,7 +70,7 @@
       "whyChosen": "With -> i32 declared, a semicolon turns the body into a statement returning (), so the compiler reports a type mismatch instead of the sum. ([Official docs](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html))",
       "whyOthers": [
         "Adding the semicolon does change the result: the body no longer evaluates to an i32.",
-        "The arrow declares the return type; it never requires a trailing semicolon on the return expression."
+        "The arrow declares the return type; it never requires a trailing semicolon on the return expression. ([Official docs](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html))"
       ]
     },
     {
@@ -87,7 +87,7 @@
             "a ? b"
           ],
           "answerIndex": 0,
-          "why": "a + b as the final expression returns 5. Multiplying would return 6, and the question-mark form is not valid here."
+          "why": "a + b as the final expression returns 5 for add(2, 3). a * b would multiply, giving 6 instead of the sum main prints. a ? b puts the try operator in a function with no Result return, so that form does not work here."
         }
       ]
     },

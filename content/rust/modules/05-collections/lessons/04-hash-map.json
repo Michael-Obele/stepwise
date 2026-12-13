@@ -135,7 +135,7 @@
             "put"
           ],
           "answerIndex": 0,
-          "why": "insert(key, value) stores the pair that get later finds."
+          "why": "insert(key, value) stores the pair that get later finds, so get(\"red\") returns 5. push adds to a Vec sequence, and scores is a HashMap, so push does not store a key and value pair here. put is not a HashMap method in Rust, so this call form does not work for scores."
         }
       ]
     },

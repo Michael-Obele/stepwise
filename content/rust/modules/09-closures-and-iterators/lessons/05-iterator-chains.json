@@ -165,7 +165,7 @@
             "count"
           ],
           "answerIndex": 0,
-          "why": "map transforms every word to uppercase before collect and join."
+          "why": "map transforms each word to uppercase before collect and join, so out holds RUST, IS, and FUN for join to print. filter keeps items where a predicate passes and does not uppercase the words. count gives a number of items, so count does not build the Vec<String> that join then reads."
         }
       ]
     },

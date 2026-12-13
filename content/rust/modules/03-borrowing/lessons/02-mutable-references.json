@@ -119,7 +119,7 @@
       "whyChosen": "One writer at a time prevents data races and aliasing surprises made visible by the compiler. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "Functions receive &mut references normally; look at bump above.",
-        "&mut works for String and other types too, not only integers."
+        "&mut works for String and other types too, not just integers."
       ]
     },
     {
@@ -136,7 +136,7 @@
             "count"
           ],
           "answerIndex": 0,
-          "why": "bump takes &mut i32, so the call passes the exclusive borrow &mut count."
+          "why": "bump takes &mut i32, so the call passes the exclusive borrow &mut count and *n += 1 can write through it, taking count from 41 to 42. &count passes a shared borrow, which gives read access rather than write access. count passes the owned i32 value itself, so bump receives a copy rather than a borrow of the variable in main."
         }
       ]
     },

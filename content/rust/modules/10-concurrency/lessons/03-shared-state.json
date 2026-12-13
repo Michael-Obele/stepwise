@@ -135,7 +135,7 @@
             "clone"
           ],
           "answerIndex": 0,
-          "why": "Mutex::new(0) wraps the initial counter value inside the guard type."
+          "why": "Mutex::new(0) wraps the initial counter value inside the guard type, giving Arc<Mutex<i32>> a starting 0. lock takes a guard from an existing Mutex, so Mutex::lock(0) does not construct the mutex here. clone copies a handle in Arc::clone(&counter) on the next line, so Mutex::clone(0) does not build the counter in this position."
         }
       ]
     },

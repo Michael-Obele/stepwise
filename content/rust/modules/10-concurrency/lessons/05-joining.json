@@ -114,7 +114,7 @@
       "answerIndex": 0,
       "whyChosen": "Main joins all three and sums 1, 2, and 3 into 6. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
       "whyOthers": [
-        "Joining collects every worker's value before summing.",
+        "Joining collects each worker's value before summing.",
         "The sum is numeric 6, not the concatenated digits."
       ]
     },
@@ -148,7 +148,7 @@
             "start"
           ],
           "answerIndex": 0,
-          "why": "join() waits for the worker and yields its returned 42 inside a Result."
+          "why": "join() waits for the worker and yields its returned 42 inside a Result, so unwrap gives 42 for println. wait is not a JoinHandle method in Rust, so handle.wait() does not collect the worker value here. start is not the JoinHandle method for collecting a result, and spawn already started the worker on the line above."
         }
       ]
     },

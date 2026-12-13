@@ -147,7 +147,7 @@
             "score"
           ],
           "answerIndex": 0,
-          "why": "Score(u32) is the variant carrying a number, so Score(7) stores 7."
+          "why": "Score(u32) is the variant carrying a number, so Score(7) stores 7 for the match arm that returns n. Start is the unit variant with no payload, so Event::Start(7) tries to store 7 in a variant that takes no value. score in lowercase does not name a variant, since the variants here are Start and Score."
         }
       ]
     },

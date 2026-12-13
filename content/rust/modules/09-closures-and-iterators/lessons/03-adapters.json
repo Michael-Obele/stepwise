@@ -148,7 +148,7 @@
             "enumerate"
           ],
           "answerIndex": 0,
-          "why": "filter drops odd values, leaving 2 and 4 for count to report."
+          "why": "filter drops odd values, leaving 2 and 4 for count to report as 2. map transforms each item to a new value, so a transform does not test whether n is even the way this closure does. enumerate pairs each item with its index, so enumerate does not keep the even values the way filter does here."
         }
       ]
     },

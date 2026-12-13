@@ -6,7 +6,7 @@
   "prerequisites": [
     "error-types"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-01-syntax.html"
   ],
@@ -102,7 +102,7 @@
       "whyChosen": "The loop replaces the winner whenever it sees a larger value, ending at 8. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "The first element starts as winner but 8 replaces it.",
-        "2 is the minimum here, never the running winner."
+        "2 is the minimum here, not the running winner. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))"
       ]
     },
     {
@@ -135,7 +135,7 @@
             "Display"
           ],
           "answerIndex": 0,
-          "why": "Comparing needs PartialOrd, and returning a slice element by value needs Copy."
+          "why": "Comparing needs PartialOrd, and returning a slice element by value needs Copy, so the bound is PartialOrd + Copy. Debug covers printing with {:?}, and largest does no printing inside the function. Display covers printing with {}, and the trace through largest compares and copies values rather than formatting them."
         }
       ]
     },

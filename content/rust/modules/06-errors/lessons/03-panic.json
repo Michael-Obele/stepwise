@@ -132,7 +132,7 @@
       "whyChosen": "Bad user input is expected, so Result carries the failure to code that can respond. ([Official docs](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html))",
       "whyOthers": [
         "Panic stops the thread for a programmer bug, not for routine invalid input.",
-        "unwrap panics on Err, turning an expected failure into a crash."
+        "unwrap panics on Err, turning an expected failure into a crash. ([Official docs](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html))"
       ]
     },
     {
@@ -149,7 +149,7 @@
             "return"
           ],
           "answerIndex": 0,
-          "why": "panic! is the macro that stops execution when a precondition is broken."
+          "why": "panic! is the macro that stops execution when a precondition is broken, matching the guard for zero. print! would print the message and then give the branch a unit value, so check would not return an i32. return! is not valid macro syntax, since return is a keyword and takes no exclamation mark."
         }
       ]
     },

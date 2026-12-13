@@ -147,7 +147,7 @@
             "&mut mut"
           ],
           "answerIndex": 0,
-          "why": "push needs &mut String, so r must be the mutable reference &mut word."
+          "why": "push needs &mut String, so r is the mutable reference &mut word and push can add the exclamation mark. & gives a shared borrow, so push has no write access through r. &mut mut stacks a second mut where the reference syntax takes a single mut, so Rust does not accept that form. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))"
         }
       ]
     },
