@@ -2,6 +2,7 @@
 	"name": "stepwise",
 	"version": "0.0.1",
 	"private": true,
+	"license": "AGPL-3.0-or-later",
 	"type": "module",
 	"engines": {
 		"bun": ">=1.4.0",

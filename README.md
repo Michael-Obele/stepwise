@@ -236,6 +236,8 @@ Check method: every `bun run <script>` name in this file was checked against the
 
 ## Licences
 
+Stepwise itself, meaning the code, lessons, and documentation in this repo, is licensed under the GNU Affero General Public License version 3 or later (AGPL-3.0-or-later). See [LICENSE](./LICENSE). Anyone may use, copy, modify, and host it, including as a service, as long as modified versions made available to others also publish their source under the same licence.
+
 Direct dependency licences, counts, and bundled component notes are in [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md). Summary from that file: of 26 direct dependencies, 22 are MIT, 2 are Apache-2.0, 1 is ISC, and 1 is OFL-1.1. The fancy components under `src/lib/components/fancy/` have no licence header in the installed files. That gap is stated in the licence file and needs an owner decision before any wider redistribution.
 
 ## Stack
