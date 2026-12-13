@@ -77,7 +77,7 @@ export async function getCurriculumStats(): Promise<{
 		minutesByModule: {},
 	}));
 	const minutesByTrackMap = new Map(minutesByTrack.map((row) => [row.trackId, row]));
-	for (const { track, module: mod, lesson } of await listAllLessons()) {
+	for (const { track, module: mod, lesson } of await listAllLessons(tracks)) {
 		const row = stepMixByTrack.get(track.id);
 		if (!row) continue;
 		for (const step of lesson.steps) {

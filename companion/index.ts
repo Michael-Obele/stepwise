@@ -2,7 +2,8 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { writeTargetEscapesRoot } from '../src/lib/content/pathSafety';
 import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '../src/lib/runner/profiles';
 import type { ProfileName } from '../src/lib/runner/profiles';
 
@@ -281,9 +282,11 @@ const server = Bun.serve({
 				if (!target.startsWith(contentRoot + '/')) { rejected.push({ path: rawPath, reason: 'Path escapes the content folder.' }); continue; }
 				try {
 					await mkdir(dirname(target), { recursive: true });
-					const parentReal = await realpath(dirname(target));
 					const rootReal = await realpath(contentRoot);
-					if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep)) {
+					// F3: parent must realpath inside the root, an existing target
+					// file must not be a symlink, and its final realpath (when it
+					// exists) must stay inside the root; writeFile follows links.
+					if (await writeTargetEscapesRoot(rootReal, target)) {
 						rejected.push({ path: rawPath, reason: 'Path escapes the content folder through a symlink.' });
 						continue;
 					}

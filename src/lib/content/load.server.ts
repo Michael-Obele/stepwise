@@ -1,5 +1,6 @@
 import { readdir, readFile, realpath } from 'node:fs/promises';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join } from 'node:path';
+import { isInsideRootRealpath, readTargetEscapesRoot } from './pathSafety';
 import type { Lesson, Module, Track } from './types';
 
 const root = () => join(process.cwd(), 'content');
@@ -13,7 +14,17 @@ export function assertValidId(id: string, label: string): void {
 async function assertInsideContentRoot(path: string): Promise<void> {
 	const rootReal = await realpath(root());
 	const parentReal = await realpath(dirname(path));
-	if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep)) {
+	if (!isInsideRootRealpath(rootReal, parentReal)) {
+		throw new Error('path escapes content root: ' + path);
+	}
+	// F3: a lesson/track/module file that is itself a symlink pointing
+	// outside the root must not be opened either, even though its parent
+	// directory realpath is inside. Same error shape as the parent check:
+	// listTracks ignores such a file, getRawLesson reports it as a parse
+	// error, and getTrack/getModule/getLesson propagate it to the route's
+	// existing exists-but-unreadable handling (no 404/500 change for
+	// non-symlink cases, and no outside content is served).
+	if (await readTargetEscapesRoot(rootReal, path)) {
 		throw new Error('path escapes content root: ' + path);
 	}
 }
@@ -124,8 +135,12 @@ async function readLessonFile(trackId: string, moduleId: string, lessonId: strin
 	return readJson<Lesson>(join(root(), trackId, 'modules', moduleId, 'lessons', lessonId + '.json'));
 }
 
-export async function listAllLessons(): Promise<Array<{ track: Track; module: Module; lesson: Lesson }>> {
-	const tracks = await listTracks();
+// Optional prelisted tracks (F14): callers that already listed tracks in
+// the same call chain (stats) pass them in so the directory is not listed
+// twice. No result is cached across calls: a companion import can add a
+// track while this server runs, and a stale list would hide it.
+export async function listAllLessons(prelistedTracks?: Track[]): Promise<Array<{ track: Track; module: Module; lesson: Lesson }>> {
+	const tracks = prelistedTracks ?? (await listTracks());
 	const out: Array<{ track: Track; module: Module; lesson: Lesson }> = [];
 	for (const track of tracks) {
 		for (const moduleId of track.modules) {

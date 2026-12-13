@@ -144,10 +144,39 @@ const TOTAL_OUTPUT_CAP = 5 * 1024 * 1024;
 function killProcessGroup(proc: ReturnType<typeof spawn>): void {
 	// S8: prefer killing the whole detached process group so grandchildren
 	// (for example go run children and test runners) cannot outlive the timeout.
+	// F5: Windows has no process-group kill here (the child is not detached),
+	// so taskkill /T /F /PID <pid> terminates the whole tree. Argv array, no
+	// shell. Unverifiable on a Linux host; the non-Windows path is unchanged.
+	if (process.platform === 'win32') {
+		if (proc.pid !== undefined) {
+			try {
+				const killer = spawn('taskkill', ['/T', '/F', '/PID', String(proc.pid)], { stdio: 'ignore' });
+				killer.on('error', () => { try { proc.kill('SIGKILL'); } catch { /* already gone */ } });
+			} catch {
+				try { proc.kill('SIGKILL'); } catch { /* already gone */ }
+			}
+		} else {
+			try { proc.kill('SIGKILL'); } catch { /* already gone */ }
+		}
+		return;
+	}
 	try {
 		if (proc.pid !== undefined) process.kill(-proc.pid, 'SIGKILL');
 	} catch {
 		try { proc.kill('SIGKILL'); } catch { /* already gone */ }
+	}
+}
+
+// F5: temp-dir cleanup must never mask the run result. On Windows a killed
+// child's files can still be locked for a moment, so one immediate retry;
+// a second failure is swallowed (the OS reclaims tmpdirs eventually).
+async function removeTempDir(dir: string): Promise<void> {
+	try {
+		await rm(dir, { recursive: true, force: true });
+	} catch {
+		try {
+			await rm(dir, { recursive: true, force: true });
+		} catch { /* swallow: cleanup failure must not replace the run result */ }
 	}
 }
 
@@ -357,7 +386,7 @@ async function runProfileInner(
 		}
 		throw err;
 	} finally {
-		await rm(dir, { recursive: true, force: true });
+		await removeTempDir(dir);
 	}
 }
 

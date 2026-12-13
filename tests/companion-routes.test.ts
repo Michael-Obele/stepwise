@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -183,6 +183,38 @@ describe('companion routes', () => {
 		expect(result.body.ok).toBe(true);
 		expect(Array.isArray(result.body.profiles)).toBe(true);
 		expect(result.body.profiles).toContain('python-test');
+	});
+
+	test('POST /import-curriculum with token writes a track file inside the content root', async () => {
+		const result = await httpCall('POST', '/import-curriculum', {
+			origin: 'http://localhost:5173',
+			token,
+			body: { files: { 'demo-track/track.json': '{\"id\":\"demo-track\"}\n' } },
+		});
+		expect(result.status).toBe(200);
+		expect(result.body.written).toEqual(['demo-track/track.json']);
+		expect(result.body.rejected).toEqual([]);
+		const written = await readFile(join(contentRoot, 'demo-track', 'track.json'), 'utf8');
+		expect(written).toBe('{\"id\":\"demo-track\"}\n');
+	});
+
+	test('POST /import-curriculum rejects a symlinked target file and leaves the outside file unchanged', async () => {
+		const outsidePath = join(tmpRoot, 'outside-target.json');
+		await writeFile(outsidePath, 'ORIGINAL\n', 'utf8');
+		const linkDir = join(contentRoot, 'evil-track');
+		await mkdir(linkDir, { recursive: true });
+		await symlink(outsidePath, join(linkDir, 'track.json'));
+		const result = await httpCall('POST', '/import-curriculum', {
+			origin: 'http://localhost:5173',
+			token,
+			body: { files: { 'evil-track/track.json': 'PWNED\n' } },
+		});
+		expect(result.status).toBe(200);
+		expect(result.body.written).toEqual([]);
+		expect(result.body.rejected).toHaveLength(1);
+		expect(result.body.rejected[0].path).toBe('evil-track/track.json');
+		expect(result.body.rejected[0].reason).toContain('symlink');
+		expect(await readFile(outsidePath, 'utf8')).toBe('ORIGINAL\n');
 	});
 
 	test('implicit loopback: Origin http://localhost:5173 is not 403 with empty allowedOrigins', async () => {
