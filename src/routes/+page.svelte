@@ -7,8 +7,8 @@
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
-    import { PixelImage } from "../lib/components/magic/pixel-image/index.js";
-    import PlayIcon from "@lucide/svelte/icons/play";
+    import * as Carousel from "../lib/components/ui/carousel/index.js";
+    import type { CarouselAPI } from "../lib/components/ui/carousel/context.js";
     import BookOpenIcon from "@lucide/svelte/icons/book-open";
     import TerminalIcon from "@lucide/svelte/icons/terminal";
     import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
@@ -179,15 +179,7 @@
     // text-only tile instead of a broken image.
     const showcaseTiles = [
         {
-            image: "/showcase/hero-demo.png",
-            available: true,
-            icon: PlayIcon,
-            title: "Predict, then run it",
-            sentence:
-                "Start with one predict step, like the demo above. No account, no setup.",
-        },
-        {
-            image: "/showcase/lesson-predict.png",
+            image: "/showcase/crop-predict.png",
             available: true,
             icon: BookOpenIcon,
             title: "Read, predict, check",
@@ -195,7 +187,7 @@
                 "Lessons open with a short read. Predict is the first task in almost every lesson.",
         },
         {
-            image: "/showcase/lesson-run.png",
+            image: "/showcase/crop-run.png",
             available: true,
             icon: TerminalIcon,
             title: "Run it on your machine",
@@ -203,7 +195,7 @@
                 "Code runs through the companion or a local copy; a deployed copy alone cannot run code steps.",
         },
         {
-            image: "/showcase/lesson-edit-pass.png",
+            image: "/showcase/crop-edit.png",
             available: true,
             icon: CircleCheckIcon,
             title: "Write code, get it checked",
@@ -211,7 +203,7 @@
                 "Fill in missing lines or write from scratch. Tests on your machine check your work.",
         },
         {
-            image: "/showcase/ask-ai.png",
+            image: "/showcase/crop-ai.png",
             available: true,
             icon: SparklesIcon,
             title: "Ask AI about your code",
@@ -219,7 +211,7 @@
                 "Stuck on a step? Ask AI about it. You bring your own API key.",
         },
         {
-            image: "/showcase/finish.png",
+            image: "/showcase/crop-finish.png",
             available: true,
             icon: FlagIcon,
             title: "Finish and move on",
@@ -227,6 +219,20 @@
                 "Finish a lesson and pick up the next concept in the track.",
         },
     ];
+    let carouselApi = $state<CarouselAPI | undefined>(undefined);
+    let carouselIndex = $state(0);
+    $effect(() => {
+        const api = carouselApi;
+        if (!api) return;
+        const updateIndex = () => {
+            carouselIndex = api.selectedScrollSnap();
+        };
+        updateIndex();
+        api.on("select", updateIndex);
+        return () => {
+            api.off("select", updateIndex);
+        };
+    });
     function conceptTitle(trackId: string, conceptId: string): string {
         return (
             data.catalogConcepts.find(
@@ -524,54 +530,73 @@
                     15 step types. Code runs on your machine; AI needs your own key.
                 </p>
             </Reveal>
-            <div class="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
-                {#each showcaseTiles as tile (tile.image)}
-                    {@const TileIcon = tile.icon}
-                    <article
-                        class="rounded-3xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900"
-                    >
-                        <div
-                            class="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-neutral-50 dark:bg-pine-950"
+            <Carousel.Root
+                opts={{ align: "start", loop: false }}
+                setApi={(api) => (carouselApi = api)}
+                aria-label="Stepwise lesson screenshots"
+                class="mt-6 sm:mt-8"
+            >
+                <Carousel.Content class="-ms-6">
+                    {#each showcaseTiles as tile (tile.image)}
+                        {@const TileIcon = tile.icon}
+                        <Carousel.Item
+                            class="basis-full ps-6 sm:basis-1/2 lg:basis-1/3"
                         >
-                            {#if tile.available && motionReduced}
-                                <img
-                                    src={tile.image}
-                                    alt={tile.title}
-                                    loading="lazy"
-                                    class="h-full w-full object-cover"
-                                />
-                            {:else if tile.available}
+                            <article
+                                class="h-full rounded-3xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900"
+                            >
                                 <div
-                                    aria-hidden="true"
-                                    class="w-full [&>div]:aspect-[16/10] [&>div]:h-auto! [&>div]:w-full! [&_img]:h-full! [&_img]:w-full! [&_img]:object-cover"
+                                    class="flex items-center justify-center overflow-hidden rounded-2xl bg-neutral-50 dark:bg-pine-950 {tile.image ===
+                                    '/showcase/crop-ai.png'
+                                        ? 'aspect-[4/3]'
+                                        : 'aspect-[16/10]'}"
                                 >
-                                    <PixelImage
-                                        src={tile.image}
-                                        customGrid={{ rows: 4, cols: 6 }}
-                                        grayscaleAnimation
-                                        once
-                                    />
+                                    {#if tile.available}
+                                        <img
+                                            src={tile.image}
+                                            alt={tile.title}
+                                            loading="lazy"
+                                            class="h-full w-full object-cover {tile.image ===
+                                            '/showcase/crop-ai.png'
+                                                ? 'aspect-[4/3]'
+                                                : 'aspect-[16/10]'}"
+                                        />
+                                    {:else}
+                                        <span
+                                            class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-pine-800 dark:text-emerald-300"
+                                        >
+                                            <TileIcon class="h-8 w-8" aria-hidden="true" />
+                                        </span>
+                                    {/if}
                                 </div>
-                            {:else}
-                                <span
-                                    class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-pine-800 dark:text-emerald-300"
+                                <h3 class="mt-4 text-xl font-semibold">{tile.title}</h3>
+                                <p
+                                    class="mt-1 leading-relaxed text-neutral-600 dark:text-neutral-400"
                                 >
-                                    <TileIcon class="h-8 w-8" aria-hidden="true" />
-                                </span>
-                            {/if}
-                        </div>
-                        <h3 class="mt-4 text-xl font-semibold">{tile.title}</h3>
-                        <p
-                            class="mt-1 leading-relaxed text-neutral-600 dark:text-neutral-400"
-                        >
-                            {tile.sentence}
-                        </p>
-                    </article>
-                {/each}
-            </div>
+                                    {tile.sentence}
+                                </p>
+                            </article>
+                        </Carousel.Item>
+                    {/each}
+                </Carousel.Content>
+                <div class="mt-4 flex items-center gap-3">
+                    <Carousel.Previous
+                        class="static inset-y-auto start-auto my-0 inline-flex min-h-11 min-w-11"
+                    />
+                    <p
+                        aria-live="polite"
+                        class="text-sm text-neutral-600 tabular-nums dark:text-neutral-400"
+                    >
+                        {carouselIndex + 1} / {showcaseTiles.length}
+                    </p>
+                    <Carousel.Next
+                        class="static inset-y-auto end-auto my-0 inline-flex min-h-11 min-w-11"
+                    />
+                </div>
+            </Carousel.Root>
             <figure class="mt-8 sm:mt-10">
                 <div class="overflow-hidden rounded-3xl border border-neutral-200 bg-black shadow-sm dark:border-pine-800">
-                    <video class="aspect-video w-full" controls preload="metadata" poster="/showcase/hero-demo.png">
+                    <video class="aspect-video w-full" controls preload="metadata" poster="/showcase/crop-predict.png">
                         <source src="/showcase/demo-lesson.webm" type="video/webm" />
                         Your browser cannot play this video. The screenshots above show the same lesson.
                     </video>
