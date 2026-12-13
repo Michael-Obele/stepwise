@@ -12,6 +12,7 @@
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import type { ProfileName, RunResult } from '../../runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
+	import DocsLine from './DocsLine.svelte';
 	import EditorHighlight from './EditorHighlight.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
@@ -281,16 +282,6 @@
 		textarea?.focus();
 	}
 
-	function shortSourceLabel(source: string): string {
-		try {
-			const url = new URL(source);
-			const path = url.pathname.replace(/\/$/, '');
-			return path.length > 0 ? url.host + path : url.host;
-		} catch {
-			return source.replace(/^https?:\/\//, '').replace(/\/$/, '');
-		}
-	}
-
 	async function resetStarter() {
 		if (isFilesEdit(step) && onFilesText) {
 			for (const path of filePaths) onFilesText(path, step.starterFiles[path]);
@@ -304,14 +295,7 @@
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">Task: {step.task}</p>
-{#if lesson.sources && lesson.sources.length > 0}
-	<div class="mb-3 flex flex-wrap items-center gap-1 text-sm">
-		<span class="text-neutral-700 dark:text-neutral-300">Docs for this lesson:</span>
-		{#each lesson.sources as source}
-			<a href={source} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{shortSourceLabel(source)}</a>
-		{/each}
-	</div>
-{/if}
+<DocsLine sources={lesson.sources} />
 {#if verified}
 	<p class="mb-3"><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Verified</span></p>
 {:else if attested}
@@ -404,6 +388,9 @@
 				<input
 					id={'demo-input-' + stepIndex + '-' + demoInput.id}
 					type="text"
+					autocapitalize="off"
+					autocorrect="off"
+					autocomplete="off"
 					value={demoValues[demoInput.id] ?? ''}
 					oninput={(event) => handleDemoInput(demoInput.id, event)}
 					class="min-h-11 flex-1 rounded-lg border border-neutral-300 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"

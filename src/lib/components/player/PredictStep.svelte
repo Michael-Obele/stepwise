@@ -9,18 +9,20 @@
 	import CodeBlock from './CodeBlock.svelte';
 	import ChoiceList from './ChoiceList.svelte';
 	import OutputPanel from './OutputPanel.svelte';
+	import DocsLine from './DocsLine.svelte';
 	import { choiceFeedback, revealedChoiceFeedback } from './feedback';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
 		step,
 		picked,
 		name,
+		sources = [],
 		onPick,
 		examMode = false,
 		skipped = false,
 		showAnswerAvailable = false,
 		onShowAnswer = () => {}
-	}: { step: PredictStep; picked: number | undefined; name: string; onPick: (index: number) => void; examMode?: boolean; skipped?: boolean; showAnswerAvailable?: boolean; onShowAnswer?: () => void } = $props();
+	}: { step: PredictStep; picked: number | undefined; name: string; sources?: string[]; onPick: (index: number) => void; examMode?: boolean; skipped?: boolean; showAnswerAvailable?: boolean; onShowAnswer?: () => void } = $props();
 	const feedback = $derived(examMode ? '' : skipped ? revealedChoiceFeedback(step) : choiceFeedback(step, picked));
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
@@ -55,6 +57,7 @@
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
+<DocsLine {sources} />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} correctIndex={step.answerIndex} revealed={skipped && !examMode} />

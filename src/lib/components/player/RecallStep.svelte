@@ -3,6 +3,7 @@
 	import SayText from './SayText.svelte';
 	import { normalizeRecallAnswer } from './feedback';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
+	import DocsLine from './DocsLine.svelte';
 	let {
 		step,
 		choiceAnswers,
@@ -196,16 +197,7 @@
 	{#if step.nextConcept}
 		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
 	{/if}
-	{#if sources.length > 0}
-		<div class="mt-4">
-			<p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Official docs</p>
-			<ul class="mt-1 space-y-1 text-sm">
-				{#each sources as source}
-					<li><a href={source} target="_blank" rel="noreferrer" class="break-all text-emerald-800 underline dark:text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{source}</a></li>
-				{/each}
-			</ul>
-		</div>
-	{/if}
+	<DocsLine {sources} />
 	<div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
 		{#if submitted}
 			<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Exam submitted.</p>

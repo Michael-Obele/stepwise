@@ -159,7 +159,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		// Module/next context is best-effort in preview; the draft itself still renders.
 	}
 	if (rawResult.raw && typeof rawResult.raw === 'object') {
-		await highlightLessonSteps(rawResult.raw as Lesson);
+		await highlightLessonSteps(rawResult.raw as Lesson, params.track);
 	}
 	return {
 		lesson: rawResult.raw,

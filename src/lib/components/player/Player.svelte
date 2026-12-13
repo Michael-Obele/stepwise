@@ -987,6 +987,7 @@
 				{:else if step.type === 'predict'}
 					<PredictStep examMode={examMode}
 						{step}
+						sources={lesson.sources}
 						picked={picked[index]}
 						skipped={Boolean(choiceSkipped[index])}
 						showAnswerAvailable={showAnswerGateVisible}
@@ -1006,6 +1007,7 @@
 				{:else if step.type === 'quiz'}
 					<QuizStep examMode={examMode}
 						{step}
+						sources={lesson.sources}
 						picked={picked[index]}
 						skipped={Boolean(choiceSkipped[index])}
 						showAnswerAvailable={showAnswerGateVisible}
@@ -1024,6 +1026,7 @@
 					/>
 				{:else if step.type === 'fill'}
 					<FillStep examMode={examMode} lang={trackId}
+						sources={lesson.sources}
 						{step}
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}
@@ -1072,7 +1075,7 @@
 						}}
 					/>
 				{:else if step.type === 'run'}
-					<RunStep {step} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]}
+					<RunStep {step} sources={lesson.sources} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]}
 						onArgvChange={(argv) => { runArgvByStep[index] = argv; schedulePersist(index); }}
 						onStdinChange={(stdin) => { runStdinByStep[index] = stdin; schedulePersist(index); }} />
 				{:else if step.type === 'diagram'}

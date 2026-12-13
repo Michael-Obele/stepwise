@@ -8,13 +8,15 @@
 	import { buildFixPrompt } from '../../content/fixprompt';
 	import CodeBlock from './CodeBlock.svelte';
 	import OutputPanel from './OutputPanel.svelte';
+	import DocsLine from './DocsLine.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	let {
 		step,
 		initialArgv,
 		initialStdin,
 		onArgvChange,
-		onStdinChange
+		onStdinChange,
+		sources = []
 	}: {
 		step: RunStep;
 		// Persisted learner edits (Player-owned). When present they seed the
@@ -23,6 +25,7 @@
 		initialStdin?: string;
 		onArgvChange?: (argv: string[]) => void;
 		onStdinChange?: (stdin: string) => void;
+		sources?: string[];
 	} = $props();
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
@@ -146,6 +149,7 @@
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
+<DocsLine {sources} />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 {#if noRunner}
 	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} /></div>
@@ -167,6 +171,9 @@
 				oninput={handleArgvInput}
 				disabled={busy}
 			type="text"
+			autocapitalize="off"
+			autocorrect="off"
+			autocomplete="off"
 			placeholder="space-separated words, or a JSON array"
 			aria-label="Program arguments"
 			class="min-h-11 rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -178,6 +185,9 @@
 				oninput={handleStdinInput}
 				disabled={busy}
 			rows={3}
+			autocapitalize="off"
+			autocorrect="off"
+			autocomplete="off"
 			aria-label="Standard input"
 			class="rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 			></textarea>

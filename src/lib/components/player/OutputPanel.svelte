@@ -21,6 +21,18 @@
 
 	const ms = $derived(result && (result.kind === 'ran' || result.kind === 'tests-passed' || result.kind === 'tests-failed') ? result.ms : undefined);
 	const hasStderr = $derived(result?.kind === 'ran' && result.stderr.trim().length > 0);
+	const TOOL_NAMES: Record<string, string> = { go: 'Go', dart: 'Dart', rust: 'Rust', python: 'Python' };
+	const toolName = $derived.by(() => {
+		if (result?.kind !== 'tool-missing') return '';
+		const key = result.profile.replace(/-(run|test)$/, '').toLowerCase();
+		return TOOL_NAMES[key] ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : result.profile);
+	});
+	const ranErrorLine = $derived.by(() => {
+		if (result?.kind !== 'ran' || !/error/i.test(result.stderr)) return '';
+		return result.stdout.length === 0
+			? 'Your code has an error. The message below says where.'
+			: 'Your code printed something, then stopped with an error. Details below.';
+	});
 	const tone = $derived.by(() => {
 		if (!result) return 'neutral';
 		if (result.kind === 'tests-passed') return 'passed';
@@ -90,9 +102,11 @@
 	<div aria-live="polite" aria-atomic="true">
 		{#if result}
 			{#if result.kind === 'ran'}
-				<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{result.stdout.length > 0 ? result.stdout : '(no stdout)'}</pre>
+				{#if ranErrorLine}<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">{ranErrorLine}</p>{/if}
+				<p class="mt-1 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">What your code printed</p>
+				<pre class="mt-1 overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{result.stdout.length > 0 ? result.stdout : '(no stdout)'}</pre>
 				{#if result.stderr.trim().length > 0}
-					<p class="mt-3 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">Stderr</p>
+					<p class="mt-3 text-xs font-bold tracking-wide text-neutral-800 dark:text-neutral-100 uppercase">Error output</p>
 					<p class="mt-1 font-mono text-sm font-semibold break-words whitespace-pre-wrap">{stderrFirstLine}</p>
 					{#if stderrRest.trim().length > 0}<pre class="mt-1 overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{stderrRest}</pre>{/if}
 				{/if}
@@ -100,15 +114,15 @@
 				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Tests passed.</p>
 				{#if result.detail.trim().length > 0}<pre class="mt-2 overflow-x-auto font-mono text-xs break-words whitespace-pre-wrap">{result.detail}</pre>{/if}
 			{:else if result.kind === 'tests-failed'}
-				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Tests failed.</p>
+				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Your code did not pass the tests yet. The message below is the test output.</p>
 				<pre class="mt-2 overflow-x-auto font-mono text-xs break-words whitespace-pre-wrap">{result.detail}</pre>
 				{@render retryButton()}
 			{:else if result.kind === 'timeout'}
-				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Timed out after {result.limitSeconds} seconds. No partial output is shown.</p>
+				<p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Timed out after {result.limitSeconds} seconds. No partial output is shown. Try running it again. If it keeps timing out, the code may be waiting for input or stuck in a loop.</p>
 				{@render retryButton()}
 			{:else if result.kind === 'tool-missing'}
 				{#if result.installUrl}
-					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Tool missing for profile {result.profile}.</span> Install it, then run again. Predict, fill, and quiz steps still work.</p>
+					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">{toolName} is not installed on this computer yet.</span> Install it, then run again. Predict, fill, and quiz steps still work.</p>
 					<p class="mt-1 text-sm"><a class="underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" href={result.installUrl} target="_blank" rel="noreferrer">Install instructions</a></p>
 				{:else}
 					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">No runner for this language yet.</span> Profile {result.profile} has no runner in this app, so this code step cannot run here. Reading, predict, fill, and quiz steps still work.</p>

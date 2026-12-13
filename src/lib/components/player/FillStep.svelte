@@ -8,6 +8,7 @@
 	import { buildFillCode } from '../../runner/snippet';
 	import { buildFixPrompt } from '../../content/fixprompt';
 	import OutputPanel from './OutputPanel.svelte';
+	import DocsLine from './DocsLine.svelte';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
@@ -17,6 +18,7 @@
 		skipped,
 		examMode = false,
 		lang = '',
+		sources = [],
 		showAnswerAvailable = false,
 		onAnswer,
 		onCheck,
@@ -27,6 +29,7 @@
 		// Fill steps carry no lang of their own; Player passes trackId
 		// (a language slug), which drives profile and entrypoint checks.
 		lang?: string;
+		sources?: string[];
 		answers: Record<string, number>;
 		checked: boolean;
 		skipped: boolean;
@@ -193,6 +196,7 @@
 {/snippet}
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
+<DocsLine {sources} />
 
 {#if highlightedLines}
 <div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
