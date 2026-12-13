@@ -6,6 +6,9 @@
 	import Reveal from '../../lib/components/landing/Reveal.svelte';
 	import TextHighlighter from '../../lib/components/landing/TextHighlighter.svelte';
 	import ScrambleIn from '../../lib/components/landing/ScrambleIn.svelte';
+	import ModuleChart from '../../lib/components/landing/ModuleChart.svelte';
+	import StepMixChart from '../../lib/components/landing/StepMixChart.svelte';
+	import TrackMinutesChart from '../../lib/components/landing/TrackMinutesChart.svelte';
 	import * as Accordion from '../../lib/components/ui/accordion/index.js';
 	import type { PageProps } from './$types';
 
@@ -14,6 +17,97 @@
 	const totalLessons = $derived(data.catalogLessons.length);
 	const totalModules = $derived(data.tracks.reduce((sum, t) => sum + t.modules.length, 0));
 	const trackNames = $derived(data.tracks.map((t) => t.title).join(', '));
+	// Lessons per module number, per track. catalogLessons moduleId plus the
+	// ordered track.modules ids give counts without new load data.
+	const moduleChartRows = $derived.by(() => {
+		const maxModules = Math.max(
+			0,
+			...data.tracks.map((t) => t.modules.length),
+		);
+		return Array.from({ length: maxModules }, (_, i) => ({
+			module: String(i + 1),
+			values: Object.fromEntries(
+				data.tracks.map((t) => [
+					t.id,
+					data.catalogLessons.filter(
+						(l) => l.trackId === t.id && l.moduleId === t.modules[i],
+					).length,
+				]),
+			) as Record<string, number>,
+		}));
+	});
+	const moduleChartTakeaway = $derived(
+		data.tracks
+			.map(
+				(t) =>
+					t.title +
+					' has ' +
+					t.modules.length +
+					(t.modules.length === 1 ? ' module' : ' modules'),
+			)
+			.join(', ') + '.',
+	);
+	const stepMixTakeaway = $derived.by(() => {
+		const totalSteps = data.stepMix.reduce((sum, r) => sum + r.total, 0);
+		const groups: Array<{ label: string; value: number }> = [
+			{ label: 'Read', value: data.stepMix.reduce((s, r) => s + r.read, 0) },
+			{ label: 'Predict', value: data.stepMix.reduce((s, r) => s + r.predict, 0) },
+			{ label: 'Do', value: data.stepMix.reduce((s, r) => s + r.do, 0) },
+			{ label: 'Check', value: data.stepMix.reduce((s, r) => s + r.check, 0) },
+			{ label: 'Map it out', value: data.stepMix.reduce((s, r) => s + r.map, 0) },
+			{ label: 'Finish', value: data.stepMix.reduce((s, r) => s + r.finish, 0) },
+		];
+		const top = groups.reduce((a, b) => (b.value > a.value ? b : a));
+		return (
+			totalSteps +
+			' steps in all: ' +
+			data.stepMix.map((r) => r.track + ' ' + r.total).join(', ') +
+			'. ' +
+			top.label +
+			' steps are the largest group overall, with ' +
+			top.value +
+			'.'
+		);
+	});
+	// Minutes per track module: the server sums by moduleId, ordered here
+	// by track.modules; unknown moduleIds are appended, sorted.
+	const trackMinutesRows = $derived(
+		data.tracks.map((track) => {
+			const byModule =
+				data.minutesByTrack.find((r) => r.trackId === track.id)
+					?.minutesByModule ?? {};
+			const orderedIds = [
+				...track.modules,
+				...Object.keys(byModule)
+					.filter((id) => !track.modules.includes(id))
+					.sort(),
+			];
+			const modules = orderedIds.map((moduleId, i) => ({
+				moduleId,
+				label: 'Module ' + (i + 1),
+				minutes: byModule[moduleId] ?? 0,
+			}));
+			return {
+				trackId: track.id,
+				track: track.title,
+				total: modules.reduce((sum, m) => sum + m.minutes, 0),
+				modules,
+			};
+		}),
+	);
+	const trackMinutesTakeaway = $derived(
+		trackMinutesRows
+			.map(
+				(r) =>
+					r.track +
+					' needs ' +
+					r.total +
+					' minutes in ' +
+					r.modules.length +
+					(r.modules.length === 1 ? ' module' : ' modules'),
+			)
+			.join(', ') + '.',
+	);
 
 	// FAQ uses the CLI-installed shadcn-svelte Accordion:
 	// bunx shadcn-svelte@latest add accordion
@@ -133,6 +227,26 @@
 				{/each}
 			</div>
 		</div>
+	</section>
+
+	<section aria-labelledby="curriculum-numbers-heading" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
+		<Reveal>
+			<h2 id="curriculum-numbers-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="The curriculum in numbers" /></h2>
+			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">The three charts below count the shipped catalog: lessons in each module, steps by group, and minutes to finish each track. Every number comes from the same lesson files.</p>
+		</Reveal>
+		<Reveal class="mt-8">
+			<ModuleChart
+				rows={moduleChartRows}
+				tracks={data.tracks}
+				takeaway={moduleChartTakeaway}
+			/>
+		</Reveal>
+		<Reveal class="mt-8">
+			<StepMixChart rows={data.stepMix} takeaway={stepMixTakeaway} />
+		</Reveal>
+		<Reveal class="mt-8">
+			<TrackMinutesChart rows={trackMinutesRows} takeaway={trackMinutesTakeaway} />
+		</Reveal>
 	</section>
 
 	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">

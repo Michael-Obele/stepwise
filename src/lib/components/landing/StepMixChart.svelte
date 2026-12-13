@@ -101,16 +101,21 @@
 				{loadError ? "Chart could not load. The numbers are in the table below." : "Chart loads when it scrolls into view. The numbers are in the table below."}
 			</div>
 		{/if}
-		<table id="step-mix-chart-data" class="sr-only">
+		<div class="sr-only">
+		<table id="step-mix-chart-data">
 			<caption>Steps by group, per track</caption>
 			<thead>
-				<tr><th scope="col">Track</th>{#each series as s (s.key)}<th scope="col">{s.label}</th>{/each}<th scope="col">Total steps</th></tr>
+				<tr><th scope="col">Track and group</th><th scope="col">Steps</th></tr>
 			</thead>
 			<tbody>
 				{#each rows as row (row.trackId)}
-					<tr><th scope="row">{row.track}</th>{#each series as s (s.key)}<td>{row[s.key as keyof typeof row] ?? 0}</td>{/each}<td>{row.total}</td></tr>
+					{#each series as s (s.key)}
+						<tr><th scope="row">{row.track}: {s.label}</th><td>{row[s.key as keyof typeof row] ?? 0}</td></tr>
+					{/each}
+					<tr><th scope="row">{row.track}: Total steps</th><td>{row.total}</td></tr>
 				{/each}
 			</tbody>
 		</table>
+		</div>
 	</div>
 </div>

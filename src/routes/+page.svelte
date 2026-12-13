@@ -8,8 +8,6 @@
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
-    import ModuleChart from "../lib/components/landing/ModuleChart.svelte";
-    import StepMixChart from "../lib/components/landing/StepMixChart.svelte";
     import {
         activityByLesson,
         pickContinueLesson,
@@ -115,61 +113,6 @@
             modules: t.modules.length,
         })),
     );
-    // Lessons per module number, per track. catalogLessons moduleId plus the
-    // ordered track.modules ids give counts without new load data.
-    const moduleChartRows = $derived.by(() => {
-        const maxModules = Math.max(
-            0,
-            ...data.tracks.map((t) => t.modules.length),
-        );
-        return Array.from({ length: maxModules }, (_, i) => ({
-            module: String(i + 1),
-            values: Object.fromEntries(
-                data.tracks.map((t) => [
-                    t.id,
-                    data.catalogLessons.filter(
-                        (l) => l.trackId === t.id && l.moduleId === t.modules[i],
-                    ).length,
-                ]),
-            ) as Record<string, number>,
-        }));
-    });
-    const moduleChartTakeaway = $derived(
-        "Most modules hold 5 lessons. " +
-            data.tracks
-                .map(
-                    (t) =>
-                        t.title +
-                        " has " +
-                        t.modules.length +
-                        (t.modules.length === 1 ? " module" : " modules"),
-                )
-                .join(", ") +
-            ".",
-    );
-    const stepMixTakeaway = $derived.by(() => {
-        const totalSteps = data.stepMix.reduce((sum, r) => sum + r.total, 0);
-        const groups: Array<{ label: string; value: number }> = [
-            { label: "Read", value: data.stepMix.reduce((s, r) => s + r.read, 0) },
-            { label: "Predict", value: data.stepMix.reduce((s, r) => s + r.predict, 0) },
-            { label: "Do", value: data.stepMix.reduce((s, r) => s + r.do, 0) },
-            { label: "Check", value: data.stepMix.reduce((s, r) => s + r.check, 0) },
-            { label: "Map it out", value: data.stepMix.reduce((s, r) => s + r.map, 0) },
-            { label: "Finish", value: data.stepMix.reduce((s, r) => s + r.finish, 0) },
-        ];
-        const top = groups.reduce((a, b) => (b.value > a.value ? b : a));
-        return (
-            totalSteps +
-            " steps in all: " +
-            data.stepMix.map((r) => r.track + " " + r.total).join(", ") +
-            ". " +
-            top.label +
-            " steps are the largest group overall, with " +
-            top.value +
-            "."
-        );
-    });
-
     function conceptTitle(trackId: string, conceptId: string): string {
         return (
             data.catalogConcepts.find(
@@ -787,19 +730,6 @@
             </Reveal>
             <Reveal class="mx-auto mt-8 max-w-3xl">
                 <CurriculumChart rows={chartRows} />
-            </Reveal>
-            <Reveal class="mt-8">
-                <div class="grid gap-6 lg:grid-cols-2">
-                    <ModuleChart
-                        rows={moduleChartRows}
-                        tracks={data.tracks}
-                        takeaway={moduleChartTakeaway}
-                    />
-                    <StepMixChart
-                        rows={data.stepMix}
-                        takeaway={stepMixTakeaway}
-                    />
-                </div>
             </Reveal>
         </div>
     </section>

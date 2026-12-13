@@ -50,11 +50,6 @@
 			<rect x="448" y="232" width="20" height="20" fill="#10b981" />
 			<rect x="476" y="232" width="20" height="20" fill="#065f46" />
 			<rect x="504" y="232" width="20" height="20" fill="#d97706" />
-			<text x="88" y="292" font-family="monospace" font-size="16" fill="#065f46">{'> go run .'}</text>
-			<rect x="196" y="280" width="12" height="16" fill="#d97706" />
 		</svg>
 	</div>
-	<p class="px-3 pt-3 pb-1 text-xs text-neutral-500 dark:text-neutral-400" aria-hidden="true">
-		Hover here. The picture breaks into pixels.
-	</p>
 </div>

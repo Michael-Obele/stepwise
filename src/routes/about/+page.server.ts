@@ -1,4 +1,5 @@
 import { getTrackCatalog, listTracks } from '../../lib/content/load.server';
+import { getCurriculumStats } from '../../lib/content/stats.server';
 import type { ConceptMeta, LessonMeta } from '../../lib/content/load.server';
 import { highlightCode } from '../../lib/content/highlight.server';
 import { DEMO_CODE, DEMO_LANG } from '../../lib/components/landing/demoCode';
@@ -19,6 +20,7 @@ export const load = async () => {
 			}
 		}
 	}
+	const { stepMix, minutesByTrack } = await getCurriculumStats();
 	const demoHighlightedCode = await highlightCode(DEMO_CODE, DEMO_LANG);
-	return { tracks, catalogLessons, catalogConcepts, demoHighlightedCode };
+	return { tracks, catalogLessons, catalogConcepts, demoHighlightedCode, stepMix, minutesByTrack };
 };
