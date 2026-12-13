@@ -301,7 +301,7 @@
 				<li>Restart the companion.</li>
 			</ol>
 			<p class="mt-2">Add your deployed site address when the app is not on localhost.</p>
-			<pre class="mt-2 overflow-x-auto rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs text-neutral-100 dark:bg-pine-950"><code>{allowedOriginsSnippet}</code></pre>
+			<pre class="mt-2 overflow-x-auto rounded-lg bg-paper px-3 py-2 font-mono text-xs text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>{allowedOriginsSnippet}</code></pre>
 			<div class="mt-2 flex flex-wrap gap-2">
 				<button type="button" onclick={() => void copyText(window.location.origin, 'site')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{siteCopied ? 'Copied' : 'Copy site address'}</button>
 				<button type="button" onclick={() => void copyText(allowedOriginsSnippet, 'snippet')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{snippetCopied ? 'Copied' : 'Copy snippet'}</button>

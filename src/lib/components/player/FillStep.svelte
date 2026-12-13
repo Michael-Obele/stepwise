@@ -212,13 +212,13 @@
 <DocsLine {sources} />
 
 {#if highlightedLines}
-<div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
+<div class="min-w-0 overflow-x-auto rounded-lg bg-paper dark:bg-pine-950 p-4 text-neutral-900 dark:text-neutral-100">
 	<div class="min-w-max font-mono text-sm leading-7 whitespace-pre">
 		{#each highlightedLines as segs, li}{#if li > 0}{'\n'}{/if}{#each segs as seg}{#if seg.kind === 'select'}{@render blankSelect(seg.blankId)}{:else if seg.token.light}<span class="sw-token" style="--sw-light:{seg.token.light}{seg.token.dark ? ';--sw-dark:' + seg.token.dark : ''}">{seg.text}</span>{:else}{seg.text}{/if}{/each}{/each}
 	</div>
 </div>
 {:else}
-<div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
+<div class="min-w-0 overflow-x-auto rounded-lg bg-paper dark:bg-pine-950 p-4 text-neutral-900 dark:text-neutral-100">
 	<div class="min-w-max font-mono text-sm leading-7 whitespace-pre">
 		{#each parts as part, pi}
 			{@const blankId = blankIdFor(part)}

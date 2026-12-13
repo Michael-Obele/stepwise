@@ -228,10 +228,10 @@
 					<h4 class="mt-4 font-medium">One-command install</h4>
 					<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Linux/macOS:</p>
-					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code></pre>
+					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code></pre>
 					{@render copyCommandButton('install-curl', 'curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh', 'Copy Linux and macOS install command')}
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
-					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
+					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
 					{@render copyCommandButton('install-powershell', 'irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex', 'Copy Windows PowerShell install command')}
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
@@ -239,7 +239,7 @@
 					<h4 class="mt-4 font-medium">Uninstall the companion</h4>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Stop the companion first. On Linux or macOS, delete the launcher at <code class="font-mono">~/.local/bin/stepwise-companion</code>, the bundle folder at <code class="font-mono">~/.local/share/stepwise</code>, and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>. On Windows, delete the install folder the installer prints (it holds the bundle and the <code class="font-mono">stepwise-companion.cmd</code> launcher) and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>, and remove that install folder from your user PATH.</p>
 					<p class="mt-2 text-sm"><a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download stepwise-companion.mjs</a></p>
-					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun stepwise-companion.mjs</code></pre>
+					<pre class="mt-2 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>bun stepwise-companion.mjs</code></pre>
 				</div>
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
@@ -253,7 +253,7 @@
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Bun</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The JavaScript runtime that runs the companion file. Install it from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>, then verify with the command below.</p>
-					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun --version</code></pre>
+					<pre class="mt-2 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>bun --version</code></pre>
 					{@render copyCommandButton('verify-bun', 'bun --version', 'Copy Bun verify command')}
 				</div>
 			</div>
@@ -261,7 +261,7 @@
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="font-medium">Dart, Go, Rust, and Python toolchains</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Install the language you want to learn from its official page: <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Dart</a>, <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Go</a>, or <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Rust</a>, or <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Python</a>. Then run its verify command.</p>
-					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>dart --version
+					<pre class="mt-2 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>dart --version
 go version
 cargo --version
 python3 --version</code></pre>
@@ -318,12 +318,12 @@ python3 --version</code></pre>
 			Download the installer for your system from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>,
 			then check it works:
 		</p>
-		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun --version</code></pre>
+		<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>bun --version</code></pre>
 			{@render copyCommandButton('verify-bun-clone', 'bun --version', 'Copy Bun verify command')}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Any recent Bun version works. The command prints a version number such as 1.4.5.</p>
 
 		<h3 class="mt-6 font-medium">Clone the repo and install packages</h3>
-		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>git clone https://github.com/Michael-Obele/stepwise.git
+		<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>git clone https://github.com/Michael-Obele/stepwise.git
 cd stepwise
 bun install</code></pre>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
@@ -347,7 +347,7 @@ bun install</code></pre>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
 						Install from <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dart.dev/get-dart</a>
 					</p>
-					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>dart --version</code></pre>
+					<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>dart --version</code></pre>
 					{@render copyCommandButton('verify-dart', 'dart --version', 'Copy Dart verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">Dart SDK version:</code>, for example Dart SDK version: 3.8.0 (stable) on your platform.</p>
 				</div>
@@ -359,7 +359,7 @@ bun install</code></pre>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
 						Install from <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">go.dev/doc/install</a>
 					</p>
-					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>go version</code></pre>
+					<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>go version</code></pre>
 					{@render copyCommandButton('verify-go', 'go version', 'Copy Go verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: <code class="font-mono">go version go1.25.x linux/amd64</code>. The last part changes with your system.</p>
 				</div>
@@ -371,7 +371,7 @@ bun install</code></pre>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
 						Install from <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">rust-lang.org/tools/install</a>
 					</p>
-					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>cargo --version</code></pre>
+					<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>cargo --version</code></pre>
 					{@render copyCommandButton('verify-cargo', 'cargo --version', 'Copy Cargo verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">cargo</code>, for example cargo 1.89.0 (a1fdb2bdc 2025-06-15).</p>
 				</div>
@@ -383,7 +383,7 @@ bun install</code></pre>
 					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
 						Install from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">www.python.org/downloads</a>
 					</p>
-					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>python3 --version</code></pre>
+					<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>python3 --version</code></pre>
 					{@render copyCommandButton('verify-python', 'python3 --version', 'Copy Python verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">Python</code> followed by a version number, for example Python 3.12.3.</p>
 				</div>
@@ -396,7 +396,7 @@ bun install</code></pre>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			In the repo folder, start the dev server and open the address it prints:
 		</p>
-		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun run dev --port 5200 --host 127.0.0.1</code></pre>
+		<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>bun run dev --port 5200 --host 127.0.0.1</code></pre>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
 			Then open <a href="http://127.0.0.1:5200" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">http://127.0.0.1:5200</a>.
 			Port 5200 is the port this project uses by default in its docs. If that port is busy, pick another one, for example 5201, and
@@ -502,10 +502,10 @@ bun install</code></pre>
 
 		<h3 class="mt-6 font-medium">Clone path: compile proof</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Clone the repo and run <code class="font-mono">bun install</code> there. Run <code class="font-mono">bun run content:import &lt;pack-file&gt;</code> to expand a pack file into <code class="font-mono">./content</code>, or copy loose files into <code class="font-mono">content/&lt;track&gt;/</code> yourself. Copy the whole new or changed track folder into a fresh snapshot folder that holds track folders directly, then run the scoped check and the full check. On Linux or macOS:</p>
-		<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>mkdir -p /tmp/stepwise-scoped
+		<pre class="mt-2 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>mkdir -p /tmp/stepwise-scoped
 cp -R content/&lt;track&gt; /tmp/stepwise-scoped/</code></pre>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- /tmp/stepwise-scoped</code>, then the full <code class="font-mono">bun run content:check</code>. On Windows PowerShell:</p>
-		<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>New-Item -ItemType Directory -Force "$env:TEMP\stepwise-scoped" | Out-Null
+		<pre class="mt-2 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>New-Item -ItemType Directory -Force "$env:TEMP\stepwise-scoped" | Out-Null
 Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pre>
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- "$env:TEMP\stepwise-scoped"</code>, then the full <code class="font-mono">bun run content:check</code>. Do not trim any track.json module list in the snapshot.</p>
 
@@ -585,7 +585,7 @@ Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pr
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Start the server on a free port and open that address:
 		</p>
-		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun run dev --port 5201 --host 127.0.0.1</code></pre>
+		<pre class="mt-3 overflow-x-auto rounded-xl bg-paper px-4 py-3 font-mono text-sm text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>bun run dev --port 5201 --host 127.0.0.1</code></pre>
 
 		<h3 id="trouble-a-lesson-says-the-tool-is-missing" class="mt-6 scroll-mt-32 font-medium">A lesson says the tool is missing</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">

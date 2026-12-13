@@ -1211,7 +1211,7 @@
                     </h3>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <code
-                            class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100"
+                            class="min-w-0 flex-1 break-all rounded-lg bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"
                         >
                             curl -fsSL
                             https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh
@@ -1231,7 +1231,7 @@
                     </div>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <code
-                            class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100"
+                            class="min-w-0 flex-1 break-all rounded-lg bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"
                         >
                             irm
                             https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1
