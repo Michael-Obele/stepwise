@@ -3,10 +3,43 @@
 	import { onMount } from 'svelte';
 	import favicon from '../lib/assets/favicon.svg';
 	import SiteNav from '../lib/components/landing/SiteNav.svelte';
+	import { Toaster } from "../lib/components/ui/sonner/index.js";
 	import { getReducedMotion } from '../lib/progress/store';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+
+	// Stepwise theme is custom: ThemeToggle stores system|light|dark in
+	// localStorage "stepwise-theme" and app.html/ThemeToggle resolve it to
+	// data-theme="light"|"dark" on <html>. Follow that resolved attribute
+	// (not mode-watcher, whose storage key is different) so toasts match.
+	type ToastTheme = "light" | "dark" | "system";
+	function initialToastTheme(): ToastTheme {
+		try {
+			const resolved = document.documentElement.dataset.theme;
+			if (resolved === "light" || resolved === "dark") return resolved;
+			const stored = localStorage.getItem("stepwise-theme");
+			if (stored === "light" || stored === "dark" || stored === "system") return stored;
+		} catch {
+			// SSR or blocked storage: svelte-sonner's system default applies.
+		}
+		return "system";
+	}
+	let toastTheme = $state<ToastTheme>(initialToastTheme());
+
+	onMount(() => {
+		const sync = () => {
+			toastTheme = initialToastTheme();
+		};
+		sync();
+		const observer = new MutationObserver(sync);
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["data-theme"],
+		});
+		return () => observer.disconnect();
+	});
+
 
 	// Reduced-motion override lives in IndexedDB (settings store). Apply it on
 	// mount so every page honours it; layout.css handles the system default.
@@ -33,3 +66,4 @@
 <div id="main-content" tabindex="-1" class="focus:outline-none">
 	{@render children()}
 </div>
+<Toaster theme={toastTheme} position="bottom-right" closeButton />

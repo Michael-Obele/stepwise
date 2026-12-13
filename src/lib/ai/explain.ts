@@ -108,6 +108,16 @@ export function saveAiKey(key: string, storage?: AiStorage): boolean {
 	}
 }
 
+/**
+ * Pick the value a field should show after saved AI settings load: a field
+ * the user already dirtied keeps their typing, a field with no saved value
+ * (undefined) keeps its current value, otherwise the saved value wins.
+ */
+export function mergeLoadedAiField(saved: string | undefined, current: string, dirty: boolean): string {
+	if (dirty || saved === undefined) return current;
+	return saved;
+}
+
 export function clearAiConfig(storage?: AiStorage): boolean {
 	const store = storageOrDefault(storage);
 	if (!store) return false;

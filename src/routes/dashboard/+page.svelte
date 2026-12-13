@@ -12,7 +12,8 @@
 	import { createZipBlob } from '../../lib/content/zip';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
-	import { clearAiConfig, loadAiConfig, loadAiKey, saveAiConfig, saveAiKey, testConnection, validateBaseUrl } from '../../lib/ai/explain';
+	import { clearAiConfig, loadAiConfig, loadAiKey, mergeLoadedAiField, saveAiConfig, saveAiKey, testConnection, validateBaseUrl } from '../../lib/ai/explain';
+	import { toast } from 'svelte-sonner';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,6 +31,18 @@
 	let aiStatus = $state('');
 	let aiTesting = $state(false);
 	let aiKeyVisible = $state(false);
+	// AI settings load synchronously in onMount (before any await) so typed
+	// values are never overwritten; dirtied fields keep the user's typing.
+	let aiLoaded = $state(false);
+	let aiDirty = $state({ baseUrl: false, model: false, key: false, instructions: false });
+	// After Clear, autosave stays suppressed until the next user edit so the
+	// cleared defaults are not immediately written back to storage.
+	let aiAutosaveSuppressed = $state(false);
+	let aiAutosaveTimer: ReturnType<typeof setTimeout> | undefined;
+	function markAiDirty(field: 'baseUrl' | 'model' | 'key' | 'instructions'): void {
+		aiDirty[field] = true;
+		aiAutosaveSuppressed = false;
+	}
 
 	const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
 	const activity = $derived(activityByLesson(finishedRecords, answerRecords));
@@ -67,7 +80,32 @@
 		return rec ? rec.finishedAt.slice(0, 10) : '';
 	}
 
+	// Silent autosave: typing persists (debounced) without Save clicks or
+	// toast/status churn. Raw values are stored as typed (base URL trimmed
+	// only); validation/normalization still happen at Save/Test/Ask time.
+	$effect(() => {
+		const baseUrl = aiBaseUrl;
+		const model = aiModel;
+		const key = aiKey;
+		const instructions = aiInstructions;
+		if (!aiLoaded || aiAutosaveSuppressed) return;
+		const timer = setTimeout(() => {
+			saveAiConfig({ baseUrl: baseUrl.trim(), model: model.trim(), instructions });
+			saveAiKey(key);
+		}, 400);
+		aiAutosaveTimer = timer;
+		return () => clearTimeout(timer);
+	});
+
 	onMount(async () => {
+		// Load saved AI settings FIRST, synchronously, before any await, so
+		// nothing typed in the meantime is overwritten (per-field dirty guard).
+		const savedAi = loadAiConfig();
+		aiBaseUrl = mergeLoadedAiField(savedAi.baseUrl, aiBaseUrl, aiDirty.baseUrl);
+		aiModel = mergeLoadedAiField(savedAi.model || undefined, aiModel, aiDirty.model);
+		aiInstructions = mergeLoadedAiField(savedAi.instructions || undefined, aiInstructions, aiDirty.instructions);
+		aiKey = mergeLoadedAiField(loadAiKey() || undefined, aiKey, aiDirty.key);
+		aiLoaded = true;
 		ensureCompanionStatusPolling();
 		try {
 			const progress = await loadProgress();
@@ -77,11 +115,6 @@
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
 		tokenSaved = !!getCompanionToken();
-		const savedAi = loadAiConfig();
-		aiBaseUrl = savedAi.baseUrl;
-		aiModel = savedAi.model;
-		aiInstructions = savedAi.instructions;
-		aiKey = loadAiKey();
 		mounted = true;
 	});
 
@@ -340,8 +373,10 @@
 		const keySaved = saveAiKey(aiKey.trim());
 		if (configSaved && keySaved) {
 			aiStatus = 'Saved in this browser only.';
+			toast.success('Saved in this browser only.');
 		} else {
 			aiError = 'Could not save in this browser. Storage may be unavailable.';
+			toast.error('Could not save in this browser. Storage may be unavailable.');
 		}
 	}
 
@@ -356,6 +391,7 @@
 			return;
 		}
 		aiTesting = true;
+		const loadingId = toast.loading('Testing connection...');
 		const controller = new AbortController();
 		const timer = setTimeout(() => controller.abort(), 60000);
 		try {
@@ -365,12 +401,16 @@
 				signal: controller.signal
 			});
 			aiStatus = 'Connected. Your AI replied.';
+			toast.dismiss(loadingId);
+			toast.success('Connected. Your AI replied.');
 		} catch (err) {
 			if (err instanceof Error && err.name === 'AbortError') {
 				aiError = 'The connection test timed out after 60 seconds. Try again.';
 			} else {
 				aiError = err instanceof Error ? err.message : 'Connection failed. Check the address, model, and key, then try again.';
 			}
+			toast.dismiss(loadingId);
+			toast.error(aiError);
 		} finally {
 			clearTimeout(timer);
 			aiTesting = false;
@@ -378,6 +418,8 @@
 	}
 
 	function clearAiSettings(): void {
+		if (aiAutosaveTimer) clearTimeout(aiAutosaveTimer);
+		aiAutosaveSuppressed = true;
 		const removed = clearAiConfig();
 		aiBaseUrl = 'https://api.openai.com/v1';
 		aiModel = '';
@@ -387,8 +429,10 @@
 		aiStatus = '';
 		if (removed) {
 			aiStatus = 'Saved key and settings removed from this browser.';
+			toast.success('Saved key and settings removed from this browser.');
 		} else {
 			aiError = 'Could not remove the saved key and settings from this browser. Storage may be unavailable.';
+			toast.error('Could not remove the saved key and settings from this browser. Storage may be unavailable.');
 		}
 	}
 
@@ -647,22 +691,22 @@
 		<div class="mt-4 flex max-w-2xl flex-col gap-4">
 			<div>
 				<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
-				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} placeholder="https://api.openai.com/v1" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 			</div>
 			<div>
 				<label for="ai-model" class="text-sm font-medium">Model</label>
-				<input id="ai-model" type="text" bind:value={aiModel} placeholder="For example gpt-4o-mini" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 			</div>
 			<div>
 				<label for="ai-key" class="text-sm font-medium">API key</label>
 				<div class="mt-1 flex gap-2">
-					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} class="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 					<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
 				</div>
 			</div>
 			<div>
 				<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>
-				<textarea id="ai-instructions" bind:value={aiInstructions} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
+				<textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
 			</div>
 		</div>
 		<div class="mt-4 flex flex-wrap gap-2">

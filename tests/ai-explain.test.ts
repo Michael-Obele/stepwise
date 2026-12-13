@@ -8,6 +8,7 @@ import {
 	fetchExplain,
 	loadAiConfig,
 	loadAiKey,
+	mergeLoadedAiField,
 	saveAiConfig,
 	saveAiKey,
 	testConnection,
@@ -289,6 +290,21 @@ describe('buildExplainMessages', () => {
 		const user = messages.find((m) => m.role === 'user');
 		expect(user?.content).toContain('q'.repeat(1000));
 		expect(user?.content).not.toContain('q'.repeat(1001));
+	});
+});
+
+describe('mergeLoadedAiField', () => {
+	test('saved value wins for an untouched field', () => {
+		expect(mergeLoadedAiField('saved-model', '', false)).toBe('saved-model');
+	});
+
+	test('a dirtied field keeps what the user typed', () => {
+		expect(mergeLoadedAiField('saved-model', 'typed-model', true)).toBe('typed-model');
+	});
+
+	test('with no saved value the current value is kept', () => {
+		expect(mergeLoadedAiField(undefined, 'https://api.openai.com/v1', false)).toBe('https://api.openai.com/v1');
+		expect(mergeLoadedAiField(undefined, '', false)).toBe('');
 	});
 });
 

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { COMPANION_HOST_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
+	import { toast } from 'svelte-sonner';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
 	let draftHost = $state(
@@ -60,10 +61,12 @@
 			'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or continue manually.'
 		);
 	}
-	async function checkConnection() {
+	async function checkConnection(announce = false) {
 		siteCopied = false;
 		snippetCopied = false;
 		copyFailed = false;
+		const loadingId = announce ? toast.loading('Checking companion...') : undefined;
+		let connected = false;
 		const health = await companionHealth();
 		if (health.kind === 'ok') {
 			originProblem = null;
@@ -73,6 +76,7 @@
 				tokenProblem = false;
 				outdatedProblem = false;
 				status = 'Companion reachable. Profiles: ' + verify.profiles.join(', ') + '.';
+				connected = true;
 			} else if (verify.kind === 'origin-not-allowed') {
 				tokenProblem = false;
 				outdatedProblem = false;
@@ -108,11 +112,17 @@
 			originProblem = null;
 			status = unreachableStatus();
 		}
+		if (announce) {
+			if (loadingId !== undefined) toast.dismiss(loadingId);
+			if (connected) toast.success('Companion connected.');
+			else toast.error(status);
+		}
 	}
 	function save() {
 		const normalizedHost = normalizeCompanionHost(draftHost);
 		if (normalizedHost === null) {
 			hostProblem = 'Enter a valid companion address: an IPv4 address or hostname only, with no scheme, path, port, spaces, or @. Leave 127.0.0.1 for this machine.';
+			toast.error(hostProblem);
 			return;
 		}
 		hostProblem = '';
@@ -121,6 +131,7 @@
 		saveCompanionPort(draftPort);
 		saveCompanionHost(draftHost);
 		status = draft.trim().length > 0 ? 'Token saved in this browser.' : 'Token cleared from this browser.';
+		toast.success(status);
 		onTokenSaved?.();
 		void checkConnection();
 	}
@@ -180,7 +191,7 @@
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
 			<button type="button" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</button>
-			<button type="button" onclick={() => void checkConnection()} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
+			<button type="button" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
 		</div>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
