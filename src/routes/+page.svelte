@@ -251,11 +251,12 @@
 		</p>
 	{/if}
 
-	<section aria-labelledby="hero-heading" class="relative overflow-hidden py-10 sm:py-14 lg:py-16">
-		<div aria-hidden="true" class="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-emerald-200/50 blur-3xl dark:bg-emerald-900/30"></div>
+	<section aria-labelledby="hero-heading" class="relative overflow-clip py-10 sm:py-14 lg:py-16">
+		<div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-24 size-96 rounded-full bg-emerald-400/10 blur-3xl dark:bg-emerald-500/20"></div>
+		<div aria-hidden="true" class="pointer-events-none absolute top-48 -left-32 size-80 rounded-full bg-teal-300/10 blur-3xl dark:bg-teal-500/10"></div>
 		<div class="relative grid gap-x-8 gap-y-8 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-5">
 			<Reveal class="relative lg:col-start-1 lg:row-start-1 lg:self-end">
-				<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Dart · Go · Rust · any language</p>
+				<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Dart · Go · Rust · any language</p>
 				<h1 id="hero-heading" class="mt-4 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
 					Learn Dart, Go, and Rust by clicking through <TextHighlighter>working code</TextHighlighter>.
 				</h1>
@@ -266,21 +267,23 @@
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					{#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
-						<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
+						<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
 							Continue
 						</a>
 					{:else}
-						<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
+						<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">
 							Start lesson 1
 						</a>
 					{/if}
-					<a href="/guide#install" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">
+					<a href="/guide#install" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">
 						Set up in your browser
 					</a>
 				</div>
 			</Reveal>
 			<Reveal class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
-				<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
+				<div class="rounded-3xl shadow-[0_0_60px_-12px_rgba(16,185,129,0.35)] dark:shadow-[0_0_80px_-16px_rgba(16,185,129,0.5)]">
+					<DemoCard highlightedCode={data.demoHighlightedCode ?? undefined} />
+				</div>
 			</Reveal>
 		</div>
 		<dl class="relative mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid-cols-4 dark:border-pine-800" aria-label="Stepwise in numbers">
@@ -303,7 +306,8 @@
 		</dl>
 	</section>
 
-	<section class="border-t border-neutral-200 py-10 dark:border-pine-800">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section class="py-10">
 		<Reveal>
 			<div class="mx-auto max-w-3xl">
 				<PixelArt />
@@ -311,18 +315,19 @@
 		</Reveal>
 	</section>
 
-	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 py-20 sm:py-24">
 		<Reveal>
-			<p class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">New language packs</p>
-			<h2 id="any-language-heading" class="mt-4 text-2xl font-semibold sm:text-3xl">Any language, not just these tracks</h2>
+			<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">New language packs</p>
+			<h2 id="any-language-heading" class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Any language, not just these tracks</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">The next language comes as a pack you make. Here is how.</p>
 		</Reveal>
 		<div class="mt-10 border-b border-neutral-200 lg:mt-12 dark:border-pine-800">
 			<Reveal>
 				<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">01</span>
+					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">01</span>
 					<div>
-						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
+						<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
 						<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Pick a language</h3>
 						<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Stepwise ships Dart, Go, and Rust complete today. Python is a starter pack, with its own runner profile. A generated pack adds the next language as its own track.</p>
 					</div>
@@ -330,9 +335,9 @@
 			</Reveal>
 			<Reveal delay={80}>
 				<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">02</span>
+					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">02</span>
 					<div>
-						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
+						<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
 						<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Tell an AI what to teach</h3>
 						<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Copy the prompt or <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">download the skill file</a> from the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>. Any AI chat or coding agent can use it. It asks a few questions first: language, scope, level, and count. Each question comes with a recommendation. Accept them all or change what you like. Then it returns one pack file.</p>
 					</div>
@@ -340,9 +345,9 @@
 			</Reveal>
 			<Reveal delay={160}>
 				<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">03</span>
+					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">03</span>
 					<div>
-						<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
+						<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
 						<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Import the file and learn</h3>
 						<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Upload the pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. The companion writes it to your content folder when you launch it from this same copy root. Reload your local copy. The lessons appear.</p>
 						<p class="mt-2 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">A deployed copy needs more. Whoever runs it must rebuild and redeploy it before custom packs appear there. Dashboard import checks the file shape only. Run the checker in a local clone for proof that the code compiles and passes its tests. Or import the pack in a clone with <code class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900">content:import</code>.</p>
@@ -355,20 +360,21 @@
 		</Reveal>
 	</section>
 
-	<section id="how" aria-labelledby="how-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section id="how" aria-labelledby="how-heading" class="scroll-mt-24 py-20 sm:py-24">
 		<div class="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20">
 			<div class="lg:sticky lg:top-28 lg:self-start">
 				<Reveal>
-					<h2 id="how-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="How a lesson works" /></h2>
+					<h2 id="how-heading" class="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl"><ScrambleIn text="How a lesson works" /></h2>
 					<p class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400">The usual shape is see, predict, then write. Most lessons start with a predict step. Short steps. No long pages to skim.</p>
 				</Reveal>
 			</div>
 			<div class="border-b border-neutral-200 dark:border-pine-800">
 				<Reveal>
 					<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">01</span>
+						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">01</span>
 						<div>
-							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
+							<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 1</p>
 							<h3 class="mt-2 text-xl font-semibold sm:text-2xl">See it work</h3>
 							<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">A short example runs first. The lines that matter are highlighted. You see the output before you read about it.</p>
 						</div>
@@ -376,9 +382,9 @@
 				</Reveal>
 				<Reveal delay={80}>
 					<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">02</span>
+						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">02</span>
 						<div>
-							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
+							<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 2</p>
 							<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Predict what happens</h3>
 							<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Pick what the code will print. The answer tells you why at once. Some steps are quick quizzes instead. Others show a diagram. You step through it stage by stage. The demo at the top works this way.</p>
 						</div>
@@ -386,9 +392,9 @@
 				</Reveal>
 				<Reveal delay={160}>
 					<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
-						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">03</span>
+						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">03</span>
 						<div>
-							<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
+							<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Step 3</p>
 							<h3 class="mt-2 text-xl font-semibold sm:text-2xl">Write it yourself</h3>
 							<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">Fill in missing lines or write the code from scratch. Real tests on your machine check it. Wrong guesses cost nothing here.</p>
 						</div>
@@ -398,9 +404,10 @@
 		</div>
 	</section>
 
-	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 py-20 sm:py-24">
 		<Reveal>
-			<h2 id="curriculum-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="What is in the plan" /></h2>
+			<h2 id="curriculum-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl"><ScrambleIn text="What is in the plan" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				{totalLessons} lessons across {data.tracks.length} tracks. Go has the most lessons. Its testing and tooling lessons spread across a module of their own. The Go track ends with a project. Three lessons build a URL shortener file by file. You edit several files as you go. One Go lesson is a timed exam. The pass mark is 70 percent. Test-out probes let you pass to skip a concept you already know. Finished lessons return in a dashboard review queue after 7 days.
 			</p>
@@ -410,16 +417,17 @@
 		</Reveal>
 	</section>
 
-	<section aria-labelledby="tracks-heading" class="border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section aria-labelledby="tracks-heading" class="py-20 sm:py-24">
 		<Reveal>
-			<h2 id="tracks-heading" class="text-2xl font-semibold sm:text-3xl">Pick a track</h2>
+			<h2 id="tracks-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl">Pick a track</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Start with one language. You can switch tracks at any time. Progress saves per lesson in this browser.</p>
 		</Reveal>
 		<Reveal>
 			<div class="mt-10 border-b border-neutral-200 dark:border-pine-800">
 				{#each data.tracks as track, i (track.id)}
 					<a href={'/' + track.id} class="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-4 border-t border-neutral-200 py-6 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-8 dark:border-pine-800 dark:hover:bg-pine-950 hover:bg-neutral-50">
-						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-neutral-300 tabular-nums select-none sm:text-6xl dark:text-pine-800">0{i + 1}</span>
+						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">0{i + 1}</span>
 						<span>
 							<h3 class="text-xl font-semibold sm:text-2xl">{track.title}</h3>
 							<span class="mt-1 block text-sm text-neutral-500 dark:text-neutral-400">
@@ -437,7 +445,7 @@
 				href={lessonHref(continueLesson.trackId, continueLesson.lessonId)}
 				class="mt-10 block border-t border-b border-neutral-200 py-6 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:bg-pine-950 hover:bg-neutral-50"
 			>
-				<span class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Continue</span>
+				<span class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Continue</span>
 				<h3 class="mt-1 text-xl font-semibold">{continueLesson.title}</h3>
 				<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
 					{trackOf(continueLesson.trackId)} · {conceptTitle(continueLesson.trackId, continueLesson.conceptId)} · about {continueLesson.minutes} minutes
@@ -515,9 +523,10 @@
 		</section>
 	</section>
 
-	<section id="install" aria-labelledby="install-heading" class="scroll-mt-24 border-t border-neutral-200 py-20 dark:border-pine-800 sm:py-24">
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section id="install" aria-labelledby="install-heading" class="scroll-mt-24 py-20 sm:py-24">
 		<Reveal>
-			<h2 id="install-heading" class="text-2xl font-semibold sm:text-3xl"><ScrambleIn text="Run code on your machine" /></h2>
+			<h2 id="install-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl"><ScrambleIn text="Run code on your machine" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				With the companion or a local copy, your machine runs the code. It never reaches us. A deployed copy without the companion cannot run code steps. Install one toolchain to start. Each row links to the official page. It also shows the command that checks your install.
 			</p>
@@ -534,7 +543,7 @@
 				<div class="mt-4 flex flex-wrap items-center gap-2"><code class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code><button type="button" aria-label="Copy macOS and Linux install command" onclick={() => void copyInstallCommand('unix', 'curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh')} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">{installCopiedId === 'unix' ? 'Copied' : 'Copy'}</button></div>
 				<div class="mt-2 flex flex-wrap items-center gap-2"><code class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code><button type="button" aria-label="Copy Windows install command" onclick={() => void copyInstallCommand('windows', 'irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex')} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">{installCopiedId === 'windows' ? 'Copied' : 'Copy'}</button></div><span aria-live="polite" class="sr-only">{installCopiedId ? 'Install command copied.' : ''}</span>{#if installCopyFailed}<p role="alert" class="mt-2 text-sm text-red-700 dark:text-red-300">Copy did not work in this browser. Select the command and copy it manually.</p>{/if}
 				<p class="mt-6">
-					<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup guide</a>
+					<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup guide</a>
 				</p>
 			</Reveal>
 		</div>
@@ -586,8 +595,9 @@
 		</div>
 	</section>
 
-	<section id="settings" aria-label="Settings" class="scroll-mt-24 border-t border-neutral-200 py-14 dark:border-pine-800">
-		<h2 class="text-xl font-semibold">Settings</h2>
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
+	<section id="settings" aria-label="Settings" class="scroll-mt-24 py-14">
+		<h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Theme follows your system setting. The toggle at the top of this page can force light or dark.</p>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">You can work through lessons by keyboard. Screen readers hear step results. The motion choice below applies.</p>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Import a new curriculum pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.</p>
