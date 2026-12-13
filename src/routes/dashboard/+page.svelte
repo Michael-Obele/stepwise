@@ -10,6 +10,7 @@
 	import { createZipBlob } from '../../lib/content/zip';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
+	import { clearAiConfig, loadAiConfig, loadAiKey, saveAiConfig, saveAiKey, testConnection, validateBaseUrl } from '../../lib/ai/explain';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,6 +20,13 @@
 	let finishedRecords = $state<FinishedRecord[]>([]);
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state('');
+	let aiBaseUrl = $state('https://api.openai.com/v1');
+	let aiModel = $state('');
+	let aiKey = $state('');
+	let aiInstructions = $state('');
+	let aiError = $state('');
+	let aiStatus = $state('');
+	let aiTesting = $state(false);
 
 	const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
 	const activity = $derived(activityByLesson(finishedRecords, answerRecords));
@@ -66,6 +74,11 @@
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
 		tokenSaved = !!getCompanionToken();
+		const savedAi = loadAiConfig();
+		aiBaseUrl = savedAi.baseUrl;
+		aiModel = savedAi.model;
+		aiInstructions = savedAi.instructions;
+		aiKey = loadAiKey();
 		mounted = true;
 	});
 
@@ -308,6 +321,74 @@
 			importing = false;
 		}
 	}
+
+	function saveAiSettings(): void {
+		aiError = '';
+		aiStatus = '';
+		let normalized: string;
+		try {
+			normalized = validateBaseUrl(aiBaseUrl);
+		} catch (err) {
+			aiError = err instanceof Error ? err.message : 'Enter a full address like https://api.openai.com/v1';
+			return;
+		}
+		aiBaseUrl = normalized;
+		const configSaved = saveAiConfig({ baseUrl: normalized, model: aiModel.trim(), instructions: aiInstructions });
+		const keySaved = saveAiKey(aiKey.trim());
+		if (configSaved && keySaved) {
+			aiStatus = 'Saved in this browser only.';
+		} else {
+			aiError = 'Could not save in this browser. Storage may be unavailable.';
+		}
+	}
+
+	async function testAiConnection(): Promise<void> {
+		aiError = '';
+		aiStatus = '';
+		let normalized: string;
+		try {
+			normalized = validateBaseUrl(aiBaseUrl);
+		} catch (err) {
+			aiError = err instanceof Error ? err.message : 'Enter a full address like https://api.openai.com/v1';
+			return;
+		}
+		aiTesting = true;
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 60000);
+		try {
+			await testConnection({
+				config: { baseUrl: normalized, model: aiModel.trim(), instructions: aiInstructions },
+				key: aiKey.trim(),
+				signal: controller.signal
+			});
+			aiStatus = 'Connected. Your AI replied.';
+		} catch (err) {
+			if (err instanceof Error && err.name === 'AbortError') {
+				aiError = 'The connection test timed out after 60 seconds. Try again.';
+			} else {
+				aiError = err instanceof Error ? err.message : 'Connection failed. Check the address, model, and key, then try again.';
+			}
+		} finally {
+			clearTimeout(timer);
+			aiTesting = false;
+		}
+	}
+
+	function clearAiSettings(): void {
+		const removed = clearAiConfig();
+		aiBaseUrl = 'https://api.openai.com/v1';
+		aiModel = '';
+		aiKey = '';
+		aiInstructions = '';
+		aiError = '';
+		aiStatus = '';
+		if (removed) {
+			aiStatus = 'Saved key and settings removed from this browser.';
+		} else {
+			aiError = 'Could not remove the saved key and settings from this browser. Storage may be unavailable.';
+		}
+	}
+
 </script>
 
 <svelte:head>
@@ -551,6 +632,38 @@
 				<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
 			</ol>
 		</details>
+	</section>
+
+	<section id="ai-settings" aria-labelledby="ai-settings-heading" class="mt-12 scroll-mt-24">
+		<h2 id="ai-settings-heading" class="text-2xl font-semibold">AI help (your own key)</h2>
+		<div class="mt-4 flex max-w-2xl flex-col gap-4">
+			<div>
+				<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
+				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} placeholder="https://api.openai.com/v1" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+			</div>
+			<div>
+				<label for="ai-model" class="text-sm font-medium">Model</label>
+				<input id="ai-model" type="text" bind:value={aiModel} placeholder="For example gpt-4o-mini" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+			</div>
+			<div>
+				<label for="ai-key" class="text-sm font-medium">API key</label>
+				<input id="ai-key" type="password" autocomplete="off" bind:value={aiKey} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+			</div>
+			<div>
+				<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>
+				<textarea id="ai-instructions" bind:value={aiInstructions} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
+			</div>
+		</div>
+		<div class="mt-4 flex flex-wrap gap-2">
+			<button type="button" onclick={saveAiSettings} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</button>
+			<button type="button" disabled={aiTesting} onclick={() => void testAiConnection()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiTesting ? 'Testing connection...' : 'Test connection'}</button>
+			<button type="button" onclick={clearAiSettings} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear saved key</button>
+		</div>
+		<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Your key stays in this browser on this device. It is never sent to Stepwise and is not included in progress export. Questions go directly to the address above.
+		</p>
+		{#if aiError}<p class="mt-3 max-w-2xl rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
+		{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
 	</section>
 
 	<section aria-labelledby="quick-links-heading" class="mt-12">

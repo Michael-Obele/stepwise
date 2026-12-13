@@ -30,6 +30,8 @@
 	import { normalizeRecallAnswer } from './feedback';
 	import { canShowAnswer, examResume, lastSubStageFor } from '../../progress/logic';
 	import ThemeToggle from '../ThemeToggle.svelte';
+	import AiExplainPanel from './AiExplainPanel.svelte';
+	import { extractStepContext } from '../../ai/explain';
 
 	let {
 		lesson,
@@ -614,6 +616,7 @@
 	});
 	const step = $derived(lesson.steps[index]);
 	const total = $derived(lesson.steps.length);
+	const aiContext = $derived(step ? extractStepContext(step) : '');
 	const isLast = $derived(index >= total - 1);
 
 	const fillAllAnswered = $derived.by(() => {
@@ -1240,6 +1243,9 @@
 						<p>Unknown step type: <span class="font-mono">{String((step as unknown as { type?: unknown }).type ?? 'unknown')}</span>. This step cannot be rendered. The lesson data needs a step type the player knows; other steps still work.</p>
 					</div>
 				{/if}
+			{#if step.type !== 'edit' && !examMode && !lesson.probe}
+				<div class="mt-4"><AiExplainPanel trackTitle={breadcrumbTrack} lessonTitle={lesson.title} stepType={step.type} contextText={aiContext} /></div>
+			{/if}
 			{/key}
 		{/if}
 	</div>
