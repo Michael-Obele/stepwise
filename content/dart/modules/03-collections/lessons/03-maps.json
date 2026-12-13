@@ -77,14 +77,16 @@
             3,
             3
           ],
-          "note": "scores[Ada] uses the key Ada to read 10."
+          "note": "scores[Ada] uses the key Ada to read 10.",
+          "goal": "Look up Ada score"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Two entries give a length of 2."
+          "note": "Two entries give a length of 2.",
+          "goal": "Count map entries"
         }
       ]
     },

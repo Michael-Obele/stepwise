@@ -27,14 +27,16 @@
             2,
             4
           ],
-          "note": "List<int> viewed as List<Object> still remembers int at run time."
+          "note": "List<int> viewed as List<Object> still remembers int at run time.",
+          "goal": "View int list as Object list"
         },
         {
           "lines": [
             5,
             9
           ],
-          "note": "The string add throws, catch prints blocked, and length stays 2."
+          "note": "The string add throws, catch prints blocked, and length stays 2.",
+          "goal": "Block string add, keep length"
         }
       ]
     },

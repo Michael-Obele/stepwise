@@ -28,14 +28,16 @@
             3,
             3
           ],
-          "note": "name is null, so the fallback guest is used."
+          "note": "name is null, so the fallback guest is used.",
+          "goal": "Pick fallback for null"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "?.length on null yields null rather than throwing."
+          "note": "?.length on null yields null rather than throwing.",
+          "goal": "Read null-safe length"
         }
       ]
     },
@@ -69,7 +71,8 @@
             3,
             3
           ],
-          "note": "name is Ada, not null, so ?? returns Ada."
+          "note": "name is Ada, not null, so ?? returns Ada.",
+          "goal": "Return Ada when non-null"
         }
       ]
     },

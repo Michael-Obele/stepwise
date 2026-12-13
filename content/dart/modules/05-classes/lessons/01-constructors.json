@@ -76,14 +76,16 @@
             1,
             5
           ],
-          "note": "Fields x and y, plus a constructor named Point like the class."
+          "note": "Fields x and y, plus a constructor named Point like the class.",
+          "goal": "Declare Point fields, constructor"
         },
         {
           "lines": [
             7,
             10
           ],
-          "note": "Point(2, 3) creates p; its fields print 2 and 3."
+          "note": "Point(2, 3) creates p; its fields print 2 and 3.",
+          "goal": "Create point, print fields"
         }
       ]
     },

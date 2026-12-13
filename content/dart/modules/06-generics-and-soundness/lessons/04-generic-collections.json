@@ -27,14 +27,16 @@
             2,
             3
           ],
-          "note": "<String>[] builds a List<String>, then Lin is added."
+          "note": "<String>[] builds a List<String>, then Lin is added.",
+          "goal": "Build typed list, add name"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "Length is 3 and the first name is Ada."
+          "note": "Length is 3 and the first name is Ada.",
+          "goal": "Print list length, first name"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             5
           ],
-          "note": "List<T> inside Cache<T> means items must be T values."
+          "note": "List<T> inside Cache<T> means items must be T values.",
+          "goal": "Declare generic Cache storing items"
         },
         {
           "lines": [
             8,
             11
           ],
-          "note": "Cache<int> accepts two ints and reports length 2."
+          "note": "Cache<int> accepts two ints and reports length 2.",
+          "goal": "Add ints to typed Cache"
         }
       ]
     },

@@ -27,14 +27,16 @@
             1,
             6
           ],
-          "note": "A negative input throws instead of returning a value."
+          "note": "A negative input throws instead of returning a value.",
+          "goal": "Throw on negative input"
         },
         {
           "lines": [
             8,
             14
           ],
-          "note": "3 prints normally; the thrown error is caught and prints caught."
+          "note": "3 prints normally; the thrown error is caught and prints caught.",
+          "goal": "Call, catch thrown error"
         }
       ]
     },

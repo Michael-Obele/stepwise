@@ -29,14 +29,16 @@
             2,
             3
           ],
-          "note": "final name is set once here; const limit is a compile-time value."
+          "note": "final name is set once here; const limit is a compile-time value.",
+          "goal": "Set final and const values"
         },
         {
           "lines": [
             4,
             6
           ],
-          "note": "A const list is fixed at compile time, and its length is 2."
+          "note": "A const list is fixed at compile time, and its length is 2.",
+          "goal": "Declare a const cities list"
         }
       ]
     },

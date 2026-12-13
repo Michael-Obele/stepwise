@@ -28,14 +28,16 @@
             3,
             5
           ],
-          "note": "The counted for adds i while i <= 3, reaching 6."
+          "note": "The counted for adds i while i <= 3, reaching 6.",
+          "goal": "Sum loop values 1 to 3"
         },
         {
           "lines": [
             6,
             10
           ],
-          "note": "total > 5 is true, so the big branch prints."
+          "note": "total > 5 is true, so the big branch prints.",
+          "goal": "Branch on total exceeding five"
         }
       ]
     },
@@ -51,7 +53,8 @@
             3,
             5
           ],
-          "note": "for-in binds name to each element in turn."
+          "note": "for-in binds name to each element in turn.",
+          "goal": "Iterate names with for-in"
         }
       ]
     },

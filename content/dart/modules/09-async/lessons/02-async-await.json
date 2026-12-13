@@ -28,14 +28,16 @@
             1,
             4
           ],
-          "note": "async makes load return a Future<int>."
+          "note": "async makes load return a Future<int>.",
+          "goal": "Define async load returning 42"
         },
         {
           "lines": [
             7,
             10
           ],
-          "note": "main awaits load between the before and after prints."
+          "note": "main awaits load between the before and after prints.",
+          "goal": "Await load between prints"
         }
       ]
     },
@@ -51,14 +53,16 @@
             1,
             3
           ],
-          "note": "throw inside async completes the future with an error."
+          "note": "throw inside async completes the future with an error.",
+          "goal": "Throw inside async function"
         },
         {
           "lines": [
             6,
             11
           ],
-          "note": "await rethrows that error into the try, and catch prints caught."
+          "note": "await rethrows that error into the try, and catch prints caught.",
+          "goal": "Await failing future, catch error"
         }
       ]
     },

@@ -28,14 +28,16 @@
             3,
             3
           ],
-          "note": "The if element contributes 5 because showBonus is true."
+          "note": "The if element contributes 5 because showBonus is true.",
+          "goal": "Include bonus element conditionally"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The joined list shows 10, then 5, then 20."
+          "note": "The joined list shows 10, then 5, then 20.",
+          "goal": "Join list including bonus"
         }
       ]
     },
@@ -51,14 +53,16 @@
             2,
             2
           ],
-          "note": "The for element doubles each source number in turn."
+          "note": "The for element doubles each source number in turn.",
+          "goal": "Double numbers with for"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "The result joins as 2-4-6."
+          "note": "The result joins as 2-4-6.",
+          "goal": "Join doubled numbers together"
         }
       ]
     },

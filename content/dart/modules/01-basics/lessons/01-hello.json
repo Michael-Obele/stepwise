@@ -85,21 +85,24 @@
             1,
             1
           ],
-          "note": "void here means main returns nothing for you to use."
+          "note": "void here means main returns nothing for you to use.",
+          "goal": "Declare main returning nothing"
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "name is stored first; nothing prints yet. var sets up that storage name, and the single quotes mark text."
+          "note": "name is stored first; nothing prints yet. var sets up that storage name, and the single quotes mark text.",
+          "goal": "Store the greeting name"
         },
         {
           "lines": [
             3,
             3
           ],
-          "note": "$name inside the string is replaced by the stored value when print runs."
+          "note": "$name inside the string is replaced by the stored value when print runs.",
+          "goal": "Print the interpolated greeting"
         }
       ]
     },

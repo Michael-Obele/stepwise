@@ -28,14 +28,16 @@
             1,
             5
           ],
-          "note": "async* makes countTo return a Stream<int>; yield emits each i."
+          "note": "async* makes countTo return a Stream<int>; yield emits each i.",
+          "goal": "Yield counted stream values"
         },
         {
           "lines": [
             7,
             11
           ],
-          "note": "await for prints the emitted values in order."
+          "note": "await for prints the emitted values in order.",
+          "goal": "Consume generated stream values"
         }
       ]
     },
@@ -51,14 +53,16 @@
             1,
             4
           ],
-          "note": "yield* emits every value of the inner stream in place."
+          "note": "yield* emits every value of the inner stream in place.",
+          "goal": "Yield then delegate inner stream"
         },
         {
           "lines": [
             6,
             10
           ],
-          "note": "The prints are 1, then the delegated 3 and 4."
+          "note": "The prints are 1, then the delegated 3 and 4.",
+          "goal": "Consume delegated stream values"
         }
       ]
     },

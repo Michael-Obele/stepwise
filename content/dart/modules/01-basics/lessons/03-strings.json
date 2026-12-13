@@ -28,14 +28,16 @@
             4,
             4
           ],
-          "note": "Plus joins the pieces, and the middle string supplies the space."
+          "note": "Plus joins the pieces, and the middle string supplies the space.",
+          "goal": "Join names with plus"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "$first inserts first; ${last.length} evaluates the length expression inside the braces."
+          "note": "$first inserts first; ${last.length} evaluates the length expression inside the braces.",
+          "goal": "Interpolate name and length"
         }
       ]
     },
@@ -85,7 +87,8 @@
             2,
             3
           ],
-          "note": "The triple-quoted string spans two lines and keeps the line break between them."
+          "note": "The triple-quoted string spans two lines and keeps the line break between them.",
+          "goal": "Store a multiline string"
         }
       ]
     },

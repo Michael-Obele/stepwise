@@ -27,14 +27,16 @@
             3,
             4
           ],
-          "note": "multiply captures factor from the surrounding scope."
+          "note": "multiply captures factor from the surrounding scope.",
+          "goal": "Capture factor in closure"
         },
         {
           "lines": [
             5,
             7
           ],
-          "note": "After factor becomes 10, the same closure returns 40."
+          "note": "After factor becomes 10, the same closure returns 40.",
+          "goal": "Update factor, call closure"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             7
           ],
-          "note": "makeCounter creates a fresh count and returns a closure over it."
+          "note": "makeCounter creates a fresh count and returns a closure over it.",
+          "goal": "Build counter closure factory"
         },
         {
           "lines": [
             10,
             12
           ],
-          "note": "Two calls to next() print 1 then 2."
+          "note": "Two calls to next() print 1 then 2.",
+          "goal": "Call counter twice"
         }
       ]
     },

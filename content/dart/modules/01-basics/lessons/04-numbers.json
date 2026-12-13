@@ -27,14 +27,16 @@
             3,
             3
           ],
-          "note": "whole / 2 is a double, 3.5, stored in the double variable ratio."
+          "note": "whole / 2 is a double, 3.5, stored in the double variable ratio.",
+          "goal": "Divide whole into double ratio"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "whole ~/ 2 truncates 3.5 to the int 3."
+          "note": "whole ~/ 2 truncates 3.5 to the int 3.",
+          "goal": "Truncate division to integer"
         }
       ]
     },

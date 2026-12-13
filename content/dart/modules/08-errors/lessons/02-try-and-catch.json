@@ -27,14 +27,16 @@
             3,
             5
           ],
-          "note": "The first parse succeeds; the second throws FormatException."
+          "note": "The first parse succeeds; the second throws FormatException.",
+          "goal": "Parse valid then failing text"
         },
         {
           "lines": [
             6,
             8
           ],
-          "note": "After the throw, catch runs and prints failed."
+          "note": "After the throw, catch runs and prints failed.",
+          "goal": "Handle failure in catch"
         }
       ]
     },

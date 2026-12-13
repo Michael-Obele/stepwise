@@ -28,7 +28,8 @@
             2,
             4
           ],
-          "note": "await for pulls each emitted value in turn."
+          "note": "await for pulls each emitted value in turn.",
+          "goal": "Pull stream values with await for"
         }
       ]
     },

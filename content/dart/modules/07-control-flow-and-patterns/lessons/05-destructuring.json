@@ -28,7 +28,8 @@
             3,
             4
           ],
-          "note": "The (x, y) pattern binds each positional field to a variable."
+          "note": "The (x, y) pattern binds each positional field to a variable.",
+          "goal": "Destructure record into x, y"
         }
       ]
     },
@@ -44,7 +45,8 @@
             3,
             5
           ],
-          "note": "The record pattern matches, binding a and b for the sum. Object means any value, so value can hold the record."
+          "note": "The record pattern matches, binding a and b for the sum. Object means any value, so value can hold the record.",
+          "goal": "Match record pattern, sum fields"
         }
       ]
     },

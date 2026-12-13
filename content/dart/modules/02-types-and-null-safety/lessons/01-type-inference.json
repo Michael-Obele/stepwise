@@ -29,14 +29,16 @@
             2,
             4
           ],
-          "note": "Each var infers its type from the initializer on its line."
+          "note": "Each var infers its type from the initializer on its line.",
+          "goal": "Infer types from initializers"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "All three inferred values print on one line."
+          "note": "All three inferred values print on one line.",
+          "goal": "Print inferred values together"
         }
       ]
     },

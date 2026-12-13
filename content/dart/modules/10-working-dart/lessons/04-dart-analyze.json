@@ -28,7 +28,8 @@
             2,
             3
           ],
-          "note": "The declared int type is exactly what the analyzer checks."
+          "note": "The declared int type is exactly what the analyzer checks.",
+          "goal": "Declare typed count, print it"
         }
       ]
     },

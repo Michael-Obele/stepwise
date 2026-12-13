@@ -27,14 +27,16 @@
             1,
             4
           ],
-          "note": "<T> declares the type parameter used for the value field."
+          "note": "<T> declares the type parameter used for the value field.",
+          "goal": "Declare generic Box class"
         },
         {
           "lines": [
             6,
             9
           ],
-          "note": "Box<int> holds 3; Box<String> holds dart."
+          "note": "Box<int> holds 3; Box<String> holds dart.",
+          "goal": "Instantiate Box with two types"
         }
       ]
     },

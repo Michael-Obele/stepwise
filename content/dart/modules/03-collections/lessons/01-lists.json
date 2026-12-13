@@ -90,14 +90,16 @@
             3,
             3
           ],
-          "note": "length is the number of elements, here 3."
+          "note": "length is the number of elements, here 3.",
+          "goal": "Count list elements"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Index 1 is the second element, 20."
+          "note": "Index 1 is the second element, 20.",
+          "goal": "Read second list element"
         }
       ]
     },

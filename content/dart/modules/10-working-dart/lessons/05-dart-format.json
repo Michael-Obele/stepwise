@@ -28,7 +28,8 @@
             5,
             9
           ],
-          "note": "The call is laid out over lines, with a trailing comma after 2."
+          "note": "The call is laid out over lines, with a trailing comma after 2.",
+          "goal": "Format call across lines"
         }
       ]
     },

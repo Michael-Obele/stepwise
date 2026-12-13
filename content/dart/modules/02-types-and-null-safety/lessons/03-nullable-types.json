@@ -28,14 +28,16 @@
             2,
             3
           ],
-          "note": "String? allows null, so the first print shows null."
+          "note": "String? allows null, so the first print shows null.",
+          "goal": "Print initial null nickname"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "The same variable later holds a String value."
+          "note": "The same variable later holds a String value.",
+          "goal": "Assign then print nickname"
         }
       ]
     },

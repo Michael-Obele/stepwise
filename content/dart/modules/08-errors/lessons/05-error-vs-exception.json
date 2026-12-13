@@ -27,14 +27,16 @@
             4,
             9
           ],
-          "note": "Index 5 is out of range; the thrown RangeError is an Error, not an Exception."
+          "note": "Index 5 is out of range; the thrown RangeError is an Error, not an Exception.",
+          "goal": "Route RangeError past Exception"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "on Exception does not match, so the general catch prints error caught."
+          "note": "on Exception does not match, so the general catch prints error caught.",
+          "goal": "Print general catch for RangeError"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             7
           ],
-          "note": "BadInput implements Exception and formats itself with toString."
+          "note": "BadInput implements Exception and formats itself with toString.",
+          "goal": "Define BadInput exception class"
         },
         {
           "lines": [
             9,
             14
           ],
-          "note": "The specific catch prints the BadInput object."
+          "note": "The specific catch prints the BadInput object.",
+          "goal": "Catch BadInput specifically"
         }
       ]
     },

@@ -28,14 +28,16 @@
             1,
             3
           ],
-          "note": "int before add is the return type. Parameters a and b are both int, and return hands a + b back."
+          "note": "int before add is the return type. Parameters a and b are both int, and return hands a + b back.",
+          "goal": "Define add returning sum"
         },
         {
           "lines": [
             5,
             7
           ],
-          "note": "main calls add(2, 3) and prints the returned value 5."
+          "note": "main calls add(2, 3) and prints the returned value 5.",
+          "goal": "Call add and print"
         }
       ]
     },
@@ -51,14 +53,16 @@
             1,
             1
           ],
-          "note": "=> replaces the braced body. The expression a * b after the arrow is returned to the caller."
+          "note": "=> replaces the braced body. The expression a * b after the arrow is returned to the caller.",
+          "goal": "Define multiply with arrow"
         },
         {
           "lines": [
             3,
             5
           ],
-          "note": "main calls multiply(3, 4) and prints the returned value 12."
+          "note": "main calls multiply(3, 4) and prints the returned value 12.",
+          "goal": "Call multiply and print"
         }
       ]
     },

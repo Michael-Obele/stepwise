@@ -28,14 +28,16 @@
             1,
             5
           ],
-          "note": "Each case pattern yields its string value."
+          "note": "Each case pattern yields its string value.",
+          "goal": "Map day label with switch"
         },
         {
           "lines": [
             7,
             10
           ],
-          "note": "2 gives Tue; 9 reaches the wildcard Other."
+          "note": "2 gives Tue; 9 reaches the wildcard Other.",
+          "goal": "Call label, hit wildcard"
         }
       ]
     },

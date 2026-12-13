@@ -27,14 +27,16 @@
             1,
             1
           ],
-          "note": "first<T> returns a T taken from a List<T>."
+          "note": "first<T> returns a T taken from a List<T>.",
+          "goal": "Return first list element generically"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "T infers as int for the first call and String for the second."
+          "note": "T infers as int for the first call and String for the second.",
+          "goal": "Call first with inferred types"
         }
       ]
     },

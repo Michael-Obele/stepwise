@@ -27,21 +27,24 @@
             1,
             3
           ],
-          "note": "apply calls whatever function f it was given."
+          "note": "apply calls whatever function f it was given.",
+          "goal": "Define apply taking function"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "doubled is passed as a value, like a number argument."
+          "note": "doubled is passed as a value, like a number argument.",
+          "goal": "Define doubled function value"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "apply(doubled, 4) calls doubled(4) and prints 8."
+          "note": "apply(doubled, 4) calls doubled(4) and prints 8.",
+          "goal": "Pass doubled into apply"
         }
       ]
     },
@@ -75,14 +78,16 @@
             2,
             4
           ],
-          "note": "The anonymous function is stored in shout."
+          "note": "The anonymous function is stored in shout.",
+          "goal": "Store anonymous function in shout"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "shout(dart) uppercases the word and adds !."
+          "note": "shout(dart) uppercases the word and adds !.",
+          "goal": "Call shout on dart"
         }
       ]
     },

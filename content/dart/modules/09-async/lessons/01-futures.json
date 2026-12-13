@@ -28,14 +28,16 @@
             2,
             3
           ],
-          "note": "Future<int>.value(7) is already complete with 7."
+          "note": "Future<int>.value(7) is already complete with 7.",
+          "goal": "Complete future with value"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "await yields 7, which prints."
+          "note": "await yields 7, which prints.",
+          "goal": "Await future, print value"
         }
       ]
     },
@@ -51,14 +53,16 @@
             2,
             6
           ],
-          "note": "The delayed future is awaited before its value is used."
+          "note": "The delayed future is awaited before its value is used.",
+          "goal": "Await delayed future value"
         },
         {
           "lines": [
             7,
             7
           ],
-          "note": "start prints first; the delayed 3 prints after."
+          "note": "start prints first; the delayed 3 prints after.",
+          "goal": "Print delayed value after wait"
         }
       ]
     },

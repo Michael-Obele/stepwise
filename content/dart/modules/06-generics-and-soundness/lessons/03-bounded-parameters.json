@@ -27,14 +27,16 @@
             1,
             1
           ],
-          "note": "<T extends num> restricts T to number types."
+          "note": "<T extends num> restricts T to number types.",
+          "goal": "Bound T to num"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "Ints sum to 5; doubles sum to 4.0."
+          "note": "Ints sum to 5; doubles sum to 4.0.",
+          "goal": "Add ints and doubles"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             3
           ],
-          "note": "The bound Comparable<T> guarantees a compareTo method."
+          "note": "The bound Comparable<T> guarantees a compareTo method.",
+          "goal": "Bound T to Comparable"
         },
         {
           "lines": [
             6,
             7
           ],
-          "note": "7 beats 3; pear sorts after apple."
+          "note": "7 beats 3; pear sorts after apple.",
+          "goal": "Pick larger comparable value"
         }
       ]
     },

@@ -28,14 +28,16 @@
             3,
             3
           ],
-          "note": "...base inserts 1 and 2 into the new list literal."
+          "note": "...base inserts 1 and 2 into the new list literal.",
+          "goal": "Spread base into list"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "join prints the three elements with dashes."
+          "note": "join prints the three elements with dashes.",
+          "goal": "Join scores with dashes"
         }
       ]
     },
@@ -69,14 +71,16 @@
             3,
             3
           ],
-          "note": "...?extra inserts nothing because extra is null."
+          "note": "...?extra inserts nothing because extra is null.",
+          "goal": "Spread nullable list safely"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Only the literal 4 remains, joined as 4."
+          "note": "Only the literal 4 remains, joined as 4.",
+          "goal": "Print joined remaining score"
         }
       ]
     },

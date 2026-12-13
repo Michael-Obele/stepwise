@@ -27,14 +27,16 @@
             2,
             7
           ],
-          "note": "The throw jumps from try to catch."
+          "note": "The throw jumps from try to catch.",
+          "goal": "Jump from try to catch"
         },
         {
           "lines": [
             8,
             11
           ],
-          "note": "finally prints next, then after prints normally."
+          "note": "finally prints next, then after prints normally.",
+          "goal": "Run finally, then after"
         }
       ]
     },
@@ -50,14 +52,16 @@
             3,
             7
           ],
-          "note": "The inner finally runs even though there is no inner catch."
+          "note": "The inner finally runs even though there is no inner catch.",
+          "goal": "Run inner finally without catch"
         },
         {
           "lines": [
             8,
             10
           ],
-          "note": "Only then does the outer catch print caught."
+          "note": "Only then does the outer catch print caught.",
+          "goal": "Catch after inner finally"
         }
       ]
     },

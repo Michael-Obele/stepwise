@@ -27,14 +27,16 @@
             1,
             1
           ],
-          "note": "=> replaces the braced body; age >= 18 is returned."
+          "note": "=> replaces the braced body; age >= 18 is returned.",
+          "goal": "Define isAdult arrow function"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "20 passes the comparison and 12 does not."
+          "note": "20 passes the comparison and 12 does not.",
+          "goal": "Print isAdult for both ages"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             1
           ],
-          "note": "The ternary picks many items or one item as the return value."
+          "note": "The ternary picks many items or one item as the return value.",
+          "goal": "Define label with ternary"
         },
         {
           "lines": [
             4,
             5
           ],
-          "note": "3 takes the true branch; 1 takes the false branch."
+          "note": "3 takes the true branch; 1 takes the false branch.",
+          "goal": "Print label for both counts"
         }
       ]
     },

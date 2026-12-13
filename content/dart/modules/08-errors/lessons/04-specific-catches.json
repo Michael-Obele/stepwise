@@ -27,14 +27,16 @@
             2,
             7
           ],
-          "note": "FormatException matches the first on clause."
+          "note": "FormatException matches the first on clause.",
+          "goal": "Match FormatException clause first"
         },
         {
           "lines": [
             8,
             9
           ],
-          "note": "The general catch is not reached."
+          "note": "The general catch is not reached.",
+          "goal": "Skip general catch clause"
         }
       ]
     },
@@ -50,14 +52,16 @@
             3,
             8
           ],
-          "note": "StateError is not a FormatException, so that clause is skipped."
+          "note": "StateError is not a FormatException, so that clause is skipped.",
+          "goal": "Skip FormatException for StateError"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "The general catch prints other."
+          "note": "The general catch prints other.",
+          "goal": "Print general catch result"
         }
       ]
     },

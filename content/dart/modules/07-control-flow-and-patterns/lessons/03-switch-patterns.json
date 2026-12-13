@@ -28,7 +28,8 @@
             3,
             12
           ],
-          "note": "The matching case runs its statements, then break leaves the switch."
+          "note": "The matching case runs its statements, then break leaves the switch.",
+          "goal": "Route commands in switch"
         }
       ]
     },
@@ -44,14 +45,16 @@
             1,
             5
           ],
-          "note": "< 0, 0, and the wildcard partition the integers."
+          "note": "< 0, 0, and the wildcard partition the integers.",
+          "goal": "Describe sign with switch expression"
         },
         {
           "lines": [
             7,
             11
           ],
-          "note": "Each call returns its matching label."
+          "note": "Each call returns its matching label.",
+          "goal": "Call describe for three values"
         }
       ]
     },

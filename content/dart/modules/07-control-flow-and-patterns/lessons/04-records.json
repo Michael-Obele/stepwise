@@ -28,14 +28,16 @@
             2,
             4
           ],
-          "note": "Positional fields are read as $1 and $2."
+          "note": "Positional fields are read as $1 and $2.",
+          "goal": "Read positional record fields"
         },
         {
           "lines": [
             5,
             7
           ],
-          "note": "Named fields are read by their names."
+          "note": "Named fields are read by their names.",
+          "goal": "Read named record fields"
         }
       ]
     },
@@ -51,14 +53,16 @@
             1,
             1
           ],
-          "note": "The return type (int, int) declares a two-int record."
+          "note": "The return type (int, int) declares a two-int record.",
+          "goal": "Declare record return type"
         },
         {
           "lines": [
             4,
             6
           ],
-          "note": "origin returns (0, 0), so $1 reads 0."
+          "note": "origin returns (0, 0), so $1 reads 0.",
+          "goal": "Call origin, read first field"
         }
       ]
     },

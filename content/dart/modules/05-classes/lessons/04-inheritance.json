@@ -76,14 +76,16 @@
             7,
             11
           ],
-          "note": "Dog extends Animal; super.name forwards the name to Animal."
+          "note": "Dog extends Animal; super.name forwards the name to Animal.",
+          "goal": "Extend Animal in Dog"
         },
         {
           "lines": [
             14,
             16
           ],
-          "note": "dog.name is inherited; dog.sound() uses the override."
+          "note": "dog.name is inherited; dog.sound() uses the override.",
+          "goal": "Print inherited name, override sound"
         }
       ]
     },

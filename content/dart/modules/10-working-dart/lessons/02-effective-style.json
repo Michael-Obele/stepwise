@@ -27,14 +27,16 @@
             2,
             3
           ],
-          "note": "lowerCamelCase names; final for the name that never changes."
+          "note": "lowerCamelCase names; final for the name that never changes.",
+          "goal": "Name variables lowerCamelCase style"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "Both values interpolate into one line."
+          "note": "Both values interpolate into one line.",
+          "goal": "Print interpolated user values"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             2
           ],
-          "note": "dart:convert sorts before dart:math in the dart group."
+          "note": "dart:convert sorts before dart:math in the dart group.",
+          "goal": "Order imports alphabetically"
         },
         {
           "lines": [
             4,
             6
           ],
-          "note": "Both imported names work in the same expression."
+          "note": "Both imported names work in the same expression.",
+          "goal": "Use jsonEncode and max together"
         }
       ]
     },

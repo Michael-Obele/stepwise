@@ -27,14 +27,16 @@
             1,
             1
           ],
-          "note": "The import makes dart:math names available to this file."
+          "note": "The import makes dart:math names available to this file.",
+          "goal": "Import dart:math library"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "max(3, 7) returns 7."
+          "note": "max(3, 7) returns 7.",
+          "goal": "Call max from math"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             1
           ],
-          "note": "as math prefixes every name from dart:math."
+          "note": "as math prefixes every name from dart:math.",
+          "goal": "Import math with prefix"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "math.max(2, 9) returns 9."
+          "note": "math.max(2, 9) returns 9.",
+          "goal": "Call prefixed math.max"
         }
       ]
     },

@@ -27,14 +27,16 @@
             2,
             6
           ],
-          "note": "The unnamed constructor takes arguments; Point.origin sets fields itself."
+          "note": "The unnamed constructor takes arguments; Point.origin sets fields itself.",
+          "goal": "Define unnamed and origin constructors"
         },
         {
           "lines": [
             8,
             11
           ],
-          "note": "Point.origin() creates a point at 0, 0."
+          "note": "Point.origin() creates a point at 0, 0.",
+          "goal": "Create origin point, print coordinates"
         }
       ]
     },
@@ -50,14 +52,16 @@
             5,
             5
           ],
-          "note": "The initializer list runs before the constructor body."
+          "note": "The initializer list runs before the constructor body.",
+          "goal": "Set doubled fields in initializer"
         },
         {
           "lines": [
             8,
             11
           ],
-          "note": "Doubling 3 gives a point at 6, 6."
+          "note": "Doubling 3 gives a point at 6, 6.",
+          "goal": "Create doubled point, print coordinates"
         }
       ]
     },

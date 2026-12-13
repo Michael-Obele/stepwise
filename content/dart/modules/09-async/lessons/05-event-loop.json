@@ -97,14 +97,16 @@
             2,
             5
           ],
-          "note": "Synchronous code and scheduling happen first."
+          "note": "Synchronous code and scheduling happen first.",
+          "goal": "Queue microtask, await timer"
         },
         {
           "lines": [
             6,
             7
           ],
-          "note": "The microtask runs, then the timer resumes the await."
+          "note": "The microtask runs, then the timer resumes the await.",
+          "goal": "Finish sync prints after scheduling"
         }
       ]
     },

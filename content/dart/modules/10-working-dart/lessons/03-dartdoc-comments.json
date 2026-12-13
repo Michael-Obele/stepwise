@@ -27,14 +27,16 @@
             1,
             3
           ],
-          "note": "The /// comment documents the function below it."
+          "note": "The /// comment documents the function below it.",
+          "goal": "Document doubled with dartdoc"
         },
         {
           "lines": [
             6,
             8
           ],
-          "note": "doubled(3) returns 6."
+          "note": "doubled(3) returns 6.",
+          "goal": "Call doubled, print result"
         }
       ]
     },
@@ -50,14 +52,16 @@
             1,
             5
           ],
-          "note": "The class comment links the [x] and [y] fields."
+          "note": "The class comment links the [x] and [y] fields.",
+          "goal": "Document Point class fields"
         },
         {
           "lines": [
             8,
             10
           ],
-          "note": "Point(1, 2).x reads 1."
+          "note": "Point(1, 2).x reads 1.",
+          "goal": "Read Point x field"
         }
       ]
     },

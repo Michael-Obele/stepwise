@@ -27,14 +27,16 @@
             4,
             4
           ],
-          "note": "get fahrenheit reads like a field but computes celsius * 9 / 5 + 32."
+          "note": "get fahrenheit reads like a field but computes celsius * 9 / 5 + 32.",
+          "goal": "Compute fahrenheit from celsius"
         },
         {
           "lines": [
             7,
             9
           ],
-          "note": "Reading fahrenheit on 100 degrees prints 212.0."
+          "note": "Reading fahrenheit on 100 degrees prints 212.0.",
+          "goal": "Read fahrenheit for 100"
         }
       ]
     },
@@ -50,14 +52,16 @@
             2,
             8
           ],
-          "note": "_points is private; writes go through the guarding setter."
+          "note": "_points is private; writes go through the guarding setter.",
+          "goal": "Guard points with setter"
         },
         {
           "lines": [
             11,
             14
           ],
-          "note": "7 is stored; -1 is ignored, so 7 prints."
+          "note": "7 is stored; -1 is ignored, so 7 prints.",
+          "goal": "Store then reject negative points"
         }
       ]
     },

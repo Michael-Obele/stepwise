@@ -27,14 +27,16 @@
             2,
             3
           ],
-          "note": "Dart infers int for count and String for label. final marks label as set once."
+          "note": "Dart infers int for count and String for label. final marks label as set once.",
+          "goal": "Declare count and label"
         },
         {
           "lines": [
             5,
             5
           ],
-          "note": "count is var, so this reassignment is allowed and the second print shows 4."
+          "note": "count is var, so this reassignment is allowed and the second print shows 4.",
+          "goal": "Reassign count to four"
         }
       ]
     },

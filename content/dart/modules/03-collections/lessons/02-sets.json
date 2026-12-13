@@ -28,14 +28,16 @@
             2,
             2
           ],
-          "note": "The duplicate dart collapses; the set holds dart and code."
+          "note": "The duplicate dart collapses; the set holds dart and code.",
+          "goal": "Drop duplicate set entry"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "contains reports whether code is a member."
+          "note": "contains reports whether code is a member.",
+          "goal": "Check set contains code"
         }
       ]
     },
@@ -69,14 +71,16 @@
             2,
             3
           ],
-          "note": "<String>{} is an empty set of strings, then dart is added."
+          "note": "<String>{} is an empty set of strings, then dart is added.",
+          "goal": "Create empty String set"
         },
         {
           "lines": [
             4,
             4
           ],
-          "note": "The set now has length 1."
+          "note": "The set now has length 1.",
+          "goal": "Print set length after add"
         }
       ]
     },

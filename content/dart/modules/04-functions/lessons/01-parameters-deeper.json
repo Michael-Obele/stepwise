@@ -27,14 +27,16 @@
             1,
             3
           ],
-          "note": "base is first and bonus is second in the parameter list."
+          "note": "base is first and bonus is second in the parameter list.",
+          "goal": "Define subtract taking parameters"
         },
         {
           "lines": [
             6,
             7
           ],
-          "note": "The two calls swap values, so the results differ in sign."
+          "note": "The two calls swap values, so the results differ in sign.",
+          "goal": "Call subtract with swapped arguments"
         }
       ]
     },
