@@ -2,7 +2,7 @@
 	import { tick, untrack } from 'svelte';
 	import type { ShowCodeStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '../../runner/clientRun';
 	import { hasEntrypoint } from '../../runner/entrypoint';
 	import type { RunResult } from '../../runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
@@ -94,6 +94,15 @@
 	const profile = $derived(runProfileForLang(step.lang));
 	const noRunner = $derived(profile === null);
 	const runnable = $derived(hasEntrypoint(step.lang, tryText));
+	// Mirror RunStep/EditStep: open pairing when the latest try-it attempt
+	// shows the companion is not set up. Never on ran/passed/failed results.
+	const companionForceOpen = $derived.by(() => {
+		if (!result) return false;
+		if (result.kind === 'tool-missing') return true;
+		if (result.kind !== 'skipped') return false;
+		if (/companion|origin|token|pair|not configured/i.test(result.reason)) return true;
+		return !getCompanionToken();
+	});
 	const aiContext = $derived(extractStepContext(step) + (tryText ? '\n\nCurrent code in the editor:\n' + tryText : ''));
 
 	// Shared snippet runner (companion first, app-server fallback);
@@ -173,12 +182,12 @@
 	{#if noRunner}
 		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This example cannot run here.' }} /></div>
 	{:else if result}
-		<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute()} /></div>
+		<div class="mt-3"><OutputPanel title="Output" {result} {via} pairingBelow onRetry={() => void execute()} /></div>
 	{/if}
 	{#if step.expectedOutput}
 		<p class="mt-2 text-xs whitespace-pre-wrap text-neutral-500 dark:text-neutral-400">Lesson output: {step.expectedOutput}</p>
 	{/if}
-	{#if !noRunner}<CompanionPairing />{/if}
+	{#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}
 {:else}
 	<CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} {highlighted} />
 	{#if current}

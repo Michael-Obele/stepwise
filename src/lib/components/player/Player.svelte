@@ -66,6 +66,7 @@
 		if (!storageFailed) storageFailed = true;
 	}
 	let previouslyFinished = $state(false);
+	let examStarted = $state(false);
 	let examDeadlineEpochMs = $state<number | null>(null);
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -175,10 +176,8 @@
 	onMount(async () => {
 		if (!recordProgress) {
 			hydrated = true;
-			if (examMode && examDeadlineEpochMs === null) {
-				examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
-				remainingSeconds = examTimeLimitSeconds;
-			}
+			// Fresh exam (no restored record): the gate holds the deadline
+			// unset until Start is pressed.
 			return;
 		}
 		let restoredDeadline: number | null = null;
@@ -339,12 +338,14 @@
 				const now = Date.now();
 				const resume = examResume(restoredDeadline, now, examTimeLimitSeconds);
 				if (resume.action === 'fresh') {
-					examDeadlineEpochMs = now + examTimeLimitSeconds * 1000;
+					// No restored deadline: gate stays up, clock not started.
 					remainingSeconds = resume.remainingSeconds;
 				} else if (resume.action === 'resume') {
+					examStarted = true;
 					examDeadlineEpochMs = restoredDeadline;
 					remainingSeconds = resume.remainingSeconds;
 				} else {
+					examStarted = true;
 					// Expired while away: keep the past deadline and remaining 0;
 					// the finally block runs the expiry auto-submit once hydrated.
 					examDeadlineEpochMs = restoredDeadline;
@@ -356,10 +357,8 @@
 			noteStorageFailure();
 		} finally {
 			hydrated = true;
-			if (examMode && examDeadlineEpochMs === null) {
-				examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
-				remainingSeconds = examTimeLimitSeconds;
-			}
+			// No deadline is minted here: a fresh exam keeps examStarted false
+			// and examDeadlineEpochMs null until Start sets both.
 			if (examMode && expiredOnHydration) {
 				// Same expiry path as the countdown hitting zero, run once:
 				// first-attempts were restored above, no in-flight checks exist
@@ -541,6 +540,19 @@
 		}
 	}
 
+	function startExam(): void {
+		examStarted = true;
+		examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
+		remainingSeconds = examTimeLimitSeconds;
+		examMinuteAnnounced = false;
+		flushPersist(index);
+		void tick().then(() => {
+			if (!stepEl) return;
+			stepEl.focus({ preventScroll: true });
+			stepEl.scrollIntoView({ block: 'start' });
+		});
+	}
+
 	function retryExam(): void {
 		if (saveTimer) {
 			clearTimeout(saveTimer);
@@ -551,7 +563,8 @@
 		examSubmitting = false;
 		for (const pending of pendingExamChecks.values()) pending.resolve();
 		pendingExamChecks.clear();
-		examDeadlineEpochMs = Date.now() + examTimeLimitSeconds * 1000;
+		examStarted = false;
+		examDeadlineEpochMs = null;
 		examFirstAttempt = {};
 		picked = {};
 		choiceSkipped = {};
@@ -608,7 +621,7 @@
 	}
 
 	$effect(() => {
-		if (!examMode || examResult || finished) return;
+		if (!examMode || examResult || finished || !examStarted) return;
 		const id = setInterval(() => {
 			if (examResult) return;
 			if (examDeadlineEpochMs !== null) {
@@ -803,6 +816,7 @@
 	function advance() {
 		if (recordProgress && !hydrated) return;
 		if (examResult) return;
+		if (examMode && !examStarted) return;
 		// Single bounded increment owner: index never passes the last step.
 		if (index > total - 1) index = Math.max(0, total - 1);
 		if (finished || !step) return;
@@ -894,9 +908,6 @@
 		} else if (event.key === 'ArrowLeft') {
 			event.preventDefault();
 			back();
-		} else if (event.key === ' ' || event.key === 'Spacebar') {
-			event.preventDefault();
-			advance();
 		}
 	}
 
@@ -957,7 +968,7 @@
 				href={moduleHref}
 				aria-label="Exit lesson"
 				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-			><span aria-hidden="true">←</span><span class="hidden sm:inline">&nbsp;Exit</span></a>
+			><span aria-hidden="true">←</span><span>&nbsp;Exit</span></a>
 			<div class="min-w-0 flex-1">
 				<h1 class="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg">
 					<span class="truncate">{lesson.title}</span>
@@ -965,7 +976,7 @@
 						<span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase">Test out</span>{/if}{#if lesson.exam}<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase">Exam</span>
 					{/if}
 				</h1>
-				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText} · about {lesson.minutes} minutes</p>
+				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText}<span class="hidden sm:inline"> · about {lesson.minutes} minutes</span></p>
 			</div>
 			<div class="flex shrink-0 items-center gap-2">
 				{#if examMode}
@@ -997,6 +1008,13 @@
 		{:else if finished && !examMode}
 			<h2 class="text-lg font-semibold">{lesson.probe ? 'Concept tested out' : 'Lesson complete'}</h2>
 			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{#if nextLesson}Next lesson: {nextLesson.title}.{:else if nextConcept}Next concept: {nextConcept.title}.{:else if lesson.probe}You have tested out of this concept.{:else}You have finished this lesson.{/if}</p>
+		{:else if examMode && !examStarted && !examResult}
+			<p class="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase">Exam</p>
+			<h2 class="mt-1 text-lg font-semibold">{lesson.title}</h2>
+			<p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{lesson.exam?.timeLimitMinutes} minutes. The clock starts when you press Start.</p>
+			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">Pass mark: {lesson.exam?.passPercent}%.</p>
+			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{examGradedIndexes.length} graded steps.</p>
+			<button type="button" onclick={startExam} class="mt-4 inline-flex min-h-12 items-center rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Start exam</button>
 		{:else if step}
 			{#if previouslyFinished && !finished}
 				<p class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Previously finished. You can retake this lesson; finishing again updates your finish date.</p>
@@ -1283,9 +1301,9 @@
 		</section>
 	{/if}
 	{#if finished}
-	<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
+	<footer class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-neutral-200 bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-pine-800 dark:bg-pine-900 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:dark:bg-transparent">
 		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next lesson: {nextLesson.title}{/if}</a>{:else if lesson.probe}<p class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white">Concept tested out</p>{/if}
-		{#if recordProgress && !lesson.probe}
+		{#if recordProgress && !lesson.probe && !previouslyFinished}
 			<button type="button" onclick={() => void downloadProgressExport()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Export a backup of your progress</button>
 			<p class="w-full text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
 		{/if}
@@ -1306,7 +1324,9 @@
 				disabled={index === 0 && focusIndex === 0 && diagramStage === 0 && traceStage === 0}
 				onclick={back}
 			>Back</button>
-			{#if step?.type === 'fill' && !canNext}
+			{#if examMode && !examStarted}
+				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Press Start when you are ready.</p>
+			{:else if step?.type === 'fill' && !canNext}
 				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
 					{examMode ? 'Press Check to record your answer; feedback comes when you submit the exam.' : fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
 				</p>
@@ -1329,8 +1349,8 @@
 				<button
 					type="button"
 					class="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-					aria-describedby={!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion) ? 'player-next-hint' : undefined}
-					disabled={(!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) || isLast}
+					aria-describedby={(examMode && !examStarted) || (!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) ? 'player-next-hint' : undefined}
+					disabled={(examMode && !examStarted) || (!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) || isLast}
 					onclick={advance}
 				>Next</button>
 			{:else}

@@ -223,7 +223,7 @@
 </div>
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
-<OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} onRetry={() => void execute()} />
+<OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute()} />
 {#if !examMode && !probe}
 	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

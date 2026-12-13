@@ -385,7 +385,7 @@
 {#if noRunner}
 	<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Download the exercise folder below, run its tests yourself, and submit as learner-attested.' }} /></div>
 {:else if result}
-	<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} onRetry={() => void execute(testProfileName, mergedTests)} /></div>
+	<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute(testProfileName, mergedTests)} /></div>
 {/if}
 
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

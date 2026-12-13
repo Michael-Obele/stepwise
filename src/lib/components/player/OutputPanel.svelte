@@ -8,7 +8,8 @@
 		result,
 		via,
 		onRetry,
-		fixPrompt
+		fixPrompt,
+		pairingBelow = false
 	}: {
 		title?: string;
 		output?: string;
@@ -17,6 +18,7 @@
 		via?: string;
 		onRetry?: () => void;
 		fixPrompt?: string;
+		pairingBelow?: boolean;
 	} = $props();
 
 	const ms = $derived(result && (result.kind === 'ran' || result.kind === 'tests-passed' || result.kind === 'tests-failed') ? result.ms : undefined);
@@ -145,9 +147,11 @@
 				{:else}
 					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">No runner for this language yet.</span> Profile {result.profile} has no runner in this app, so this code step cannot run here. Reading, predict, fill, and quiz steps still work.</p>
 				{/if}
+				{#if pairingBelow}<p class="mt-1 text-sm text-neutral-900 dark:text-neutral-100">Pair the companion below to run code here.</p>{/if}
 				{@render retryButton()}
 			{:else}
 				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Not run.</span> {result.reason}</p>
+				{#if pairingBelow}<p class="mt-1 text-sm text-neutral-900 dark:text-neutral-100">Pair the companion below to run code here.</p>{/if}
 				{@render retryButton()}
 			{/if}
 		{/if}
