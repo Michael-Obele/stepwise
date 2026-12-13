@@ -83,7 +83,7 @@
               "value": "6"
             }
           ],
-          "note": "Line 3 reads 5, adds 1, and stores 6."
+          "note": "Line 3 reads score, adds 1, and stores the result."
         }
       ],
       "questionFrame": 2,
