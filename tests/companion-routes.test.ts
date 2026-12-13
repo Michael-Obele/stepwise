@@ -137,6 +137,7 @@ describe('companion routes', () => {
 		expect(Array.isArray(result.body.profiles)).toBe(true);
 		expect(result.body.profiles).toContain('go-run');
 		expect(result.body.profiles).toContain('python-test');
+		expect(result.body.demoMain).toBe(true);
 	});
 
 	test('disallowed Origin gets a generic 403 with no reflected Origin or config path', async () => {
@@ -183,6 +184,7 @@ describe('companion routes', () => {
 		expect(result.body.ok).toBe(true);
 		expect(Array.isArray(result.body.profiles)).toBe(true);
 		expect(result.body.profiles).toContain('python-test');
+		expect(result.body.demoMain).toBe(true);
 	});
 
 	test('POST /import-curriculum with token writes a track file inside the content root', async () => {

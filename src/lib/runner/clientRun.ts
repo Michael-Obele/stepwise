@@ -186,7 +186,7 @@ export function getCompanionBaseUrl(): string {
 }
 
 export type CompanionHealthResult =
-	| { kind: 'ok'; ok: true; profiles: string[] }
+	| { kind: 'ok'; ok: true; profiles: string[]; demoMain: boolean }
 	| { kind: 'origin-not-allowed'; ok: false; origin: string; configPath: string | null; message: string }
 	| { kind: 'unreachable'; ok: false };
 
@@ -221,8 +221,8 @@ export async function companionHealth(): Promise<CompanionHealthResult> {
 			}
 			return { kind: 'unreachable', ok: false };
 		}
-		const data = (await response.json()) as { ok: boolean; profiles: string[] };
-		return { kind: 'ok', ok: true, profiles: data.profiles ?? [] };
+		const data = (await response.json()) as { ok: boolean; profiles: string[]; demoMain?: unknown };
+		return { kind: 'ok', ok: true, profiles: data.profiles ?? [], demoMain: data.demoMain === true };
 	} catch {
 		return { kind: 'unreachable', ok: false };
 	}
@@ -319,9 +319,11 @@ export type CompanionVerifyKind = CompanionVerifyResult['kind'];
 export function mapCompanionStatusKind(
 	healthKind: CompanionHealthKind,
 	verifyKind: CompanionVerifyKind | null = null,
+	healthDemoMain?: boolean,
 ): CompanionStatusKind {
 	if (healthKind === 'origin-not-allowed') return 'origin-not-allowed';
 	if (healthKind === 'unreachable') return 'unreachable';
+	if (healthKind === 'ok' && healthDemoMain === false) return 'outdated';
 	switch (verifyKind) {
 		case 'ok':
 			return 'ok';
@@ -379,6 +381,18 @@ export interface CompanionRunExtras {
 	demoMain?: string;
 }
 
+/**
+ * Positive-only demoMain capability cache, keyed by companion base URL.
+ * A companion that lacks demoMain support (pre-dates it) is never cached,
+ * so an upgraded companion is picked up on the next probe/reload.
+ */
+let companionDemoMainCapableBaseUrl: string | null = null;
+
+/** Clear the positive-only demoMain capability cache (used by tests). */
+export function resetCompanionDemoMainCapabilityCache(): void {
+	companionDemoMainCapableBaseUrl = null;
+}
+
 export async function tryCompanionRun(
 	profile: ProfileName | null,
 	code: string,
@@ -388,6 +402,15 @@ export async function tryCompanionRun(
 	if (!profile) return null;
 	const token = getCompanionToken();
 	if (!token) return null;
+	const demoMain = extras?.demoMain;
+	if (typeof demoMain === 'string' && demoMain.trim().length > 0) {
+		const baseUrl = companionBaseUrl();
+		if (companionDemoMainCapableBaseUrl !== baseUrl) {
+			const health = await companionHealth();
+			if (health.kind !== 'ok' || !health.demoMain) return null;
+			companionDemoMainCapableBaseUrl = baseUrl;
+		}
+	}
 	try {
 		const response = await fetch(companionBaseUrl() + '/run', {
 			// Must exceed the longest legitimate server-side wait: test profiles cap
@@ -439,7 +462,7 @@ export interface SnippetRunOutcome {
  * by profile, so callers pass only code plus profile.
  */
 export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutcome> {
-	const companion = await tryCompanionRun(
+	const companionRun = await tryCompanionRun(
 		input.profile,
 		input.code,
 		undefined,
@@ -447,6 +470,21 @@ export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutc
 			? { argv: input.argv, stdin: input.stdin, demoMain: input.demoMain }
 			: undefined,
 	);
+	// Backstop: a companion that claims demoMain support but still runs the
+	// learner lib code as the entrypoint reports a missing-main error. Treat
+	// that as no companion result so the app-server fallback below runs it.
+	let companion = companionRun;
+	if (
+		companionRun &&
+		companionRun.kind === 'ran' &&
+		typeof input.demoMain === 'string' &&
+		input.demoMain.trim().length > 0 &&
+		((input.profile === 'rust-run' && /main`? function not found|E0601/.test(companionRun.stderr)) ||
+			(input.profile === 'go-run' &&
+				/function main is undeclared in the main package|undefined: main\b/.test(companionRun.stderr)))
+	) {
+		companion = null;
+	}
 	if (companion) return { result: companion, via: 'Ran via companion (127.0.0.1)' };
 	let remoteResult: RunResult | undefined;
 	try {

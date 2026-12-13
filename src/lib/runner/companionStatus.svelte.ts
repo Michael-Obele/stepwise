@@ -40,8 +40,9 @@ export function setCompanionStatusKind(kind: CompanionStatusKind): void {
 export function setCompanionStatusFromChecks(
 	healthKind: CompanionHealthKind,
 	verifyKind: CompanionVerifyKind | null = null,
+	healthDemoMain?: boolean,
 ): void {
-	setCompanionStatusKind(mapCompanionStatusKind(healthKind, verifyKind));
+	setCompanionStatusKind(mapCompanionStatusKind(healthKind, verifyKind, healthDemoMain));
 }
 
 /**
@@ -55,11 +56,15 @@ export function refreshCompanionStatus(): Promise<CompanionStatus> {
 		try {
 			const health = await companionHealth();
 			let verifyKind: CompanionVerifyKind | null = null;
-			if (health.kind === 'ok') {
+			if (health.kind === 'ok' && health.demoMain) {
 				const verify = await verifyCompanionToken();
 				verifyKind = verify.kind;
 			}
-			setCompanionStatusFromChecks(health.kind, verifyKind);
+			setCompanionStatusFromChecks(
+				health.kind,
+				verifyKind,
+				health.kind === 'ok' ? health.demoMain : undefined,
+			);
 		} finally {
 			inFlight = null;
 		}

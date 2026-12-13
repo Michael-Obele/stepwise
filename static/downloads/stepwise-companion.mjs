@@ -2,16 +2,43 @@
 // companion/index.ts
 import { randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
-import { chmod, mkdir as mkdir2, readFile, realpath, stat, writeFile as writeFile2 } from "fs/promises";
+import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, stat, writeFile as writeFile2 } from "fs/promises";
 import { homedir, networkInterfaces } from "os";
-import { dirname as dirname2, join as join2, resolve as resolve2, sep as sep2 } from "path";
+import { dirname as dirname3, join as join2, resolve as resolve2 } from "path";
+
+// src/lib/content/pathSafety.ts
+import { lstat, realpath } from "fs/promises";
+import { dirname, sep } from "path";
+function isInsideRootRealpath(rootReal, candidateReal) {
+  return candidateReal === rootReal || candidateReal.startsWith(rootReal + sep);
+}
+async function isSymlinkFile(path) {
+  try {
+    return (await lstat(path)).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+async function writeTargetEscapesRoot(rootReal, targetAbs) {
+  const parentReal = await realpath(dirname(targetAbs));
+  if (!isInsideRootRealpath(rootReal, parentReal))
+    return true;
+  if (await isSymlinkFile(targetAbs))
+    return true;
+  try {
+    const finalReal = await realpath(targetAbs);
+    if (!isInsideRootRealpath(rootReal, finalReal))
+      return true;
+  } catch {}
+  return false;
+}
 
 // src/lib/runner/profiles.ts
 import { createHash } from "crypto";
 import { spawn } from "child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
-import { dirname, join, resolve, sep } from "path";
+import { dirname as dirname2, join, resolve, sep as sep2 } from "path";
 
 // src/lib/runner/entrypoint.ts
 function stripEmptyGoMains(code) {
@@ -124,12 +151,42 @@ async function resolvePythonCommand() {
 var STREAM_CAPTURE_CAP = 1e5;
 var TOTAL_OUTPUT_CAP = 5 * 1024 * 1024;
 function killProcessGroup(proc) {
+  if (process.platform === "win32") {
+    if (proc.pid !== undefined) {
+      try {
+        const killer = spawn("taskkill", ["/T", "/F", "/PID", String(proc.pid)], { stdio: "ignore" });
+        killer.on("error", () => {
+          try {
+            proc.kill("SIGKILL");
+          } catch {}
+        });
+      } catch {
+        try {
+          proc.kill("SIGKILL");
+        } catch {}
+      }
+    } else {
+      try {
+        proc.kill("SIGKILL");
+      } catch {}
+    }
+    return;
+  }
   try {
     if (proc.pid !== undefined)
       process.kill(-proc.pid, "SIGKILL");
   } catch {
     try {
       proc.kill("SIGKILL");
+    } catch {}
+  }
+}
+async function removeTempDir(dir) {
+  try {
+    await rm(dir, { recursive: true, force: true });
+  } catch {
+    try {
+      await rm(dir, { recursive: true, force: true });
     } catch {}
   }
 }
@@ -196,10 +253,10 @@ async function writeFiles(root, files) {
   const resolvedRoot = resolve(root);
   for (const [rel, content] of Object.entries(files)) {
     const dest = resolve(resolvedRoot, rel);
-    if (dest !== resolvedRoot && !dest.startsWith(resolvedRoot + sep)) {
+    if (dest !== resolvedRoot && !dest.startsWith(resolvedRoot + sep2)) {
       throw new Error("test file path escapes temp root: " + rel);
     }
-    await mkdir(dirname(dest), { recursive: true });
+    await mkdir(dirname2(dest), { recursive: true });
     await writeFile(dest, content);
   }
 }
@@ -290,13 +347,17 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout + out.stderr, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else {
       await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code, ...overlay, ...input.testFiles ?? {} });
+      const dartStart = Date.now();
       const pub = await runCmd(["dart", "pub", "get"], dir, timeoutMs);
       if (pub.timedOut)
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       if (pub.code !== 0) {
         return { kind: "tests-failed", detail: "dart pub get failed: " + pub.stderr, ms: pub.ms };
       }
-      out = await runCmd(["dart", "test"], dir, timeoutMs);
+      const remainingMs = timeoutMs - (Date.now() - dartStart);
+      if (remainingMs <= 0)
+        return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
+      out = await runCmd(["dart", "test"], dir, remainingMs);
       if (out.timedOut)
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
@@ -304,8 +365,13 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
     if (out.timedOut)
       return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
     return { kind: "ran", stdout: out.stdout, stderr: out.stderr, ms: out.ms };
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith("test file path escapes temp root")) {
+      return { kind: "skipped", reason: "A project file path escapes the temporary run directory." };
+    }
+    throw err;
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await removeTempDir(dir);
   }
 }
 var KNOWN_PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test", "python-run", "python-test"];
@@ -372,10 +438,14 @@ async function runProfile(profile, input, options) {
     if (typeof input.demoMain !== "string" || input.demoMain.length > 16000) {
       return { kind: "skipped", reason: "demoMain must be a string of at most 16000 characters." };
     }
-    if (input.testFiles && Object.keys(input.testFiles).length > 0) {
-      return { kind: "skipped", reason: "demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other." };
+    if (typeof input.demoMain === "string" && input.demoMain.trim() === "")
+      input.demoMain = undefined;
+    if (input.demoMain !== undefined) {
+      if (input.testFiles && Object.keys(input.testFiles).length > 0) {
+        return { kind: "skipped", reason: "demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other." };
+      }
+      inputBytes += Buffer.byteLength(input.demoMain, "utf8");
     }
-    inputBytes += Buffer.byteLength(input.demoMain, "utf8");
   }
   if (input.files !== undefined && !validateProjectFiles(input.files)) {
     return { kind: "skipped", reason: "Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys." };
@@ -488,7 +558,7 @@ async function loadOrCreateConfig(path) {
     token: randomBytes(16).toString("hex"),
     allowedOrigins: []
   };
-  await mkdir2(dirname2(path), { recursive: true, mode: 448 });
+  await mkdir2(dirname3(path), { recursive: true, mode: 448 });
   await writeFile2(path, JSON.stringify(config, null, 2) + `
 `, { mode: 384 });
   return { config, created: true };
@@ -501,7 +571,7 @@ function isValidTestFiles(value) {
   const entries = Object.entries(value);
   if (entries.length > 50)
     return false;
-  return entries.every(([key, val]) => typeof val === "string" && val.length <= MAX_CODE && !key.startsWith("/") && !key.split("/").includes(".."));
+  return entries.every(([key, val]) => typeof val === "string" && val.length <= MAX_CODE && isSafeProjectFilePath(key));
 }
 function isValidProjectFiles(value) {
   if (value === undefined)
@@ -559,18 +629,13 @@ function jsonResponse(body, status, origin, extraHeaders) {
     Object.assign(headers, extraHeaders);
   return new Response(JSON.stringify(body), { status, headers });
 }
-function originRejectedBody(origin) {
-  return {
-    error: "origin-not-allowed",
-    message: "Origin " + origin + " is not in allowedOrigins in " + configFile,
-    origin,
-    configPath: configFile
-  };
+function originRejectedBody() {
+  return { error: "origin-not-allowed", message: "Origin is not allowed." };
 }
 function originRejected(req) {
   const origin = req.headers.get("origin");
   if (!originAllowed(origin)) {
-    return jsonResponse(originRejectedBody(origin ?? ""), 403, null, origin ? { "access-control-allow-origin": origin, vary: "Origin" } : undefined);
+    return jsonResponse(originRejectedBody(), 403, null);
   }
   return null;
 }
@@ -592,7 +657,7 @@ var server = Bun.serve({
     const origin = req.headers.get("origin");
     if (req.method === "OPTIONS") {
       if (!originAllowed(origin)) {
-        return jsonResponse(originRejectedBody(origin ?? ""), 403, null, origin ? { "access-control-allow-origin": origin, vary: "Origin" } : undefined);
+        return jsonResponse(originRejectedBody(), 403, null);
       }
       const headers = {
         "access-control-allow-methods": "GET, POST, OPTIONS",
@@ -608,7 +673,7 @@ var server = Bun.serve({
       const rejected = originRejected(req);
       if (rejected)
         return rejected;
-      return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
+      return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
     }
     if (url.pathname === "/pair-verify" && req.method === "POST") {
       const rejected = originRejected(req);
@@ -617,7 +682,7 @@ var server = Bun.serve({
       const tokenProblem = tokenRejected(req);
       if (tokenProblem)
         return tokenProblem;
-      return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
+      return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
     }
     if (url.pathname === "/run" && req.method === "POST") {
       const originProblem = originRejected(req);
@@ -692,10 +757,9 @@ var server = Bun.serve({
           continue;
         }
         try {
-          await mkdir2(dirname2(target), { recursive: true });
-          const parentReal = await realpath(dirname2(target));
-          const rootReal = await realpath(contentRoot);
-          if (parentReal !== rootReal && !parentReal.startsWith(rootReal + sep2)) {
+          await mkdir2(dirname3(target), { recursive: true });
+          const rootReal = await realpath2(contentRoot);
+          if (await writeTargetEscapesRoot(rootReal, target)) {
             rejected.push({ path: rawPath, reason: "Path escapes the content folder through a symlink." });
             continue;
           }

@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, normalizeCompanionHost, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
+	resetCompanionDemoMainCapabilityCache();
 	globalThis.fetch = originalFetch;
 	// @ts-expect-error test cleanup: remove any localStorage stub installed below
 	delete globalThis.localStorage;
@@ -227,3 +229,196 @@ describe('getCompanionBaseUrl / companionBaseUrl saved host', () => {
 		expect(store.has(COMPANION_HOST_KEY)).toBe(false);
 	});
 });
+
+describe('demoMain companion capability gate and backstop', () => {
+	interface RecordedCall {
+		url: string;
+		method: string;
+		body: Record<string, unknown> | null;
+	}
+
+	function stubToken(): void {
+		const store = new Map<string, string>([[COMPANION_TOKEN_KEY, 'token-1234567890']]);
+		const stub = {
+			getItem: (k: string) => store.get(k) ?? null,
+			setItem: (k: string, v: string) => void store.set(k, String(v)),
+			removeItem: (k: string) => void store.delete(k),
+		};
+		// @ts-expect-error assigning a minimal localStorage stub for the test
+		globalThis.localStorage = stub;
+	}
+
+	function stubHealthAndRun(options: {
+		healthBody: unknown;
+		runResult: RunResult;
+	}): RecordedCall[] {
+		const calls: RecordedCall[] = [];
+		globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
+			const urlString = String(url);
+			const method = init?.method ?? 'GET';
+			let body: Record<string, unknown> | null = null;
+			if (typeof init?.body === 'string') {
+				body = JSON.parse(init.body) as Record<string, unknown>;
+			}
+			calls.push({ url: urlString, method, body });
+			const payload = urlString.endsWith('/health') ? options.healthBody : options.runResult;
+			return new Response(JSON.stringify(payload), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}) as typeof fetch;
+		return calls;
+	}
+
+	const serverResult: RunResult = { kind: 'ran', stdout: 'via server', stderr: '', ms: 1 };
+
+	test('(a) demoMain run + health without demoMain: /run NOT called, server result returned', async () => {
+		resetCompanionDemoMainCapabilityCache();
+		stubToken();
+		const calls = stubHealthAndRun({
+			healthBody: { ok: true, profiles: ['rust-run'] },
+			runResult: { kind: 'ran', stdout: 'via companion', stderr: '', ms: 1 },
+		});
+		let serverCalls = 0;
+		const outcome = await runSnippet({
+			profile: 'rust-run',
+			code: 'pub fn twice(x: i32) -> i32 { x * 2 }',
+			demoMain: 'fn main() { println!("{}", stepwise_tmp::twice(2)); }',
+			submitToServer: async () => {
+				serverCalls++;
+				return serverResult;
+			},
+		});
+		expect(outcome.via).toBe('Ran via app server');
+		expect(outcome.result).toEqual(serverResult);
+		expect(serverCalls).toBe(1);
+		expect(calls.filter((c) => c.url.endsWith('/health'))).toHaveLength(1);
+		expect(calls.filter((c) => c.url.endsWith('/run'))).toHaveLength(0);
+	});
+
+	test('(b) health demoMain:true: /run called with demoMain in body, companion result used', async () => {
+		resetCompanionDemoMainCapabilityCache();
+		stubToken();
+		const calls = stubHealthAndRun({
+			healthBody: { ok: true, profiles: ['rust-run'], demoMain: true },
+			runResult: { kind: 'ran', stdout: 'via companion', stderr: '', ms: 2 },
+		});
+		const outcome = await runSnippet({
+			profile: 'rust-run',
+			code: 'pub fn twice(x: i32) -> i32 { x * 2 }',
+			demoMain: 'fn main() { println!("4"); }',
+			submitToServer: async () => {
+				throw new Error('server must not be called');
+			},
+		});
+		expect(outcome.via).toBe('Ran via companion (127.0.0.1)');
+		expect(outcome.result).toEqual({ kind: 'ran', stdout: 'via companion', stderr: '', ms: 2 });
+		expect(calls.map((c) => c.url.split('/').pop())).toEqual(['health', 'run']);
+		const runCall = calls.find((c) => c.url.endsWith('/run'));
+		expect(runCall?.method).toBe('POST');
+		expect(runCall?.body?.profile).toBe('rust-run');
+		expect(runCall?.body?.demoMain).toBe('fn main() { println!("4"); }');
+	});
+
+	test('(c) backstop: capable health but ran+E0601 (rust) falls back to server result', async () => {
+		resetCompanionDemoMainCapabilityCache();
+		stubToken();
+		const calls = stubHealthAndRun({
+			healthBody: { ok: true, profiles: ['rust-run'], demoMain: true },
+			runResult: {
+				kind: 'ran',
+				stdout: '',
+				stderr: "error[E0601]: `main` function not found in crate `stepwise_tmp`",
+				ms: 3,
+			},
+		});
+		let serverCalls = 0;
+		const outcome = await runSnippet({
+			profile: 'rust-run',
+			code: 'pub fn twice(x: i32) -> i32 { x * 2 }',
+			demoMain: 'fn main() {}',
+			submitToServer: async () => {
+				serverCalls++;
+				return serverResult;
+			},
+		});
+		expect(calls.filter((c) => c.url.endsWith('/run'))).toHaveLength(1);
+		expect(serverCalls).toBe(1);
+		expect(outcome.via).toBe('Ran via app server');
+		expect(outcome.result).toEqual(serverResult);
+	});
+
+	test('(c2) backstop: capable health but go missing-main falls back to server result', async () => {
+		resetCompanionDemoMainCapabilityCache();
+		stubToken();
+		const calls = stubHealthAndRun({
+			healthBody: { ok: true, profiles: ['go-run'], demoMain: true },
+			runResult: {
+				kind: 'ran',
+				stdout: '',
+				stderr: './main.go:3:7: function main is undeclared in the main package',
+				ms: 3,
+			},
+		});
+		let serverCalls = 0;
+		const outcome = await runSnippet({
+			profile: 'go-run',
+			code: 'package foo\nfunc Twice(x int) int { return x * 2 }',
+			demoMain: 'package main\nfunc main() {}',
+			submitToServer: async () => {
+				serverCalls++;
+				return serverResult;
+			},
+		});
+		expect(calls.filter((c) => c.url.endsWith('/run'))).toHaveLength(1);
+		expect(serverCalls).toBe(1);
+		expect(outcome.via).toBe('Ran via app server');
+		expect(outcome.result).toEqual(serverResult);
+	});
+
+	test('(d) non-demo run never calls /health', async () => {
+		resetCompanionDemoMainCapabilityCache();
+		stubToken();
+		const calls = stubHealthAndRun({
+			healthBody: { ok: true, profiles: ['go-run'], demoMain: true },
+			runResult: { kind: 'ran', stdout: 'via companion', stderr: '', ms: 1 },
+		});
+		const outcome = await runSnippet({
+			profile: 'go-run',
+			code: 'package main\nfunc main() { println("hi") }',
+			submitToServer: async () => {
+				throw new Error('server must not be called');
+			},
+		});
+		expect(outcome.via).toBe('Ran via companion (127.0.0.1)');
+		expect(calls.filter((c) => c.url.endsWith('/health'))).toHaveLength(0);
+		expect(calls.filter((c) => c.url.endsWith('/run'))).toHaveLength(1);
+	});
+
+	test('companionHealth parses demoMain capability (true only when body.demoMain === true)', async () => {
+		stubFetch(200, { ok: true, profiles: ['rust-run'], demoMain: true });
+		expect(await companionHealth()).toEqual({
+			kind: 'ok',
+			ok: true,
+			profiles: ['rust-run'],
+			demoMain: true,
+		});
+		stubFetch(200, { ok: true, profiles: ['rust-run'] });
+		expect(await companionHealth()).toEqual({
+			kind: 'ok',
+			ok: true,
+			profiles: ['rust-run'],
+			demoMain: false,
+		});
+	});
+
+	test('mapCompanionStatusKind: ok health without demoMain is outdated; capable/unknown-arg keep old mapping', () => {
+		expect(mapCompanionStatusKind('ok', 'ok', false)).toBe('outdated');
+		expect(mapCompanionStatusKind('ok', null, false)).toBe('outdated');
+		expect(mapCompanionStatusKind('ok', 'ok', true)).toBe('ok');
+		expect(mapCompanionStatusKind('ok', 'ok')).toBe('ok');
+		expect(mapCompanionStatusKind('unreachable', 'ok', false)).toBe('unreachable');
+		expect(mapCompanionStatusKind('origin-not-allowed', 'ok', false)).toBe('origin-not-allowed');
+	});
+});
+

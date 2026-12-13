@@ -210,14 +210,14 @@ const server = Bun.serve({
 		if (url.pathname === '/health' && req.method === 'GET') {
 			const rejected = originRejected(req);
 			if (rejected) return rejected;
-			return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
+			return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
 		}
 		if (url.pathname === '/pair-verify' && req.method === 'POST') {
 			const rejected = originRejected(req);
 			if (rejected) return rejected;
 			const tokenProblem = tokenRejected(req);
 			if (tokenProblem) return tokenProblem;
-			return jsonResponse({ ok: true, profiles: PROFILES }, 200, origin);
+			return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
 		}
 		if (url.pathname === '/run' && req.method === 'POST') {
 			const originProblem = originRejected(req);

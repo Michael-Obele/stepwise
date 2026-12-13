@@ -134,7 +134,7 @@
 		if (health.kind === 'ok') {
 			originProblem = null;
 			const verify = await verifyCompanionToken();
-			setCompanionStatusFromChecks(health.kind, verify.kind);
+			setCompanionStatusFromChecks(health.kind, verify.kind, health.demoMain);
 			if (verify.kind === 'ok') {
 				tokenProblem = false;
 				outdatedProblem = false;
