@@ -163,7 +163,17 @@
             "tests/total.rs": "use stepwise_tmp::total;\n\n#[test]\nfn sums_elements() {\n    assert_eq!(total(&[1, 2, 3]), 6);\n    assert_eq!(total(&[]), 0);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::total;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let nums: Vec<i32> = lines.next().unwrap_or(\"\").replace(',', \" \").split_whitespace().filter_map(|w| w.parse().ok()).collect();\n    let nums = if nums.is_empty() { vec![1, 2, 3] } else { nums };\n    println!(\"{}\", total(&nums));\n}",
+        "inputs": [
+          {
+            "id": "numbers",
+            "label": "Numbers (space or comma separated)",
+            "default": "1 2 3"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

@@ -18,8 +18,13 @@ export type FillStep = StepBase & { type: 'fill'; code: string; expectedOutput: 
 export type EditTestGroup = { name: string; files: Record<string, string> };
 // Exactly one representation per edit step (schema XOR rule + checker): legacy
 // single-file starter/solution, or files-mode starterFiles/solutionFiles.
-export type EditLegacyStep = StepBase & { type: 'edit'; lang: string; starter: string; task: string; solution: string; tests: EditTestGroup[] };
-export type EditFilesStep = StepBase & { type: 'edit'; lang: string; starterFiles: Record<string, string>; solutionFiles: Record<string, string>; task: string; tests: EditTestGroup[] };
+export type EditDemoInput = { id: string; label: string; default?: string };
+// Runnable demo main for library-style edit steps with no entrypoint of their
+// own. main reads stdin lines (one per inputs entry, in order), calls the
+// lesson code, and prints the result. See schema.ts demoSchema.
+export type EditDemo = { main: string; inputs?: EditDemoInput[] };
+export type EditLegacyStep = StepBase & { type: 'edit'; lang: string; starter: string; task: string; solution: string; tests: EditTestGroup[]; demo?: EditDemo };
+export type EditFilesStep = StepBase & { type: 'edit'; lang: string; starterFiles: Record<string, string>; solutionFiles: Record<string, string>; task: string; tests: EditTestGroup[]; demo?: EditDemo };
 export type EditStep = EditLegacyStep | EditFilesStep;
 export function isFilesEdit(step: EditStep): step is EditFilesStep {
 	return 'starterFiles' in step;

@@ -161,7 +161,17 @@
             "tests/lookup.rs": "use stepwise_tmp::lookup;\nuse std::collections::HashMap;\n\n#[test]\nfn finds_or_defaults() {\n    let mut m = HashMap::new();\n    m.insert(String::from(\"red\"), 5);\n    assert_eq!(lookup(&m, \"red\"), 5);\n    assert_eq!(lookup(&m, \"blue\"), 0);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::lookup;\nuse std::collections::HashMap;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let key = lines.next().unwrap_or(\"\").trim();\n    let key = if key.is_empty() { \"red\" } else { key };\n    let mut m = HashMap::new();\n    m.insert(String::from(\"red\"), 5);\n    m.insert(String::from(\"blue\"), 3);\n    println!(\"{}\", lookup(&m, key));\n}",
+        "inputs": [
+          {
+            "id": "key",
+            "label": "Key to look up (red or blue)",
+            "default": "red"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

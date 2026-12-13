@@ -103,7 +103,17 @@
             "main_test.go": "package main\n\nimport (\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestShortenThenResolve(t *testing.T) {\n\th := newStore().routes()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{\\\"url\\\":\\\"https://example.com\\\"}\"))\n\th.ServeHTTP(rec, req)\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"POST /shorten status = %d, want 200\", rec.Code)\n\t}\n\tif !strings.Contains(rec.Body.String(), \"abc123\") {\n\t\tt.Errorf(\"POST /shorten body = %q, want it to name code abc123\", rec.Body.String())\n\t}\n\trec2 := httptest.NewRecorder()\n\treq2 := httptest.NewRequest(http.MethodGet, \"/abc123\", nil)\n\th.ServeHTTP(rec2, req2)\n\tif rec2.Code != http.StatusFound {\n\t\tt.Fatalf(\"GET /abc123 status = %d, want 302\", rec2.Code)\n\t}\n\tif loc := rec2.Header().Get(\"Location\"); loc != \"https://example.com\" {\n\t\tt.Errorf(\"GET /abc123 Location = %q, want https://example.com\", loc)\n\t}\n}\n\nfunc TestResolveMissing(t *testing.T) {\n\th := newStore().routes()\n\trec := httptest.NewRecorder()\n\treq := httptest.NewRequest(http.MethodGet, \"/missing\", nil)\n\th.ServeHTTP(rec, req)\n\tif rec.Code != http.StatusNotFound {\n\t\tt.Errorf(\"GET /missing status = %d, want 404\", rec.Code)\n\t}\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tscanner := bufio.NewScanner(os.Stdin)\n\turl := \"https://example.com\"\n\tif scanner.Scan() {\n\t\tif text := strings.TrimSpace(scanner.Text()); text != \"\" {\n\t\t\turl = text\n\t\t}\n\t}\n\th := newStore().routes()\n\tbody := fmt.Sprintf(\"{\\\"url\\\":%q}\", url)\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(body)))\n\tfmt.Println(rec.Code, strings.TrimSpace(rec.Body.String()))\n\trec2 := httptest.NewRecorder()\n\th.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, \"/abc123\", nil))\n\tfmt.Println(rec2.Code, rec2.Header().Get(\"Location\"))\n}",
+        "inputs": [
+          {
+            "id": "url",
+            "label": "URL to shorten",
+            "default": "https://example.com"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

@@ -191,7 +191,17 @@
             "tests/loud_words.rs": "use stepwise_tmp::loud_words;\n\n#[test]\nfn shouts_long_words() {\n    assert_eq!(loud_words(&[\"Rust\", \"is\", \"fun\"]), vec![String::from(\"RUST\"), String::from(\"FUN\")]);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::loud_words;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let line = lines.next().unwrap_or(\"\").trim();\n    let line = if line.is_empty() { \"Rust is fun\" } else { line };\n    let words: Vec<&str> = line.split_whitespace().collect();\n    println!(\"{:?}\", loud_words(&words));\n}",
+        "inputs": [
+          {
+            "id": "words",
+            "label": "Words (space separated)",
+            "default": "Rust is fun"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

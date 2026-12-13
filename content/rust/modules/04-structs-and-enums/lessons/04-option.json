@@ -180,7 +180,22 @@
             "tests/head_or.rs": "use stepwise_tmp::head_or;\n\n#[test]\nfn falls_back_when_empty() {\n    assert_eq!(head_or(&[7, 8], 0), 7);\n    assert_eq!(head_or(&[], 42), 42);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::head_or;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let nums: Vec<i32> = lines.next().unwrap_or(\"\").replace(',', \" \").split_whitespace().filter_map(|w| w.parse().ok()).collect();\n    let nums = if nums.is_empty() { vec![7, 8] } else { nums };\n    let fallback: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(42);\n    println!(\"{}\", head_or(&nums, fallback));\n}",
+        "inputs": [
+          {
+            "id": "numbers",
+            "label": "Numbers (space or comma separated)",
+            "default": "7 8"
+          },
+          {
+            "id": "fallback",
+            "label": "Fallback if empty",
+            "default": "42"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

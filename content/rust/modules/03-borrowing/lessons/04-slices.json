@@ -164,7 +164,17 @@
             "tests/head_len.rs": "use stepwise_tmp::head_len;\n\n#[test]\nfn measures_head() {\n    assert_eq!(head_len(\"hello world\"), 5);\n    assert_eq!(head_len(\"rust\"), 4);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::head_len;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let text = lines.next().unwrap_or(\"\").trim();\n    let text = if text.is_empty() { \"hello world\" } else { text };\n    println!(\"{}\", head_len(text));\n}",
+        "inputs": [
+          {
+            "id": "text",
+            "label": "Text with a space",
+            "default": "hello world"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

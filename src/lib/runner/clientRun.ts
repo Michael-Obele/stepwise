@@ -325,6 +325,7 @@ export interface CompanionRunExtras {
 	files?: Record<string, string>;
 	argv?: string[];
 	stdin?: string;
+	demoMain?: string;
 }
 
 export async function tryCompanionRun(
@@ -347,6 +348,7 @@ export async function tryCompanionRun(
 				...(extras?.files ? { files: extras.files } : {}),
 				...(extras?.argv ? { argv: extras.argv } : {}),
 				...(extras?.stdin !== undefined ? { stdin: extras.stdin } : {}),
+				...(extras?.demoMain !== undefined ? { demoMain: extras.demoMain } : {}),
 			}),
 		});
 		if (!response.ok) return null;
@@ -361,6 +363,7 @@ export interface SnippetRunInput {
 	code: string;
 	argv?: string[];
 	stdin?: string;
+	demoMain?: string;
 	/**
 	 * Component-bound app-server submit: sets the remote form fields, ticks,
 	 * submits, and returns the remote result. A throw from submit is mapped
@@ -385,8 +388,8 @@ export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutc
 		input.profile,
 		input.code,
 		undefined,
-		input.argv !== undefined || input.stdin !== undefined
-			? { argv: input.argv, stdin: input.stdin }
+		input.argv !== undefined || input.stdin !== undefined || input.demoMain !== undefined
+			? { argv: input.argv, stdin: input.stdin, demoMain: input.demoMain }
 			: undefined,
 	);
 	if (companion) return { result: companion, via: 'Ran via companion (127.0.0.1)' };

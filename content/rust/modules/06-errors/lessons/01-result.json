@@ -161,7 +161,17 @@
             "tests/halve.rs": "use stepwise_tmp::halve;\n\n#[test]\nfn halves_even_and_rejects_odd() {\n    assert_eq!(halve(8), Ok(4));\n    assert_eq!(halve(7), Err(String::from(\"odd\")));\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::halve;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let n: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(8);\n    println!(\"{:?}\", halve(n));\n}",
+        "inputs": [
+          {
+            "id": "n",
+            "label": "Number",
+            "default": "8"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

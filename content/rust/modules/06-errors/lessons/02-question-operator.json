@@ -174,7 +174,17 @@
             "tests/add_two.rs": "use stepwise_tmp::add_two;\n\n#[test]\nfn adds_two_or_propagates() {\n    assert_eq!(add_two(\"40\"), Ok(42));\n    assert!(add_two(\"x\").is_err());\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::add_two;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let text = lines.next().unwrap_or(\"\").trim();\n    let text = if text.is_empty() { \"40\" } else { text };\n    println!(\"{:?}\", add_two(text));\n}",
+        "inputs": [
+          {
+            "id": "text",
+            "label": "Number as text",
+            "default": "40"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

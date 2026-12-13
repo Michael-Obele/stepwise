@@ -117,6 +117,11 @@ function isValidStdin(value: unknown): value is string {
 	return typeof value === 'string' && value.length <= 10 * 1024;
 }
 
+function isValidDemoMain(value: unknown): value is string {
+	if (value === undefined) return true;
+	return typeof value === 'string' && value.length <= 16000;
+}
+
 const configFile = configPath();
 const { config, created } = await loadOrCreateConfig(configFile);
 if (config.token.length < 16) {
@@ -214,7 +219,7 @@ const server = Bun.serve({
 			if (originProblem) return originProblem;
 			const tokenProblem = tokenRejected(req);
 			if (tokenProblem) return tokenProblem;
-			let body: { profile?: unknown; code?: unknown; testFiles?: unknown; files?: unknown; argv?: unknown; stdin?: unknown };
+			let body: { profile?: unknown; code?: unknown; testFiles?: unknown; files?: unknown; argv?: unknown; stdin?: unknown; demoMain?: unknown };
 			try {
 				body = (await req.json()) as typeof body;
 			} catch {
@@ -225,10 +230,10 @@ const server = Bun.serve({
 			if (typeof profile === 'string' && profile.length > 0 && !PROFILES.includes(profile as ProfileName)) {
 				return jsonResponse({ error: 'unknown-profile', message: 'No runner profile named ' + profile + ' in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts.' }, 400, origin);
 			}
-			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin)) {
-				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), and stdin (at most 10 KB).' }, 400, origin);
+			if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin) || !isValidDemoMain(body.demoMain)) {
+				return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), stdin (at most 10 KB), and optional demoMain (at most 16000 characters, cannot combine with testFiles).' }, 400, origin);
 			}
-			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin });
+			const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin, demoMain: body.demoMain });
 			return jsonResponse(result, 200, origin);
 		}
 		// POST /import-curriculum {files: Record<string,string>} writes curriculum JSON

@@ -173,7 +173,22 @@
             "tests/area.rs": "use stepwise_tmp::{area, Rectangle};\n\n#[test]\nfn computes_area() {\n    assert_eq!(area(&Rectangle { width: 3, height: 4 }), 12);\n    assert_eq!(area(&Rectangle { width: 30, height: 50 }), 1500);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::{area, Rectangle};\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let width: u32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(3);\n    let height: u32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(4);\n    println!(\"{}\", area(&Rectangle { width, height }));\n}",
+        "inputs": [
+          {
+            "id": "width",
+            "label": "Width",
+            "default": "3"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "default": "4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

@@ -162,7 +162,17 @@
             "tests/append.rs": "use stepwise_tmp::append_bang;\n\n#[test]\nfn appends_bang() {\n    let mut s = String::from(\"hi\");\n    append_bang(&mut s);\n    assert_eq!(s, \"hi!\");\n    append_bang(&mut s);\n    assert_eq!(s, \"hi!!\");\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::append_bang;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let text = lines.next().unwrap_or(\"\").trim();\n    let mut s = String::from(if text.is_empty() { \"hi\" } else { text });\n    append_bang(&mut s);\n    println!(\"{}\", s);\n}",
+        "inputs": [
+          {
+            "id": "text",
+            "label": "Text",
+            "default": "hi"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

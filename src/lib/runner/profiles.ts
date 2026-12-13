@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
+import { stripEmptyGoMains } from './entrypoint';
 
 export type ProfileName = 'dart-run' | 'dart-test' | 'go-run' | 'go-test' | 'rust-run' | 'rust-test' | 'python-run' | 'python-test';
 
@@ -253,6 +254,10 @@ export interface RunProfileInput {
 	// Run-step inputs (only the *-run profiles use them; test runs ignore them).
 	argv?: string[];
 	stdin?: string;
+	// Demo main for library-style edit steps with no entrypoint: a full
+	// runnable entrypoint snippet (see content schema demo.main). Applied by
+	// the *-run branches only; combining it with testFiles is skipped.
+	demoMain?: string;
 }
 
 async function runProfileInner(
@@ -267,7 +272,17 @@ async function runProfileInner(
 	try {
 		let out: CmdOut;
 		if (profile === 'go-run') {
-			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...overlay });
+			if (input.demoMain !== undefined) {
+				// Demo main is an extra package-main file. Empty main stubs in the
+				// code/overlay (package-main lessons ship one so go test compiles)
+				// are stripped so they do not collide; a real func main in the
+				// overlay still collides and the compile error surfaces naturally.
+				const strippedOverlay: Record<string, string> = {};
+				for (const [p, c] of Object.entries(overlay)) strippedOverlay[p] = stripEmptyGoMains(c);
+				await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': stripEmptyGoMains(input.code), ...strippedOverlay, 'demo_main.go': input.demoMain });
+			} else {
+				await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...overlay });
+			}
 			out = await runCmd(['go', 'run', '.', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'go-test') {
 			await writeFiles(dir, { 'go.mod': GO_MOD, 'main.go': input.code, ...overlay, ...(input.testFiles ?? {}) });
@@ -277,7 +292,12 @@ async function runProfileInner(
 				? { kind: 'tests-passed', detail: out.stdout, ms: out.ms }
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else if (profile === 'rust-run') {
-			const files = { 'Cargo.toml': CARGO_TOML, 'src/main.rs': input.code, ...overlay };
+			// With a demo main, the lesson code becomes the lib crate (exactly as
+			// rust-test lays it out) and the demo becomes src/main.rs, written
+			// last so it wins over any overlay main.rs.
+			const files = input.demoMain !== undefined
+				? { 'Cargo.toml': CARGO_TOML, 'src/lib.rs': input.code, ...overlay, 'src/main.rs': input.demoMain }
+				: { 'Cargo.toml': CARGO_TOML, 'src/main.rs': input.code, ...overlay };
 			const cacheDir = await rustCacheDir(profile, files);
 			await writeFiles(dir, files);
 			out = await runCmd(['cargo', 'run', '--quiet', ...(runArgv.length > 0 ? ['--', ...runArgv] : [])], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir }, input.stdin);
@@ -291,10 +311,12 @@ async function runProfileInner(
 				? { kind: 'tests-passed', detail: out.stdout, ms: out.ms }
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else if (profile === 'dart-run') {
-			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...overlay });
+			const dartMain = input.demoMain !== undefined ? (overlay['main.dart'] ?? input.code) + '\n' + input.demoMain : input.code;
+			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': dartMain, ...overlay, ...(input.demoMain !== undefined && overlay['main.dart'] !== undefined ? { 'main.dart': dartMain } : {}) });
 			out = await runCmd(['dart', 'main.dart', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-run') {
-			await writeFiles(dir, { 'main.py': input.code, ...overlay, ...(input.testFiles ?? {}) });
+			const pyMain = input.demoMain !== undefined ? (overlay['main.py'] ?? input.code) + '\n' + input.demoMain : input.code;
+			await writeFiles(dir, { 'main.py': pyMain, ...overlay, ...(input.testFiles ?? {}), ...(input.demoMain !== undefined ? { 'main.py': pyMain } : {}) });
 			const pythonCmd = (await resolvePythonCommand()) ?? 'python3';
 			out = await runCmd([pythonCmd, 'main.py', ...runArgv], dir, timeoutMs, undefined, input.stdin);
 		} else if (profile === 'python-test') {
@@ -391,6 +413,18 @@ export async function runProfile(
 	}
 	if (input.stdin !== undefined && input.stdin.length > 10 * 1024) {
 		return { kind: 'skipped', reason: 'stdin must be at most 10 KB.' };
+	}
+	// Demo-main guards run before any toolchain/binary check so a bad
+	// combination is reported cheaply. An empty testFiles record (the remote
+	// form always sends one) does not count as combining.
+	if (input.demoMain !== undefined) {
+		if (typeof input.demoMain !== 'string' || input.demoMain.length > 16000) {
+			return { kind: 'skipped', reason: 'demoMain must be a string of at most 16000 characters.' };
+		}
+		if (input.testFiles && Object.keys(input.testFiles).length > 0) {
+			return { kind: 'skipped', reason: 'demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other.' };
+		}
+		inputBytes += Buffer.byteLength(input.demoMain, 'utf8');
 	}
 	if (input.files !== undefined && !validateProjectFiles(input.files)) {
 		return { kind: 'skipped', reason: 'Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys.' };

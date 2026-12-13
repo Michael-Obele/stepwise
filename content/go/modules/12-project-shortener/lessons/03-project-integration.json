@@ -93,7 +93,17 @@
             "main_test.go": "package main\n\nimport (\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc doRequest(h http.Handler, method string, path string, body string) *httptest.ResponseRecorder {\n\trec := httptest.NewRecorder()\n\tvar req *http.Request\n\tif body != \"\" {\n\t\treq = httptest.NewRequest(method, path, strings.NewReader(body))\n\t} else {\n\t\treq = httptest.NewRequest(method, path, nil)\n\t}\n\th.ServeHTTP(rec, req)\n\treturn rec\n}\n\nfunc TestShortenThenResolve(t *testing.T) {\n\th := newStore().routes()\n\trec := doRequest(h, http.MethodPost, \"/shorten\", \"{\\\"url\\\":\\\"https://example.com\\\"}\")\n\tif rec.Code != http.StatusOK {\n\t\tt.Fatalf(\"POST /shorten status = %d, want 200\", rec.Code)\n\t}\n\trec2 := doRequest(h, http.MethodGet, \"/abc123\", \"\")\n\tif rec2.Code != http.StatusFound || rec2.Header().Get(\"Location\") != \"https://example.com\" {\n\t\tt.Errorf(\"GET /abc123 = %d loc %q, want 302 to https://example.com\", rec2.Code, rec2.Header().Get(\"Location\"))\n\t}\n\tif rec3 := doRequest(h, http.MethodGet, \"/missing\", \"\"); rec3.Code != http.StatusNotFound {\n\t\tt.Errorf(\"GET /missing status = %d, want 404\", rec3.Code)\n\t}\n}\n\nfunc TestShortenValidation(t *testing.T) {\n\th := newStore().routes()\n\tfor _, body := range []string{\"{}\", \"{\\\"url\\\":\\\"\\\"}\", \"{bad json\"} {\n\t\trec := doRequest(h, http.MethodPost, \"/shorten\", body)\n\t\tif rec.Code != http.StatusBadRequest {\n\t\t\tt.Errorf(\"POST /shorten body %q status = %d, want 400\", body, rec.Code)\n\t\t}\n\t}\n}\n\nfunc TestMethodHandling(t *testing.T) {\n\th := newStore().routes()\n\tif rec := doRequest(h, http.MethodPut, \"/shorten\", \"{}\"); rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Errorf(\"PUT /shorten status = %d, want 405\", rec.Code)\n\t}\n\tif rec := doRequest(h, http.MethodDelete, \"/abc123\", \"\"); rec.Code != http.StatusMethodNotAllowed {\n\t\tt.Errorf(\"DELETE /abc123 status = %d, want 405\", rec.Code)\n\t}\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tscanner := bufio.NewScanner(os.Stdin)\n\turl := \"https://example.com\"\n\tif scanner.Scan() {\n\t\tif text := strings.TrimSpace(scanner.Text()); text != \"\" {\n\t\t\turl = text\n\t\t}\n\t}\n\th := newStore().routes()\n\tbody := fmt.Sprintf(\"{\\\"url\\\":%q}\", url)\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(body)))\n\tfmt.Println(rec.Code, strings.TrimSpace(rec.Body.String()))\n\trec2 := httptest.NewRecorder()\n\th.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, \"/abc123\", nil))\n\tfmt.Println(rec2.Code, rec2.Header().Get(\"Location\"))\n\trec3 := httptest.NewRecorder()\n\th.ServeHTTP(rec3, httptest.NewRequest(http.MethodPost, \"/shorten\", strings.NewReader(\"{}\")))\n\tfmt.Println(rec3.Code)\n}",
+        "inputs": [
+          {
+            "id": "url",
+            "label": "URL to shorten",
+            "default": "https://example.com"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

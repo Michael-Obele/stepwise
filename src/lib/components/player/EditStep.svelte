@@ -8,7 +8,8 @@
 	import { downloadZip } from '../../content/zip';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
-	import { hasEntrypoint } from '../../runner/entrypoint';
+	import { hasEffectiveEntrypoint } from '../../runner/entrypoint';
+	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import type { ProfileName, RunResult } from '../../runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
@@ -78,6 +79,32 @@
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
 	let paste = $state(untrack(() => attestedText));
+	// Demo-main inputs (library-style steps with no entrypoint): values persist
+	// in the IDB settings store via the generic get/putSettingValue API, keyed
+	// stepwise:demo:<track>:<lesson>:<stepIndex>. Defaults seed the fields.
+	const demoSettingsKey = untrack(() => 'stepwise:demo:' + trackId + ':' + lesson.id + ':' + stepIndex);
+	let demoValues = $state<Record<string, string>>(untrack(() => {
+		const seeded: Record<string, string> = {};
+		for (const inp of step.demo?.inputs ?? []) seeded[inp.id] = inp.default ?? '';
+		return seeded;
+	}));
+	let lastRunUsedDemo = $state(false);
+	void getSettingValue<Record<string, string>>(demoSettingsKey).then((saved) => {
+		if (saved && typeof saved === 'object') {
+			const next = { ...demoValues };
+			for (const inp of step.demo?.inputs ?? []) {
+				const v = saved[inp.id];
+				if (typeof v === 'string') next[inp.id] = v;
+			}
+			demoValues = next;
+		}
+	}).catch(() => { /* storage unavailable: defaults stay */ });
+	function handleDemoInput(id: string, event: Event) {
+		const v = (event.currentTarget as HTMLInputElement).value;
+		demoValues = { ...demoValues, [id]: v };
+		void putSettingValue(demoSettingsKey, demoValues).catch(() => { /* storage unavailable */ });
+	}
+	const demoInputs = $derived(step.demo?.inputs ?? []);
 	const editCodeForFixPrompt = $derived.by(() => {
 		if (filesMode) {
 			const order = [...filePaths, ...Object.keys(valueFiles ?? {}).filter((path) => !filePaths.includes(path))];
@@ -98,7 +125,7 @@
 			title: lesson.title,
 			trackId,
 			stepType: 'edit',
-			code: editCodeForFixPrompt,
+			code: lastRunUsedDemo && step.demo ? editCodeForFixPrompt + '\n\n===== demo main (not in the editor) =====\n' + step.demo.main : editCodeForFixPrompt,
 			errorText,
 			lessonUrl: '/learn/' + trackId + '/' + lesson.id
 		});
@@ -107,10 +134,14 @@
 	const noRunner = $derived(runProfileName === null);
 	// Run needs an entrypoint in the current editor text; library-code lessons
 	// (e.g. a rust `pub fn` with no `main`) can only be checked, not run.
-	const runnable = $derived.by(() => {
-		if (filesMode) return Object.values(valueFiles ?? {}).some((text) => hasEntrypoint(step.lang, text));
-		return hasEntrypoint(step.lang, value);
+	const entryHasMain = $derived.by(() => {
+		if (filesMode) return Object.values(valueFiles ?? {}).some((text) => hasEffectiveEntrypoint(step.lang, text, { filesMode: true }));
+		return hasEffectiveEntrypoint(step.lang, value);
 	});
+	// Run needs an entrypoint in the current editor text, or a demo main that
+	// supplies one; library-code lessons (e.g. a rust pub fn with no main) run
+	// through their demo instead of only being checkable.
+	const runnable = $derived(entryHasMain || !!step.demo);
 	async function execute(profile: ProfileName | null, testFiles?: Record<string, string>): Promise<RunResult | undefined> {
 		if (!profile) { result = { kind: 'skipped', reason: 'No runner for this language yet. You can still download the exercise folder, run the tests yourself, and submit as learner-attested.' }; via = 'No runner'; return result; }
 		busy = true;
@@ -119,7 +150,16 @@
 		try {
 			const snapshotFiles = filesMode ? { ...(valueFiles ?? {}) } : undefined;
 			const codeText = filesMode ? '' : value;
-			const companion = await tryCompanionRun(profile, codeText, testFiles, snapshotFiles ? { files: snapshotFiles } : undefined);
+			// Demo applies to a Run (no testFiles) when the current entry code has
+			// no effective entrypoint; its inputs ride stdin, one line each.
+			const useDemo = testFiles === undefined && !!step.demo && !entryHasMain;
+			lastRunUsedDemo = useDemo;
+			const demoStdin = useDemo && step.demo?.inputs ? step.demo.inputs.map((inp) => demoValues[inp.id] ?? '').join('\n') : '';
+			const extras = {
+				...(snapshotFiles ? { files: snapshotFiles } : {}),
+				...(useDemo ? { demoMain: step.demo?.main, stdin: demoStdin } : {}),
+			};
+			const companion = await tryCompanionRun(profile, codeText, testFiles, Object.keys(extras).length > 0 ? extras : undefined);
 			if (companion) {
 				result = companion;
 				via = 'Ran via companion (127.0.0.1)';
@@ -129,6 +169,8 @@
 			runCode.fields.code.set(encodeRunnerCode(filesMode ? '' : value));
 			runCode.fields.testFiles.set(JSON.stringify(testFiles ?? {}));
 			runCode.fields.files.set(JSON.stringify(filesMode ? (valueFiles ?? {}) : {}));
+			runCode.fields.stdin.set(JSON.stringify(useDemo ? demoStdin : ''));
+			runCode.fields.demoMain.set(JSON.stringify(useDemo ? step.demo?.main ?? '' : ''));
 			await tick();
 			try {
 				await runCode.submit();
@@ -321,6 +363,7 @@
 	<input {...runCode.fields.files.as('text', '{}')} />
 	<input {...runCode.fields.argv.as('text', '[]')} />
 	<input {...runCode.fields.stdin.as('text', '')} />
+	<input {...runCode.fields.demoMain.as('text', '')} />
 </form>
 
 {#if noRunner}
@@ -337,6 +380,23 @@
 	{#if skipped}<p class="text-sm text-neutral-700 dark:text-neutral-300">Task skipped. You can continue to the next step.</p>{/if}
 </div>
 
+{#if demoInputs.length > 0}
+	<div class="mt-3 flex flex-col gap-2">
+		{#each demoInputs as demoInput (demoInput.id)}
+			<div class="flex flex-col gap-1 sm:flex-row sm:items-center">
+				<label for={'demo-input-' + stepIndex + '-' + demoInput.id} class="text-sm font-medium text-neutral-700 dark:text-neutral-300 sm:w-40">{demoInput.label}</label>
+				<input
+					id={'demo-input-' + stepIndex + '-' + demoInput.id}
+					type="text"
+					value={demoValues[demoInput.id] ?? ''}
+					oninput={(event) => handleDemoInput(demoInput.id, event)}
+					class="min-h-11 flex-1 rounded-lg border border-neutral-300 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				/>
+			</div>
+		{/each}
+	</div>
+{/if}
+
 <div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
 	<button
 		type="button"
@@ -347,11 +407,11 @@
 		<button
 			type="button"
 			disabled={busy || !runnable}
-			aria-describedby={!runnable ? 'edit-run-hint' : undefined}
+			aria-describedby={!runnable || step.demo ? 'edit-run-hint' : undefined}
 			onclick={() => void execute(runProfileName)}
 			class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>{busy ? 'Running…' : 'Run'}</button>
-		{#if !runnable}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">No main function to run in this lesson. Check runs the tests for this code.</p>{/if}
+		{#if !runnable || step.demo}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">{step.demo ? 'Run uses your test values above.' : 'No main function to run in this lesson. Check runs the tests for this code.'}</p>{/if}
 	</div>
 	<button
 		type="button"

@@ -161,7 +161,17 @@
             "tests/largest.rs": "use stepwise_tmp::largest;\n\n#[test]\nfn finds_maxima() {\n    assert_eq!(largest(&[3, 9, 4]), 9);\n    assert_eq!(largest(&[5, 2, 8]), 8);\n    assert_eq!(largest(&['a', 'c', 'b']), 'c');\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::largest;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let nums: Vec<i32> = lines.next().unwrap_or(\"\").replace(',', \" \").split_whitespace().filter_map(|w| w.parse().ok()).collect();\n    let nums = if nums.is_empty() { vec![3, 9, 4] } else { nums };\n    println!(\"{}\", largest(&nums));\n}",
+        "inputs": [
+          {
+            "id": "numbers",
+            "label": "Numbers (space or comma separated)",
+            "default": "3 9 4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

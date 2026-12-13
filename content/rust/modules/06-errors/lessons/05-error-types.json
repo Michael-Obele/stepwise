@@ -164,7 +164,17 @@
             "tests/half.rs": "use stepwise_tmp::{half, CalcError};\n\n#[test]\nfn distinguishes_causes() {\n    assert_eq!(half(8), Ok(4));\n    assert_eq!(half(0), Err(CalcError::Zero));\n    assert_eq!(half(7), Err(CalcError::Odd));\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::half;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let n: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(8);\n    println!(\"{:?}\", half(n));\n}",
+        "inputs": [
+          {
+            "id": "n",
+            "label": "Number",
+            "default": "8"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

@@ -173,7 +173,22 @@
             "tests/rect_area.rs": "use stepwise_tmp::Rect;\n\n#[test]\nfn method_area() {\n    assert_eq!(Rect { w: 3, h: 4 }.area(), 12);\n    assert_eq!(Rect { w: 5, h: 5 }.area(), 25);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::Rect;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let w: u32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(3);\n    let h: u32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(4);\n    println!(\"{}\", Rect { w, h }.area());\n}",
+        "inputs": [
+          {
+            "id": "w",
+            "label": "Width (w)",
+            "default": "3"
+          },
+          {
+            "id": "h",
+            "label": "Height (h)",
+            "default": "4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

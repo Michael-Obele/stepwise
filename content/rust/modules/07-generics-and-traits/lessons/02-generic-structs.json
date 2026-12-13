@@ -161,7 +161,22 @@
             "tests/swap.rs": "use stepwise_tmp::{swap, Pair};\n\n#[test]\nfn swaps_fields() {\n    let s = swap(Pair { first: 3, second: 4 });\n    assert_eq!(s.first, 4);\n    assert_eq!(s.second, 3);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::{swap, Pair};\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let first: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(3);\n    let second: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(4);\n    let swapped = swap(Pair { first, second });\n    println!(\"{} {}\", swapped.first, swapped.second);\n}",
+        "inputs": [
+          {
+            "id": "first",
+            "label": "First value",
+            "default": "3"
+          },
+          {
+            "id": "second",
+            "label": "Second value",
+            "default": "4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

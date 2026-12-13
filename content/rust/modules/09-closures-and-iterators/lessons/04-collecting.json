@@ -161,7 +161,17 @@
             "tests/squares.rs": "use stepwise_tmp::squares;\n\n#[test]\nfn squares_each() {\n    assert_eq!(squares(&[1, 2, 3]), vec![1, 4, 9]);\n    assert_eq!(squares(&[]), Vec::<i32>::new());\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::squares;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let nums: Vec<i32> = lines.next().unwrap_or(\"\").replace(',', \" \").split_whitespace().filter_map(|w| w.parse().ok()).collect();\n    let nums = if nums.is_empty() { vec![1, 2, 3] } else { nums };\n    println!(\"{:?}\", squares(&nums));\n}",
+        "inputs": [
+          {
+            "id": "numbers",
+            "label": "Numbers (space or comma separated)",
+            "default": "1 2 3"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

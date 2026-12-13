@@ -189,7 +189,22 @@
             "tests/area_rect.rs": "use stepwise_tmp::area_rect;\n\n#[test]\nfn gates_area() {\n    assert_eq!(area_rect(3, 4), 12);\n    assert_eq!(area_rect(5, 2), 10);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::area_rect;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let w: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(3);\n    let h: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(4);\n    println!(\"{}\", area_rect(w, h));\n}",
+        "inputs": [
+          {
+            "id": "width",
+            "label": "Width",
+            "default": "3"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "default": "4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

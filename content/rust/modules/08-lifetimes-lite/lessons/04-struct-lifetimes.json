@@ -161,7 +161,17 @@
             "tests/excerpt_head.rs": "use stepwise_tmp::{head, Excerpt};\n\n#[test]\nfn slices_head() {\n    let ex = Excerpt { text: \"rustacean\" };\n    assert_eq!(head(&ex), \"rust\");\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::{head, Excerpt};\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let text = lines.next().unwrap_or(\"\").trim();\n    let text = if text.is_empty() { \"rustacean\" } else { text };\n    let excerpt = Excerpt { text };\n    println!(\"{}\", head(&excerpt));\n}",
+        "inputs": [
+          {
+            "id": "text",
+            "label": "Excerpt text (at least 4 characters)",
+            "default": "rustacean"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

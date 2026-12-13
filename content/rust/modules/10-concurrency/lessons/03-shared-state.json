@@ -161,7 +161,10 @@
             "tests/bumped.rs": "use stepwise_tmp::bumped;\n\n#[test]\nfn bumps_seven() {\n    assert_eq!(bumped(), 7);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::bumped;\n\nfn main() {\n    println!(\"{}\", bumped());\n}"
+      }
     },
     {
       "type": "recap",

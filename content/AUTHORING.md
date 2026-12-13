@@ -167,6 +167,18 @@ A files-mode edit step replaces `starter`/`solution` with `starterFiles`/`soluti
 - Profile scaffolding still lands first (Go `go.mod`, Rust `Cargo.toml`, Dart `pubspec.yaml`), then your files, then test files; a starter file with the skeleton name (for example `main.go`) replaces that skeleton content. Omit `go.mod` from Go starter files: the profile writes its own (`module stepwise-tmp`, `go 1.25`), and the same content in your record is harmless but pointless.
 - Rust files mode means `src/lib.rs` plus the modules it declares (with `mod` lines); Dart means `main.dart` plus relative imports; Python means `main.py` plus the modules it imports. Go multi-file packages are just more `.go` files in `package main`.
 
+### Demo main (runnable entrypoint for library-style edit steps)
+
+When edit code has no entrypoint of its own, learners cannot run it: Run would have nothing to execute. In every language (Rust `pub fn` with no `fn main`, a Go package-main helper with no `func main`, Python defs with no `__main__` guard, Dart helpers with no `void main`), such a step MUST carry `demo: { main, inputs? }`:
+
+- `demo.main`: 1 to 16000 characters. A full entrypoint snippet for the language that reads test values from stdin, one line per `inputs` entry in declared order, calls the lesson code, and prints the result. Aim under about 60 lines.
+- `demo.inputs`: at most 6 objects `{ id, label, default? }`. `id` is kebab-case; `label` (1 to 80 characters) is shown as the field label in the player; `default` is optional (at most 500 characters) and seeds the field.
+- The player shows one labelled text input per entry above the action bar, persists the values per lesson step, and feeds them to the demo as stdin lines (a cleared field is an empty line). The demo code itself never appears in the editor.
+- The checker runs `demo.main` against the `solution` (files mode: against `solutionFiles`) with stdin set to the input defaults joined by newlines (an absent default is an empty line; zero inputs means empty stdin) and fails unless it runs clean with exit 0. Defaults must be safe, non-panicking values that produce readable output.
+- Omit `demo` entirely when the starter already has a main. The checker fails both ways: entrypoint-less code without a demo fails with "add demo.main so learners can run this code", and a demo on code that already has a main fails with "demo is ignored when code has a main; remove it".
+
+Per language, as the runner lays the demo out: Rust `demo.main` is the contents of `src/main.rs` and MUST use the lib crate (`use stepwise_tmp::...`); the lesson code becomes `src/lib.rs`. Go `demo.main` is the contents of an extra `package main` file with its own `func main`, written as `demo_main.go` beside the lesson files (an empty `func main() {}` stub in the lesson files is removed for the demo run; a real main there collides and the compile error surfaces). Python `demo.main` is appended to `main.py` after the lesson code, under an `if __name__ == "__main__":` guard. Dart `demo.main` is appended to `main.dart` and defines `void main()`.
+
 ## 7. Acceptance rules: `normalize` and `acceptOutputs`
 
 Output-bearing steps (`showCode`, `predict`, `run`, `fill`, `parsons`, `trace`, `spotbug`) accept an optional `normalize` object: `trim` (boolean; the checker trims by default), `sortLines` (boolean; compare sorted lines, for order-free output), `numericTolerance` (number or `null`; compare numbers token by token within tolerance). Use them only when the lesson's point is order-free or approximate output; otherwise omit `normalize` and keep exact `expectedOutput` / correct-choice text.

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import * as v from 'valibot';
 import { lessonSchema, moduleSchema, trackSchema } from '../src/lib/content/schema';
 import { profileForRun, profileForTest, runProfile } from '../src/lib/runner/profiles';
+import { hasEffectiveEntrypoint } from '../src/lib/runner/entrypoint';
 import type { Lesson, Module, Normalize, Track } from '../src/lib/content/types';
 
 const root = process.argv[2] ?? join(process.cwd(), 'content');
@@ -469,6 +470,39 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			if (!legacyPair && !filesPair) {
 				fail(sat, 'edit XOR rule: exactly one representation required, legacy starter/solution XOR starterFiles/solutionFiles; got starter=' + (raw.starter !== undefined) + ' solution=' + (raw.solution !== undefined) + ' starterFiles=' + (raw.starterFiles !== undefined) + ' solutionFiles=' + (raw.solutionFiles !== undefined));
 				continue;
+			}
+			// Demo-main rule: library-style edit code with no effective entrypoint
+			// (rust pub fn, go package-main helper, python defs under no __main__
+			// guard, go empty-main stub) must ship demo.main so Run works;
+			// demo on code that already has a main is dead weight and fails.
+			const starterHasEntrypoint = 'starterFiles' in step
+				? Object.values(step.starterFiles).some((c) => hasEffectiveEntrypoint(step.lang, c, { filesMode: true }))
+				: hasEffectiveEntrypoint(step.lang, step.starter);
+			if (!starterHasEntrypoint && !step.demo) {
+				fail(sat, 'edit step code has no entrypoint and no demo: add demo.main so learners can run this code');
+			}
+			if (starterHasEntrypoint && step.demo) {
+				fail(sat, 'edit step demo is ignored when code has a main; remove it');
+			}
+			if (!starterHasEntrypoint && step.demo) {
+				const demoRunProfile = profileForRun(track.profile);
+				if (!demoRunProfile) {
+					skips.push(sat + ': edit demo check SKIPPED (no runner profile for ' + track.id + ' yet)');
+				} else {
+					const demoStdin = (step.demo.inputs ?? []).map((inp) => inp.default ?? '').join('\n');
+					const demoRun = 'starterFiles' in step
+						? await runProfile(demoRunProfile, { code: '', files: step.solutionFiles, demoMain: step.demo.main, stdin: demoStdin })
+						: await runProfile(demoRunProfile, { code: step.solution, demoMain: step.demo.main, stdin: demoStdin });
+					if (demoRun.kind === 'tool-missing') {
+						skips.push(sat + ': edit demo check SKIPPED (tool missing: ' + demoRunProfile + ')');
+					} else if (demoRun.kind !== 'ran') {
+						fail(sat, 'edit demo.main must run clean against the solution with default inputs, got ' + demoRun.kind + (demoRun.kind === 'skipped' ? ': ' + demoRun.reason.slice(0, 300) : demoRun.kind === 'timeout' ? ' (limit ' + demoRun.limitSeconds + 's)' : ''));
+					} else if (demoRun.stderr.trim() !== '') {
+						// The *-run profiles report compile failures and panics as kind
+						// 'ran' with stderr text; a clean demo run writes no stderr.
+						fail(sat, 'edit demo.main must run clean (exit 0) against the solution with default inputs; stderr: ' + demoRun.stderr.trim().slice(0, 300));
+					}
+				}
 			}
 			const testProfile = profileForTest(track.profile);
 			if (!testProfile) {

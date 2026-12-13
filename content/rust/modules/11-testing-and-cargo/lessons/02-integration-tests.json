@@ -162,7 +162,17 @@
             "tests/is_even.rs": "use stepwise_tmp::is_even;\n\n#[test]\nfn detects_even_numbers() {\n    assert!(is_even(4));\n    assert!(!is_even(3));\n    assert!(is_even(0));\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::is_even;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let n: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(4);\n    println!(\"{}\", is_even(n));\n}",
+        "inputs": [
+          {
+            "id": "n",
+            "label": "Number",
+            "default": "4"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

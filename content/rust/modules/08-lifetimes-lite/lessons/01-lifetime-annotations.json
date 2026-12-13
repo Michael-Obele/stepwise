@@ -161,7 +161,22 @@
             "tests/longest.rs": "use stepwise_tmp::longest;\n\n#[test]\nfn returns_longer() {\n    assert_eq!(longest(\"long\", \"hi\"), \"long\");\n    assert_eq!(longest(\"hi\", \"longer\"), \"longer\");\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::longest;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let a = lines.next().unwrap_or(\"\").trim().to_string();\n    let b = lines.next().unwrap_or(\"\").trim().to_string();\n    let a = if a.is_empty() { String::from(\"long\") } else { a };\n    let b = if b.is_empty() { String::from(\"hi\") } else { b };\n    println!(\"{}\", longest(&a, &b));\n}",
+        "inputs": [
+          {
+            "id": "first",
+            "label": "First text",
+            "default": "long"
+          },
+          {
+            "id": "second",
+            "label": "Second text",
+            "default": "hi"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

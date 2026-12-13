@@ -32,6 +32,17 @@ function parseStdin(text: string): string | null {
 	}
 }
 
+function parseDemoMain(text: string): string | null {
+	if (text.trim() === '') return '';
+	try {
+		const value: unknown = JSON.parse(text);
+		if (typeof value !== 'string' || value.length > 16000) return null;
+		return value;
+	} catch {
+		return null;
+	}
+}
+
 function parseProjectFiles(text: string): Record<string, string> | null {
 	if (text.trim() === '') return {};
 	try {
@@ -106,11 +117,21 @@ const runInputSchema = v.object({
 			v.transform((text) => parseStdin(text) as string),
 		),
 	),
+	// Demo main for library-style edit steps, same JSON-string encoding as
+	// stdin so newlines survive the text form field. Absent/empty means none.
+	demoMain: v.optional(
+		v.pipe(
+			v.string(),
+			v.maxLength(64 * 1024),
+			v.check((text) => parseDemoMain(text) !== null),
+			v.transform((text) => (text.trim() === '' ? undefined : (parseDemoMain(text) as string))),
+		),
+	),
 });
 
 export const runCode = form(runInputSchema, async (data) => {
 	assertLoopbackRequest();
-	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles, files: data.files, argv: data.argv, stdin: data.stdin });
+	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles, files: data.files, argv: data.argv, stdin: data.stdin, demoMain: data.demoMain });
 });
 
 export const runnerStatus = query(async () => {

@@ -54,6 +54,28 @@ const projectFiles = v.optional(
 );
 // XOR rule for edit steps: exactly one representation, legacy starter/solution
 // OR starterFiles/solutionFiles, never both and never a half of either pair.
+// Demo main (additive, schema stays 1): a runnable entrypoint snippet for
+// edit steps whose code has no entrypoint of its own (library-style lessons).
+// The snippet reads test values from stdin, one line per inputs entry in
+// declared order, calls the lesson code, and prints the result. Rust: contents
+// of src/main.rs using the lib crate (use stepwise_tmp::...). Go: contents of
+// an extra package-main file with func main. Python/dart: code appended to the
+// single file (python under a main guard, dart as void main).
+const demoSchema = v.object({
+	main: v.pipe(v.string(), v.minLength(1), v.maxLength(16000)),
+	inputs: v.optional(
+		v.pipe(
+			v.array(
+				v.object({
+					id: kebabId,
+					label: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+					default: v.optional(v.pipe(v.string(), v.maxLength(500))),
+				}),
+			),
+			v.maxLength(6),
+		),
+	),
+});
 function editRepresentationOk(s: {
 	type: 'edit';
 	say: string;
@@ -63,6 +85,7 @@ function editRepresentationOk(s: {
 	solution?: string;
 	starterFiles?: Record<string, string>;
 	solutionFiles?: Record<string, string>;
+	demo?: { main: string; inputs?: Array<{ id: string; label: string; default?: string }> };
 	tests: { name: string; files: Record<string, string> }[];
 }): boolean {
 	const legacy = s.starter !== undefined && s.solution !== undefined && s.starterFiles === undefined && s.solutionFiles === undefined;
@@ -143,6 +166,7 @@ export const stepSchema = v.variant('type', [
 		solution: v.optional(str),
 		starterFiles: projectFiles,
 		solutionFiles: projectFiles,
+		demo: v.optional(demoSchema),
 		tests: v.pipe(
 			v.array(
 				v.object({

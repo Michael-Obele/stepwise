@@ -113,7 +113,22 @@
             "tests/add.rs": "use stepwise_tmp::add;\n\n#[test]\nfn sums_arguments() {\n    assert_eq!(add(2, 3), 5);\n    assert_eq!(add(-1, 1), 0);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::add;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let a: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(2);\n    let b: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(3);\n    println!(\"{}\", add(a, b));\n}",
+        "inputs": [
+          {
+            "id": "a",
+            "label": "First number",
+            "default": "2"
+          },
+          {
+            "id": "b",
+            "label": "Second number",
+            "default": "3"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

@@ -152,7 +152,22 @@
             "tests/bump.rs": "use stepwise_tmp::{Pair, bump_both};\n\n#[test]\nfn bumps_both_fields() {\n    let mut pair = Pair { left: 1, right: 2 };\n    bump_both(&mut pair);\n    assert_eq!(pair.left, 2);\n    assert_eq!(pair.right, 12);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::{bump_both, Pair};\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let left: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(1);\n    let right: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(2);\n    let mut pair = Pair { left, right };\n    bump_both(&mut pair);\n    println!(\"{} {}\", pair.left, pair.right);\n}",
+        "inputs": [
+          {
+            "id": "left",
+            "label": "Left field",
+            "default": "1"
+          },
+          {
+            "id": "right",
+            "label": "Right field",
+            "default": "2"
+          }
+        ]
+      }
     },
     {
       "type": "recap",

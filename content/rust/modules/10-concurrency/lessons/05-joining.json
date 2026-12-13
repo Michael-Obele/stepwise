@@ -174,7 +174,10 @@
             "tests/sum_threaded.rs": "use stepwise_tmp::sum_threaded;\n\n#[test]\nfn sums_joined_workers() {\n    assert_eq!(sum_threaded(), 16);\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::sum_threaded;\n\nfn main() {\n    println!(\"{}\", sum_threaded());\n}"
+      }
     },
     {
       "type": "recap",

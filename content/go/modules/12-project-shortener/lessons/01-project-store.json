@@ -95,7 +95,22 @@
             "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestStoreRoundtrip(t *testing.T) {\n\ts := newStore()\n\ts.Set(\"abc123\", \"https://example.com\")\n\tgot, ok := s.Get(\"abc123\")\n\tif !ok {\n\t\tt.Fatal(\"Get abc123: ok = false, want true\")\n\t}\n\tif got != \"https://example.com\" {\n\t\tt.Errorf(\"Get abc123 = %q, want https://example.com\", got)\n\t}\n}\n\nfunc TestStoreMissing(t *testing.T) {\n\ts := newStore()\n\tif got, ok := s.Get(\"nope\"); ok {\n\t\tt.Errorf(\"Get nope = %q, %v; want empty, false\", got, ok)\n\t}\n}\n"
           }
         }
-      ]
+      ],
+      "demo": {
+        "main": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tscanner := bufio.NewScanner(os.Stdin)\n\tnext := func(fallback string) string {\n\t\tif scanner.Scan() {\n\t\t\ttext := strings.TrimSpace(scanner.Text())\n\t\t\tif text != \"\" {\n\t\t\t\treturn text\n\t\t\t}\n\t\t}\n\t\treturn fallback\n\t}\n\tcode := next(\"abc123\")\n\turl := next(\"https://example.com\")\n\ts := newStore()\n\ts.Set(code, url)\n\tgot, ok := s.Get(code)\n\tfmt.Println(got, ok)\n\t_, missing := s.Get(\"missing\")\n\tfmt.Println(missing)\n}",
+        "inputs": [
+          {
+            "id": "code",
+            "label": "Short code",
+            "default": "abc123"
+          },
+          {
+            "id": "url",
+            "label": "URL to store",
+            "default": "https://example.com"
+          }
+        ]
+      }
     },
     {
       "type": "recap",
