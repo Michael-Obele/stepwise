@@ -8,6 +8,8 @@
 		validateBaseUrl,
 		type AiConfig
 	} from '../../ai/explain';
+	import { toast } from 'svelte-sonner';
+	import MarkdownText from './MarkdownText.svelte';
 
 	let { trackTitle, lessonTitle, stepType, contextText, disabledReason = undefined }: {
 		trackTitle: string;
@@ -56,6 +58,8 @@
 		const myController = new AbortController();
 		controller = myController;
 		const mySeq = ++requestSeq;
+		const toastId = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'ai-ask-' + mySeq;
+		toast.loading('Asking your AI...', { id: toastId });
 		asking = true;
 		error = '';
 		answer = '';
@@ -84,8 +88,11 @@
 			} else {
 				error = err instanceof Error ? err.message : 'The AI request failed. Try again.';
 			}
+			toast.dismiss(toastId);
+			toast.error(error);
 		} finally {
 			clearTimeout(timer);
+			toast.dismiss(toastId);
 			if (mySeq === requestSeq) asking = false;
 		}
 	}
@@ -130,7 +137,7 @@
 			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{error}</p>
 		{/if}
 		{#if answer}
-			<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed whitespace-pre-wrap dark:bg-pine-950 dark:text-neutral-100">{answer}</div>
+			<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100"><MarkdownText text={answer} /></div>
 		{/if}
 	{/if}
 </details>
