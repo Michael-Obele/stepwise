@@ -4,6 +4,7 @@
 	import type { EditStep, Lesson } from '../../content/types';
 	import { isFilesEdit } from '../../content/types';
 	import { buildExerciseFolder } from '../../content/exerciseFolder';
+	import { buildFixPrompt } from '../../content/fixprompt';
 	import { downloadZip } from '../../content/zip';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
@@ -77,6 +78,31 @@
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
 	let paste = $state(untrack(() => attestedText));
+	const editCodeForFixPrompt = $derived.by(() => {
+		if (filesMode) {
+			const order = [...filePaths, ...Object.keys(valueFiles ?? {}).filter((path) => !filePaths.includes(path))];
+			return order.map((path) => '===== ' + path + ' =====\n' + (valueFiles?.[path] ?? '')).join('\n\n');
+		}
+		return value;
+	});
+	const fixPrompt = $derived.by(() => {
+		if (!result) return undefined;
+		const errorText =
+			result.kind === 'tests-failed'
+				? result.detail
+				: result.kind === 'ran' && result.stderr.trim().length > 0
+					? [result.stdout, result.stderr].filter((part) => part.length > 0).join('\n')
+					: '';
+		if (!errorText) return undefined;
+		return buildFixPrompt({
+			title: lesson.title,
+			trackId,
+			stepType: 'edit',
+			code: editCodeForFixPrompt,
+			errorText,
+			lessonUrl: '/learn/' + trackId + '/' + lesson.id
+		});
+	});
 
 	const noRunner = $derived(runProfileName === null);
 	// Run needs an entrypoint in the current editor text; library-code lessons
@@ -300,7 +326,7 @@
 {#if noRunner}
 	<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Download the exercise folder below, run its tests yourself, and submit as learner-attested.' }} /></div>
 {:else if result}
-	<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute(testProfileName, mergedTests)} /></div>
+	<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} onRetry={() => void execute(testProfileName, mergedTests)} /></div>
 {/if}
 
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

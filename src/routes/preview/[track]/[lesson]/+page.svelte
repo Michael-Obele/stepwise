@@ -2,12 +2,43 @@
 	import Player from '../../../../lib/components/player/Player.svelte';
 	import type { PageProps } from './$types';
 	import type { Lesson } from '../../../../lib/content/types';
+	import { buildFixPrompt } from '../../../../lib/content/fixprompt';
 	let { data }: PageProps = $props();
 	const renderableLesson = $derived.by(() => {
 		const candidate = data.lesson as Lesson | null;
 		if (candidate && Array.isArray(candidate.steps) && candidate.steps.length > 0) return candidate;
 		return null;
 	});
+	const firstStepSnippet = $derived.by(() => {
+		for (const s of renderableLesson?.steps ?? []) {
+			if ('code' in s && typeof s.code === 'string' && s.code.trim().length > 0) return s.type + ': ' + s.code;
+			if ('starter' in s && typeof s.starter === 'string' && s.starter.trim().length > 0) return s.type + ': ' + s.starter;
+		}
+		return '';
+	});
+	const previewFixPrompt = $derived.by(() => {
+		if (data.warnings.length === 0) return '';
+		return buildFixPrompt({
+			title: renderableLesson?.title ?? data.lessonId,
+			trackId: data.trackId,
+			stepType: 'preview warnings',
+			code: firstStepSnippet,
+			errorText: data.warnings.join('\n'),
+			lessonUrl: '/preview/' + data.trackId + '/' + data.lessonId
+		});
+	});
+	let fixCopied = $state(false);
+	let fixCopyFailed = $state(false);
+	async function copyFixPrompt() {
+		try {
+			await navigator.clipboard.writeText(previewFixPrompt);
+			fixCopied = true;
+			fixCopyFailed = false;
+		} catch {
+			fixCopied = false;
+			fixCopyFailed = true;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -29,6 +60,11 @@
 			<ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
 				{#each data.warnings as warning}<li>{warning}</li>{/each}
 			</ul>
+			<div class="mt-3">
+				<button type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-950 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-amber-700 dark:bg-pine-800 dark:text-neutral-100">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</button>
+				<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
+				{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm">Copy did not work here. Select the output text and copy it manually.</p>{/if}
+			</div>
 		{/if}
 	</section>
 </div>

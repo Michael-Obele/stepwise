@@ -6,6 +6,7 @@
 	import { hasEntrypoint } from '../../runner/entrypoint';
 	import type { RunResult } from '../../runner/profiles';
 	import { buildFillCode } from '../../runner/snippet';
+	import { buildFixPrompt } from '../../content/fixprompt';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
@@ -47,6 +48,25 @@
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
+	// Only Run-button output failures get a fix prompt (substituted code +
+	// error); wrong-choice feedback has no output panel and stays prompt-free.
+	const fixPrompt = $derived.by(() => {
+		if (!result) return undefined;
+		const errorText =
+			result.kind === 'tests-failed'
+				? result.detail
+				: result.kind === 'ran' && result.stderr.trim().length > 0
+					? [result.stdout, result.stderr].filter((part) => part.length > 0).join('\n')
+					: '';
+		if (!errorText) return undefined;
+		return buildFixPrompt({
+			title: 'Stepwise fill step',
+			trackId: lang,
+			stepType: 'fill',
+			code: substitutedCode,
+			errorText
+		});
+	});
 	let prevCode = '';
 	$effect(() => {
 		if (prevCode !== '' && prevCode !== substitutedCode) {
@@ -198,7 +218,7 @@
 		</div>
 		<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 		{#if result}
-			<div class="mt-3"><OutputPanel title="Output" {result} {via} onRetry={() => void execute()} /></div>
+			<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} onRetry={() => void execute()} /></div>
 		{/if}
 	{/if}
 {/if}

@@ -7,7 +7,8 @@
 		note,
 		result,
 		via,
-		onRetry
+		onRetry,
+		fixPrompt
 	}: {
 		title?: string;
 		output?: string;
@@ -15,6 +16,7 @@
 		result?: RunResult;
 		via?: string;
 		onRetry?: () => void;
+		fixPrompt?: string;
 	} = $props();
 
 	const ms = $derived(result && (result.kind === 'ran' || result.kind === 'tests-passed' || result.kind === 'tests-failed') ? result.ms : undefined);
@@ -49,6 +51,32 @@
 		if (result.kind === 'tests-failed') return extractRustErrorCodes(result.detail);
 		return [];
 	});
+	// Fix prompt button only on failure-ish results with error text: a
+	// tests-failed check, or a ran step whose stderr carries the error.
+	const showFixPrompt = $derived(
+		!!fixPrompt &&
+			!!result &&
+			(result.kind === 'tests-failed' || (result.kind === 'ran' && result.stderr.trim().length > 0))
+	);
+	let fixCopied = $state(false);
+	let fixCopyFailed = $state(false);
+	$effect(() => {
+		void fixPrompt;
+		void result;
+		fixCopied = false;
+		fixCopyFailed = false;
+	});
+	async function copyFixPrompt() {
+		if (!fixPrompt) return;
+		try {
+			await navigator.clipboard.writeText(fixPrompt);
+			fixCopied = true;
+			fixCopyFailed = false;
+		} catch {
+			fixCopied = false;
+			fixCopyFailed = true;
+		}
+	}
 </script>
 
 {#snippet retryButton()}
@@ -101,6 +129,13 @@
 			{#each errorCodes as code}
 				<a href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</a>
 			{/each}
+		</div>
+	{/if}
+	{#if showFixPrompt}
+		<div class="mt-3">
+			<button type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</button>
+			<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
+			{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm text-red-800 dark:text-red-300">Copy did not work here. Select the output text and copy it manually.</p>{/if}
 		</div>
 	{/if}
 	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}

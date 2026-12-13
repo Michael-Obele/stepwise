@@ -7,6 +7,7 @@
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { isPackJson, parsePack } from '../../lib/content/pack';
+	import { createZipBlob } from '../../lib/content/zip';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
 	import type { PageProps } from './$types';
@@ -91,6 +92,8 @@
 	let importError = $state('');
 	let companionDown = $state(false);
 	let importResult = $state<ImportResult | null>(null);
+	let pasteText = $state('');
+	let pasteError = $state('');
 
 	function normalizePath(raw: string): string {
 		return raw
@@ -186,6 +189,63 @@
 	}
 
 	const okCount = $derived(staged.filter((f) => f.ok).length);
+
+	// Paste import reuses the same staged pipeline as a picked pack file:
+	// parsePack expansion, then validateStaged per expanded file with the
+	// same batch cap and reasons. The pasted text stays in the box after a
+	// successful staging so it can be edited and staged again.
+	function parsePastedPack(): void {
+		const text = pasteText.trim();
+		if (!text) {
+			pasteError = 'Paste pack JSON first.';
+			return;
+		}
+		if (!isPackJson(text)) {
+			pasteError = 'That does not look like a stepwise-pack file (missing "kind": "stepwise-pack").';
+			return;
+		}
+		const parsed = parsePack(text);
+		if (!parsed.ok) {
+			pasteError = parsed.error;
+			return;
+		}
+		pasteError = '';
+		importResult = null;
+		importError = '';
+		companionDown = false;
+		const next: StagedFile[] = [];
+		for (const expanded of parsed.files) {
+			if (staged.length + next.length >= 1000) {
+				next.push({
+					rawPath: 'pasted pack',
+					path: expanded.path,
+					text: '',
+					ok: false,
+					reason: 'Batch limit is 1000 files; this file was not staged.'
+				});
+				continue;
+			}
+			next.push(validateStaged(expanded.path, expanded.content));
+		}
+		staged = [...staged, ...next];
+	}
+
+	// Zip fallback for when no companion can take the staged files (no token
+	// saved, or the last import attempt failed unreachable/origin). Shown
+	// whenever ready staged files exist; entries are the staged paths.
+	function downloadStagedZip(): void {
+		const files: Record<string, string> = {};
+		for (const f of staged.filter((file) => file.ok)) files[f.path] = f.text;
+		const blob = createZipBlob(files);
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement('a');
+		anchor.href = url;
+		anchor.download = 'stepwise-pack-files.zip';
+		document.body.appendChild(anchor);
+		anchor.click();
+		anchor.remove();
+		URL.revokeObjectURL(url);
+	}
 
 	async function doImport(): Promise<void> {
 		const ready = staged.filter((f) => f.ok);
@@ -406,6 +466,13 @@
 			}}
 		/>
 
+		<div class="mt-4">
+			<label for="paste-pack" class="text-sm font-medium">Paste a pack file</label>
+			<textarea id="paste-pack" bind:value={pasteText} rows={6} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
+			<button type="button" onclick={parsePastedPack} class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Parse pasted pack</button>
+			{#if pasteError}<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
+		</div>
+
 		<div class="mt-4 flex flex-wrap gap-2">
 			<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
 				Choose lesson files
@@ -439,6 +506,10 @@
 			<div class="mt-3 flex flex-wrap items-center gap-3">
 				<button type="button" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</button>
 				<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
+			</div>
+			<div class="mt-3">
+				<button type="button" onclick={downloadStagedZip} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">Download expanded files (.zip)</button>
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
 			</div>
 		{/if}
 

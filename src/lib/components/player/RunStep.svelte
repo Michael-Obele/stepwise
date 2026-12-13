@@ -5,6 +5,7 @@
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
 	import type { RunResult } from '../../runner/profiles';
+	import { buildFixPrompt } from '../../content/fixprompt';
 	import CodeBlock from './CodeBlock.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
@@ -27,6 +28,25 @@
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
+	// Run steps carry no lesson title/track (Player passes only the step),
+	// so the prompt names the language from the step itself.
+	const fixPrompt = $derived.by(() => {
+		if (!result) return undefined;
+		const errorText =
+			result.kind === 'tests-failed'
+				? result.detail
+				: result.kind === 'ran' && result.stderr.trim().length > 0
+					? [result.stdout, result.stderr].filter((part) => part.length > 0).join('\n')
+					: '';
+		if (!errorText) return undefined;
+		return buildFixPrompt({
+			title: 'Stepwise ' + step.lang + ' run step',
+			trackId: step.lang,
+			stepType: 'run',
+			code: step.code,
+			errorText
+		});
+	});
 	const noRunner = $derived(profile === null);
 	// argv/stdin inputs (project-scale lessons): authored defaults, editable.
 	// Shown only when the step authors them, so plain run steps render unchanged.
@@ -165,5 +185,5 @@
 </div>
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
-<OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} onRetry={() => void execute()} />
+<OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} onRetry={() => void execute()} />
 {#if !noRunner}<CompanionPairing />{/if}
