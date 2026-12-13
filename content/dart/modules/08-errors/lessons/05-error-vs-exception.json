@@ -32,7 +32,7 @@
         {
           "lines": [
             10,
-            12
+            10
           ],
           "note": "on Exception does not match, so the general catch prints error caught."
         }
@@ -55,7 +55,7 @@
         {
           "lines": [
             9,
-            15
+            14
           ],
           "note": "The specific catch prints the BadInput object."
         }

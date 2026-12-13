@@ -33,7 +33,7 @@
         {
           "lines": [
             7,
-            11
+            10
           ],
           "note": "main awaits load between the before and after prints."
         }
@@ -56,7 +56,7 @@
         {
           "lines": [
             6,
-            12
+            11
           ],
           "note": "await rethrows that error into the try, and catch prints caught."
         }

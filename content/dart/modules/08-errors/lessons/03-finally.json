@@ -32,7 +32,7 @@
         {
           "lines": [
             8,
-            12
+            11
           ],
           "note": "finally prints next, then after prints normally."
         }
