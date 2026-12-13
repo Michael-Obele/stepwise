@@ -151,6 +151,20 @@ export async function deleteSettingValue(key: string): Promise<void> {
 	await db.settings.delete(key);
 }
 
+export async function probeStorage(): Promise<boolean> {
+	const key = '__saving_probe__';
+	const value = 'ok';
+	try {
+		await putSettingValue(key, value);
+		const readBack = await getSettingValue<string>(key);
+		const matches = readBack === value;
+		await deleteSettingValue(key);
+		return matches;
+	} catch {
+		return false;
+	}
+}
+
 export async function clearProgress(): Promise<void> {
 	const db = getDb();
 	if (!db) return;

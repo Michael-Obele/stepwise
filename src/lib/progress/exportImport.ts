@@ -234,6 +234,21 @@ export function parseProgress(text: string): ProgressExport {
 	return result.output as ProgressExport;
 }
 
+export async function downloadProgressExport(): Promise<void> {
+	const { loadProgress } = await import('./store');
+	const progress = await loadProgress();
+	const text = serializeProgress(progress);
+	const blob = new Blob([text], { type: 'application/json' });
+	const url = URL.createObjectURL(blob);
+	const anchor = document.createElement('a');
+	anchor.href = url;
+	anchor.download = 'stepwise-progress.json';
+	document.body.appendChild(anchor);
+	anchor.click();
+	anchor.remove();
+	URL.revokeObjectURL(url);
+}
+
 export function progressCounts(data: ProgressExport): ProgressCounts {
 	return {
 		finished: Object.keys(data.finished).length,

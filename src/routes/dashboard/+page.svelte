@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
+	import SavingStatus from '../../lib/components/SavingStatus.svelte';
 	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
+	import { downloadProgressExport } from '../../lib/progress/exportImport';
 	import type { AnswerRecord, FinishedRecord } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { isPackJson, parsePack } from '../../lib/content/pack';
@@ -405,8 +407,13 @@
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Your dashboard</p>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your progress, on this machine</h1>
 	<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Everything here runs locally. Progress lives in this browser, lesson code runs on this machine, and nothing reaches a Stepwise server.
+		Everything here runs locally. Progress stays in this browser, and lesson code runs only through the companion or the local app server on this machine; nothing is sent to a Stepwise server.
 	</p>
+	<SavingStatus />
+	<div class="mt-4">
+		<button type="button" onclick={() => void downloadProgressExport()} class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Export progress</button>
+		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
+	</div>
 
 	{#if storageError}
 		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
@@ -417,7 +424,7 @@
 			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
 				<h2 id="first-run-heading" class="text-xl font-semibold">Nothing finished yet, and that is fine</h2>
 				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					Start with lesson 1. It takes a few minutes, wrong guesses cost nothing, and your progress saves in this browser as you go.
+					Start with lesson 1. It takes a few minutes. Wrong guesses here do not count against you. Exams grade your first try, and your progress saves in this browser as you go.
 				</p>
 				<div class="mt-4 flex flex-wrap gap-3">
 					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
@@ -520,7 +527,7 @@
 	<section id="import-curriculum" aria-labelledby="import-heading" class="mt-12 scroll-mt-24">
 		<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
+			Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
 		</p>
 		<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.

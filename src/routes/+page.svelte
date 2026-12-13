@@ -16,9 +16,9 @@
         recentFinishedLessons,
     } from "../lib/progress/logic";
     import {
+        downloadProgressExport,
         parseProgress,
         progressCounts,
-        serializeProgress,
         type AnswerRecord,
         type FinishedRecord,
         type ProgressExport,
@@ -31,6 +31,7 @@
         replaceProgress,
     } from "../lib/progress/store";
     import RunnerStatus from "../lib/components/RunnerStatus.svelte";
+    import SavingStatus from "../lib/components/SavingStatus.svelte";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
@@ -217,20 +218,6 @@
         }
     }
 
-    async function downloadExport(): Promise<void> {
-        const progress = await loadProgress();
-        const text = serializeProgress(progress);
-        const blob = new Blob([text], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = "stepwise-progress.json";
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
-    }
-
     async function handleImportFile(event: Event): Promise<void> {
         const input = event.currentTarget as HTMLInputElement;
         const file = input.files?.[0];
@@ -325,7 +312,7 @@
                     >
                         {totalLessons} lessons across {data.tracks.length} tracks today:
                         Dart, Go, and Rust complete, Python starter pack. Stepwise can
-                        learn any language next. With the companion or a local copy, your
+                        learn any language next. With the companion (a small helper app on your computer) or a local copy, your
                         machine runs the code and it never reaches us. A deployed copy
                         without the companion cannot run code steps.
                     </p>
@@ -706,7 +693,8 @@
                             >
                                 Fill in missing lines or write the code from
                                 scratch. Real tests on your machine check it.
-                                Wrong guesses cost nothing here.
+                                Wrong guesses here do not count against you. Exams grade
+                                your first try.
                             </p>
                         </div>
                     </div>
@@ -1248,6 +1236,7 @@
         <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
         <div class="relative mx-auto w-full max-w-6xl px-4">
             <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
+            <SavingStatus />
             <p
                 class="mt-1 max-w-[42rem] text-sm text-neutral-600 dark:text-neutral-400"
             >
@@ -1278,7 +1267,7 @@
                 <div class="mt-2 flex flex-wrap gap-2">
                     <button
                         type="button"
-                        onclick={() => void downloadExport()}
+                        onclick={() => void downloadProgressExport()}
                         class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
                     >
                         Export progress

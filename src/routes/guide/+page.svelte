@@ -175,8 +175,8 @@
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Setup guide</p>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Set up Stepwise on your machine</h1>
 	<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
-		With the companion or a local copy, your machine runs the code and it never reaches us; a deployed copy without the companion cannot run code steps. This page takes about ten minutes: install Bun, install one or
-		more language toolchains, start the app, then pick how code runs.
+		With the companion or a local copy, your machine runs the code and it never reaches us; a deployed copy without the companion cannot run code steps. Setup is one install command plus optional toolchains, and downloads are the slow part: install Bun, install one or
+		more language toolchains (the coding tools for a language), start the app, then pick how code runs.
 	</p>
 	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
 		You do not need every toolchain. Install the language you want to learn first. Lessons that do not run code work with no
