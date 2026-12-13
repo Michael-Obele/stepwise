@@ -117,7 +117,7 @@
         {
           "name": "visible",
           "files": {
-            "test/add_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('add sums its arguments', () {\n    expect(add(2, 3), 5);\n  });\n}\n"
+            "test/add_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('add sums its arguments', () {\n    expect(add(2, 3), 5);\n    expect(add(4, 6), 10);\n  });\n}\n"
           }
         }
       ]

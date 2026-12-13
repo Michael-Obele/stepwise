@@ -87,7 +87,7 @@
             "print"
           ],
           "answerIndex": 0,
-          "why": "Stepwise is the text inside the quotes, so print shows Hello, Stepwise. name here is just text, and print is the function already used."
+          "why": "Stepwise is the text inside the quotes, so print shows Hello, Stepwise. Choosing name would print the word name as plain text. Choosing print would print the word print as plain text too."
         }
       ]
     },

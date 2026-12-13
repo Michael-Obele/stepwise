@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Every Dart program starts at main. Inside main, statements run in order, and print writes a line to the screen."
+      "say": "Programs start running at main. Inside main, statements run in order, and print writes a line to the screen."
     },
     {
       "type": "diagram",
@@ -82,10 +82,17 @@
       "focus": [
         {
           "lines": [
+            1,
+            1
+          ],
+          "note": "void here means main returns nothing for you to use."
+        },
+        {
+          "lines": [
             2,
             2
           ],
-          "note": "name is stored first; nothing prints yet."
+          "note": "name is stored first; nothing prints yet. var sets up that storage name, and the single quotes mark text."
         },
         {
           "lines": [

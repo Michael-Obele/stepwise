@@ -27,7 +27,7 @@
             1,
             2
           ],
-          "note": "def names the function and its inputs; return sends a + b back.",
+          "note": "def names the function and its inputs; return sends a + b back. The colon ends the def line. Lines indented under it belong to the function body. A function that reaches the end without return hands back None, Python's nothing value.",
           "goal": "Define add"
         },
         {

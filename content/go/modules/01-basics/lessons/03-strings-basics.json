@@ -29,7 +29,7 @@
             6,
             7
           ],
-          "note": "Two string variables are declared with short declarations."
+          "note": "Two string variables are declared with short declarations. `greet := \"Stepwise\"` creates greet holding that text. Plain = only stores into a name that already exists."
         },
         {
           "lines": [

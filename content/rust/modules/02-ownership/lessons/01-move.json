@@ -268,7 +268,7 @@
             3,
             3
           ],
-          "note": "The assignment moves ownership to message. greeting is now invalid."
+          "note": "The assignment moves ownership to message. greeting is now invalid. Numbers like i32 copy instead of moving, so let b = a leaves a usable too. Strings move."
         },
         {
           "lines": [
@@ -328,7 +328,7 @@
             "len"
           ],
           "answerIndex": 0,
-          "why": "Assigning word moves the String into moved, the new owner."
+          "why": "Assigning word moves the String into moved, the new owner. Choosing moved fails because moved has no value yet on the right side. Choosing len fails because no variable named len exists here. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))"
         },
         {
           "id": "blank2",
@@ -338,7 +338,7 @@
             "len"
           ],
           "answerIndex": 0,
-          "why": "moved owns the String now, so moved.len() prints 4. word was moved from."
+          "why": "moved owns the String now, so moved.len() prints 4. Choosing word fails because word was moved from and is now invalid. Choosing len fails because no variable named len exists here. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))"
         }
       ]
     },

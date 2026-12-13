@@ -114,7 +114,7 @@
           }
         }
       ],
-      "say": "Now the function body is yours. Replace the placeholder return so add returns the sum, then run Check."
+      "say": "Now the function body is yours. Replace the placeholder return so add returns the sum, then run Check. In the tests, got := add(2, 3) creates the new variable got with the returned value. := creates a new variable, and = stores a value into a variable that already exists."
     },
     {
       "type": "recap",

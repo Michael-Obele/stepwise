@@ -28,7 +28,7 @@
             9,
             11
           ],
-          "note": "(c *Counter) is a pointer receiver: c is the original value."
+          "note": "(c *Counter) is a pointer receiver: c is a pointer to the original Counter, so c.n changes the original."
         },
         {
           "lines": [
@@ -87,7 +87,7 @@
             "#"
           ],
           "answerIndex": 0,
-          "why": "*Counter gives a pointer receiver that mutates c. ** is a pointer to a pointer, and # is not syntax."
+          "why": "*Counter gives a pointer receiver that mutates the original c. `**Counter` is not legal as a receiver. # is not Go syntax at all. ([Official docs](https://go.dev/tour/methods/3))"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "say": "Close by naming the key facts from this lesson.",
       "bullets": [
         "*T receivers mutate the original value.",
-        "Value receivers copy; mutations are lost.",
+        "A value receiver copies the struct value it receives. Fields inside it that are slices, maps, or pointers still share their data.",
         "Use pointer receivers for mutating methods."
       ],
       "nextConcept": "nil-pointers"

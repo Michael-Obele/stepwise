@@ -44,7 +44,7 @@
             3,
             5
           ],
-          "note": "The record pattern matches, binding a and b for the sum."
+          "note": "The record pattern matches, binding a and b for the sum. Object means any value, so value can hold the record."
         }
       ]
     },
@@ -96,7 +96,7 @@
             "point"
           ],
           "answerIndex": 0,
-          "why": "x names the variable receiving the first field. $1 is a field access, not a new variable name."
+          "why": "x names the variable receiving the first field. $1 is a field access, not a new variable name. Choosing point redeclares and shadows the existing name instead of binding the pattern parts. ([Official docs](https://dart.dev/language/patterns))"
         }
       ]
     },

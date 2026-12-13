@@ -28,7 +28,7 @@
             3,
             6
           ],
-          "note": "left and right are borrowed mutably one after the other, field by field."
+          "note": "left and right are borrowed mutably one after the other, field by field. *left writes through the reference into the field itself."
         },
         {
           "lines": [

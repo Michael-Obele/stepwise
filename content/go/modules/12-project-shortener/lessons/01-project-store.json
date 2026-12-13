@@ -28,7 +28,7 @@
             15,
             16
           ],
-          "note": "Lock, write one map entry, unlock: the whole critical section.",
+          "note": "Lock, write one map entry, unlock: the whole critical section. make(map[string]string) is how you create a new empty map you can store into.",
           "goal": "Guard the map write"
         },
         {
@@ -78,7 +78,7 @@
     {
       "type": "edit",
       "lang": "go",
-      "say": "`main.go` is a stub that stays as is. Finish `store.go`; the visible tests call `Set` then `Get` directly.",
+      "say": "`main.go` is a stub that stays as is. Finish `store.go`; the visible tests call `Set` then `Get` directly. The example locks and unlocks by hand. Your code uses defer s.mu.Unlock(). Defer unlocks when the function returns, at the same moment.",
       "task": "Finish Set and Get in store.go so a saved short code returns its URL and a missing code reports not found.",
       "starterFiles": {
         "main.go": "package main\n\nfunc main() {}\n",

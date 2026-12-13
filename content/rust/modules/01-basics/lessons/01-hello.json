@@ -11,7 +11,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A Cargo project keeps a manifest in Cargo.toml, the executable entry point in src/main.rs, and library code in src/lib.rs. Execution starts at main."
+      "say": "A Cargo project keeps a manifest in Cargo.toml, the executable entry point in src/main.rs, and library code in src/lib.rs. Execution starts at main. Cargo.toml is the manifest, a file that tells Cargo the project name and settings."
     },
     {
       "type": "showCode",
@@ -25,14 +25,14 @@
             1,
             3
           ],
-          "note": "fn main is the entry point in src/main.rs; execution starts here."
+          "note": "fn main is the entry point in src/main.rs; execution starts here. fn names a function, and main is its name."
         },
         {
           "lines": [
             2,
             2
           ],
-          "note": "println! prints its text and adds a newline."
+          "note": "println! prints its text and adds a newline. println! is a macro, where a macro is code that writes code for you. The semicolon ends the statement. Later, let name = \"Ada\" stores text under a name, and {} inside a string is filled by the value after the comma."
         }
       ]
     },

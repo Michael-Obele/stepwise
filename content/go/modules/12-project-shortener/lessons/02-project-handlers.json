@@ -28,7 +28,7 @@
             14,
             22
           ],
-          "note": "Decode the JSON body and save the URL under the fixed code abc123.",
+          "note": "Decode the JSON body and save the URL under the fixed code abc123. The tag json:\"url\" is how JSON names this field url.",
           "goal": "Save on POST"
         },
         {
@@ -36,7 +36,7 @@
             26,
             32
           ],
-          "note": "PathValue reads the code; a hit redirects, a miss is 404.",
+          "note": "PathValue gives you the wildcard piece of the route, here the code. A hit redirects, a miss is 404.",
           "goal": "Redirect or 404"
         },
         {
@@ -86,7 +86,7 @@
     {
       "type": "edit",
       "lang": "go",
-      "say": "`store.go` is your finished store from lesson one. Routes are registered for you; implement both handlers. The fixed code abc123 keeps tests stable this lesson.",
+      "say": "`store.go` is your finished store from lesson one. Routes are registered for you; implement both handlers. The fixed code abc123 keeps tests stable this lesson. In the example the handlers were closures over a local map. In yours they are methods on store, so they save with s.Set and read with s.Get. The text abc123 is still the short code you save and return. In resolve, the code comes from the request.",
       "task": "Implement shorten and resolve in main.go so a POST saves the URL and returns its code, a GET redirects to the saved URL, and an unknown code is 404.",
       "starterFiles": {
         "main.go": "package main\n\nimport \"net/http\"\n\nfunc main() {}\n\nfunc (s *store) routes() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"POST /shorten\", s.shorten)\n\tmux.HandleFunc(\"GET /{code}\", s.resolve)\n\treturn mux\n}\n\nfunc (s *store) shorten(w http.ResponseWriter, r *http.Request) {\n\thttp.NotFound(w, r)\n}\n\nfunc (s *store) resolve(w http.ResponseWriter, r *http.Request) {\n\thttp.NotFound(w, r)\n}\n",

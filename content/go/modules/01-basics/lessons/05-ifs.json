@@ -26,6 +26,13 @@
       "focus": [
         {
           "lines": [
+            6,
+            6
+          ],
+          "note": "score := 72 creates score with value 72. == is the equality test, and = stores a value instead of comparing."
+        },
+        {
+          "lines": [
             7,
             9
           ],

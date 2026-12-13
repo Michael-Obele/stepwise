@@ -70,8 +70,8 @@
       "type": "showCode",
       "say": "Read the push, then the reads. Four appends and literals leave four elements, read back by index and len.",
       "lang": "rust",
-      "code": "fn main() {\n    let mut v = vec![10, 20, 30];\n    v.push(40);\n    println!(\"{} {} {}\", v[0], v.len(), v[3]);\n}",
-      "expectedOutput": "10 4 40",
+      "code": "fn main() {\n    let mut v = vec![10, 20, 30];\n    v.push(40);\n    println!(\"{} {} {}\", v[0], v.len(), v[3]);\n    let last = v.pop().unwrap();\n    println!(\"{}\", last);\n}",
+      "expectedOutput": "10 4 40\n40",
       "focus": [
         {
           "lines": [
@@ -86,12 +86,19 @@
             3
           ],
           "note": "push appends 40 as the fourth element."
+        },
+        {
+          "lines": [
+            5,
+            6
+          ],
+          "note": "pop removes the last item and returns it. unwrap takes the value out of the Option. It panics if there is none, so call it only when you know a value is there."
         }
       ]
     },
     {
       "type": "predict",
-      "say": "Predict length and last value. pop removes the element that push just added.",
+      "say": "Predict length and last value. pop removes the element that push just added. A get(i) read returns an Option, with None when i is out of range.",
       "lang": "rust",
       "code": "fn main() {\n    let mut v = vec![5, 6];\n    v.push(7);\n    let last = v.pop().unwrap();\n    println!(\"{} {}\", v.len(), last);\n}",
       "question": "What does this program print?",
@@ -137,13 +144,13 @@
             "insert_end"
           ],
           "answerIndex": 0,
-          "why": "push(value) appends value to the end of the Vec."
+          "why": "push(value) appends value to the end of the Vec. pop removes and returns the last item, so the count changes the other way. insert_end does not exist in Rust. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))"
         }
       ]
     },
     {
       "type": "run",
-      "say": "Sum a Vec by borrowing its elements. for n in &v visits each stored value in order.",
+      "say": "Sum a Vec by borrowing its elements. for n in &v visits each stored value in order. for n in &v loops over items by reference. *n is the value the reference points to. += adds and stores the result back.",
       "lang": "rust",
       "code": "fn main() {\n    let v = vec![1, 2, 3, 4];\n    let mut total = 0;\n    for n in &v { total += *n; }\n    println!(\"{}\", total);\n}",
       "expectedOutput": "10",
