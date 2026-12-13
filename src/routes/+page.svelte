@@ -16,6 +16,7 @@
     import FlagIcon from "@lucide/svelte/icons/flag";
     import { AnimatedList } from "../lib/components/magic/animated-list/index.js";
     import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
+    import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
     import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
     import {
         activityByLesson,
@@ -596,15 +597,16 @@
                 </div>
             </Carousel.Root>
             <figure class="mt-8 sm:mt-10">
-                <div class="overflow-hidden rounded-3xl border border-neutral-200 bg-black shadow-sm dark:border-pine-800">
-                    <video class="aspect-video w-full" controls preload="metadata" poster="/showcase/crop-predict.png">
-                        <source src="/showcase/demo-lesson.webm" type="video/webm" />
-                        Your browser cannot play this video. The screenshots above show the same lesson.
-                    </video>
-                </div>
-                <figcaption class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+                <HeroVideoDialog
+                    videoSrc="/showcase/demo-lesson.webm"
+                    thumbnailSrc="/showcase/crop-predict.png"
+                    thumbnailAlt="Watch a full lesson being answered on a phone"
+                    animationStyle="fade"
+                    class="overflow-hidden rounded-3xl border border-neutral-200 shadow-sm dark:border-pine-800 [&>button]:block [&>button]:w-full [&_img]:block"
+                />
+                <p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
                     One lesson from start to finish: predict, run, write code, check. 58 seconds.
-                </figcaption>
+                </p>
             </figure>
         </div>
     </section>
@@ -764,110 +766,131 @@
         aria-labelledby="how-heading"
         class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
     >
-        <div
-            class="mx-auto w-full max-w-6xl px-4 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20"
-        >
-            <div class="lg:sticky lg:top-28 lg:self-start">
-                <Reveal>
-                    <h2
-                        id="how-heading"
-                        class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"
+        <div class="mx-auto w-full max-w-6xl px-4">
+            <Reveal>
+                <h2
+                    id="how-heading"
+                    class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"
+                >
+                    <ScrambleIn text="How a lesson works" />
+                </h2>
+                <p
+                    class="mt-4 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                >
+                    See, predict, then write. Predict is the first task in
+                    almost every lesson.
+                </p>
+            </Reveal>
+            <ol
+                class="relative mt-10 grid grid-cols-1 gap-8 before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-neutral-300 before:content-[''] sm:before:hidden sm:grid-cols-2 sm:gap-x-8 dark:before:bg-pine-700 lg:grid-cols-4 lg:gap-x-6"
+            >
+                <li
+                    class="relative border-t border-neutral-200 pt-6 pl-12 dark:border-pine-800 sm:pl-0"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 left-0 flex size-8 items-center justify-center rounded-full border border-emerald-800/40 bg-emerald-50 text-sm font-semibold tabular-nums text-emerald-800 dark:border-emerald-300/40 dark:bg-pine-900 dark:text-emerald-300 sm:static sm:mb-4"
                     >
-                        <ScrambleIn text="How a lesson works" />
-                    </h2>
+                        1
+                    </span>
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
+                    >
+                        →
+                    </span>
+                    <h3 class="text-lg font-semibold sm:text-xl">See it work</h3>
                     <p
-                        class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        See, predict, then write. Predict is the first task
-                        in almost every lesson.
+                        A short example runs first, with the key lines
+                        highlighted.
                     </p>
-                </Reveal>
-            </div>
-            <div class="border-b border-neutral-200 dark:border-pine-800">
-                <Reveal>
-                    <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                </li>
+                <li
+                    class="relative border-t border-neutral-200 pt-6 pl-12 dark:border-pine-800 sm:pl-0"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 left-0 flex size-8 items-center justify-center rounded-full border border-emerald-800/40 bg-emerald-50 text-sm font-semibold tabular-nums text-emerald-800 dark:border-emerald-300/40 dark:bg-pine-900 dark:text-emerald-300 sm:static sm:mb-4"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
-                        >
-                            01
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
-                            >
-                                Step 1
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                See it work
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                A short example runs first, with the key
-                                lines highlighted.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-                <Reveal delay={80}>
-                    <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                        2
+                    </span>
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
-                        >
-                            02
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
-                            >
-                                Step 2
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                Predict what happens
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                Pick what the code will print. The answer tells
-                                you why at once.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-                <Reveal delay={160}>
-                    <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                        →
+                    </span>
+                    <h3 class="text-lg font-semibold sm:text-xl">
+                        Predict what happens
+                    </h3>
+                    <p
+                        class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
-                        >
-                            03
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
-                            >
-                                Step 3
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                Write it yourself
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                Fill in lines or write from scratch. Tests on
-                                your machine check it. Exams grade your first try.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
+                        Pick what the code will print. The answer tells you
+                        why at once.
+                    </p>
+                </li>
+                <li
+                    class="relative border-t border-neutral-200 pt-6 pl-12 dark:border-pine-800 sm:pl-0"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 left-0 flex size-8 items-center justify-center rounded-full border border-emerald-800/40 bg-emerald-50 text-sm font-semibold tabular-nums text-emerald-800 dark:border-emerald-300/40 dark:bg-pine-900 dark:text-emerald-300 sm:static sm:mb-4"
+                    >
+                        3
+                    </span>
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
+                    >
+                        →
+                    </span>
+                    <h3 class="text-lg font-semibold sm:text-xl">
+                        Write code yourself
+                    </h3>
+                    <p
+                        class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        Fill in lines or write from scratch. Tests on your
+                        machine check it at once.
+                    </p>
+                </li>
+                <li
+                    class="relative border-t border-neutral-200 pt-6 pl-12 dark:border-pine-800 sm:pl-0"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="absolute top-6 left-0 flex size-8 items-center justify-center rounded-full border border-emerald-800/40 bg-emerald-50 text-sm font-semibold tabular-nums text-emerald-800 dark:border-emerald-300/40 dark:bg-pine-900 dark:text-emerald-300 sm:static sm:mb-4"
+                    >
+                        4
+                    </span>
+                    <h3 class="text-lg font-semibold sm:text-xl">
+                        Check and move on
+                    </h3>
+                    <p
+                        class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        Pass the check, and the lesson is done. The next
+                        concept is one tap away.
+                    </p>
+                </li>
+            </ol>
+            <div class="mt-10 flex items-center gap-3">
+                <span
+                    aria-hidden="true"
+                    class="text-emerald-800 dark:text-emerald-300"
+                >
+                    ←
+                </span>
+                <span
+                    aria-hidden="true"
+                    class="h-px flex-1 bg-neutral-300 dark:bg-pine-700"
+                ></span>
+                <p class="text-sm text-neutral-600 dark:text-neutral-400">
+                    Then a new concept, and the same loop again.
+                </p>
             </div>
         </div>
     </section>
