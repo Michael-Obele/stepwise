@@ -50,6 +50,8 @@ const TIMEOUTS: Record<ProfileName, number> = {
 };
 
 const OUTPUT_CAP = 100_000;
+// Version/status probes are quick lookups, not runs: cap each one at 10s.
+const VERSION_PROBE_TIMEOUT_MS = 10_000;
 
 function capOutput(text: string): string {
 	return text.length > OUTPUT_CAP ? text.slice(0, OUTPUT_CAP) + '\n[truncated at 100 KB]' : text;
@@ -329,12 +331,17 @@ async function runProfileInner(
 				: { kind: 'tests-failed', detail: out.stdout + out.stderr, ms: out.ms };
 		} else {
 			await writeFiles(dir, { 'pubspec.yaml': PUBSPEC, 'main.dart': input.code, ...overlay, ...(input.testFiles ?? {}) });
+			const dartStart = Date.now();
 			const pub = await runCmd(['dart', 'pub', 'get'], dir, timeoutMs);
 			if (pub.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			if (pub.code !== 0) {
 				return { kind: 'tests-failed', detail: 'dart pub get failed: ' + pub.stderr, ms: pub.ms };
 			}
-			out = await runCmd(['dart', 'test'], dir, timeoutMs);
+			// One budget split across pub get + dart test: the second command gets
+			// only what remains of the profile timeout.
+			const remainingMs = timeoutMs - (Date.now() - dartStart);
+			if (remainingMs <= 0) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
+			out = await runCmd(['dart', 'test'], dir, remainingMs);
 			if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 			return out.code === 0
 				? { kind: 'tests-passed', detail: out.stdout, ms: out.ms }
@@ -342,6 +349,13 @@ async function runProfileInner(
 		}
 		if (out.timedOut) return { kind: 'timeout', limitSeconds: timeoutMs / 1000 };
 		return { kind: 'ran', stdout: out.stdout, stderr: out.stderr, ms: out.ms };
+	} catch (err) {
+		// Backstop: a file path that escapes the temp root is a skipped result,
+		// not an exception out of the runner. The finally below still cleans up.
+		if (err instanceof Error && err.message.startsWith('test file path escapes temp root')) {
+			return { kind: 'skipped', reason: 'A project file path escapes the temporary run directory.' };
+		}
+		throw err;
 	} finally {
 		await rm(dir, { recursive: true, force: true });
 	}
@@ -486,7 +500,7 @@ export async function statusProfiles(): Promise<RunnerStatusEntry[]> {
 			out.push({ language: lang.language, bin, present: false, installUrl: lang.installUrl });
 			continue;
 		}
-		const res = await runCmd([bin, ...lang.versionArgs], process.cwd(), TIMEOUTS[lang.runProfile]);
+		const res = await runCmd([bin, ...lang.versionArgs], process.cwd(), VERSION_PROBE_TIMEOUT_MS);
 		const text = (res.stdout.trim() || res.stderr.trim()).split('\n')[0]?.trim();
 		out.push({
 			language: lang.language,

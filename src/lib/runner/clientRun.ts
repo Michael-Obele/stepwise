@@ -390,6 +390,10 @@ export async function tryCompanionRun(
 	if (!token) return null;
 	try {
 		const response = await fetch(companionBaseUrl() + '/run', {
+			// Must exceed the longest legitimate server-side wait: test profiles cap
+			// at 300s and the run-slot queue wait caps at 60s, so 660s covers a queued
+			// 300s run (300s + 60s) with generous margin instead of aborting it mid-flight.
+			signal: AbortSignal.timeout(660_000),
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'x-stepwise-token': token },
 			body: JSON.stringify({

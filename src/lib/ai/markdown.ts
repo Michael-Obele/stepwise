@@ -24,6 +24,7 @@
 // - Heading levels clamp into 2|3|4 here (# -> 2, ## -> 3, ###/#### -> 4);
 //   MarkdownText maps those to h3/h4/h5 so an answer never emits h1/h2.
 // - Unclosed markers (**, *, _, backtick, link parens) stay literal text.
+// - Emphasis nesting is capped at 20 levels; deeper markers stay literal.
 
 export type Span =
 	| { kind: 'text'; text: string }
@@ -50,7 +51,9 @@ function isHttpsHref(href: string): boolean {
 
 type Forbid = 'strong' | 'em' | undefined;
 
-function parseInline(source: string, forbid?: Forbid): Span[] {
+const MAX_EMPHASIS_DEPTH = 20;
+
+function parseInline(source: string, forbid?: Forbid, depth = 0): Span[] {
 	const spans: Span[] = [];
 	let buf = '';
 	const flush = (): void => {
@@ -102,10 +105,11 @@ function parseInline(source: string, forbid?: Forbid): Span[] {
 
 		// Strong: ** only (__ is not supported and stays literal).
 		if (forbid !== 'strong' && source.startsWith('**', i)) {
+			if (depth >= MAX_EMPHASIS_DEPTH) { buf += '**'; i += 2; continue; }
 			const close = source.indexOf('**', i + 2);
 			if (close > i + 2) {
 				flush();
-				spans.push({ kind: 'strong', spans: parseInline(source.slice(i + 2, close), 'strong') });
+				spans.push({ kind: 'strong', spans: parseInline(source.slice(i + 2, close), 'strong', depth + 1) });
 				i = close + 2;
 				continue;
 			}
@@ -117,6 +121,7 @@ function parseInline(source: string, forbid?: Forbid): Span[] {
 		// Emphasis: *em* (skipping ** pairs when hunting the close) and _em_
 		// (word-boundary underscores only, so snake_case stays literal).
 		if (forbid !== 'em' && ch === '*') {
+			if (depth >= MAX_EMPHASIS_DEPTH) { buf += ch; i++; continue; }
 			let close = -1;
 			for (let j = i + 1; j < source.length; j++) {
 				if (source[j] === '*' && source[j - 1] !== '*' && source[j + 1] !== '*') {
@@ -128,7 +133,7 @@ function parseInline(source: string, forbid?: Forbid): Span[] {
 				const inner = source.slice(i + 1, close);
 				if (inner.trim() === inner && inner !== '') {
 					flush();
-					spans.push({ kind: 'em', spans: parseInline(inner, 'em') });
+					spans.push({ kind: 'em', spans: parseInline(inner, 'em', depth + 1) });
 					i = close + 1;
 					continue;
 				}
@@ -138,6 +143,7 @@ function parseInline(source: string, forbid?: Forbid): Span[] {
 			continue;
 		}
 		if (forbid !== 'em' && ch === '_') {
+			if (depth >= MAX_EMPHASIS_DEPTH) { buf += ch; i++; continue; }
 			const prev = i > 0 ? source[i - 1] : '';
 			const prevOk = prev === '' || !/[A-Za-z0-9_]/.test(prev);
 			if (prevOk) {
@@ -154,7 +160,7 @@ function parseInline(source: string, forbid?: Forbid): Span[] {
 					const inner = source.slice(i + 1, close);
 					if (inner.trim() === inner && inner !== '') {
 						flush();
-						spans.push({ kind: 'em', spans: parseInline(inner, 'em') });
+						spans.push({ kind: 'em', spans: parseInline(inner, 'em', depth + 1) });
 						i = close + 1;
 						continue;
 					}

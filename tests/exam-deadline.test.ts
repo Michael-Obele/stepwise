@@ -23,4 +23,14 @@ describe('examResume', () => {
 		expect(examResume(NOW - 1, NOW, LIMIT)).toEqual({ action: 'expired' });
 		expect(examResume(NOW - 3_600_000, NOW, LIMIT)).toEqual({ action: 'expired' });
 	});
+
+	test('far-future deadline clamps remaining time to the limit', () => {
+		const result = examResume(NOW + 10 * 365 * 24 * 3600 * 1000, NOW, LIMIT);
+		expect(result).toEqual({ action: 'resume', remainingSeconds: LIMIT });
+		if (result.action === 'resume') expect(result.remainingSeconds).toBeLessThanOrEqual(LIMIT);
+	});
+
+	test('deadline exactly at the limit resumes with the full limit', () => {
+		expect(examResume(NOW + LIMIT * 1000, NOW, LIMIT)).toEqual({ action: 'resume', remainingSeconds: LIMIT });
+	});
 });

@@ -88,6 +88,18 @@ describe('parseMarkdown inline', () => {
 		expect(code.some((s) => s.kind === 'code')).toBe(false);
 	});
 
+	test('deeply nested emphasis is depth-bounded and does not overflow', () => {
+		let opens = '';
+		for (let i = 0; i < 60; i++) opens += i % 2 === 0 ? '**a' : '*b';
+		let closes = '';
+		for (let i = 59; i >= 0; i--) closes += i % 2 === 0 ? '**' : '*';
+		const spans = spansOf(parseMarkdown(opens + 'core' + closes)[0]);
+		const depth = (list: Span[]): number =>
+			list.reduce((m, s) => Math.max(m, s.kind === 'strong' || s.kind === 'em' ? 1 + depth(s.spans) : 0), 0);
+		expect(depth(spans)).toBeLessThanOrEqual(20);
+		expect(plainText(spans)).toContain('core');
+	});
+
 	test('accepts https links and keeps the label as plain text', () => {
 		const spans = spansOf(parseMarkdown('see [the docs](https://example.com/docs) now')[0]);
 		expect(spans).toContainEqual({ kind: 'link', text: 'the docs', href: 'https://example.com/docs' });

@@ -214,12 +214,28 @@
 		const snapshot = value;
 		const snapshotFiles = filesMode ? { ...(valueFiles ?? {}) } : undefined;
 		onCheckPress?.();
-		const checked = await execute(testProfileName, mergedTests);
-		const passed =
-			checked?.kind === 'tests-passed' &&
-			(filesMode ? JSON.stringify(valueFiles ?? {}) === JSON.stringify(snapshotFiles) : value === snapshot);
-		onCheckAttempt?.(passed);
-		if (passed) onVerified();
+		// Settle exactly once on every path (pass, test-fail, or throw), so an
+		// exam submit waiting on this check is never left hanging.
+		let settled = false;
+		const settle = (passed: boolean): void => {
+			if (settled) return;
+			settled = true;
+			onCheckAttempt?.(passed);
+		};
+		try {
+			const checked = await execute(testProfileName, mergedTests);
+			const passed =
+				checked?.kind === 'tests-passed' &&
+				(filesMode ? JSON.stringify(valueFiles ?? {}) === JSON.stringify(snapshotFiles) : value === snapshot);
+			settle(passed);
+			if (passed) onVerified();
+		} catch (err) {
+			if (settled) throw err;
+			// Same error UI as a runner failure inside execute(): a skipped result.
+			result = { kind: 'skipped', reason: 'Runner error: ' + (err instanceof Error ? err.message : String(err)) };
+			via = 'Runner unavailable';
+			settle(false);
+		}
 	}
 
 	function downloadFolder() {

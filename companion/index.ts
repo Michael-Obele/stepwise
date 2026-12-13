@@ -99,7 +99,7 @@ function isValidTestFiles(value: unknown): value is Record<string, string> {
 	const entries = Object.entries(value as Record<string, unknown>);
 	if (entries.length > 50) return false;
 	return entries.every(([key, val]) =>
-		typeof val === 'string' && val.length <= MAX_CODE && !key.startsWith('/') && !key.split('/').includes('..'),
+		typeof val === 'string' && val.length <= MAX_CODE && isSafeProjectFilePath(key),
 	);
 }
 
@@ -161,24 +161,17 @@ function jsonResponse(body: unknown, status: number, origin: string | null, extr
 	return new Response(JSON.stringify(body), { status, headers });
 }
 
-function originRejectedBody(origin: string): { error: string; message: string; origin: string; configPath: string } {
-	return {
-		error: 'origin-not-allowed',
-		message: 'Origin ' + origin + ' is not in allowedOrigins in ' + configFile,
-		origin,
-		configPath: configFile,
-	};
+function originRejectedBody(): { error: string; message: string } {
+	// Generic on purpose: the 403 body must not echo the rejected Origin or
+	// disclose filesystem paths such as the companion config location.
+	return { error: 'origin-not-allowed', message: 'Origin is not allowed.' };
 }
 
 function originRejected(req: Request): Response | null {
 	const origin = req.headers.get('origin');
 	if (!originAllowed(origin)) {
-		return jsonResponse(
-			originRejectedBody(origin ?? ''),
-			403,
-			null,
-			origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : undefined,
-		);
+		// No Access-Control-Allow-Origin reflection for a rejected origin.
+		return jsonResponse(originRejectedBody(), 403, null);
 	}
 	return null;
 }
@@ -202,12 +195,7 @@ const server = Bun.serve({
 		const origin = req.headers.get('origin');
 		if (req.method === 'OPTIONS') {
 			if (!originAllowed(origin)) {
-				return jsonResponse(
-					originRejectedBody(origin ?? ''),
-					403,
-					null,
-					origin ? { 'access-control-allow-origin': origin, vary: 'Origin' } : undefined,
-				);
+				return jsonResponse(originRejectedBody(), 403, null);
 			}
 			const headers: Record<string, string> = {
 				'access-control-allow-methods': 'GET, POST, OPTIONS',

@@ -447,6 +447,14 @@ describe('fetchExplain', () => {
 		).toBe('AI request failed (HTTP 500).');
 	});
 
+	test('caps provider text at the storage limit', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, { choices: [{ message: { content: 'x'.repeat(25_000) } }] })) as unknown as typeof fetch;
+		const result = await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(result.length).toBe(20_000);
+		expect(result).toBe('x'.repeat(20_000));
+	});
+
 	test('bounds long provider error messages', async () => {
 		const fetchFn = (async () =>
 			jsonResponse(500, { error: { message: 'e'.repeat(1000) } })) as unknown as typeof fetch;

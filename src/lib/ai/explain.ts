@@ -508,8 +508,11 @@ async function requestChat(args: RequestChatArgs): Promise<string> {
 		}
 		throw new Error(UNEXPECTED_REPLY_MESSAGE);
 	}
-	if (resultText.length > 0) return resultText;
-	if (resultReasoning && resultReasoning.length > 0) return resultReasoning;
+	// Cap at the storage limit (AI_ANSWER_A_CAP) here, at the fetch boundary,
+	// so the live answer, the stored answer and a restored answer are the same
+	// text. Truncation is silent.
+	if (resultText.length > 0) return resultText.slice(0, AI_ANSWER_A_CAP);
+	if (resultReasoning && resultReasoning.length > 0) return resultReasoning.slice(0, AI_ANSWER_A_CAP);
 	throw new Error(UNEXPECTED_REPLY_MESSAGE);
 }
 

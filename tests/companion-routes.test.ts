@@ -139,12 +139,15 @@ describe('companion routes', () => {
 		expect(result.body.profiles).toContain('python-test');
 	});
 
-	test('disallowed Origin gets 403 origin-not-allowed with origin and configPath', async () => {
+	test('disallowed Origin gets a generic 403 with no reflected Origin or config path', async () => {
 		const result = await httpCall('GET', '/health', { origin: 'https://evil.example' });
 		expect(result.status).toBe(403);
 		expect(result.body.error).toBe('origin-not-allowed');
-		expect(result.body.origin).toBe('https://evil.example');
-		expect(result.body.configPath).toBe(configPath);
+		expect(result.body.origin).toBeUndefined();
+		expect(result.body.configPath).toBeUndefined();
+		expect(result.headers['access-control-allow-origin']).toBeUndefined();
+		expect(result.text).not.toContain(configPath);
+		expect(result.text).not.toContain('evil.example');
 	});
 
 	test('POST /run without token gets 401', async () => {

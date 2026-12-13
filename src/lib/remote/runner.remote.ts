@@ -1,13 +1,29 @@
-import { form, query } from '$app/server';
+import { form, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 import { assertLoopbackRequest } from '../runner/loopback';
-import { runProfile, statusProfiles, validateProjectFiles } from '../runner/profiles';
+import { isSafeProjectFilePath, runProfile, statusProfiles, validateProjectFiles } from '../runner/profiles';
 import type { ProfileName } from '../runner/profiles';
 
 const MAX_FILE = 1024 * 1024;
 const MAX_FILES = 50;
 const MAX_TOTAL = 2 * 1024 * 1024;
 const MAX_CODE_BASE64 = 1_400_000;
+
+/**
+ * Remote form/query handlers take no event argument in this Kit version, so
+ * read the event here: event.getClientAddress() plus the loopback guard.
+ * If the address is unavailable or throws, return undefined and
+ * assertLoopbackRequest falls back to its existing URL-host check alone.
+ */
+function requestClientAddress(): string | undefined {
+	try {
+		const event = getRequestEvent();
+		const address = event.getClientAddress();
+		return address && address.trim() !== '' ? address : undefined;
+	} catch {
+		return undefined;
+	}
+}
 
 function parseArgv(text: string): string[] | null {
 	if (text.trim() === '') return [];
@@ -66,7 +82,7 @@ function parseTestFiles(text: string): Record<string, string> | null {
 			if (typeof val !== 'string' || val.length > MAX_FILE) return null;
 			total += val.length;
 			if (total > MAX_TOTAL) return null;
-			if (key.startsWith('/') || key.split('/').includes('..')) return null;
+			if (!isSafeProjectFilePath(key)) return null;
 		}
 		return value as Record<string, string>;
 	} catch {
@@ -135,11 +151,11 @@ const runInputSchema = v.object({
 });
 
 export const runCode = form(runInputSchema, async (data) => {
-	assertLoopbackRequest();
+	assertLoopbackRequest(requestClientAddress());
 	return runProfile(data.profile as ProfileName, { code: data.code, testFiles: data.testFiles, files: data.files, argv: data.argv, stdin: data.stdin, demoMain: data.demoMain });
 });
 
 export const runnerStatus = query(async () => {
-	assertLoopbackRequest();
+	assertLoopbackRequest(requestClientAddress());
 	return statusProfiles();
 });

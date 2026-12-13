@@ -484,6 +484,7 @@
 	}
 	function settleExamCheck(stepIndex: number, passed: boolean): void {
 		recordExamAttempt(stepIndex, passed);
+		flushPersist(stepIndex);
 		const pending = pendingExamChecks.get(stepIndex);
 		if (pending) { pendingExamChecks.delete(stepIndex); pending.resolve(); }
 	}
@@ -516,7 +517,17 @@
 			// L6: await in-flight checks recorded at press time before grading.
 			// Checks settling after grading (examResult set) are ignored for scoring.
 			if (pendingExamChecks.size > 0) {
-				await Promise.allSettled([...pendingExamChecks.values()].map((c) => c.promise));
+				// Bounded wait: a hung check must not block submit forever. On timeout
+				// the still-pending checks are dropped without recording an attempt, so
+				// those steps grade as unanswered via the current-answer fallback.
+				await Promise.race([
+					Promise.allSettled([...pendingExamChecks.values()].map((c) => c.promise)),
+					new Promise<void>((resolve) => setTimeout(resolve, 30_000)),
+				]);
+				for (const [pendingIndex, pending] of [...pendingExamChecks.entries()]) {
+					pendingExamChecks.delete(pendingIndex);
+					pending.resolve();
+				}
 			}
 			if (examResult) return;
 			const gradedTotal = examGradedIndexes.length;

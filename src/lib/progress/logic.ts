@@ -23,7 +23,9 @@ export function examResume(
 	if (restoredDeadlineEpochMs <= now) {
 		return { action: 'expired' };
 	}
-	return { action: 'resume', remainingSeconds: Math.max(0, Math.ceil((restoredDeadlineEpochMs - now) / 1000)) };
+	// Clamp to the limit: a far-future (corrupt or tampered) restored deadline
+	// must not grant more time than a fresh exam.
+	return { action: 'resume', remainingSeconds: Math.max(0, Math.min(Math.max(0, limitSeconds), Math.ceil((restoredDeadlineEpochMs - now) / 1000))) };
 }
 
 export function lessonKey(trackId: string, lessonId: string): string {
