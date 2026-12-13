@@ -51,7 +51,7 @@
         "Ada"
       ],
       "answerIndex": 1,
-      "whyChosen": "name is not null, so ?. behaves like a normal dot and reads length 3.",
+      "whyChosen": "name is not null, so ?. behaves like a normal dot and reads length 3. ([Official docs](https://dart.dev/null-safety))",
       "whyOthers": [
         "Null would be the result only if name were null; here it holds Ada.",
         "The ?. operator reads length, it does not return the string itself."
@@ -83,7 +83,7 @@
         "null"
       ],
       "answerIndex": 1,
-      "whyChosen": "?? returns the left side whenever it is not null; the fallback is only for null.",
+      "whyChosen": "?? returns the left side whenever it is not null; the fallback is only for null. ([Official docs](https://dart.dev/null-safety))",
       "whyOthers": [
         "The fallback is used only when the left side is null.",
         "null is returned only when both sides are null."

@@ -73,7 +73,7 @@
         "a + b"
       ],
       "answerIndex": 0,
-      "whyChosen": "computeTotal(2, 3) returns 5, and print shows 5.",
+      "whyChosen": "computeTotal(2, 3) returns 5, and print shows 5. ([Official docs](https://dart.dev/effective-dart/style))",
       "whyOthers": [
         "The function name is how the call is written, not what prints.",
         "The body expression evaluates to 5 before printing."
@@ -89,7 +89,7 @@
         "userName"
       ],
       "answerIndex": 2,
-      "whyChosen": "Variables use lowerCamelCase, like userName.",
+      "whyChosen": "Variables use lowerCamelCase, like userName. ([Official docs](https://dart.dev/effective-dart/style))",
       "whyOthers": [
         "snake_case is not the Dart variable convention.",
         "UpperCamelCase is for type names, not variables."

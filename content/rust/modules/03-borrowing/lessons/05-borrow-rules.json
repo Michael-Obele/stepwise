@@ -111,7 +111,7 @@
         "error: word is still borrowed"
       ],
       "answerIndex": 0,
-      "whyChosen": "The block prints 4, then push adds the mark and the second line prints rust!.",
+      "whyChosen": "The block prints 4, then push adds the mark and the second line prints rust!. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "The first line prints the length read through r, before the push.",
         "The borrow ends at the block's close, so push compiles fine."
@@ -127,7 +127,7 @@
         "Two &mut word borrows together"
       ],
       "answerIndex": 0,
-      "whyChosen": "Shared borrows coexist freely; a mutable borrow must be the only live borrow.",
+      "whyChosen": "Shared borrows coexist freely; a mutable borrow must be the only live borrow. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "A reader and a writer live together would race, so the compiler rejects that mix.",
         "Two live writers would also conflict; only one &mut may be live."

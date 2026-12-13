@@ -99,7 +99,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "The loop replaces the winner whenever it sees a larger value, ending at 8.",
+      "whyChosen": "The loop replaces the winner whenever it sees a larger value, ending at 8. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "The first element starts as winner but 8 replaces it.",
         "2 is the minimum here, never the running winner."
@@ -115,7 +115,7 @@
         "It rejects mixed calls until T is known at runtime"
       ],
       "answerIndex": 0,
-      "whyChosen": "Monomorphization compiles one specialized copy per concrete type used.",
+      "whyChosen": "Monomorphization compiles one specialized copy per concrete type used. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "Generics compile away; there is no runtime type dispatch in this call.",
         "T is fixed at compile time by the argument types."

@@ -99,7 +99,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "The second insert overwrites red, so get returns 9.",
+      "whyChosen": "The second insert overwrites red, so get returns 9. ([Official docs](https://doc.rust-lang.org/book/ch08-03-hash-maps.html))",
       "whyOthers": [
         "Insert replaces an existing key's value instead of keeping the first.",
         "The key exists, so get returns Some and unwrap does not panic."
@@ -115,7 +115,7 @@
         "Insertion order is preserved"
       ],
       "answerIndex": 0,
-      "whyChosen": "Hash iteration order is unspecified, so programs must not depend on it.",
+      "whyChosen": "Hash iteration order is unspecified, so programs must not depend on it. ([Official docs](https://doc.rust-lang.org/book/ch08-03-hash-maps.html))",
       "whyOthers": [
         "Keys are hashed, not sorted, so alphabetical order is not promised.",
         "A HashMap does not remember insertion order like a Vec does."

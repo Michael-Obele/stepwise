@@ -6,7 +6,7 @@
   "prerequisites": [
     "pointers"
   ],
-  "minutes": 9,
+  "minutes": 19,
   "sources": [
     "https://go.dev/tour/methods/3",
     "https://go.dev/tour/methods/4"
@@ -51,7 +51,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "The copy is incremented and discarded; the original stays 0.",
+      "whyChosen": "The copy is incremented and discarded; the original stays 0. ([Official docs](https://go.dev/tour/methods/3))",
       "whyOthers": [
         "The increment happened on a copy, so c.n is unchanged.",
         "Only one call was made, and it did not touch the original."
@@ -67,7 +67,7 @@
         "Never; value receivers always work"
       ],
       "answerIndex": 0,
-      "whyChosen": "Mutating methods need *Receiver so changes reach the caller.",
+      "whyChosen": "Mutating methods need *Receiver so changes reach the caller. ([Official docs](https://go.dev/tour/methods/3))",
       "whyOthers": [
         "Read-only methods can use a value receiver fine.",
         "Value receivers cannot mutate the caller's value."

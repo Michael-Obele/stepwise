@@ -6,7 +6,7 @@
   "prerequisites": [
     "named-constructors"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://dart.dev/language/classes"
   ],
@@ -73,7 +73,7 @@
         "0"
       ],
       "answerIndex": 1,
-      "whyChosen": "The setter ignores negative values, so points stays at the previously stored 4.",
+      "whyChosen": "The setter ignores negative values, so points stays at the previously stored 4. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "-5 never reaches _points because the guard rejects it.",
         "0 was only the starting value before 4 was stored."
@@ -89,7 +89,7 @@
         "Only when main starts"
       ],
       "answerIndex": 1,
-      "whyChosen": "A getter computes on every read, using the current field values.",
+      "whyChosen": "A getter computes on every read, using the current field values. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "The body is declared once but runs on each read.",
         "Main starting is unrelated; reads trigger the getter."

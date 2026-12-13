@@ -74,7 +74,7 @@
         "v * 2"
       ],
       "answerIndex": 1,
-      "whyChosen": "The then callback receives 3 and prints 3 * 2, which is 6.",
+      "whyChosen": "The then callback receives 3 and prints 3 * 2, which is 6. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "3 alone ignores the multiplication in the callback.",
         "Dart runs the callback; it does not print its body text."
@@ -90,7 +90,7 @@
         "A list of ints"
       ],
       "answerIndex": 1,
-      "whyChosen": "A future stands in for a value that will complete later, and it can also complete with an error.",
+      "whyChosen": "A future stands in for a value that will complete later, and it can also complete with an error. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The int may not exist yet when the future is created.",
         "A list is a different type; a future completes with one value."

@@ -6,7 +6,7 @@
   "prerequisites": [
     "trait-bounds"
   ],
-  "minutes": 8,
+  "minutes": 21,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-01-syntax.html",
     "https://doc.rust-lang.org/book/ch10-02-traits.html"
@@ -100,7 +100,7 @@
         "error: bound missing"
       ],
       "answerIndex": 0,
-      "whyChosen": "Note meets the where bound, so show prints its description.",
+      "whyChosen": "Note meets the where bound, so show prints its description. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "The impl prefixes the text with note: before printing.",
         "Note does implement Describe, so the bound holds."
@@ -116,7 +116,7 @@
         "Inline bounds are checked at runtime instead"
       ],
       "answerIndex": 0,
-      "whyChosen": "Both spellings compile to the same requirement on T; where clauses are for readability.",
+      "whyChosen": "Both spellings compile to the same requirement on T; where clauses are for readability. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "Neither form is stricter; they are alternate syntax for one bound.",
         "Both are compile-time checks."

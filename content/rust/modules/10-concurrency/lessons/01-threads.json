@@ -117,7 +117,7 @@
         "error: thread detached"
       ],
       "answerIndex": 0,
-      "whyChosen": "join returns 7 from the worker, and doubling it prints 14.",
+      "whyChosen": "join returns 7 from the worker, and doubling it prints 14. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
       "whyOthers": [
         "join actually returns the value; the handle is not detached here.",
         "The print happens after join, in main, so order is fixed."
@@ -133,7 +133,7 @@
         "Prints interleave strictly by spawn order"
       ],
       "answerIndex": 0,
-      "whyChosen": "Without synchronization, either print may come first; join is what orders completion.",
+      "whyChosen": "Without synchronization, either print may come first; join is what orders completion. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
       "whyOthers": [
         "spawn starts work concurrently; no print order is promised.",
         "Main may finish and exit before a detached worker prints."

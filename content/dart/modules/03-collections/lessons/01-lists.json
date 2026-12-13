@@ -113,7 +113,7 @@
         "20"
       ],
       "answerIndex": 1,
-      "whyChosen": "scores[0] is 10 and scores[2] is 30, and 10 + 30 is 40.",
+      "whyChosen": "scores[0] is 10 and scores[2] is 30, and 10 + 30 is 40. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "30 would be index 2 alone, without adding index 0.",
         "20 is the middle element, which this expression does not read."
@@ -129,7 +129,7 @@
         "The element count"
       ],
       "answerIndex": 1,
-      "whyChosen": "List indexes start at 0, so the first element is at index 0.",
+      "whyChosen": "List indexes start at 0, so the first element is at index 0. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "Index 1 reads the second element.",
         "The length counts elements; it is not the first index."

@@ -6,7 +6,7 @@
   "prerequisites": [
     "structs"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch05-03-method-syntax.html",
     "https://doc.rust-lang.org/book/ch05-02-example-structs.html"
@@ -111,7 +111,7 @@
         "3"
       ],
       "answerIndex": 0,
-      "whyChosen": "Width 3 is not greater than 5, so wide returns false.",
+      "whyChosen": "Width 3 is not greater than 5, so wide returns false. ([Official docs](https://doc.rust-lang.org/book/ch05-03-method-syntax.html))",
       "whyOthers": [
         "The comparison is width > 5, and 3 fails it.",
         "You print the boolean result, not the width."
@@ -127,7 +127,7 @@
         "A copy of only the first field"
       ],
       "answerIndex": 0,
-      "whyChosen": "&self is shorthand for &Rectangle, so the method borrows the whole instance.",
+      "whyChosen": "&self is shorthand for &Rectangle, so the method borrows the whole instance. ([Official docs](https://doc.rust-lang.org/book/ch05-03-method-syntax.html))",
       "whyOthers": [
         "&self borrows; plain self would move ownership into the method.",
         "self reaches every field, not just the first one."

@@ -83,7 +83,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "The turns add 0, then 1, then 2, so total is 3 after the loop.",
+      "whyChosen": "The turns add 0, then 1, then 2, so total is 3 after the loop. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "1 is total after the second turn (0 + 1), before the last turn adds 2.",
         "0 is total after the first turn, when i was 0."
@@ -115,7 +115,7 @@
         "for n > 0"
       ],
       "answerIndex": 0,
-      "whyChosen": "for with no condition repeats until break or return stops it.",
+      "whyChosen": "for with no condition repeats until break or return stops it. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "That form stops when the condition becomes false.",
         "That form also stops when its condition becomes false."

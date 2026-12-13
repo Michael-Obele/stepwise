@@ -101,7 +101,7 @@
         "block"
       ],
       "answerIndex": 0,
-      "whyChosen": "The buffered send stores hi, and the receive prints hi.",
+      "whyChosen": "The buffered send stores hi, and the receive prints hi. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "hi is sent, so the receive is not empty.",
         "A buffer of 1 prevents blocking here."
@@ -117,7 +117,7 @@
         "When the channel closes"
       ],
       "answerIndex": 0,
-      "whyChosen": "Unbuffered channels rendezvous: send and receive meet.",
+      "whyChosen": "Unbuffered channels rendezvous: send and receive meet. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "There is no buffer to store into.",
         "Closing while sending panics instead."

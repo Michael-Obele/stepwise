@@ -53,7 +53,7 @@
         "3 Ben"
       ],
       "answerIndex": 0,
-      "whyChosen": "The Vec has three elements and the map stores 7 under Ben, so it prints 3 then 7.",
+      "whyChosen": "The Vec has three elements and the map stores 7 under Ben, so it prints 3 then 7. ([Official docs](https://doc.rust-lang.org/book/ch08-03-hash-maps.html))",
       "whyOthers": [
         "Three names are pushed into the Vec, so len is 3.",
         "get returns the stored value 7, not the key Ben."
@@ -104,7 +104,7 @@
         "The Vec has i32 length"
       ],
       "answerIndex": 0,
-      "whyChosen": "The angle brackets name the element type stored in the Vec.",
+      "whyChosen": "The angle brackets name the element type stored in the Vec. ([Official docs](https://doc.rust-lang.org/book/ch08-03-hash-maps.html))",
       "whyOthers": [
         "Vec elements are values in order, not keys.",
         "Length is a usize count, not the element type."

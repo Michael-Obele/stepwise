@@ -51,7 +51,7 @@
         "block"
       ],
       "answerIndex": 0,
-      "whyChosen": "Closing done unblocks the receive, and exit prints before Wait returns.",
+      "whyChosen": "Closing done unblocks the receive, and exit prints before Wait returns. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "The goroutine exits cleanly, so nothing leaks.",
         "Wait returns only after Done; the print already happened."
@@ -67,7 +67,7 @@
         "A channel with a buffer"
       ],
       "answerIndex": 0,
-      "whyChosen": "Blocked forever means resources are never released.",
+      "whyChosen": "Blocked forever means resources are never released. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "Finishing quickly frees the goroutine.",
         "Buffers do not by themselves leak goroutines."

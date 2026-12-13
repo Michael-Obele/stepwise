@@ -48,7 +48,7 @@
         "Nothing; analyze blocks running"
       ],
       "answerIndex": 1,
-      "whyChosen": "The program itself is unchanged, so running it prints 4.",
+      "whyChosen": "The program itself is unchanged, so running it prints 4. ([Official docs](https://dart.dev/tools/dart-analyze))",
       "whyOthers": [
         "score is the variable name; print shows its value.",
         "analyze reports problems; it does not replace or block a clean run in this lesson."
@@ -64,7 +64,7 @@
         "dart format"
       ],
       "answerIndex": 0,
-      "whyChosen": "dart analyze statically checks code and reports issues without executing it.",
+      "whyChosen": "dart analyze statically checks code and reports issues without executing it. ([Official docs](https://dart.dev/tools/dart-analyze))",
       "whyOthers": [
         "dart run executes the program.",
         "dart format reformats code; it does not type-check it."

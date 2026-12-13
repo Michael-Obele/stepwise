@@ -113,7 +113,7 @@
         "error: doc tests disabled"
       ],
       "answerIndex": 0,
-      "whyChosen": "The function returns 2 + 3, and main prints 5.",
+      "whyChosen": "The function returns 2 + 3, and main prints 5. ([Official docs](https://doc.rust-lang.org/book/ch11-03-test-organization.html))",
       "whyOthers": [
         "You print the returned sum, not the call text.",
         "Doc tests run under cargo test; this binary simply calls the function."
@@ -129,7 +129,7 @@
         "It fails to compile the whole crate"
       ],
       "answerIndex": 0,
-      "whyChosen": "Doc examples compile and run like tests, so a false assert fails the doc test.",
+      "whyChosen": "Doc examples compile and run like tests, so a false assert fails the doc test. ([Official docs](https://doc.rust-lang.org/book/ch11-03-test-organization.html))",
       "whyOthers": [
         "Examples with asserts are exactly what doc tests execute.",
         "The crate compiles; the example's assertion fails at run time."

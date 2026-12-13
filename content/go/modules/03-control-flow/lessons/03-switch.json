@@ -44,7 +44,7 @@
         "tiny"
       ],
       "answerIndex": 0,
-      "whyChosen": "x > 10 is false and x > 1 is true, so some prints.",
+      "whyChosen": "x > 10 is false and x > 1 is true, so some prints. ([Official docs](https://go.dev/tour/flowcontrol/7))",
       "whyOthers": [
         "big needs x > 10, but x is 5.",
         "tiny is the default, reached only when no case is true."
@@ -60,7 +60,7 @@
         "The case repeats"
       ],
       "answerIndex": 0,
-      "whyChosen": "Unlike C, a matched case ends the switch; fallthrough must be asked for.",
+      "whyChosen": "Unlike C, a matched case ends the switch; fallthrough must be asked for. ([Official docs](https://go.dev/tour/flowcontrol/7))",
       "whyOthers": [
         "Fallthrough happens only with the fallthrough keyword.",
         "Each case runs at most once per switch execution."

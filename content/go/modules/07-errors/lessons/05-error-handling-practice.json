@@ -6,7 +6,7 @@
   "prerequisites": [
     "custom-errors"
   ],
-  "minutes": 10,
+  "minutes": 18,
   "sources": [
     "https://pkg.go.dev/errors",
     "https://pkg.go.dev/fmt"
@@ -44,7 +44,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "A different error value does not match; Is needs the sentinel itself.",
+      "whyChosen": "A different error value does not match; Is needs the sentinel itself. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "Identical text does not make errors equal.",
         "Is returns false instead of panicking here."
@@ -60,7 +60,7 @@
         "Wrapping hides the cause"
       ],
       "answerIndex": 0,
-      "whyChosen": "The chain keeps programmatic checks working under friendly text.",
+      "whyChosen": "The chain keeps programmatic checks working under friendly text. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "Matching message strings is fragile; Is checks identity.",
         "The cause stays reachable through the chain."

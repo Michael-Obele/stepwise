@@ -50,7 +50,7 @@
         "small"
       ],
       "answerIndex": 0,
-      "whyChosen": "n > 10 is false, so n > 1 is tested next and is true; mid prints.",
+      "whyChosen": "n > 10 is false, so n > 1 is tested next and is true; mid prints. ([Official docs](https://go.dev/tour/flowcontrol/5))",
       "whyOthers": [
         "The big branch needs n > 10, which 3 does not satisfy.",
         "small runs only if both tests fail; n > 1 is true here."
@@ -66,7 +66,7 @@
         "In the package clause"
       ],
       "answerIndex": 0,
-      "whyChosen": "The init variable exists for the if, else-if, and else blocks of that chain.",
+      "whyChosen": "The init variable exists for the if, else-if, and else blocks of that chain. ([Official docs](https://go.dev/tour/flowcontrol/5))",
       "whyOthers": [
         "After the chain ends, score is out of scope and cannot be used.",
         "Package-level declarations use var or const, not an if init statement."

@@ -113,7 +113,7 @@
         "1\n1"
       ],
       "answerIndex": 0,
-      "whyChosen": "First call makes n 1, second makes it 2.",
+      "whyChosen": "First call makes n 1, second makes it 2. ([Official docs](https://go.dev/tour/moretypes/14))",
       "whyOthers": [
         "n persists between calls, so it does not reset to 0.",
         "Each call increments the same n, so the values differ."
@@ -129,7 +129,7 @@
         "They become zero again"
       ],
       "answerIndex": 0,
-      "whyChosen": "The closure keeps its captured variables alive as long as it exists.",
+      "whyChosen": "The closure keeps its captured variables alive as long as it exists. ([Official docs](https://go.dev/tour/moretypes/14))",
       "whyOthers": [
         "Returning the closure keeps the captured frame alive.",
         "The values persist; counter examples depend on that."

@@ -113,7 +113,7 @@
         "24"
       ],
       "answerIndex": 0,
-      "whyChosen": "Doubling gives 2, 4, 6, 8, whose sum is 20.",
+      "whyChosen": "Doubling gives 2, 4, 6, 8, whose sum is 20. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "map runs before sum, so the total is doubled relative to 1+2+3+4.",
         "8 is only the last doubled value, not the sum."
@@ -129,7 +129,7 @@
         "The Vec is replaced by mapped values"
       ],
       "answerIndex": 0,
-      "whyChosen": "Adapters are lazy combinators; a consumer such as sum or collect drives evaluation.",
+      "whyChosen": "Adapters are lazy combinators; a consumer such as sum or collect drives evaluation. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "map returns a new iterator value; it does not touch the Vec.",
         "Only a consumer pulls items through the chain."

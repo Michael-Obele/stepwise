@@ -6,7 +6,7 @@
   "prerequisites": [
     "constraints"
   ],
-  "minutes": 10,
+  "minutes": 18,
   "sources": [
     "https://go.dev/tour/generics/2",
     "https://go.dev/tour/generics/3"
@@ -58,7 +58,7 @@
         "a"
       ],
       "answerIndex": 0,
-      "whyChosen": "One append makes the slice length 1.",
+      "whyChosen": "One append makes the slice length 1. ([Official docs](https://go.dev/tour/generics/2))",
       "whyOthers": [
         "Push appended the value, so len is not 0.",
         "a is the element; len counts it as 1."
@@ -74,7 +74,7 @@
         "A method on Stack"
       ],
       "answerIndex": 0,
-      "whyChosen": "Supplying int for T creates the concrete Stack[int] type.",
+      "whyChosen": "Supplying int for T creates the concrete Stack[int] type. ([Official docs](https://go.dev/tour/generics/2))",
       "whyOthers": [
         "The definition is Stack[T any] without arguments.",
         "Push is a method, used through an instance."

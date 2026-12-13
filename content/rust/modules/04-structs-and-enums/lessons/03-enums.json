@@ -111,7 +111,7 @@
         "Up"
       ],
       "answerIndex": 0,
-      "whyChosen": "Dir::Up takes the first arm, whose value is 1.",
+      "whyChosen": "Dir::Up takes the first arm, whose value is 1. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
         "Down would print 2, but d holds Up here.",
         "You print the arm's number, not the variant name."
@@ -127,7 +127,7 @@
         "enum E { A: u32 }"
       ],
       "answerIndex": 0,
-      "whyChosen": "Plain A, numbered B(u32), and text C(String) are all legal variant shapes.",
+      "whyChosen": "Plain A, numbered B(u32), and text C(String) are all legal variant shapes. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
         "B() with empty parentheses is not a variant form; a payload is written without them.",
         "Variant payloads use parentheses after the name, not a colon type."

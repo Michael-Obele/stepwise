@@ -51,7 +51,7 @@
         "2-3"
       ],
       "answerIndex": 0,
-      "whyChosen": "The spread inserts 2 and 3 after 1, so the list is 1, 2, 3.",
+      "whyChosen": "The spread inserts 2 and 3 after 1, so the list is 1, 2, 3. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "Spread inserts elements, not the bracketed list as text.",
         "The leading 1 is part of the result too."
@@ -90,7 +90,7 @@
         "Empties the source collection"
       ],
       "answerIndex": 0,
-      "whyChosen": "Spread copies the source elements into the new collection literal.",
+      "whyChosen": "Spread copies the source elements into the new collection literal. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "Spread flattens elements in; it does not nest the whole list.",
         "The source collection is left unchanged."

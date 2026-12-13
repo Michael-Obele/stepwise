@@ -50,7 +50,7 @@
         "Grace"
       ],
       "answerIndex": 1,
-      "whyChosen": "Omitting greeting uses its default Hello, giving the line Hello, Grace.",
+      "whyChosen": "Omitting greeting uses its default Hello, giving the line Hello, Grace. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "Hi is only a default in other examples, not in this signature.",
         "The returned string includes the greeting and the name."
@@ -89,7 +89,7 @@
         "greet(greeting: 'Hi')"
       ],
       "answerIndex": 0,
-      "whyChosen": "A required named parameter must be supplied by its label name:",
+      "whyChosen": "A required named parameter must be supplied by its label name: ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "A bare positional argument cannot fill a named parameter.",
         "Supplying greeting alone still leaves the required name missing."

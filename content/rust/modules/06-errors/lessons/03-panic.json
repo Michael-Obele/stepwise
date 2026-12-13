@@ -113,7 +113,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "check(5) skips the panic branch and returns 100 / 5, which is 20.",
+      "whyChosen": "check(5) skips the panic branch and returns 100 / 5, which is 20. ([Official docs](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html))",
       "whyOthers": [
         "The guard tests n == 0, and 5 passes it without panicking.",
         "The else branch computes the division instead of returning 0."
@@ -129,7 +129,7 @@
         "unwrap and hope tests never pass bad text"
       ],
       "answerIndex": 0,
-      "whyChosen": "Bad user input is expected, so Result carries the failure to code that can respond.",
+      "whyChosen": "Bad user input is expected, so Result carries the failure to code that can respond. ([Official docs](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html))",
       "whyOthers": [
         "Panic stops the thread for a programmer bug, not for routine invalid input.",
         "unwrap panics on Err, turning an expected failure into a crash."

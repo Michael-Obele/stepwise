@@ -100,7 +100,7 @@
         "11"
       ],
       "answerIndex": 0,
-      "whyChosen": "Each bump adds one to the caller's value, so 10 becomes 12.",
+      "whyChosen": "Each bump adds one to the caller's value, so 10 becomes 12. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "The borrows run one after another, and both writes land in n.",
         "Each call really writes through the mutable reference."
@@ -116,7 +116,7 @@
         "&mut references always point at integers"
       ],
       "answerIndex": 0,
-      "whyChosen": "One writer at a time prevents data races and aliasing surprises made visible by the compiler.",
+      "whyChosen": "One writer at a time prevents data races and aliasing surprises made visible by the compiler. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "Functions receive &mut references normally; look at bump above.",
         "&mut works for String and other types too, not only integers."

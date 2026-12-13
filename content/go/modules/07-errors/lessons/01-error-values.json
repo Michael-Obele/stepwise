@@ -44,7 +44,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "The zero value of an interface is nil, so the comparison is true.",
+      "whyChosen": "The zero value of an interface is nil, so the comparison is true. ([Official docs](https://go.dev/tour/methods/15))",
       "whyOthers": [
         "error starts at nil, which means no error.",
         "Comparing with nil is safe; no panic occurs."
@@ -60,7 +60,7 @@
         "Print()"
       ],
       "answerIndex": 0,
-      "whyChosen": "error is a one-method interface: Error() string.",
+      "whyChosen": "error is a one-method interface: Error() string. ([Official docs](https://go.dev/tour/methods/15))",
       "whyOthers": [
         "String() string makes a Stringer, not an error.",
         "Print is not part of the error interface."

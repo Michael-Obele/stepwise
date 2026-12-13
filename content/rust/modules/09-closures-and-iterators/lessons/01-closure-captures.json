@@ -99,7 +99,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "The closure mutably captures total and adds 2 then 3, leaving 5.",
+      "whyChosen": "The closure mutably captures total and adds 2 then 3, leaving 5. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
       "whyOthers": [
         "The second call adds 3 more, so the total is 5, not 3.",
         "Capturing mutably means main sees both updates."
@@ -115,7 +115,7 @@
         "Not captured; the variable is copied in"
       ],
       "answerIndex": 0,
-      "whyChosen": "Reading needs only a shared borrow, so the compiler captures by reference.",
+      "whyChosen": "Reading needs only a shared borrow, so the compiler captures by reference. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
       "whyOthers": [
         "move is forced only with the move keyword or when values must be owned.",
         "The variable stays outside; the closure borrows it."

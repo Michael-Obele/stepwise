@@ -99,7 +99,7 @@
         "Dog"
       ],
       "answerIndex": 1,
-      "whyChosen": "The actual object is a Dog, so its sound() override runs even through an Animal variable.",
+      "whyChosen": "The actual object is a Dog, so its sound() override runs even through an Animal variable. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "The dots are the Animal version, which the override replaces.",
         "The object prints its sound, not its class name."
@@ -115,7 +115,7 @@
         "A method that cannot be called"
       ],
       "answerIndex": 1,
-      "whyChosen": "@override says this sound replaces the sound inherited from Animal.",
+      "whyChosen": "@override says this sound replaces the sound inherited from Animal. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "An override is connected to the inherited method it replaces.",
         "Overridden methods are called normally on subclass objects."

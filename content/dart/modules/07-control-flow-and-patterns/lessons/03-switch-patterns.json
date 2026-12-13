@@ -67,7 +67,7 @@
         "positive"
       ],
       "answerIndex": 1,
-      "whyChosen": "-2 satisfies < 0, so the negative case value is returned.",
+      "whyChosen": "-2 satisfies < 0, so the negative case value is returned. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "zero matches only the exact value 0.",
         "positive requires a value greater than 0."
@@ -83,7 +83,7 @@
         "Restarts the switch from the top"
       ],
       "answerIndex": 1,
-      "whyChosen": "break exits the switch statement after the case body runs.",
+      "whyChosen": "break exits the switch statement after the case body runs. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "break does not delete anything; it leaves the switch.",
         "Restarting would loop forever; break simply exits."

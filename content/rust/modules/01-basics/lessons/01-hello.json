@@ -47,7 +47,7 @@
         "error: missing semicolon"
       ],
       "answerIndex": 0,
-      "whyChosen": "println! prints the string as written, Hello, Rust! followed by a newline.",
+      "whyChosen": "println! prints the string as written, Hello, Rust! followed by a newline. ([Official docs](https://doc.rust-lang.org/book/ch01-02-hello-world.html))",
       "whyOthers": [
         "The exclamation mark is part of the string, so it prints too.",
         "The statement ends with a semicolon, so the program compiles and runs."
@@ -64,7 +64,7 @@
         "Cargo.toml"
       ],
       "answerIndex": 0,
-      "whyChosen": "src/main.rs holds fn main, which is the binary entry point cargo run executes.",
+      "whyChosen": "src/main.rs holds fn main, which is the binary entry point cargo run executes. ([Official docs](https://doc.rust-lang.org/book/ch01-02-hello-world.html))",
       "whyOthers": [
         "src/lib.rs holds library code for other crates, not the binary entry point.",
         "Cargo.toml is the manifest; it describes the package but holds no executable code."

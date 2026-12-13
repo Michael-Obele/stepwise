@@ -57,7 +57,7 @@
         "n + 1"
       ],
       "answerIndex": 0,
-      "whyChosen": "f is (n) => n + 1, so f(4) is 5, and apply returns 5.",
+      "whyChosen": "f is (n) => n + 1, so f(4) is 5, and apply returns 5. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "4 ignores the + 1 that the passed function performs.",
         "Dart calls the function; it does not print its body text."
@@ -96,7 +96,7 @@
         "Nothing once main declares it"
       ],
       "answerIndex": 1,
-      "whyChosen": "Functions are first-class values: they can be stored, passed, and returned.",
+      "whyChosen": "Functions are first-class values: they can be stored, passed, and returned. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "Calling by name is one use, but functions can also be passed as values.",
         "Declared functions remain usable as values elsewhere."

@@ -51,7 +51,7 @@
         "3.9"
       ],
       "answerIndex": 0,
-      "whyChosen": "int(x) truncates toward zero and gives 3.",
+      "whyChosen": "int(x) truncates toward zero and gives 3. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "Conversion truncates; it does not round up to 4.",
         "An int cannot hold .9, so the printed value is a whole number."
@@ -67,7 +67,7 @@
         "Only y may be used"
       ],
       "answerIndex": 0,
-      "whyChosen": "Types must match before arithmetic, so one side is converted explicitly.",
+      "whyChosen": "Types must match before arithmetic, so one side is converted explicitly. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "Go does not convert between int and float64 automatically.",
         "Both values can be used once one is converted to the other's type."

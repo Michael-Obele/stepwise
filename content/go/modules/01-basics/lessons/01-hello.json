@@ -4,7 +4,7 @@
   "title": "Hello, Go",
   "concept": "hello",
   "prerequisites": [],
-  "minutes": 5,
+  "minutes": 9,
   "sources": [
     "https://go.dev/tour/welcome/1",
     "https://go.dev/doc/tutorial/getting-started"
@@ -48,7 +48,7 @@
         "count:3"
       ],
       "answerIndex": 1,
-      "whyChosen": "Println prints its arguments separated by spaces, and 1+2 evaluates to 3 before printing.",
+      "whyChosen": "Println prints its arguments separated by spaces, and 1+2 evaluates to 3 before printing. ([Official docs](https://go.dev/tour/welcome/1))",
       "whyOthers": [
         "Go evaluates 1+2 first; it does not print the expression text.",
         "The separator between arguments is a space, so the colon form misses the space."
@@ -64,7 +64,7 @@
         "package main enables imports"
       ],
       "answerIndex": 1,
-      "whyChosen": "package main marks the executable program. Library files in other folders use other package names.",
+      "whyChosen": "package main marks the executable program. Library files in other folders use other package names. ([Official docs](https://go.dev/tour/welcome/1))",
       "whyOthers": [
         "A library file with package greet compiles fine without main.",
         "Imports are written with the import keyword, unrelated to the package clause."

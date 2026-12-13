@@ -8,7 +8,7 @@
   ],
   "minutes": 27,
   "sources": [
-    "https://pkg.go.dev/net/http",
+    "https://pkg.go.dev/net/http#ServeMux",
     "https://pkg.go.dev/net/http/httptest"
   ],
   "steps": [
@@ -61,7 +61,7 @@
         "302"
       ],
       "answerIndex": 0,
-      "whyChosen": "The handler writes NotFound, so the recorder code is 404.",
+      "whyChosen": "The handler writes NotFound, so the recorder code is 404. ([Official docs](https://pkg.go.dev/net/http#ServeMux))",
       "whyOthers": [
         "Nothing saves a code here, so there is no 200 success path.",
         "302 is only for a found code that redirects."
@@ -77,7 +77,7 @@
         "the full path /abc123"
       ],
       "answerIndex": 0,
-      "whyChosen": "The wildcard segment {code} captures abc123 from the path.",
+      "whyChosen": "The wildcard segment {code} captures abc123 from the path. ([Official docs](https://pkg.go.dev/net/http#ServeMux))",
       "whyOthers": [
         "shorten is the other route, not this capture.",
         "PathValue gives only the captured segment, not the slashes."

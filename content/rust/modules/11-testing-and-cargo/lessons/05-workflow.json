@@ -127,7 +127,7 @@
         "error: release differs"
       ],
       "answerIndex": 0,
-      "whyChosen": "Both gates agree: the assert passes silently and 10 prints.",
+      "whyChosen": "Both gates agree: the assert passes silently and 10 prints. ([Official docs](https://doc.rust-lang.org/book/ch11-02-running-tests.html))",
       "whyOthers": [
         "area multiplies 5 by 2; release mode changes speed, not arithmetic.",
         "Asserts print nothing on success, so only 10 appears."
@@ -143,7 +143,7 @@
         "Delete the clippy gate from the workflow"
       ],
       "answerIndex": 0,
-      "whyChosen": "The loop fixes the first failing gate; shipping past known lints skips the point of the gate.",
+      "whyChosen": "The loop fixes the first failing gate; shipping past known lints skips the point of the gate. ([Official docs](https://doc.rust-lang.org/book/ch11-02-running-tests.html))",
       "whyOthers": [
         "Passing tests do not erase lint findings the workflow surfaces.",
         "Removing gates defeats the loop; fix findings instead."

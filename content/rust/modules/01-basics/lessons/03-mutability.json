@@ -112,7 +112,7 @@
         "error: cannot assign twice"
       ],
       "answerIndex": 1,
-      "whyChosen": "total starts at 1 and total += 2 makes it 3 before printing.",
+      "whyChosen": "total starts at 1 and total += 2 makes it 3 before printing. ([Official docs](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html))",
       "whyOthers": [
         "The += 2 line runs before the print, so the first value is gone.",
         "mut explicitly allows reassignment, so there is no error."
@@ -129,7 +129,7 @@
         "Shadowing requires mut on the first binding"
       ],
       "answerIndex": 0,
-      "whyChosen": "mut keeps one variable whose value changes; shadowing binds a new variable that hides the old one.",
+      "whyChosen": "mut keeps one variable whose value changes; shadowing binds a new variable that hides the old one. ([Official docs](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html))",
       "whyOthers": [
         "They differ: one reuses the binding, the other creates a fresh one.",
         "Shadowing works without mut; it is a new let, not a reassignment."

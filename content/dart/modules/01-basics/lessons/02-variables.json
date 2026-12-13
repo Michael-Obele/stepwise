@@ -49,7 +49,7 @@
         "Nothing; it fails to run"
       ],
       "answerIndex": 1,
-      "whyChosen": "count starts at 1, is reassigned to 2, and only then prints, so the output is 2.",
+      "whyChosen": "count starts at 1, is reassigned to 2, and only then prints, so the output is 2. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "The first value is overwritten by the reassignment before printing.",
         "Reassigning a var variable is legal Dart, so the program runs."
@@ -66,7 +66,7 @@
         "A reassignment of var count"
       ],
       "answerIndex": 0,
-      "whyChosen": "final variables can be set once; assigning again is an error.",
+      "whyChosen": "final variables can be set once; assigning again is an error. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "var infers the type but allows reassignment later.",
         "Reassigning a var variable is exactly what var permits."

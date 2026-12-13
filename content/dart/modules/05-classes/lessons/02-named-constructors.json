@@ -6,7 +6,7 @@
   "prerequisites": [
     "constructors"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/classes"
   ],
@@ -73,7 +73,7 @@
         "1"
       ],
       "answerIndex": 0,
-      "whyChosen": "The initializer list sets x to 0, so p.x prints 0.",
+      "whyChosen": "The initializer list sets x to 0, so p.x prints 0. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "x is a non-nullable int that the initializer sets to 0.",
         "1 would come from a different initializer; origin uses 0."
@@ -89,7 +89,7 @@
         "Only in the class declaration line"
       ],
       "answerIndex": 0,
-      "whyChosen": "Initializers follow the constructor parameters after a colon, before the body runs.",
+      "whyChosen": "Initializers follow the constructor parameters after a colon, before the body runs. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "Initializers belong to the constructor, not to code that uses the object.",
         "They are part of the constructor declaration, not the field declarations."

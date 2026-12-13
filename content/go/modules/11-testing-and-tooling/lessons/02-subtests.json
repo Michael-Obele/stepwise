@@ -6,7 +6,7 @@
   "prerequisites": [
     "table-tests"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://pkg.go.dev/testing",
     "https://go.dev/doc/code"
@@ -43,7 +43,7 @@
         "3"
       ],
       "answerIndex": 0,
-      "whyChosen": "Test functions only run under go test; main prints 2.",
+      "whyChosen": "Test functions only run under go test; main prints 2. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "3 is the subtest case value, not main's output."
       ]
@@ -58,7 +58,7 @@
         "In go.mod"
       ],
       "answerIndex": 0,
-      "whyChosen": "Verbose test output lists each subtest by name with its own PASS or FAIL.",
+      "whyChosen": "Verbose test output lists each subtest by name with its own PASS or FAIL. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "Names exist in source too, but their value is in the output.",
         "go.mod records modules, not test names."

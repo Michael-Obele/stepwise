@@ -106,7 +106,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "One append to an empty slice makes len 1.",
+      "whyChosen": "One append to an empty slice makes len 1. ([Official docs](https://go.dev/tour/moretypes/15))",
       "whyOthers": [
         "len starts at 0, and one append adds one element.",
         "2 is the capacity, not the length."
@@ -122,7 +122,7 @@
         "Start, middle, and end"
       ],
       "answerIndex": 0,
-      "whyChosen": "A slice header points at an array with a length and capacity.",
+      "whyChosen": "A slice header points at an array with a length and capacity. ([Official docs](https://go.dev/tour/moretypes/15))",
       "whyOthers": [
         "Those are variable parts, not slice header parts.",
         "Slices have no middle marker in the header."

@@ -100,7 +100,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "run returns Err for x, so the match takes the Err arm and prints -1.",
+      "whyChosen": "run returns Err for x, so the match takes the Err arm and prints -1. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "The match discards the message and prints its fallback value.",
         "Errors are values here; nothing panics on the Err path."
@@ -116,7 +116,7 @@
         "e is silently dropped and exit code is 0"
       ],
       "answerIndex": 0,
-      "whyChosen": "Returning Err from main is the controlled failure channel: report, then exit nonzero.",
+      "whyChosen": "Returning Err from main is the controlled failure channel: report, then exit nonzero. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "This is a normal return, distinct from panic unwinding.",
         "A failure exit code signals the failure to shells and scripts."

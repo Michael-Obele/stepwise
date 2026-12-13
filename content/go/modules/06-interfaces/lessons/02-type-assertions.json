@@ -51,7 +51,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "i holds an int, so i.(string) fails safely: ok is false and v is the zero string.",
+      "whyChosen": "i holds an int, so i.(string) fails safely: ok is false and v is the zero string. ([Official docs](https://go.dev/tour/methods/10))",
       "whyOthers": [
         "ok reports that the assertion did not match.",
         "Comma-ok never panics; that is its purpose."
@@ -67,7 +67,7 @@
         "It converts the int to text"
       ],
       "answerIndex": 0,
-      "whyChosen": "Single-value assertion on the wrong type panics; use comma-ok to test safely.",
+      "whyChosen": "Single-value assertion on the wrong type panics; use comma-ok to test safely. ([Official docs](https://go.dev/tour/methods/10))",
       "whyOthers": [
         "Only comma-ok returns a zero value plus false.",
         "Assertions unwrap types; they do not convert values."

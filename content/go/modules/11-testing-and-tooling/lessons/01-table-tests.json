@@ -6,7 +6,7 @@
   "prerequisites": [
     "when-not-generics"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://pkg.go.dev/testing",
     "https://go.dev/doc/tutorial/getting-started"
@@ -50,7 +50,7 @@
         "true"
       ],
       "answerIndex": 0,
-      "whyChosen": "add(2, 2) is 4, which does not equal want 5: false.",
+      "whyChosen": "add(2, 2) is 4, which does not equal want 5: false. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "4 does not equal 5, so the row would fail in a real test."
       ]
@@ -65,7 +65,7 @@
         "Print statements"
       ],
       "answerIndex": 0,
-      "whyChosen": "Rows pair inputs with expected outputs for the loop to verify.",
+      "whyChosen": "Rows pair inputs with expected outputs for the loop to verify. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "Function bodies stay outside the table.",
         "Tables hold data, not prints."

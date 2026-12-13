@@ -6,7 +6,7 @@
   "prerequisites": [
     "wrapping-errors"
   ],
-  "minutes": 10,
+  "minutes": 18,
   "sources": [
     "https://pkg.go.dev/errors",
     "https://go.dev/tour/methods/15"
@@ -44,7 +44,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "Is compares error identity, not message text, so a different error does not match.",
+      "whyChosen": "Is compares error identity, not message text, so a different error does not match. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "Same text is not enough; the sentinel value must match.",
         "Is never panics on an ordinary comparison."
@@ -76,7 +76,7 @@
         "nil"
       ],
       "answerIndex": 0,
-      "whyChosen": "As fills a pointer to your error type variable when the chain matches.",
+      "whyChosen": "As fills a pointer to your error type variable when the chain matches. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "As matches types, not message text.",
         "nil would have nowhere to store the match."

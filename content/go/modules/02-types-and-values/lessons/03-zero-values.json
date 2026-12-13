@@ -51,7 +51,7 @@
         "error"
       ],
       "answerIndex": 0,
-      "whyChosen": "An int zero value is 0, so n + 5 is 5.",
+      "whyChosen": "An int zero value is 0, so n + 5 is 5. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "The zero value already exists before any assignment, so no error occurs.",
         "That would be true if n were undeclared; declared ints start at 0."
@@ -67,7 +67,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "bool zero value is false.",
+      "whyChosen": "bool zero value is false. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "true is the other bool value, but the zero value is false.",
         "0 is the int zero value; a bool zero is false."

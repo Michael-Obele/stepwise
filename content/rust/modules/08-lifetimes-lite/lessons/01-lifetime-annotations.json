@@ -99,7 +99,7 @@
         "error: lifetime mismatch"
       ],
       "answerIndex": 0,
-      "whyChosen": "b is longer, so the function returns b and prints longer.",
+      "whyChosen": "b is longer, so the function returns b and prints longer. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "longer wins the length comparison, so a is not returned.",
         "Both inputs share 'a, so the signature compiles as written."
@@ -115,7 +115,7 @@
         "A static string literal marker"
       ],
       "answerIndex": 0,
-      "whyChosen": "'a is a programmer-chosen name for the lifetime region these references share.",
+      "whyChosen": "'a is a programmer-chosen name for the lifetime region these references share. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "Lengths are compared in the body with .len(); 'a names scopes, not sizes.",
         "'static is a different, specific lifetime for never-dropped data."

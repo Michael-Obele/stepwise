@@ -7,7 +7,7 @@
   "prerequisites": [
     "mutability"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html"
   ],
@@ -50,7 +50,7 @@
         "double(4)"
       ],
       "answerIndex": 0,
-      "whyChosen": "double returns x * 2, so double(4) is 8, and main prints that returned value.",
+      "whyChosen": "double returns x * 2, so double(4) is 8, and main prints that returned value. ([Official docs](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html))",
       "whyOthers": [
         "The function multiplies its argument by 2 before returning.",
         "Rust calls the function and prints its result, not the call text."
@@ -67,7 +67,7 @@
         "The semicolon is required by the arrow"
       ],
       "answerIndex": 0,
-      "whyChosen": "With -> i32 declared, a semicolon turns the body into a statement returning (), so the compiler reports a type mismatch instead of the sum.",
+      "whyChosen": "With -> i32 declared, a semicolon turns the body into a statement returning (), so the compiler reports a type mismatch instead of the sum. ([Official docs](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html))",
       "whyOthers": [
         "Adding the semicolon does change the result: the body no longer evaluates to an i32.",
         "The arrow declares the return type; it never requires a trailing semicolon on the return expression."

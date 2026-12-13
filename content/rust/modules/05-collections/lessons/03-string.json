@@ -100,7 +100,7 @@
         "4"
       ],
       "answerIndex": 0,
-      "whyChosen": "go plus lang makes six bytes, which is what len prints.",
+      "whyChosen": "go plus lang makes six bytes, which is what len prints. ([Official docs](https://doc.rust-lang.org/book/ch08-02-strings.html))",
       "whyOthers": [
         "You print the length, not the grown text.",
         "go contributes two bytes and lang contributes four more."
@@ -116,7 +116,7 @@
         "Strings are indexed only from the end"
       ],
       "answerIndex": 0,
-      "whyChosen": "Byte positions may split a character, so Rust offers slices and chars() instead of integer indexing.",
+      "whyChosen": "Byte positions may split a character, so Rust offers slices and chars() instead of integer indexing. ([Official docs](https://doc.rust-lang.org/book/ch08-02-strings.html))",
       "whyOthers": [
         "Civilised indexing starts at 0 for the first byte; the restriction is about UTF-8 boundaries, not position zero.",
         "Slices still read from the start with ranges like &s[..4]."

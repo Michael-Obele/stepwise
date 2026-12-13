@@ -7,7 +7,7 @@
   "prerequisites": [
     "variables"
   ],
-  "minutes": 6,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/functions"
   ],
@@ -73,7 +73,7 @@
         "add(4, 5)"
       ],
       "answerIndex": 0,
-      "whyChosen": "The arrow body returns a + b, so add(4, 5) is 9, and print shows that returned value.",
+      "whyChosen": "The arrow body returns a + b, so add(4, 5) is 9, and print shows that returned value. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "The arguments are added, not multiplied.",
         "Dart calls the function and prints its result; it does not print the call text."

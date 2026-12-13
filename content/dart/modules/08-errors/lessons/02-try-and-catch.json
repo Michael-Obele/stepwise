@@ -50,7 +50,7 @@
         "unreached\nfailed"
       ],
       "answerIndex": 1,
-      "whyChosen": "Only failed prints: the throw jumps straight to catch, skipping unreached.",
+      "whyChosen": "Only failed prints: the throw jumps straight to catch, skipping unreached. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "nope is the bad input; nothing prints it.",
         "unreached is skipped because the throw happens before it."
@@ -66,7 +66,7 @@
         "They run only once more"
       ],
       "answerIndex": 1,
-      "whyChosen": "A throw abandons the rest of the try block and transfers control to catch.",
+      "whyChosen": "A throw abandons the rest of the try block and transfers control to catch. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "Execution does not return to the skipped statements afterward.",
         "No extra run happens; the block is left behind."

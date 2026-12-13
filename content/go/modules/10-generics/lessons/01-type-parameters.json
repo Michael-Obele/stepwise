@@ -51,7 +51,7 @@
         "string"
       ],
       "answerIndex": 0,
-      "whyChosen": "xs[0] for the string slice is a.",
+      "whyChosen": "xs[0] for the string slice is a. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "b is element 1; first returns element 0.",
         "The result value is a, not the type name string."
@@ -67,7 +67,7 @@
         "An array index"
       ],
       "answerIndex": 0,
-      "whyChosen": "Bracketed before the parameters, [T any] introduces a type variable.",
+      "whyChosen": "Bracketed before the parameters, [T any] introduces a type variable. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "xs []T is the slice parameter using T.",
         "Indexing happens in the body, not the signature bracket."

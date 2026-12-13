@@ -6,7 +6,7 @@
   "prerequisites": [
     "channels"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/concurrency/5",
     "https://go.dev/tour/concurrency/6"
@@ -44,7 +44,7 @@
         "block"
       ],
       "answerIndex": 0,
-      "whyChosen": "Nothing is buffered, so default runs: none.",
+      "whyChosen": "Nothing is buffered, so default runs: none. ([Official docs](https://go.dev/tour/concurrency/5))",
       "whyOthers": [
         "No value was sent, so nothing can print ready.",
         "default prevents blocking entirely."
@@ -60,7 +60,7 @@
         "The last listed always wins"
       ],
       "answerIndex": 0,
-      "whyChosen": "Go picks uniformly among ready cases; order is not guaranteed.",
+      "whyChosen": "Go picks uniformly among ready cases; order is not guaranteed. ([Official docs](https://go.dev/tour/concurrency/5))",
       "whyOthers": [
         "Listing order does not prioritize ready cases.",
         "The last case has no special priority either."

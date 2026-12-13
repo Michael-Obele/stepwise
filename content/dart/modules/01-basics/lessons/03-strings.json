@@ -50,7 +50,7 @@
         "1 + 2"
       ],
       "answerIndex": 0,
-      "whyChosen": "Inside ${...} Dart evaluates the expression 1 + 2, giving 3, and inserts that value.",
+      "whyChosen": "Inside ${...} Dart evaluates the expression 1 + 2, giving 3, and inserts that value. ([Official docs](https://dart.dev/language/built-in-types))",
       "whyOthers": [
         "Braced interpolation is evaluated, not printed literally.",
         "The plus is arithmetic inside the braces, so the result is 3."
@@ -67,7 +67,7 @@
         "Braces store a new variable named length"
       ],
       "answerIndex": 0,
-      "whyChosen": "Both forms interpolate. The braced form can hold any expression, here the length of last.",
+      "whyChosen": "Both forms interpolate. The braced form can hold any expression, here the length of last. ([Official docs](https://dart.dev/language/built-in-types))",
       "whyOthers": [
         "$first also inserts its value; neither form prints a dollar sign literally.",
         "Braces evaluate an expression; they do not declare a variable."

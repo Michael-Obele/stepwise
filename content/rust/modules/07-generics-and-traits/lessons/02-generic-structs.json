@@ -99,7 +99,7 @@
         "Pair"
       ],
       "answerIndex": 0,
-      "whyChosen": "The first field holds the string rust, which is what prints.",
+      "whyChosen": "The first field holds the string rust, which is what prints. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "go is stored in second, not printed here.",
         "You print a field value, not the struct name."
@@ -115,7 +115,7 @@
         "Always i32 for every Pair"
       ],
       "answerIndex": 0,
-      "whyChosen": "Integer literals fix T to i32 for this instance, like the function calls before.",
+      "whyChosen": "Integer literals fix T to i32 for this instance, like the function calls before. ([Official docs](https://doc.rust-lang.org/book/ch10-01-syntax.html))",
       "whyOthers": [
         "Inference settles T at compile time from the literal.",
         "Other Pair instances may fix T to String or other types."

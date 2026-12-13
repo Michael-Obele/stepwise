@@ -114,7 +114,7 @@
         "Person"
       ],
       "answerIndex": 0,
-      "whyChosen": "Promotion makes e.Name read the embedded Person.Name: Bo.",
+      "whyChosen": "Promotion makes e.Name read the embedded Person.Name: Bo. ([Official docs](https://go.dev/tour/moretypes/2))",
       "whyOthers": [
         "ops is e.Role, the outer struct's own field.",
         "Person is the embedded type name, not the field value."
@@ -130,7 +130,7 @@
         "A copy named Person as plain data"
       ],
       "answerIndex": 0,
-      "whyChosen": "Embedded fields and methods are promoted to the outer value.",
+      "whyChosen": "Embedded fields and methods are promoted to the outer value. ([Official docs](https://go.dev/tour/moretypes/2))",
       "whyOthers": [
         "Fields are promoted too, as e.Name shows.",
         "The embedded value is a field, but its members act promoted."

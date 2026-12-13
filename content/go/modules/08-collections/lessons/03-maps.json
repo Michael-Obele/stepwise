@@ -44,7 +44,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "z is absent: ok is false and v is the zero int, 0.",
+      "whyChosen": "z is absent: ok is false and v is the zero int, 0. ([Official docs](https://go.dev/tour/moretypes/20))",
       "whyOthers": [
         "ok is false because z was never inserted.",
         "Comma-ok lookup does not panic."
@@ -60,7 +60,7 @@
         "An error"
       ],
       "answerIndex": 0,
-      "whyChosen": "Missing keys yield the element zero value: 0, empty string, false.",
+      "whyChosen": "Missing keys yield the element zero value: 0, empty string, false. ([Official docs](https://go.dev/tour/moretypes/20))",
       "whyOthers": [
         "Maps return typed zero values, not nil interfaces.",
         "Read-only lookup does not return an error."

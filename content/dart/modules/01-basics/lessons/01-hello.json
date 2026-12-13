@@ -107,7 +107,7 @@
         "Ada"
       ],
       "answerIndex": 1,
-      "whyChosen": "Interpolation replaces $name with its value Ada, so the line reads Hi Ada.",
+      "whyChosen": "Interpolation replaces $name with its value Ada, so the line reads Hi Ada. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "$name is not printed literally; it is replaced by the variable value.",
         "The greeting Hi stays; only the $name part is replaced."
@@ -124,7 +124,7 @@
         "Stores a new variable"
       ],
       "answerIndex": 0,
-      "whyChosen": "A dollar sign followed by an identifier inserts that variable's value into the string.",
+      "whyChosen": "A dollar sign followed by an identifier inserts that variable's value into the string. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "Interpolation replaces it with the value; the literal text-dollar form is not printed.",
         "It reads the variable; it does not declare or store one."

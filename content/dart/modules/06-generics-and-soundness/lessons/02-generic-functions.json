@@ -6,7 +6,7 @@
   "prerequisites": [
     "generic-classes"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/generics"
   ],
@@ -50,7 +50,7 @@
         "null"
       ],
       "answerIndex": 1,
-      "whyChosen": "An empty list has no first element, so the fallback 9 is returned.",
+      "whyChosen": "An empty list has no first element, so the fallback 9 is returned. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "1 is absent; the empty list has no elements at all.",
         "The fallback exists exactly to avoid a null or an error here."
@@ -66,7 +66,7 @@
         "It defaults to Object"
       ],
       "answerIndex": 1,
-      "whyChosen": "Dart infers T from the argument types when the type argument is omitted.",
+      "whyChosen": "Dart infers T from the argument types when the type argument is omitted. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "Writing it is allowed but not required in this call.",
         "T is inferred as int here, not defaulted to Object."

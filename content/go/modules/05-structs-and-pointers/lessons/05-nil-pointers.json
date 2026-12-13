@@ -6,7 +6,7 @@
   "prerequisites": [
     "pointer-receivers"
   ],
-  "minutes": 9,
+  "minutes": 19,
   "sources": [
     "https://go.dev/tour/moretypes/4",
     "https://go.dev/ref/spec"
@@ -51,7 +51,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "p is nil, so the if branch prints empty and p.x is never evaluated.",
+      "whyChosen": "p is nil, so the if branch prints empty and p.x is never evaluated. ([Official docs](https://go.dev/tour/moretypes/4))",
       "whyOthers": [
         "The else branch does not run, so no field is read.",
         "The guard prevents the nil dereference panic."
@@ -67,7 +67,7 @@
         "It returns nil quietly"
       ],
       "answerIndex": 0,
-      "whyChosen": "Reading or writing through a nil pointer panics at runtime.",
+      "whyChosen": "Reading or writing through a nil pointer panics at runtime. ([Official docs](https://go.dev/tour/moretypes/4))",
       "whyOthers": [
         "There is no value to fall back on; the access faults.",
         "A panic stops execution unless recovered."

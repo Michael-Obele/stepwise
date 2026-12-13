@@ -112,7 +112,7 @@
         "5"
       ],
       "answerIndex": 0,
-      "whyChosen": "6 and 7 pass the filter, so count returns 2.",
+      "whyChosen": "6 and 7 pass the filter, so count returns 2. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "5 fails the > 5 test, leaving two kept values.",
         "You print the count, not a kept value."
@@ -128,7 +128,7 @@
         "(&10, 0) then (&20, 1)"
       ],
       "answerIndex": 0,
-      "whyChosen": "enumerate yields (index, item) pairs starting at index zero.",
+      "whyChosen": "enumerate yields (index, item) pairs starting at index zero. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "Indexes start at 0, not 1.",
         "The index comes first in each pair."

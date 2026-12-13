@@ -73,7 +73,7 @@
         "1.52.5"
       ],
       "answerIndex": 1,
-      "whyChosen": "T is double, and 1.5 + 2.5 is the double 4.0, which prints as 4.0.",
+      "whyChosen": "T is double, and 1.5 + 2.5 is the double 4.0, which prints as 4.0. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "4 without the decimal would be an int result; doubles print with .0.",
         "The arguments are added numerically, not joined as text."
@@ -89,7 +89,7 @@
         "T can be any type, including String"
       ],
       "answerIndex": 1,
-      "whyChosen": "The bound restricts T to num subtypes and makes num members like + available on T.",
+      "whyChosen": "The bound restricts T to num subtypes and makes num members like + available on T. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "T may be int or double or another num subtype, not exactly int.",
         "String is not a subtype of num, so it is excluded."

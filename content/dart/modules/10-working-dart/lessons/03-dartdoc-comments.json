@@ -73,7 +73,7 @@
         "Returns the doubled value of n."
       ],
       "answerIndex": 1,
-      "whyChosen": "doubled(3) computes 6; the comment documents the function but never prints.",
+      "whyChosen": "doubled(3) computes 6; the comment documents the function but never prints. ([Official docs](https://dart.dev/tools/dart-doc))",
       "whyOthers": [
         "3 is only the input; the function doubles it before returning.",
         "Doc comments are read by documentation tools, not printed by main."
@@ -89,7 +89,7 @@
         "#"
       ],
       "answerIndex": 1,
-      "whyChosen": "Three slashes mark a documentation comment for the declaration below.",
+      "whyChosen": "Three slashes mark a documentation comment for the declaration below. ([Official docs](https://dart.dev/tools/dart-doc))",
       "whyOthers": [
         "// is an ordinary comment that dartdoc ignores as documentation.",
         "# is not a Dart comment prefix."

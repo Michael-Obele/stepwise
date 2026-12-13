@@ -51,7 +51,7 @@
         "error"
       ],
       "answerIndex": 0,
-      "whyChosen": "The wrapped codedError holds Code 9, printed after As succeeds.",
+      "whyChosen": "The wrapped codedError holds Code 9, printed after As succeeds. ([Official docs](https://go.dev/tour/methods/15))",
       "whyOthers": [
         "ce.Code is the field value 9, not the formatted message.",
         "As found the error, so no error text prints."
@@ -67,7 +67,7 @@
         "Reading err.Value directly"
       ],
       "answerIndex": 0,
-      "whyChosen": "As unwraps the chain to the concrete error type safely.",
+      "whyChosen": "As unwraps the chain to the concrete error type safely. ([Official docs](https://go.dev/tour/methods/15))",
       "whyOthers": [
         "Single assertion panics if the chain holds another type.",
         "err is the error interface; it has no Value field."

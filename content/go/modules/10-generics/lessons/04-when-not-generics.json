@@ -44,7 +44,7 @@
         "1"
       ],
       "answerIndex": 0,
-      "whyChosen": "The loop adds 4 once, returning 4.",
+      "whyChosen": "The loop adds 4 once, returning 4. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "The loop adds the element; it is not skipped.",
         "1 would be a count, not the sum."
@@ -60,7 +60,7 @@
         "The constraint is complex"
       ],
       "answerIndex": 0,
-      "whyChosen": "Generics earn their notation when types multiply; one type needs none.",
+      "whyChosen": "Generics earn their notation when types multiply; one type needs none. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "That is exactly where generics help.",
         "Complex constraints argue for simpler concrete code."

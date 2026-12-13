@@ -51,7 +51,7 @@
         "{3 4}"
       ],
       "answerIndex": 0,
-      "whyChosen": "The literal sets y to 4, so p.y prints 4.",
+      "whyChosen": "The literal sets y to 4, so p.y prints 4. ([Official docs](https://go.dev/tour/moretypes/2))",
       "whyOthers": [
         "3 is p.x, not p.y.",
         "Println(p.y) prints just the field, not the whole struct."
@@ -67,7 +67,7 @@
         "x(p) as a call"
       ],
       "answerIndex": 0,
-      "whyChosen": "Field access uses a dot between the value and the field name.",
+      "whyChosen": "Field access uses a dot between the value and the field name. ([Official docs](https://go.dev/tour/moretypes/2))",
       "whyOthers": [
         "Brackets index slices and maps, not struct fields.",
         "Fields are not called like functions."

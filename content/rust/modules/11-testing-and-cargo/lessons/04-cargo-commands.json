@@ -116,7 +116,7 @@
         "area(5, 2)"
       ],
       "answerIndex": 0,
-      "whyChosen": "5 times 2 is 10, which cargo run prints.",
+      "whyChosen": "5 times 2 is 10, which cargo run prints. ([Official docs](https://doc.rust-lang.org/book/ch01-03-hello-cargo.html))",
       "whyOthers": [
         "area multiplies; it does not add the sides.",
         "You print the computed value, not the call text."
@@ -132,7 +132,7 @@
         "cargo fmt and cargo build"
       ],
       "answerIndex": 0,
-      "whyChosen": "check verifies types without codegen, and clippy only reports lint suggestions.",
+      "whyChosen": "check verifies types without codegen, and clippy only reports lint suggestions. ([Official docs](https://doc.rust-lang.org/book/ch01-03-hello-cargo.html))",
       "whyOthers": [
         "build and run both produce and execute a binary.",
         "fmt only reformats; build still compiles a binary."

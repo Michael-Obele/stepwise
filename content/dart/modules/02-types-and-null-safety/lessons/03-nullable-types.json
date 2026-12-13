@@ -51,7 +51,7 @@
         "It fails to run"
       ],
       "answerIndex": 0,
-      "whyChosen": "A nullable variable with no initializer holds null until it is assigned.",
+      "whyChosen": "A nullable variable with no initializer holds null until it is assigned. ([Official docs](https://dart.dev/null-safety))",
       "whyOthers": [
         "0 is the implicit value of a non-nullable int field, not of a nullable local.",
         "Declaring int? without a value is legal and defaults to null."
@@ -67,7 +67,7 @@
         "Any type at all"
       ],
       "answerIndex": 1,
-      "whyChosen": "The ? makes the type nullable: it can hold a String, or not hold a value yet.",
+      "whyChosen": "The ? makes the type nullable: it can hold a String, or not hold a value yet. ([Official docs](https://dart.dev/null-safety))",
       "whyOthers": [
         "It can hold a real name such as Ada, not only null.",
         "It is still limited to String values plus null."

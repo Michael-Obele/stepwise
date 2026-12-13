@@ -44,7 +44,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "1 + 2 + 3 is 6.",
+      "whyChosen": "1 + 2 + 3 is 6. ([Official docs](https://go.dev/ref/spec))",
       "whyOthers": [
         "3 is only the last value, not the total.",
         "The loop body runs for every element."
@@ -76,7 +76,7 @@
         "Declares a blank variable"
       ],
       "answerIndex": 0,
-      "whyChosen": "_ throws the index away when only values matter.",
+      "whyChosen": "_ throws the index away when only values matter. ([Official docs](https://go.dev/ref/spec))",
       "whyOthers": [
         "The element still arrives as v.",
         "_ is not a usable variable; it discards."

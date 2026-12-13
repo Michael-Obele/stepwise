@@ -111,7 +111,7 @@
         "Rectangle"
       ],
       "answerIndex": 0,
-      "whyChosen": "3 plus 4 is 7, and println prints that sum.",
+      "whyChosen": "3 plus 4 is 7, and println prints that sum. ([Official docs](https://doc.rust-lang.org/book/ch05-01-defining-structs.html))",
       "whyOthers": [
         "Fields add as numbers; they are not concatenated.",
         "You print the field sum, not the struct name."
@@ -127,7 +127,7 @@
         "It fails without the declared field order"
       ],
       "answerIndex": 0,
-      "whyChosen": "Named fields bind by name, so width is 30 wherever it appears in the literal.",
+      "whyChosen": "Named fields bind by name, so width is 30 wherever it appears in the literal. ([Official docs](https://doc.rust-lang.org/book/ch05-01-defining-structs.html))",
       "whyOthers": [
         "50 is the height field's value, read through rect.height.",
         "Field order in a struct literal is free; names do the binding."

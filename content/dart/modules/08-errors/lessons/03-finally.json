@@ -73,7 +73,7 @@
         "ok\ncleanup"
       ],
       "answerIndex": 2,
-      "whyChosen": "try prints ok, no error occurs, and finally still prints cleanup.",
+      "whyChosen": "try prints ok, no error occurs, and finally still prints cleanup. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "cleanup cannot print before the try block that precedes it.",
         "finally is not skipped on the success path."
@@ -89,7 +89,7 @@
         "Only when catch prints"
       ],
       "answerIndex": 1,
-      "whyChosen": "finally runs on every path out of the try statement, including normal completion.",
+      "whyChosen": "finally runs on every path out of the try statement, including normal completion. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "The success path runs finally too, as the last example showed.",
         "A finally block needs no catch printing anything."

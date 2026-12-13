@@ -51,7 +51,7 @@
         "float32"
       ],
       "answerIndex": 0,
-      "whyChosen": "The literal 3.5 stored in any is a float64.",
+      "whyChosen": "The literal 3.5 stored in any is a float64. ([Official docs](https://go.dev/tour/methods/9))",
       "whyOthers": [
         "any is the static type; %T shows the dynamic one.",
         "Untyped float literals default to float64, not float32."
@@ -67,7 +67,7 @@
         "any means untyped"
       ],
       "answerIndex": 0,
-      "whyChosen": "The empty interface has no methods, so every type satisfies it.",
+      "whyChosen": "The empty interface has no methods, so every type satisfies it. ([Official docs](https://go.dev/tour/methods/9))",
       "whyOthers": [
         "Elements keep their own types; no conversion happens.",
         "any is a real interface type, alias for interface{}."

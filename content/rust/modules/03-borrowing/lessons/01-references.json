@@ -100,7 +100,7 @@
         "error: word moved"
       ],
       "answerIndex": 0,
-      "whyChosen": "The borrowed string borrow has six bytes, so len_of returns 6.",
+      "whyChosen": "The borrowed string borrow has six bytes, so len_of returns 6. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "You print the returned length, not the borrowed text.",
         "A reference borrow does not move the String, so the call compiles."
@@ -116,7 +116,7 @@
         "Use word only inside len_of"
       ],
       "answerIndex": 0,
-      "whyChosen": "A shared reference borrow leaves ownership with main, so word stays usable after the call.",
+      "whyChosen": "A shared reference borrow leaves ownership with main, so word stays usable after the call. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "Nothing is taken: &word borrows, it does not move the String.",
         "main owns word before and after the call, so it can use it in main too."

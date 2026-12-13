@@ -60,7 +60,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "x is 10 and y is 2, so their sum prints 12.",
+      "whyChosen": "x is 10 and y is 2, so their sum prints 12. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "10 is only x; the expression also adds y.",
         "2 is only y; the expression also adds x."
@@ -76,7 +76,7 @@
         "Copies point into a list"
       ],
       "answerIndex": 1,
-      "whyChosen": "The pattern unpacks the positional fields into the new variables x and y.",
+      "whyChosen": "The pattern unpacks the positional fields into the new variables x and y. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "Destructuring reads the record; it does not delete it.",
         "The result is two variables, not a list copy."

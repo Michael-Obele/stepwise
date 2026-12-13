@@ -112,7 +112,7 @@
         "error: dangling reference"
       ],
       "answerIndex": 0,
-      "whyChosen": "The borrow lives inside the block and reads the length 4 before it ends.",
+      "whyChosen": "The borrow lives inside the block and reads the length 4 before it ends. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "You print the length stored in n, not the string text.",
         "The reference never escapes its scope, so nothing dangles here."
@@ -128,7 +128,7 @@
         "It compiles, and the local value is kept alive"
       ],
       "answerIndex": 0,
-      "whyChosen": "The reference would outlive its owner, so the compiler rejects the return before the program can run.",
+      "whyChosen": "The reference would outlive its owner, so the compiler rejects the return before the program can run. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "A reference to a value dropped at return is exactly the dangling case the compiler forbids.",
         "Locals drop when their scope ends; returning a reference does not extend that scope."

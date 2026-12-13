@@ -45,7 +45,7 @@
         "b"
       ],
       "answerIndex": 0,
-      "whyChosen": "The loop finds b and returns true.",
+      "whyChosen": "The loop finds b and returns true. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "b is present, so false is wrong.",
         "contains returns a bool, not the found element."
@@ -61,7 +61,7 @@
         "any cannot be a type parameter"
       ],
       "answerIndex": 0,
-      "whyChosen": "Operators in the body dictate the constraint.",
+      "whyChosen": "Operators in the body dictate the constraint. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "Only some helpers need comparable.",
         "any is fine when the body uses no operations on T."

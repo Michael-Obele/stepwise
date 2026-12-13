@@ -112,7 +112,7 @@
         "only 3"
       ],
       "answerIndex": 0,
-      "whyChosen": "A single sender's sends arrive in order: 3 first, then 4.",
+      "whyChosen": "A single sender's sends arrive in order: 3 first, then 4. ([Official docs](https://doc.rust-lang.org/book/ch16-02-message-passing.html))",
       "whyOthers": [
         "One sender cannot reorder its own sends in the queue.",
         "The loop ends when tx drops, after both sends."
@@ -128,7 +128,7 @@
         "When the sending thread next sleeps"
       ],
       "answerIndex": 0,
-      "whyChosen": "The channel closes once the last sender drops, ending the receiver's iteration.",
+      "whyChosen": "The channel closes once the last sender drops, ending the receiver's iteration. ([Official docs](https://doc.rust-lang.org/book/ch16-02-message-passing.html))",
       "whyOthers": [
         "The count of values does not close it; sender lifetime does.",
         "Sleeping in a thread does not drop its sender."

@@ -100,9 +100,10 @@ function checkWhyRich(at: string, text: string): void {
 }
 
 
-// --- Beginner coverage WARN rules R1-R8 (WARN only in this slice) ---
-// Every rule below ships as warn() only: shipped lessons currently violate
-// several of them, so content fixes and any FAIL flip belong to a later slice.
+// --- Beginner coverage rules R1-R8 ---
+// E1 backfill 2026-12-13 flipped R2 no-link, R3 duplicate-source, and R4 honest-minutes
+// from warn() to fail() after the corpus was cleaned and scoped per-track checks passed.
+// Every other rule below stays warn() only.
 // These helpers integrate with the existing per-lesson loop and warn()
 // aggregation (warnings print as WARN lines and never change the exit code).
 const BEGINNER_TOKENS: Record<string, string[]> = {
@@ -206,7 +207,7 @@ function checkWhySourceLinks(lesson: Lesson, at: string): void {
 	const whys = whyFields(lesson).filter((w) => w.text.trim() !== '');
 	if (whys.length === 0) return;
 	const allLinks = whys.flatMap((w) => linkedUrls(w.text));
-	if (allLinks.length === 0) warn(at, 'no source link in any why field');
+	if (allLinks.length === 0) fail(at, 'no source link in any why field');
 	const ruleRe = /panics|cannot|must|only when|is fails|never|always/i;
 	if (whys.some((w) => ruleRe.test(w.text) && linkedUrls(w.text).length === 0)) warn(at, 'why states a rule without a source link');
 	const sourceSet = new Set(lesson.sources);
@@ -215,7 +216,7 @@ function checkWhySourceLinks(lesson: Lesson, at: string): void {
 function checkSourceQuality(lesson: Lesson, at: string, moduleIndex: number): void {
 	const normalized = lesson.sources.map((u) => u.split('#')[0].replace(/\/+$/, ''));
 	const unique = new Set(normalized);
-	if (unique.size < lesson.sources.length) warn(at, 'duplicate source page: ' + unique.size + ' unique source page(s) for ' + lesson.sources.length + ' declared sources');
+	if (unique.size < lesson.sources.length) fail(at, 'duplicate source page: ' + unique.size + ' unique source page(s) for ' + lesson.sources.length + ' declared sources');
 	for (const src of lesson.sources) {
 		if (/^https:\/\/pkg\.go\.dev\/[^/#]+\/?$/.test(src)) warn(at, 'source ' + src + ' is a bare pkg.go.dev package root needing a symbol anchor (add #Symbol)');
 		if (/^https:\/\/dart\.dev(\/language)?\/?$/.test(src)) warn(at, 'source ' + src + ' is a bare dart.dev root; link a specific language page');
@@ -246,7 +247,7 @@ function checkHonestMinutes(lesson: Lesson, at: string): void {
 	}
 	const est = Math.round(learnerWords / 45 + displayCodeLines / 6 + editSolutionLines / 4);
 	const diff = Math.abs(lesson.minutes - est);
-	if (est > 0 && diff / est > 0.4 && diff >= 2) warn(at, 'declared minutes ' + lesson.minutes + ' differ from estimated ' + est + ' minutes by >40% (learner words ' + learnerWords + ', display code lines ' + displayCodeLines + ', edit solution lines ' + editSolutionLines + ')');
+	if (est > 0 && diff / est > 0.4 && diff >= 2) fail(at, 'declared minutes ' + lesson.minutes + ' differ from estimated ' + est + ' minutes by >40% (learner words ' + learnerWords + ', display code lines ' + displayCodeLines + ', edit solution lines ' + editSolutionLines + ')');
 }
 function checkFillWhyCompleteness(lesson: Lesson, at: string): void {
 	lesson.steps.forEach((s, i) => {

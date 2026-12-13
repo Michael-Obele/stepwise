@@ -44,7 +44,7 @@
         "30"
       ],
       "answerIndex": 1,
-      "whyChosen": "Values arrive in source order, so 10 prints before 20.",
+      "whyChosen": "Values arrive in source order, so 10 prints before 20. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Streams preserve emission order here; 20 does not jump ahead.",
         "30 would be a sum, which this loop never computes."
@@ -60,7 +60,7 @@
         "A stream finishes before a future can start"
       ],
       "answerIndex": 1,
-      "whyChosen": "A future yields a single completion, while a stream can yield a sequence of values over time.",
+      "whyChosen": "A future yields a single completion, while a stream can yield a sequence of values over time. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Streams routinely emit ints, such as the 1, 2, 3 above.",
         "Streams emit over time after creation, not strictly before futures."

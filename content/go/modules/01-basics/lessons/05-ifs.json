@@ -6,7 +6,7 @@
   "prerequisites": [
     "numbers"
   ],
-  "minutes": 7,
+  "minutes": 20,
   "sources": [
     "https://go.dev/tour/flowcontrol/1",
     "https://go.dev/tour/flowcontrol/2",
@@ -124,7 +124,7 @@
         "error"
       ],
       "answerIndex": 1,
-      "whyChosen": "5 > 10 is false, so the else branch runs and prints small.",
+      "whyChosen": "5 > 10 is false, so the else branch runs and prints small. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "The if branch runs only when the condition is true; 5 > 10 is false.",
         "The comparison is valid Go; there is no compile error."
@@ -157,7 +157,7 @@
         "Whenever hasTicket is true"
       ],
       "answerIndex": 0,
-      "whyChosen": "&& requires both operands to be true, so the age test and the ticket test must both pass.",
+      "whyChosen": "&& requires both operands to be true, so the age test and the ticket test must both pass. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "Either-side logic is the || operator, not &&.",
         "The ticket alone is not enough; the age side must also be true."

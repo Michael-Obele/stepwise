@@ -99,7 +99,7 @@
         "odd"
       ],
       "answerIndex": 0,
-      "whyChosen": "Odd input takes the Err arm, whose matched value is -1.",
+      "whyChosen": "Odd input takes the Err arm, whose matched value is -1. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "7 is odd, so no halved value exists to print.",
         "The match discards the reason with _, printing the arm value -1."
@@ -115,7 +115,7 @@
         "Both payloads are always i32"
       ],
       "answerIndex": 0,
-      "whyChosen": "The first parameter is the Ok value type and the second is the Err reason type.",
+      "whyChosen": "The first parameter is the Ok value type and the second is the Err reason type. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "Ok carries the success value first; Err carries the reason second.",
         "String appears only inside Err."

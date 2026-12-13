@@ -6,7 +6,7 @@
   "prerequisites": [
     "relationships"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
   ],
@@ -99,7 +99,7 @@
         "acean"
       ],
       "answerIndex": 0,
-      "whyChosen": "The ..4 slice of rustacean is rust, which head returns.",
+      "whyChosen": "The ..4 slice of rustacean is rust, which head returns. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "head slices only four bytes; the whole word is not returned.",
         "acean starts at byte 4; the slice starts at byte 0."
@@ -115,7 +115,7 @@
         "The compiler requires 'a on every generic struct"
       ],
       "answerIndex": 0,
-      "whyChosen": "Naming 'a on the struct states how long the borrowed text must stay valid.",
+      "whyChosen": "Naming 'a on the struct states how long the borrowed text must stay valid. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "Borrowed fields are fine once their lifetime is declared on the type.",
         "Ordinary generic structs like Pair<T> need no lifetime parameter."

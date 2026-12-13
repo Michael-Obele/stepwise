@@ -52,7 +52,7 @@
         "Paris 2026"
       ],
       "answerIndex": 2,
-      "whyChosen": "city holds Paris and year holds 2026, so interpolation prints both with the space between them.",
+      "whyChosen": "city holds Paris and year holds 2026, so interpolation prints both with the space between them. ([Official docs](https://dart.dev/language/type-system))",
       "whyOthers": [
         "Only the city is not the whole print statement; the year follows it.",
         "Only the year omits the city that comes first in the string."
@@ -68,7 +68,7 @@
         "bool"
       ],
       "answerIndex": 0,
-      "whyChosen": "The initializer 3 is an integer literal, so count is inferred as int.",
+      "whyChosen": "The initializer 3 is an integer literal, so count is inferred as int. ([Official docs](https://dart.dev/language/type-system))",
       "whyOthers": [
         "A string literal would infer String, but 3 has no quotes.",
         "true or false would infer bool; 3 is a number, not a boolean."

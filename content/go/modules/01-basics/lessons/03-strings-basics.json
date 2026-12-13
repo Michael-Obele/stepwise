@@ -6,7 +6,7 @@
   "prerequisites": [
     "variables"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://go.dev/tour/basics/8",
     "https://go.dev/tour/basics/9",
@@ -51,7 +51,7 @@
         "ab"
       ],
       "answerIndex": 1,
-      "whyChosen": "Plus concatenates the two strings directly, so \"go\" and \"lang\" become golang.",
+      "whyChosen": "Plus concatenates the two strings directly, so \"go\" and \"lang\" become golang. ([Official docs](https://go.dev/tour/basics/8))",
       "whyOthers": [
         "No space is added automatically; you must include a space string.",
         "The letters a and b never appear in the joined strings."
@@ -84,7 +84,7 @@
         "Prints a number as a string"
       ],
       "answerIndex": 0,
-      "whyChosen": "%q is the quoted form: Go prints the string in double quotes and escapes any special characters inside it.",
+      "whyChosen": "%q is the quoted form: Go prints the string in double quotes and escapes any special characters inside it. ([Official docs](https://go.dev/tour/basics/8))",
       "whyOthers": [
         "That is %s, the plain string verb, without added quotes.",
         "%q prints the quoted form of a string; a plain number belongs with the %d verb instead."

@@ -44,7 +44,7 @@
         "step: %w"
       ],
       "answerIndex": 0,
-      "whyChosen": "The message is step: fail.",
+      "whyChosen": "The message is step: fail. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "fail alone drops the step: context prefix.",
         "%w is a verb; it is replaced by the wrapped message."
@@ -60,7 +60,7 @@
         "Creates nil errors"
       ],
       "answerIndex": 0,
-      "whyChosen": "%w links the new error to the original in a chain.%v only formats text.",
+      "whyChosen": "%w links the new error to the original in a chain.%v only formats text. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "Both format; only %w keeps the chain.",
         "%w never creates a nil error."

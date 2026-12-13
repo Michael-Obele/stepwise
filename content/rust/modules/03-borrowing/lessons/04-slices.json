@@ -102,7 +102,7 @@
         "20"
       ],
       "answerIndex": 0,
-      "whyChosen": "The slice from index 1 holds 20 and 30, so its length is 2.",
+      "whyChosen": "The slice from index 1 holds 20 and 30, so its length is 2. ([Official docs](https://doc.rust-lang.org/book/ch04-03-slices.html))",
       "whyOthers": [
         "The slice excludes index 0, so it has two elements, not three.",
         "You print the slice length, not its first element."
@@ -118,7 +118,7 @@
         "Only for integer vectors, not for String"
       ],
       "answerIndex": 0,
-      "whyChosen": "A slice is a borrowed view, so text remains the owner and stays usable while the slice is live.",
+      "whyChosen": "A slice is a borrowed view, so text remains the owner and stays usable while the slice is live. ([Official docs](https://doc.rust-lang.org/book/ch04-03-slices.html))",
       "whyOthers": [
         "&text[..5] is a reference, and references borrow rather than move.",
         "String slices borrow the same way vector slices do."

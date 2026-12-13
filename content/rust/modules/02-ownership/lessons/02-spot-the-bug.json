@@ -58,7 +58,7 @@
         "error: owner moved"
       ],
       "answerIndex": 0,
-      "whyChosen": "The new owner holds the string, so len prints 8.",
+      "whyChosen": "The new owner holds the string, so len prints 8. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
         "You print the length, not the text itself.",
         "The move succeeds here because owner is not used after the move."
@@ -86,7 +86,7 @@
         "both names"
       ],
       "answerIndex": 0,
-      "whyChosen": "The assignment moved the String into copied, so copied is the owner that can print.",
+      "whyChosen": "The assignment moved the String into copied, so copied is the owner that can print. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
         "word lost ownership in the move, so using it fails to compile.",
         "A String has one owner at a time, so only copied can print it."

@@ -51,7 +51,7 @@
         "Other"
       ],
       "answerIndex": 1,
-      "whyChosen": "label(1) matches the 1 case, so text holds Mon.",
+      "whyChosen": "label(1) matches the 1 case, so text holds Mon. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "Tue belongs to day 2, not day 1.",
         "Other is the wildcard case for unmatched days."
@@ -67,7 +67,7 @@
         "Because 9 is invalid input"
       ],
       "answerIndex": 1,
-      "whyChosen": "The wildcard pattern matches whatever the earlier cases did not, making the switch exhaustive.",
+      "whyChosen": "The wildcard pattern matches whatever the earlier cases did not, making the switch exhaustive. ([Official docs](https://dart.dev/language/patterns))",
       "whyOthers": [
         "Length is not the point; coverage of all values is.",
         "9 is a perfectly valid int that needs a matching case."

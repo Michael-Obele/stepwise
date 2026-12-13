@@ -6,7 +6,7 @@
   "prerequisites": [
     "closures"
   ],
-  "minutes": 10,
+  "minutes": 18,
   "exam": {
     "timeLimitMinutes": 10,
     "passPercent": 70
@@ -55,7 +55,7 @@
         "0\n1\n2"
       ],
       "answerIndex": 0,
-      "whyChosen": "a counts 1 then 2 in its own captured n, and b starts fresh at 1.",
+      "whyChosen": "a counts 1 then 2 in its own captured n, and b starts fresh at 1. ([Official docs](https://go.dev/tour/moretypes/14))",
       "whyOthers": [
         "b has its own counter() call, so its first call prints 1, not 2.",
         "counter starts n at 0 and increments before returning, so the first call prints 1."
@@ -71,7 +71,7 @@
         "A copy of n that resets after each call"
       ],
       "answerIndex": 0,
-      "whyChosen": "Every counter() call runs the body again, making a new captured n set to 0.",
+      "whyChosen": "Every counter() call runs the body again, making a new captured n set to 0. ([Official docs](https://go.dev/tour/moretypes/14))",
       "whyOthers": [
         "Counters do not share one n; a and b counted independently above.",
         "n persists inside one closure between its calls; it does not reset."

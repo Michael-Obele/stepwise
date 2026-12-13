@@ -6,7 +6,7 @@
   "prerequisites": [
     "defer"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://go.dev/tour/flowcontrol/7",
     "https://go.dev/tour/flowcontrol/1"
@@ -44,7 +44,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "0 + 1 + 2 is 3, printed after the loop.",
+      "whyChosen": "0 + 1 + 2 is 3, printed after the loop. ([Official docs](https://go.dev/tour/flowcontrol/7))",
       "whyOthers": [
         "6 would need the loop to add 1, 2, and 3; i < 3 stops at 2.",
         "2 is the last i value, not the sum of all three."
@@ -60,7 +60,7 @@
         "In every function"
       ],
       "answerIndex": 0,
-      "whyChosen": "The init variable lives for the loop only.",
+      "whyChosen": "The init variable lives for the loop only. ([Official docs](https://go.dev/tour/flowcontrol/7))",
       "whyOthers": [
         "After the loop, i is out of scope.",
         "Scope is per function at most; loop variables are narrower."

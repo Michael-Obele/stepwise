@@ -291,7 +291,7 @@
         "error: owner moved"
       ],
       "answerIndex": 0,
-      "whyChosen": "The new owner holds the string, so len prints 8.",
+      "whyChosen": "The new owner holds the string, so len prints 8. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
         "You print the length, not the text itself.",
         "The move succeeds here because owner is not used after the move."
@@ -307,7 +307,7 @@
         "Nothing; a no longer owns the value"
       ],
       "answerIndex": 2,
-      "whyChosen": "Assignment moved the String into b. The old name a is invalid afterwards.",
+      "whyChosen": "Assignment moved the String into b. The old name a is invalid afterwards. ([Official docs](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html))",
       "whyOthers": [
         "For a String, assignment moves ownership, so the old name cannot be used freely.",
         "Printing len still uses a, so that also fails to compile."

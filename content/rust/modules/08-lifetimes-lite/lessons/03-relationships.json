@@ -101,7 +101,7 @@
         "error: 'a means equal length"
       ],
       "answerIndex": 0,
-      "whyChosen": "The body returns x because 4 beats 2; 'a never promised equal lengths.",
+      "whyChosen": "The body returns x because 4 beats 2; 'a never promised equal lengths. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "xy is shorter, so the if branch does not return it.",
         "No length equality is required by sharing one lifetime name."
@@ -117,7 +117,7 @@
         "The inputs must be the same string"
       ],
       "answerIndex": 0,
-      "whyChosen": "Sharing 'a restricts the returned reference to the region where both borrows are valid.",
+      "whyChosen": "Sharing 'a restricts the returned reference to the region where both borrows are valid. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "Length equality is never required; abc and de shared 'a happily.",
         "They are different values; only their scopes are related."

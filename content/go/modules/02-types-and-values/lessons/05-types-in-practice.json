@@ -44,7 +44,7 @@
         "string"
       ],
       "answerIndex": 0,
-      "whyChosen": "%T prints the declared type, int.",
+      "whyChosen": "%T prints the declared type, int. ([Official docs](https://pkg.go.dev/fmt))",
       "whyOthers": [
         "age was declared int, so it cannot print float64.",
         "30 is a number here, and age's type is int, not string."
@@ -60,7 +60,7 @@
         "1 is too small"
       ],
       "answerIndex": 0,
-      "whyChosen": "An int plus a float64 needs one side converted first, so the compiler rejects it.",
+      "whyChosen": "An int plus a float64 needs one side converted first, so the compiler rejects it. ([Official docs](https://pkg.go.dev/fmt))",
       "whyOthers": [
         "Go adds numbers of the same type all the time; the types here differ.",
         "Size is irrelevant; the type mismatch is the problem."

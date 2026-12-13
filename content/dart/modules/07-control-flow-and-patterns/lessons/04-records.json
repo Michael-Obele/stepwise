@@ -74,7 +74,7 @@
         "10"
       ],
       "answerIndex": 1,
-      "whyChosen": "user.name reads the named field holding Ada.",
+      "whyChosen": "user.name reads the named field holding Ada. ([Official docs](https://dart.dev/language/records))",
       "whyOthers": [
         "score is the other field name; it holds 10, not Ada.",
         "10 is the value of the score field, not the name field."
@@ -90,7 +90,7 @@
         "point[0]"
       ],
       "answerIndex": 1,
-      "whyChosen": "Positional record fields use the $1, $2 syntax.",
+      "whyChosen": "Positional record fields use the $1, $2 syntax. ([Official docs](https://dart.dev/language/records))",
       "whyOthers": [
         "Records do not use a first getter for positions.",
         "Bracket indexing is for lists and maps, not record fields."

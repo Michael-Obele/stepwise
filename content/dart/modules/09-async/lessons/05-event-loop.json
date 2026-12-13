@@ -120,7 +120,7 @@
         "b micro\na sync\nc timer"
       ],
       "answerIndex": 0,
-      "whyChosen": "Synchronous code runs first, microtasks run before timers, so the order is a, b, c.",
+      "whyChosen": "Synchronous code runs first, microtasks run before timers, so the order is a, b, c. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The timer fires after microtasks, so c cannot precede b here.",
         "b is a microtask; it cannot overtake the synchronous first print."
@@ -136,7 +136,7 @@
         "Nothing; timers always win"
       ],
       "answerIndex": 0,
-      "whyChosen": "The event loop drains microtasks before moving on to timer events.",
+      "whyChosen": "The event loop drains microtasks before moving on to timer events. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Work does not run after the program has ended.",
         "Timers fire after the microtask queue is empty."

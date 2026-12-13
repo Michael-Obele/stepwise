@@ -102,7 +102,7 @@
         "0xc000"
       ],
       "answerIndex": 0,
-      "whyChosen": "*p++ increments the pointed-to value, so x becomes 11.",
+      "whyChosen": "*p++ increments the pointed-to value, so x becomes 11. ([Official docs](https://go.dev/tour/moretypes/1))",
       "whyOthers": [
         "The pointer reaches the original x, so the change is visible.",
         "Printing x gives the number 11, not an address."
@@ -118,7 +118,7 @@
         "The type name of x"
       ],
       "answerIndex": 0,
-      "whyChosen": "& takes an address; for an int variable the result is *int.",
+      "whyChosen": "& takes an address; for an int variable the result is *int. ([Official docs](https://go.dev/tour/moretypes/1))",
       "whyOthers": [
         "& does not copy the value; assignment without & copies.",
         "& yields a pointer value, not a type name."

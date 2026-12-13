@@ -123,7 +123,7 @@
         "1"
       ],
       "answerIndex": 0,
-      "whyChosen": "Each push adds one element, so three pushes leave len 3.",
+      "whyChosen": "Each push adds one element, so three pushes leave len 3. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
       "whyOthers": [
         "You print the element count, not the last pushed value.",
         "Growth may reallocate several times, but len simply counts pushes minus pops."
@@ -139,7 +139,7 @@
         "Elements are shifted into a hole in the buffer"
       ],
       "answerIndex": 0,
-      "whyChosen": "Growth allocates bigger storage, copies the live elements, and frees the old buffer.",
+      "whyChosen": "Growth allocates bigger storage, copies the live elements, and frees the old buffer. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
       "whyOthers": [
         "push grows capacity automatically; it does not fail on a full buffer.",
         "The copy goes to a fresh contiguous buffer, not into gaps."

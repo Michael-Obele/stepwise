@@ -51,7 +51,7 @@
         "null"
       ],
       "answerIndex": 1,
-      "whyChosen": "java is not a member, so contains returns false.",
+      "whyChosen": "java is not a member, so contains returns false. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "true would require java to be in the set, and it is not.",
         "contains returns a boolean, never null."
@@ -90,7 +90,7 @@
         "The program fails to run"
       ],
       "answerIndex": 1,
-      "whyChosen": "Sets store each distinct value once, so a duplicate add changes nothing.",
+      "whyChosen": "Sets store each distinct value once, so a duplicate add changes nothing. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "Lists grow on every add; sets deduplicate instead.",
         "Adding a duplicate is legal Dart, so the program runs."

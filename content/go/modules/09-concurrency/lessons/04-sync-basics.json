@@ -6,7 +6,7 @@
   "prerequisites": [
     "select"
   ],
-  "minutes": 10,
+  "minutes": 20,
   "sources": [
     "https://pkg.go.dev/sync",
     "https://go.dev/tour/concurrency/6"
@@ -51,7 +51,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "The lock is taken and released, then ok prints.",
+      "whyChosen": "The lock is taken and released, then ok prints. ([Official docs](https://pkg.go.dev/sync))",
       "whyOthers": [
         "Unlocking frees the mutex; nothing blocks.",
         "Balanced Lock and Unlock does not panic."
@@ -67,7 +67,7 @@
         "Goroutines start immediately"
       ],
       "answerIndex": 0,
-      "whyChosen": "Add declares expected completions; Wait blocks until Done matches.",
+      "whyChosen": "Add declares expected completions; Wait blocks until Done matches. ([Official docs](https://pkg.go.dev/sync))",
       "whyOthers": [
         "Done calls can bring the counter back to zero.",
         "Add alone starts nothing; go does that."

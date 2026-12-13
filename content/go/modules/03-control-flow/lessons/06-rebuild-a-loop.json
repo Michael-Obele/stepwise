@@ -53,7 +53,7 @@
         "1\n2\nstopped"
       ],
       "answerIndex": 0,
-      "whyChosen": "n prints 0 then 1, the increment makes the condition false at 2, and stopped prints after the loop.",
+      "whyChosen": "n prints 0 then 1, the increment makes the condition false at 2, and stopped prints after the loop. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "The increment runs after each print, so 2 itself is never printed.",
         "Printing starts at the initial value 0, not 1."
@@ -149,7 +149,7 @@
         "After the loop ends"
       ],
       "answerIndex": 0,
-      "whyChosen": "The condition gates every turn: false means the loop body does not run again.",
+      "whyChosen": "The condition gates every turn: false means the loop body does not run again. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "Testing once would make it a single if, not a loop.",
         "The loop must test before it can decide to stop."

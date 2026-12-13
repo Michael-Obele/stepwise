@@ -6,7 +6,7 @@
   "prerequisites": [
     "empty-interface"
   ],
-  "minutes": 9,
+  "minutes": 19,
   "sources": [
     "https://go.dev/tour/methods/13",
     "https://pkg.go.dev/fmt"
@@ -51,7 +51,7 @@
         "3 4"
       ],
       "answerIndex": 0,
-      "whyChosen": "String() returns (3,4), and Println uses it.",
+      "whyChosen": "String() returns (3,4), and Println uses it. ([Official docs](https://go.dev/tour/methods/13))",
       "whyOthers": [
         "{3 4} is the default struct format Stringer replaces.",
         "3 4 lacks the parentheses String() adds."
@@ -67,7 +67,7 @@
         "Format() string"
       ],
       "answerIndex": 0,
-      "whyChosen": "Stringer is exactly one method: String() string.",
+      "whyChosen": "Stringer is exactly one method: String() string. ([Official docs](https://go.dev/tour/methods/13))",
       "whyOthers": [
         "Print is not the Stringer method name.",
         "Format belongs to fmt.Formatter, a different interface."

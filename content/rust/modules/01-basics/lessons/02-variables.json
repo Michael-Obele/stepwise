@@ -50,7 +50,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "The string rust has four characters, so word.len() evaluates to 4 and prints 4.",
+      "whyChosen": "The string rust has four characters, so word.len() evaluates to 4 and prints 4. ([Official docs](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html))",
       "whyOthers": [
         "You print the length value, not the string text itself.",
         "len counts the characters; it is not zero for a non-empty string."
@@ -67,7 +67,7 @@
         "No type until you write i32 yourself"
       ],
       "answerIndex": 0,
-      "whyChosen": "Rust infers an integer type for the literal 3 from its uses; annotations are optional here.",
+      "whyChosen": "Rust infers an integer type for the literal 3 from its uses; annotations are optional here. ([Official docs](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html))",
       "whyOthers": [
         "The literal 3 is an integer literal, so the inferred type is integral.",
         "Inference assigns a type automatically; writing i32 is allowed but not required."

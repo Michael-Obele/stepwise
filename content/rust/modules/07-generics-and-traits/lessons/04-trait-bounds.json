@@ -100,7 +100,7 @@
         "error: no describe"
       ],
       "answerIndex": 0,
-      "whyChosen": "Article meets the Describe bound, so show prints its description.",
+      "whyChosen": "Article meets the Describe bound, so show prints its description. ([Official docs](https://doc.rust-lang.org/book/ch10-02-traits.html))",
       "whyOthers": [
         "The impl adds the article: prefix to the headline.",
         "Article does implement Describe, so the bound is satisfied."
@@ -116,7 +116,7 @@
         "describe resolves to a default String"
       ],
       "answerIndex": 0,
-      "whyChosen": "Without the bound, the compiler cannot promise T has describe, so it rejects the body.",
+      "whyChosen": "Without the bound, the compiler cannot promise T has describe, so it rejects the body. ([Official docs](https://doc.rust-lang.org/book/ch10-02-traits.html))",
       "whyOthers": [
         "The failure is static, caught before the program runs.",
         "There is no fallback describe for arbitrary types."

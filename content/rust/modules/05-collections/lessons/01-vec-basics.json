@@ -101,7 +101,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "After pop, two elements remain and the popped value 7 was stored in last.",
+      "whyChosen": "After pop, two elements remain and the popped value 7 was stored in last. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
       "whyOthers": [
         "pop removes the pushed 7, so the length drops back to 2.",
         "Both values print: remaining length first, then the popped element."
@@ -117,7 +117,7 @@
         "It returns the last element"
       ],
       "answerIndex": 0,
-      "whyChosen": "Indexing bounds-checks and panics when the position does not exist.",
+      "whyChosen": "Indexing bounds-checks and panics when the position does not exist. ([Official docs](https://doc.rust-lang.org/book/ch08-01-vectors.html))",
       "whyOthers": [
         "None is what v.get(10) returns; plain indexing panics instead.",
         "Indexing never clamps to the last element."

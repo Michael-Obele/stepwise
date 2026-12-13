@@ -122,7 +122,7 @@
         "8"
       ],
       "answerIndex": 0,
-      "whyChosen": "4 * 4 is 16.",
+      "whyChosen": "4 * 4 is 16. ([Official docs](https://go.dev/tour/methods/5))",
       "whyOthers": [
         "4 is just the side, not the area.",
         "8 would be double the side; Area multiplies."
@@ -138,7 +138,7 @@
         "By embedding Shape"
       ],
       "answerIndex": 0,
-      "whyChosen": "Satisfaction is implicit: having the methods is enough.",
+      "whyChosen": "Satisfaction is implicit: having the methods is enough. ([Official docs](https://go.dev/tour/methods/5))",
       "whyOthers": [
         "Go interfaces need no implements keyword.",
         "Embedding is for promotion, not required for satisfaction."

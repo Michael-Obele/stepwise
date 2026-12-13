@@ -6,7 +6,7 @@
   "prerequisites": [
     "borrow-rules"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
     "https://doc.rust-lang.org/book/ch05-01-defining-structs.html"
@@ -51,7 +51,7 @@
         "10 7"
       ],
       "answerIndex": 0,
-      "whyChosen": "left grows 5 to 7 through l, and right grows 7 to 10 through r.",
+      "whyChosen": "left grows 5 to 7 through l, and right grows 7 to 10 through r. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "Both fields change through their own mutable borrows, so neither stays at its start value.",
         "The print order is left then right, giving 7 then 10."
@@ -98,7 +98,7 @@
         "9"
       ],
       "answerIndex": 0,
-      "whyChosen": "right starts at 4 and line 7 adds 6 through total_right, giving 10.",
+      "whyChosen": "right starts at 4 and line 7 adds 6 through total_right, giving 10. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "Line 7 runs after the frame at line 5, so right has already grown.",
         "4 plus 6 is 10, not 9."
@@ -114,7 +114,7 @@
         "Integer fields never need exclusive access"
       ],
       "answerIndex": 0,
-      "whyChosen": "The compiler tracks borrows per place, and left and right are different places.",
+      "whyChosen": "The compiler tracks borrows per place, and left and right are different places. ([Official docs](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html))",
       "whyOthers": [
         "No copy is made; both borrows point into the one pair value.",
         "The rule is about places, not types: two &mut borrows of one field would clash."

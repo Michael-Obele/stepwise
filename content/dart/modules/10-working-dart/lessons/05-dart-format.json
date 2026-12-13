@@ -48,7 +48,7 @@
         "1020"
       ],
       "answerIndex": 0,
-      "whyChosen": "Formatting changes layout only, so the sum is still 30.",
+      "whyChosen": "Formatting changes layout only, so the sum is still 30. ([Official docs](https://dart.dev/tools/dart-format))",
       "whyOthers": [
         "The call text is not printed; its result is.",
         "The arguments are added as numbers, not joined as text."
@@ -64,7 +64,7 @@
         "dart run"
       ],
       "answerIndex": 1,
-      "whyChosen": "dart format applies the standard layout to your files.",
+      "whyChosen": "dart format applies the standard layout to your files. ([Official docs](https://dart.dev/tools/dart-format))",
       "whyOthers": [
         "dart analyze reports issues but does not reformat.",
         "dart run executes code without changing its layout."

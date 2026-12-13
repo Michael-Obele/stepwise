@@ -52,7 +52,7 @@
         "12"
       ],
       "answerIndex": 0,
-      "whyChosen": "1 + 2 is 3.",
+      "whyChosen": "1 + 2 is 3. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "4 is the float example total, not this int sum.",
         "12 would be multiplication; sum adds."
@@ -68,7 +68,7 @@
         "T is always int"
       ],
       "answerIndex": 0,
-      "whyChosen": "Only types in int | float64 are allowed, and both support +.",
+      "whyChosen": "Only types in int | float64 are allowed, and both support +. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "any permits no operators like +.",
         "T can also be float64 here."

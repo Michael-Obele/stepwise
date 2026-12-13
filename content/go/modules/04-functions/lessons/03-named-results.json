@@ -51,7 +51,7 @@
         "error"
       ],
       "answerIndex": 0,
-      "whyChosen": "The bare return sends s, which is 5.",
+      "whyChosen": "The bare return sends s, which is 5. ([Official docs](https://go.dev/tour/basics/7))",
       "whyOthers": [
         "s starts at 0 but is set to 5 before returning.",
         "A bare return is legal when results are named."
@@ -67,7 +67,7 @@
         "Means the function has no results"
       ],
       "answerIndex": 0,
-      "whyChosen": "Bare return sends back whatever the named results currently hold.",
+      "whyChosen": "Bare return sends back whatever the named results currently hold. ([Official docs](https://go.dev/tour/basics/7))",
       "whyOthers": [
         "It sends current values, which may have been assigned.",
         "Named results exist precisely so bare return works."

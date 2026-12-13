@@ -99,7 +99,7 @@
         "p.y"
       ],
       "answerIndex": 1,
-      "whyChosen": "The second constructor argument 9 is stored in field y, and p.y reads it.",
+      "whyChosen": "The second constructor argument 9 is stored in field y, and p.y reads it. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "4 is stored in x, not y.",
         "Dart reads the field value; it does not print the access text."
@@ -115,7 +115,7 @@
         "Creates two separate objects"
       ],
       "answerIndex": 0,
-      "whyChosen": "this.x and this.y are initializing formals: each argument is stored in its field.",
+      "whyChosen": "this.x and this.y are initializing formals: each argument is stored in its field. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "Printing happens only in main, not in the constructor.",
         "One call creates one object with both fields filled."

@@ -51,7 +51,7 @@
         "ns/op"
       ],
       "answerIndex": 0,
-      "whyChosen": "main prints its reminder text; BenchmarkLen is inert here.",
+      "whyChosen": "main prints its reminder text; BenchmarkLen is inert here. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "len(s) is computed inside the benchmark, not printed by main.",
         "ns/op appears only in go test -bench output."
@@ -67,7 +67,7 @@
         "The source file path"
       ],
       "answerIndex": 0,
-      "whyChosen": "ns/op estimates the cost of one operation inside the loop.",
+      "whyChosen": "ns/op estimates the cost of one operation inside the loop. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "That is test output; benchmarks measure time.",
         "Paths are not the benchmark result."

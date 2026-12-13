@@ -118,7 +118,7 @@
         "one sync\nthree sync\nfour timer\ntwo micro"
       ],
       "answerIndex": 0,
-      "whyChosen": "Synchronous prints run first in order, the microtask drains before the timer event, so the order is one, three, two, four.",
+      "whyChosen": "Synchronous prints run first in order, the microtask drains before the timer event, so the order is one, three, two, four. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The microtask is queued, not run, while synchronous code is still executing.",
         "Timers fire after the microtask queue empties, so four cannot precede two."
@@ -164,7 +164,7 @@
         "then prints immediately"
       ],
       "answerIndex": 0,
-      "whyChosen": "The event loop empties the microtask queue before taking the next timer event.",
+      "whyChosen": "The event loop empties the microtask queue before taking the next timer event. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Timer events wait until microtasks are done.",
         "then queues the callback; it does not run it inline."

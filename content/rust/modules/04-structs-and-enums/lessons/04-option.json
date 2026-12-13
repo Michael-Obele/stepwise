@@ -118,7 +118,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "An empty slice returns None, and the None arm yields -1.",
+      "whyChosen": "An empty slice returns None, and the None arm yields -1. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
         "0 is the Some arm's would-be default here only for found values; the empty case uses -1.",
         "None is handled by the match arm, so nothing panics."
@@ -134,7 +134,7 @@
         "Store -1 when the value is missing"
       ],
       "answerIndex": 0,
-      "whyChosen": "The type exposes Some and None, so the compiler requires both cases to be handled.",
+      "whyChosen": "The type exposes Some and None, so the compiler requires both cases to be handled. ([Official docs](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html))",
       "whyOthers": [
         "unwrap skips the absent case and panics on None; Option's point is handling it.",
         "A sentinel hides absence in the value; Option makes absence explicit in the type."

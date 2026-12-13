@@ -51,7 +51,7 @@
         "first\nlast\nsecond"
       ],
       "answerIndex": 0,
-      "whyChosen": "The deferred call waits for main to return, so last prints third.",
+      "whyChosen": "The deferred call waits for main to return, so last prints third. ([Official docs](https://go.dev/tour/flowcontrol/10))",
       "whyOthers": [
         "The deferred call cannot print first; it runs at return.",
         "It also cannot print in the middle; both normal prints come before return."
@@ -67,7 +67,7 @@
         "When the program starts"
       ],
       "answerIndex": 0,
-      "whyChosen": "Deferred calls run as the enclosing function returns, in last-in order.",
+      "whyChosen": "Deferred calls run as the enclosing function returns, in last-in order. ([Official docs](https://go.dev/tour/flowcontrol/10))",
       "whyOthers": [
         "The next line runs immediately; defer only registers the call.",
         "Deferred calls run at the end of a function, not the start."

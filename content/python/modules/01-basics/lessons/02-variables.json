@@ -6,10 +6,10 @@
   "prerequisites": [
     "hello"
   ],
-  "minutes": 6,
+  "minutes": 4,
   "sources": [
     "https://docs.python.org/3/tutorial/introduction.html",
-    "https://docs.python.org/3/tutorial/introduction.html#strings"
+    "https://docs.python.org/3/reference/executionmodel.html"
   ],
   "steps": [
     {
@@ -60,7 +60,7 @@
         "name"
       ],
       "answerIndex": 1,
-      "whyChosen": "The second assignment rebinds name to Grace, and print reads the current value.",
+      "whyChosen": "The second assignment rebinds name to Grace, and print reads the current value. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))",
       "whyOthers": [
         "Ada was the first value; rebinding replaced it.",
         "print(name) prints the value Grace, not the word name."

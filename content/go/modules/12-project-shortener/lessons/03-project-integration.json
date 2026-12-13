@@ -52,7 +52,7 @@
         "200"
       ],
       "answerIndex": 0,
-      "whyChosen": "Decode fails on malformed JSON, so the guard writes 400 before anything is saved.",
+      "whyChosen": "Decode fails on malformed JSON, so the guard writes 400 before anything is saved. ([Official docs](https://pkg.go.dev/net/http))",
       "whyOthers": [
         "The saved path is never reached; bad JSON stops at the guard."
       ]
@@ -67,7 +67,7 @@
         "200 with the shorten body"
       ],
       "answerIndex": 0,
-      "whyChosen": "The path matches but the method does not, so the mux answers 405.",
+      "whyChosen": "The path matches but the method does not, so the mux answers 405. ([Official docs](https://pkg.go.dev/net/http))",
       "whyOthers": [
         "404 is for paths nothing matches; this path matches.",
         "The handler runs only for its registered method."

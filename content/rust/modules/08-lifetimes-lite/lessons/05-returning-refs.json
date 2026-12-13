@@ -100,7 +100,7 @@
         "error: dangling reference"
       ],
       "answerIndex": 0,
-      "whyChosen": "a is non-empty, so the else branch returns a and prints main.",
+      "whyChosen": "a is non-empty, so the else branch returns a and prints main. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "x is only the fallback for an empty first input.",
         "Both returns borrow from inputs, so nothing dangles."
@@ -116,7 +116,7 @@
         "returning &String::from(\"x\") temporary"
       ],
       "answerIndex": 0,
-      "whyChosen": "A parameter reference with a shared 'a provably outlives the returned borrow.",
+      "whyChosen": "A parameter reference with a shared 'a provably outlives the returned borrow. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "A local drops at return, leaving the reference dangling.",
         "A temporary String drops at statement end, so its reference dangles too."

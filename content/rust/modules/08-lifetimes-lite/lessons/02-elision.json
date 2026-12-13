@@ -101,7 +101,7 @@
         "\"hi\""
       ],
       "answerIndex": 0,
-      "whyChosen": "Rule 2 elides the lifetime, the function compiles, and hi prints.",
+      "whyChosen": "Rule 2 elides the lifetime, the function compiles, and hi prints. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "One input reference is exactly the elidable shape.",
         "You print the string value, not a quoted literal."
@@ -117,7 +117,7 @@
         "fn len(s: &str) -> usize"
       ],
       "answerIndex": 0,
-      "whyChosen": "Elision cannot choose between two inputs, so longest must name the shared lifetime.",
+      "whyChosen": "Elision cannot choose between two inputs, so longest must name the shared lifetime. ([Official docs](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html))",
       "whyOthers": [
         "One input with a reference result is rule 2, fully elided.",
         "A usize result borrows nothing, so no lifetime is needed at all."

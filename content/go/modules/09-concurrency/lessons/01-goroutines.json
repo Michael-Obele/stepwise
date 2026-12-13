@@ -125,7 +125,7 @@
         "x\nmain\nx"
       ],
       "answerIndex": 0,
-      "whyChosen": "Both workers must finish before Wait returns, so main is third.",
+      "whyChosen": "Both workers must finish before Wait returns, so main is third. ([Official docs](https://go.dev/tour/concurrency/1))",
       "whyOthers": [
         "Wait prevents main from printing first.",
         "main cannot slip between the workers; it waits for both."
@@ -141,7 +141,7 @@
         "It becomes an error"
       ],
       "answerIndex": 0,
-      "whyChosen": "Program exit discards goroutines mid-flight; synchronization is your job.",
+      "whyChosen": "Program exit discards goroutines mid-flight; synchronization is your job. ([Official docs](https://go.dev/tour/concurrency/1))",
       "whyOthers": [
         "Nothing waits for stray goroutines at exit.",
         "Losing work silently is not an error by itself."

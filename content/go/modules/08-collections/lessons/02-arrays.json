@@ -44,7 +44,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "len of [2]string is 2.",
+      "whyChosen": "len of [2]string is 2. ([Official docs](https://go.dev/tour/moretypes/15))",
       "whyOthers": [
         "Both elements are present, so len is 2.",
         "0 would be an empty array; this one has two entries."
@@ -60,7 +60,7 @@
         "Only with a pointer"
       ],
       "answerIndex": 0,
-      "whyChosen": "Fixed length means no append; use a slice to grow.",
+      "whyChosen": "Fixed length means no append; use a slice to grow. ([Official docs](https://go.dev/tour/moretypes/15))",
       "whyOthers": [
         "append needs a slice header to grow into.",
         "Pointers do not change an array's fixed length."

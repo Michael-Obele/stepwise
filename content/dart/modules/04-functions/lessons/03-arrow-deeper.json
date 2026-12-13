@@ -73,7 +73,7 @@
         "false"
       ],
       "answerIndex": 1,
-      "whyChosen": "label(1) evaluates the false branch, one item, and main prints it.",
+      "whyChosen": "label(1) evaluates the false branch, one item, and main prints it. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "many items is the true branch, taken only above 1.",
         "The function returns a String label, not the test result itself."
@@ -89,7 +89,7 @@
         "returning a ternary choice"
       ],
       "answerIndex": 1,
-      "whyChosen": "An arrow body is one expression; several statements need a braced block body.",
+      "whyChosen": "An arrow body is one expression; several statements need a braced block body. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "A comparison is a single expression, so it fits after =>.",
         "A ternary is a single expression, so it fits after =>."

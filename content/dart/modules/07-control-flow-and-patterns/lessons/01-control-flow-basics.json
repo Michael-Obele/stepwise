@@ -67,7 +67,7 @@
         "3"
       ],
       "answerIndex": 1,
-      "whyChosen": "The condition is false, so else runs and prints small 3.",
+      "whyChosen": "The condition is false, so else runs and prints small 3. ([Official docs](https://dart.dev/language/loops))",
       "whyOthers": [
         "big requires total > 5, which 3 does not satisfy.",
         "The printed line includes the word small before the value."
@@ -83,7 +83,7 @@
         "A single if statement"
       ],
       "answerIndex": 0,
-      "whyChosen": "A counted for declares a counter and a stop condition for a known number of rounds.",
+      "whyChosen": "A counted for declares a counter and a stop condition for a known number of rounds. ([Official docs](https://dart.dev/language/loops))",
       "whyOthers": [
         "for-in visits elements without a counter; use it when iterating a collection.",
         "An if runs once; it does not repeat."

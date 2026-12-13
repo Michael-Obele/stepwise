@@ -129,7 +129,7 @@
         "21"
       ],
       "answerIndex": 0,
-      "whyChosen": "filter keeps 2, 4, 6; map makes 20, 40, 60; sum returns 120.",
+      "whyChosen": "filter keeps 2, 4, 6; map makes 20, 40, 60; sum returns 120. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "sum runs after map, so the tenfold scaling is included.",
         "21 is the unfiltered total without the chain's transforms."
@@ -145,7 +145,7 @@
         "Undefined until a consumer runs"
       ],
       "answerIndex": 0,
-      "whyChosen": "fold seeds the accumulator with the supplied initial value, here 0.",
+      "whyChosen": "fold seeds the accumulator with the supplied initial value, here 0. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "The first element arrives as n, added to the seed.",
         "fold is itself the consumer, so it runs when called."

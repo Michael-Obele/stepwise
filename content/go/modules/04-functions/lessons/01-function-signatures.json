@@ -51,7 +51,7 @@
         "2"
       ],
       "answerIndex": 0,
-      "whyChosen": "double(4) returns 4 * 2, which is 8.",
+      "whyChosen": "double(4) returns 4 * 2, which is 8. ([Official docs](https://go.dev/tour/basics/4))",
       "whyOthers": [
         "8 is 4 doubled; returning the input unchanged would print 4.",
         "The function doubles, so the result is not 2."
@@ -67,7 +67,7 @@
         "The function body"
       ],
       "answerIndex": 0,
-      "whyChosen": "A signature covers the parameter list types and the result types.",
+      "whyChosen": "A signature covers the parameter list types and the result types. ([Official docs](https://go.dev/tour/basics/4))",
       "whyOthers": [
         "The name alone does not fix what callers may pass or receive.",
         "Bodies can change without changing the signature callers use."

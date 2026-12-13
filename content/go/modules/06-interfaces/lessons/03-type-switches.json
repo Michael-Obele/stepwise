@@ -44,7 +44,7 @@
         "int"
       ],
       "answerIndex": 0,
-      "whyChosen": "No case matches a float64, so default returns other.",
+      "whyChosen": "No case matches a float64, so default returns other. ([Official docs](https://go.dev/tour/methods/11))",
       "whyOthers": [
         "The function returns the word other, not the type name float64.",
         "int would require an int dynamic type."
@@ -60,7 +60,7 @@
         "The value of v converted"
       ],
       "answerIndex": 0,
-      "whyChosen": "A type switch inspects the concrete type actually held inside.",
+      "whyChosen": "A type switch inspects the concrete type actually held inside. ([Official docs](https://go.dev/tour/methods/11))",
       "whyOthers": [
         "Static type information does not decide the cases.",
         "No conversion happens; the stored type is examined."

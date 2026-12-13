@@ -6,7 +6,7 @@
   "prerequisites": [
     "option"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch06-02-match.html",
     "https://doc.rust-lang.org/book/ch06-03-if-let.html"
@@ -113,7 +113,7 @@
         "0"
       ],
       "answerIndex": 0,
-      "whyChosen": "Some(3) binds n to 3, and the arm returns n * 2, which is 6.",
+      "whyChosen": "Some(3) binds n to 3, and the arm returns n * 2, which is 6. ([Official docs](https://doc.rust-lang.org/book/ch06-02-match.html))",
       "whyOthers": [
         "The arm computes n * 2; it does not return n unchanged.",
         "0 is the None arm's value, taken only when opt is None."
@@ -129,7 +129,7 @@
         "Green yields None at runtime"
       ],
       "answerIndex": 0,
-      "whyChosen": "Match must cover every variant, so the missing Green pattern is a compile error.",
+      "whyChosen": "Match must cover every variant, so the missing Green pattern is a compile error. ([Official docs](https://doc.rust-lang.org/book/ch06-02-match.html))",
       "whyOthers": [
         "Arms do not fall through; each value takes exactly one arm.",
         "None belongs to Option, and the failure here happens at compile time, not runtime."

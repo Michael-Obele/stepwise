@@ -6,7 +6,7 @@
   "prerequisites": [
     "generic-structs"
   ],
-  "minutes": 8,
+  "minutes": 18,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-02-traits.html"
   ],
@@ -99,7 +99,7 @@
         "Describe"
       ],
       "answerIndex": 0,
-      "whyChosen": "describe formats the headline with the article: prefix.",
+      "whyChosen": "describe formats the headline with the article: prefix. ([Official docs](https://doc.rust-lang.org/book/ch10-02-traits.html))",
       "whyOthers": [
         "The impl adds the prefix around the stored headline.",
         "You print the method result, not the trait name."
@@ -115,7 +115,7 @@
         "describe returns an empty String"
       ],
       "answerIndex": 0,
-      "whyChosen": "Trait methods are callable only when the trait is in scope at the call site.",
+      "whyChosen": "Trait methods are callable only when the trait is in scope at the call site. ([Official docs](https://doc.rust-lang.org/book/ch10-02-traits.html))",
       "whyOthers": [
         "In-scope matters: the impl defines the method, the import reveals it.",
         "Nothing silently returns empty text for a missing method."

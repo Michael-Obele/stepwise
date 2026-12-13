@@ -73,7 +73,7 @@
         "nope"
       ],
       "answerIndex": 1,
-      "whyChosen": "FormatException implements Exception, so the on Exception clause catches it.",
+      "whyChosen": "FormatException implements Exception, so the on Exception clause catches it. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "other is only for errors that match no earlier clause.",
         "nope is the failing input, not the printed handler label."
@@ -89,7 +89,7 @@
         "A string thrown with throw"
       ],
       "answerIndex": 1,
-      "whyChosen": "RangeError and similar invariant failures are Errors, signalling bugs to fix in the program.",
+      "whyChosen": "RangeError and similar invariant failures are Errors, signalling bugs to fix in the program. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "Exception is for expected conditions like malformed user input.",
         "Throwing a string is possible but is not the Error versus Exception distinction."

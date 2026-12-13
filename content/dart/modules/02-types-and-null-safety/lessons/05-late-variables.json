@@ -98,7 +98,7 @@
         "It fails to run"
       ],
       "answerIndex": 1,
-      "whyChosen": "label is assigned set before print reads it, so set is printed.",
+      "whyChosen": "label is assigned set before print reads it, so set is printed. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "A late non-nullable variable does not default to null; reading it early would throw.",
         "Assigning before reading is exactly the promised pattern, so it runs."
@@ -137,7 +137,7 @@
         "It reads as an empty string"
       ],
       "answerIndex": 1,
-      "whyChosen": "late promises a value before reading; breaking that promise throws an error.",
+      "whyChosen": "late promises a value before reading; breaking that promise throws an error. ([Official docs](https://dart.dev/language/variables))",
       "whyOthers": [
         "A non-nullable late variable cannot read as null.",
         "An empty string would hide the missing assignment instead of reporting it."

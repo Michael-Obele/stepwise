@@ -6,7 +6,7 @@
   "prerequisites": [
     "main-result"
   ],
-  "minutes": 8,
+  "minutes": 18,
   "sources": [
     "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html",
     "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
@@ -102,7 +102,7 @@
         "3"
       ],
       "answerIndex": 0,
-      "whyChosen": "Odd input returns CalcError::Odd, whose Display text is odd input.",
+      "whyChosen": "Odd input returns CalcError::Odd, whose Display text is odd input. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "Zero is returned only for n == 0, and 7 is not zero.",
         "No halved value exists for odd input, so 3 never prints."
@@ -118,7 +118,7 @@
         "Box<dyn Error> with no downcasting"
       ],
       "answerIndex": 0,
-      "whyChosen": "Distinct variants let callers match each cause and choose different handling.",
+      "whyChosen": "Distinct variants let callers match each cause and choose different handling. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "Parsing prose reasons back is fragile; variants carry the distinction.",
         "An opaque boxed error hides the cause from matching callers."

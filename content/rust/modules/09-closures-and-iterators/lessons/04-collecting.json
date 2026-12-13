@@ -99,7 +99,7 @@
         "AB"
       ],
       "answerIndex": 0,
-      "whyChosen": "map uppercases each word, and Debug prints the collected Vec.",
+      "whyChosen": "map uppercases each word, and Debug prints the collected Vec. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "collect keeps map's transforms; lowercase never reaches the Vec.",
         "Debug of a Vec prints brackets and quoted strings."
@@ -115,7 +115,7 @@
         "map results cannot be collected"
       ],
       "answerIndex": 0,
-      "whyChosen": "collect is generic over its target, so an annotation or use site must settle the type.",
+      "whyChosen": "collect is generic over its target, so an annotation or use site must settle the type. ([Official docs](https://doc.rust-lang.org/book/ch13-02-iterators.html))",
       "whyOthers": [
         "Slice iterators collect fine once the target type is known.",
         "map output is exactly what collect gathers."

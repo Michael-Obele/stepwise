@@ -73,7 +73,7 @@
         "null"
       ],
       "answerIndex": 0,
-      "whyChosen": "The key Grace retrieves its stored int value 12.",
+      "whyChosen": "The key Grace retrieves its stored int value 12. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "Grace is the key used for the lookup, not the returned value.",
         "The key exists, so the lookup is not null."
@@ -89,7 +89,7 @@
         "Length is a String"
       ],
       "answerIndex": 0,
-      "whyChosen": "The type argument promises every element of the list is a String.",
+      "whyChosen": "The type argument promises every element of the list is a String. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "The promise covers all elements, not only the first.",
         "Length is an int; it is not the thing being promised."

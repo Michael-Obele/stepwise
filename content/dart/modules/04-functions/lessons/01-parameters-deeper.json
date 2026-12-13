@@ -50,7 +50,7 @@
         "204"
       ],
       "answerIndex": 0,
-      "whyChosen": "add receives 20 and 4 in order, and their sum is 24.",
+      "whyChosen": "add receives 20 and 4 in order, and their sum is 24. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "16 would be a subtraction; this function adds.",
         "Arguments are not joined as text; they are numbers added together."
@@ -66,7 +66,7 @@
         "Its type alone"
       ],
       "answerIndex": 0,
-      "whyChosen": "Unnamed arguments fill positional parameters in call order.",
+      "whyChosen": "Unnamed arguments fill positional parameters in call order. ([Official docs](https://dart.dev/language/functions))",
       "whyOthers": [
         "Names matter for named parameters, not for positional ones.",
         "Types are checked, but position decides the assignment."

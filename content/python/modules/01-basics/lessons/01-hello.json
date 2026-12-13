@@ -7,7 +7,7 @@
   "minutes": 5,
   "sources": [
     "https://docs.python.org/3/tutorial/introduction.html",
-    "https://docs.python.org/3/tutorial/introduction.html#strings"
+    "https://docs.python.org/3/builtins/stdtypes.html"
   ],
   "steps": [
     {
@@ -50,7 +50,7 @@
         "Hello, name!"
       ],
       "answerIndex": 0,
-      "whyChosen": "The f-string replaces {name} with Ada, then print adds the ! and a newline.",
+      "whyChosen": "The f-string replaces {name} with Ada, then print adds the ! and a newline. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))",
       "whyOthers": [
         "Braces in an f-string are replaced by the value, not printed as text.",
         "The variable value Ada is printed, not the word name."
@@ -66,7 +66,7 @@
         "It ends the string early"
       ],
       "answerIndex": 1,
-      "whyChosen": "An f-string evaluates expressions in braces and inserts their values.",
+      "whyChosen": "An f-string evaluates expressions in braces and inserts their values. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))",
       "whyOthers": [
         "Speed is not the point; the f changes how braces are read.",
         "The string still ends at its closing quote; { } inserts values inside it."

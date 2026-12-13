@@ -100,7 +100,7 @@
         "0"
       ],
       "answerIndex": 1,
-      "whyChosen": "A missing key in a map literal lookup returns null.",
+      "whyChosen": "A missing key in a map literal lookup returns null. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "10 belongs to the key Ada, not to Lin.",
         "0 would be a stored value; no entry stores 0 for Lin."
@@ -116,7 +116,7 @@
         "null"
       ],
       "answerIndex": 2,
-      "whyChosen": "Indexing a map with a missing key returns null.",
+      "whyChosen": "Indexing a map with a missing key returns null. ([Official docs](https://dart.dev/language/collections))",
       "whyOthers": [
         "0 is not a default; the lookup simply finds nothing.",
         "An empty string is also not a default lookup result."

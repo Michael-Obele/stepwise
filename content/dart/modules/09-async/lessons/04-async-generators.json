@@ -6,7 +6,7 @@
   "prerequisites": [
     "streams"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/async",
     "https://dart.dev/libraries/dart-async"
@@ -74,7 +74,7 @@
         "0\n1\n2"
       ],
       "answerIndex": 0,
-      "whyChosen": "countTo(2) yields i = 1 then i = 2, and both print in order.",
+      "whyChosen": "countTo(2) yields i = 1 then i = 2, and both print in order. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "The counter starts at 1 and counts up, so order is not reversed.",
         "0 is never yielded; the loop starts at i = 1."
@@ -90,7 +90,7 @@
         "It marks every parameter as required"
       ],
       "answerIndex": 1,
-      "whyChosen": "async* turns the function into a generator whose yields form a Stream.",
+      "whyChosen": "async* turns the function into a generator whose yields form a Stream. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Values are yielded, not multiplied.",
         "Parameters are declared normally inside the parentheses."

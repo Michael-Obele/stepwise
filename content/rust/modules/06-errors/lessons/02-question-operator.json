@@ -112,7 +112,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "The failed parse makes ? return Err, and main's Err arm prints -1.",
+      "whyChosen": "The failed parse makes ? return Err, and main's Err arm prints -1. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "? exits the function on Err, so a+2 never runs.",
         "? propagates the error as a value; it does not panic."
@@ -128,7 +128,7 @@
         "Only inside a loop body"
       ],
       "answerIndex": 0,
-      "whyChosen": "? returns the error from the enclosing function, so that function's return type must accept it.",
+      "whyChosen": "? returns the error from the enclosing function, so that function's return type must accept it. ([Official docs](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html))",
       "whyOthers": [
         "Plain main returns (), which cannot carry the Err value out.",
         "Loops do not change ?; the enclosing function's type governs it."

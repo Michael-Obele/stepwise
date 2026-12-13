@@ -74,7 +74,7 @@
         "before\nafter\n42"
       ],
       "answerIndex": 1,
-      "whyChosen": "before prints first, then await load() yields 42, then after prints.",
+      "whyChosen": "before prints first, then await load() yields 42, then after prints. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "await holds the 42 print until load completes, after before.",
         "after runs only once the awaited value has printed."
@@ -90,7 +90,7 @@
         "Nothing; async functions return void"
       ],
       "answerIndex": 1,
-      "whyChosen": "async wraps the return value in a Future, so callers receive Future<int>.",
+      "whyChosen": "async wraps the return value in a Future, so callers receive Future<int>. ([Official docs](https://dart.dev/language/async))",
       "whyOthers": [
         "Callers must await the future to get the int 7.",
         "Only a void async function returns a Future<void>."

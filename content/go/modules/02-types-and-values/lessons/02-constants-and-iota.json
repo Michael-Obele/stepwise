@@ -51,7 +51,7 @@
         "0 0 0"
       ],
       "answerIndex": 0,
-      "whyChosen": "iota starts at 0 and increases by 1 on each line. The repeated line reuses the iota expression.",
+      "whyChosen": "iota starts at 0 and increases by 1 on each line. The repeated line reuses the iota expression. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "iota starts at 0, not 1, so Mon is 0.",
         "Each line gets its own iota value; the numbers are not all the same."
@@ -67,7 +67,7 @@
         "It changes it until the program ends"
       ],
       "answerIndex": 0,
-      "whyChosen": "Constants cannot be reassigned; the compiler rejects the assignment.",
+      "whyChosen": "Constants cannot be reassigned; the compiler rejects the assignment. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "A constant never changes; the compiler prevents assignment.",
         "There is no temporary change: the assignment is a compile error."

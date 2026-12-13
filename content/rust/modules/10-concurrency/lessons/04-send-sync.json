@@ -100,7 +100,7 @@
         "error: Send needed at runtime"
       ],
       "answerIndex": 0,
-      "whyChosen": "Vec<i32> implements Send automatically, the assertion compiles, and sent prints.",
+      "whyChosen": "Vec<i32> implements Send automatically, the assertion compiles, and sent prints. ([Official docs](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html))",
       "whyOthers": [
         "Vec of Send elements is Send; the bound is met.",
         "Send is a compile-time trait, checked before running."
@@ -116,7 +116,7 @@
         "It compiles but the count may corrupt silently"
       ],
       "answerIndex": 0,
-      "whyChosen": "Rc is deliberately !Send, so moving it to a thread fails to compile; Arc is the fix.",
+      "whyChosen": "Rc is deliberately !Send, so moving it to a thread fails to compile; Arc is the fix. ([Official docs](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html))",
       "whyOthers": [
         "The Mutex inside does not upgrade Rc's non-atomic counter.",
         "Rust rejects the unsafe sharing at compile time, not silently."

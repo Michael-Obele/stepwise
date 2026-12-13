@@ -6,7 +6,7 @@
   "prerequisites": [
     "destructuring"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
@@ -50,7 +50,7 @@
         "negative"
       ],
       "answerIndex": 1,
-      "whyChosen": "The guard throws for -1, execution jumps to catch, and caught is printed.",
+      "whyChosen": "The guard throws for -1, execution jumps to catch, and caught is printed. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "-1 is never returned, so it is never printed by this code.",
         "negative is the error message inside the object, not the printed line."
@@ -66,7 +66,7 @@
         "The program prints the thrown object automatically"
       ],
       "answerIndex": 1,
-      "whyChosen": "throw abandons the current path immediately; a catcher, or the caller, receives the exception.",
+      "whyChosen": "throw abandons the current path immediately; a catcher, or the caller, receives the exception. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "Statements after the throw on that path do not run.",
         "Throwing does not print anything by itself in this code."

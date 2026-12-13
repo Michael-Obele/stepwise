@@ -49,7 +49,7 @@
         "9 / 2"
       ],
       "answerIndex": 0,
-      "whyChosen": "9 / 2 uses slash, which yields the double 4.5 in Dart.",
+      "whyChosen": "9 / 2 uses slash, which yields the double 4.5 in Dart. ([Official docs](https://dart.dev/language/built-in-types))",
       "whyOthers": [
         "Truncation to 4 is what ~/ would give; slash keeps the fraction.",
         "Dart evaluates the expression; it does not print the expression text."
@@ -66,7 +66,7 @@
         "%"
       ],
       "answerIndex": 0,
-      "whyChosen": "~/ is truncating division: it divides and drops the fractional part.",
+      "whyChosen": "~/ is truncating division: it divides and drops the fractional part. ([Official docs](https://dart.dev/language/built-in-types))",
       "whyOthers": [
         "Slash is double division and keeps the fraction.",
         "Percent is the remainder operator, not division."

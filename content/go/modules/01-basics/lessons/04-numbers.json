@@ -6,7 +6,7 @@
   "prerequisites": [
     "variables"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://go.dev/tour/basics/13",
     "https://go.dev/tour/basics/14",
@@ -51,7 +51,7 @@
         "9 / 2"
       ],
       "answerIndex": 1,
-      "whyChosen": "9 / 2 is integer division, which truncates 4.5 to the int 4.",
+      "whyChosen": "9 / 2 is integer division, which truncates 4.5 to the int 4. ([Official docs](https://go.dev/tour/basics/13))",
       "whyOthers": [
         "A fractional answer needs float division, not int divided by int.",
         "Go evaluates the expression; it does not print the expression text."
@@ -68,7 +68,7 @@
         "count.toFloat()"
       ],
       "answerIndex": 0,
-      "whyChosen": "Call the target type name as a function: float64(count) performs the conversion.",
+      "whyChosen": "Call the target type name as a function: float64(count) performs the conversion. ([Official docs](https://go.dev/tour/basics/13))",
       "whyOthers": [
         "There is no float type name; the float type here is float64.",
         "Go has no .toFloat() method call for conversion."

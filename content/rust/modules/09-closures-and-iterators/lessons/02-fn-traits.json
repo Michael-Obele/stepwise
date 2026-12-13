@@ -101,7 +101,7 @@
         "error: Fn bound unmet"
       ],
       "answerIndex": 0,
-      "whyChosen": "The closure adds 1 to 41, and apply returns 42.",
+      "whyChosen": "The closure adds 1 to 41, and apply returns 42. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
       "whyOthers": [
         "The closure body n + 1 runs, so the result grows by one.",
         "A read-only closure like this satisfies Fn directly."
@@ -117,7 +117,7 @@
         "Fn(i32) -> i32 with no capture"
       ],
       "answerIndex": 0,
-      "whyChosen": "Mutating captured state makes the closure FnMut, callable repeatedly but not read-only.",
+      "whyChosen": "Mutating captured state makes the closure FnMut, callable repeatedly but not read-only. ([Official docs](https://doc.rust-lang.org/book/ch13-01-closures.html))",
       "whyOthers": [
         "Plain Fn forbids mutating captures, so this closure is not Fn.",
         "Any capturing counter needs FnMut; naming a signature alone does not change its captures."

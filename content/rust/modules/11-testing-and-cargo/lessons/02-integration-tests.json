@@ -100,7 +100,7 @@
         "hello, {}"
       ],
       "answerIndex": 0,
-      "whyChosen": "format! substitutes rust into the placeholder, printing hello, rust.",
+      "whyChosen": "format! substitutes rust into the placeholder, printing hello, rust. ([Official docs](https://doc.rust-lang.org/book/ch11-03-test-organization.html))",
       "whyOthers": [
         "The format prefix hello, is part of the template.",
         "The placeholder is filled by the argument, not printed literally."
@@ -116,7 +116,7 @@
         "It works if the helper is pub(crate)"
       ],
       "answerIndex": 0,
-      "whyChosen": "Integration crates are external, so only pub items are visible to them.",
+      "whyChosen": "Integration crates are external, so only pub items are visible to them. ([Official docs](https://doc.rust-lang.org/book/ch11-03-test-organization.html))",
       "whyOthers": [
         "Separate crates get no private access, even under cargo test.",
         "pub(crate) is crate-internal visibility, still invisible outside."

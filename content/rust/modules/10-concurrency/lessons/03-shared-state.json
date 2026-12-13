@@ -6,7 +6,7 @@
   "prerequisites": [
     "channels"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch16-03-shared-state.html"
   ],
@@ -99,7 +99,7 @@
         "error: double lock"
       ],
       "answerIndex": 0,
-      "whyChosen": "The single writer added 3 under the lock, and main reads 3 after joining.",
+      "whyChosen": "The single writer added 3 under the lock, and main reads 3 after joining. ([Official docs](https://doc.rust-lang.org/book/ch16-03-shared-state.html))",
       "whyOthers": [
         "The worker holds the guard while adding, so the write lands.",
         "Main joins before reading, so the final value is visible."
@@ -115,7 +115,7 @@
         "Threads cannot call lock()"
       ],
       "answerIndex": 0,
-      "whyChosen": "Rc updates its count non-atomically, which is unsafe with several threads; Arc is the thread-safe form.",
+      "whyChosen": "Rc updates its count non-atomically, which is unsafe with several threads; Arc is the thread-safe form. ([Official docs](https://doc.rust-lang.org/book/ch16-03-shared-state.html))",
       "whyOthers": [
         "Mutex works inside either wrapper; the wrapper's count is the problem.",
         "lock() is callable from any thread that holds the guard."

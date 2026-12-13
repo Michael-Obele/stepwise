@@ -6,7 +6,7 @@
   "prerequisites": [
     "range"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/generics/1",
     "https://go.dev/ref/spec"
@@ -51,7 +51,7 @@
         "string"
       ],
       "answerIndex": 0,
-      "whyChosen": "xs[0] is a, inferred as the string element.",
+      "whyChosen": "xs[0] is a, inferred as the string element. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "b is index 1; first takes index 0.",
         "The result is the value a, not its type name."
@@ -67,7 +67,7 @@
         "You must write max[int]"
       ],
       "answerIndex": 0,
-      "whyChosen": "Arguments determine T unless inference cannot decide.",
+      "whyChosen": "Arguments determine T unless inference cannot decide. ([Official docs](https://go.dev/tour/generics/1))",
       "whyOthers": [
         "T follows the argument here: []int makes T int.",
         "Explicit instantiation exists but is rarely needed."

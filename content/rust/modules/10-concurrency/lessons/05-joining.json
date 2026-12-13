@@ -112,7 +112,7 @@
         "123"
       ],
       "answerIndex": 0,
-      "whyChosen": "Main joins all three and sums 1, 2, and 3 into 6.",
+      "whyChosen": "Main joins all three and sums 1, 2, and 3 into 6. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
       "whyOthers": [
         "Joining collects every worker's value before summing.",
         "The sum is numeric 6, not the concatenated digits."
@@ -128,7 +128,7 @@
         "Nothing; join itself panics always"
       ],
       "answerIndex": 0,
-      "whyChosen": "join reports a panicked thread as Err, leaving the choice to handle it in main.",
+      "whyChosen": "join reports a panicked thread as Err, leaving the choice to handle it in main. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
       "whyOthers": [
         "There is no default return value to unwrap from a panicked thread.",
         "join returns the Err as a value instead of panicking itself."

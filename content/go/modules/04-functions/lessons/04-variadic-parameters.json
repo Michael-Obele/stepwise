@@ -51,7 +51,7 @@
         "ab"
       ],
       "answerIndex": 0,
-      "whyChosen": "len of a two-element slice is 2.",
+      "whyChosen": "len of a two-element slice is 2. ([Official docs](https://go.dev/tour/basics/5))",
       "whyOthers": [
         "Two arguments arrive, so the slice has length 2, not 1.",
         "count returns the length, not the joined text."
@@ -67,7 +67,7 @@
         "...int, a special marker type"
       ],
       "answerIndex": 0,
-      "whyChosen": "The ellipsis turns the parameter into a slice of that element type.",
+      "whyChosen": "The ellipsis turns the parameter into a slice of that element type. ([Official docs](https://go.dev/tour/basics/5))",
       "whyOthers": [
         "Many arguments arrive, so nums holds them all in one slice.",
         "... is syntax in the declaration, not a type name inside."

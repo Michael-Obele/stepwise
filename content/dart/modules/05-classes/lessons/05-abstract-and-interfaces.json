@@ -6,7 +6,7 @@
   "prerequisites": [
     "inheritance"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/classes"
   ],
@@ -80,7 +80,7 @@
         "4"
       ],
       "answerIndex": 1,
-      "whyChosen": "side is 4, and area computes side * side, which is 16.",
+      "whyChosen": "side is 4, and area computes side * side, which is 16. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "8 would be doubling; area multiplies the side by itself.",
         "4 is just the side length stored in the object."
@@ -96,7 +96,7 @@
         "implements inherits code; extends only promises members"
       ],
       "answerIndex": 1,
-      "whyChosen": "extends reuses the superclass members, while implements requires writing every member yourself.",
+      "whyChosen": "extends reuses the superclass members, while implements requires writing every member yourself. ([Official docs](https://dart.dev/language/classes))",
       "whyOthers": [
         "They differ in exactly that inheritance point.",
         "The promise-only side is implements, not extends."

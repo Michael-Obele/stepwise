@@ -73,7 +73,7 @@
         "bad"
       ],
       "answerIndex": 1,
-      "whyChosen": "FormatException matches the specific on clause, so format prints.",
+      "whyChosen": "FormatException matches the specific on clause, so format prints. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "other is the general catch, used only when no on clause matches.",
         "bad is the input text; the handler prints its own label."
@@ -89,7 +89,7 @@
         "Because on clauses run faster"
       ],
       "answerIndex": 1,
-      "whyChosen": "Clauses are tried in order, so the specific match wins over the general fallback.",
+      "whyChosen": "Clauses are tried in order, so the specific match wins over the general fallback. ([Official docs](https://dart.dev/language/error-handling))",
       "whyOthers": [
         "Order also matters for which handler runs, so put specifics first.",
         "Speed is not the reason; matching order is."

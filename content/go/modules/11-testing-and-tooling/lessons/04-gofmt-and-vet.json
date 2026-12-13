@@ -44,7 +44,7 @@
         "%d"
       ],
       "answerIndex": 0,
-      "whyChosen": "fmt prints %!d(string=x), flagging the type mismatch in the output itself.",
+      "whyChosen": "fmt prints %!d(string=x), flagging the type mismatch in the output itself. ([Official docs](https://pkg.go.dev/cmd/go))",
       "whyOthers": [
         "The string is not printed bare; the verb mismatch shows.",
         "%d is the verb text, replaced by the mismatch report."
@@ -60,7 +60,7 @@
         "Contain benchmarks"
       ],
       "answerIndex": 0,
-      "whyChosen": "The -l flag lists files gofmt would change.",
+      "whyChosen": "The -l flag lists files gofmt would change. ([Official docs](https://pkg.go.dev/cmd/go))",
       "whyOthers": [
         "Compile errors are the compiler's job, not gofmt's.",
         "Benchmarks still format like any other code."

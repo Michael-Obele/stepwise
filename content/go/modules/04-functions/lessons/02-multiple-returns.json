@@ -51,7 +51,7 @@
         "1x"
       ],
       "answerIndex": 0,
-      "whyChosen": "The results arrive in order 1 then x, printed with a space: 1 x.",
+      "whyChosen": "The results arrive in order 1 then x, printed with a space: 1 x. ([Official docs](https://go.dev/tour/basics/6))",
       "whyOthers": [
         "Results keep their declared order; the int comes first.",
         "Println separates arguments with a space, so there is a gap."
@@ -67,7 +67,7 @@
         "f().first and f().second"
       ],
       "answerIndex": 0,
-      "whyChosen": "Each result gets its own variable in the same short declaration.",
+      "whyChosen": "Each result gets its own variable in the same short declaration. ([Official docs](https://go.dev/tour/basics/6))",
       "whyOthers": [
         "All declared results arrive; none are dropped silently.",
         "Go has no field access on a value list like that."

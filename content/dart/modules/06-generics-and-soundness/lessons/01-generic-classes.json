@@ -50,7 +50,7 @@
         "Box"
       ],
       "answerIndex": 0,
-      "whyChosen": "Box(7) stores 7, and T is inferred from the argument as int.",
+      "whyChosen": "Box(7) stores 7, and T is inferred from the argument as int. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "T is a placeholder name, never a printed value.",
         "Box names the class; the print reads the stored value."
@@ -66,7 +66,7 @@
         "A variable named T inside main"
       ],
       "answerIndex": 0,
-      "whyChosen": "T is a type parameter placeholder; Box<int> and Box<String> each pick a real type.",
+      "whyChosen": "T is a type parameter placeholder; Box<int> and Box<String> each pick a real type. ([Official docs](https://dart.dev/language/generics))",
       "whyOthers": [
         "One generic class serves many element types through T.",
         "T belongs to the class declaration, not to main."

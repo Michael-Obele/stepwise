@@ -73,7 +73,7 @@
         "min(4, 6)"
       ],
       "answerIndex": 1,
-      "whyChosen": "min returns 4, the smaller argument, and print shows it.",
+      "whyChosen": "min returns 4, the smaller argument, and print shows it. ([Official docs](https://dart.dev/language/libraries))",
       "whyOthers": [
         "6 is the larger argument, which max would return.",
         "Dart evaluates the call; it does not print the call text."
@@ -89,7 +89,7 @@
         "dart:core, home of print"
       ],
       "answerIndex": 2,
-      "whyChosen": "dart:core is imported automatically, so print, int, and String just work.",
+      "whyChosen": "dart:core is imported automatically, so print, int, and String just work. ([Official docs](https://dart.dev/language/libraries))",
       "whyOthers": [
         "dart:math must be imported to use max or min.",
         "dart:convert must be imported to use jsonEncode or jsonDecode."

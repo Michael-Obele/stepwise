@@ -7,7 +7,7 @@
   "prerequisites": [
     "hello"
   ],
-  "minutes": 6,
+  "minutes": 15,
   "sources": [
     "https://go.dev/tour/welcome/1",
     "https://go.dev/doc/tutorial/getting-started"
@@ -51,7 +51,7 @@
         "add(4, 5)"
       ],
       "answerIndex": 0,
-      "whyChosen": "add returns 4 + 5, which is 9, and Println prints that returned value.",
+      "whyChosen": "add returns 4 + 5, which is 9, and Println prints that returned value. ([Official docs](https://go.dev/tour/welcome/1))",
       "whyOthers": [
         "The arguments are added, not multiplied or printed as text.",
         "Go calls the function and prints its result; it does not print the call text."
@@ -67,7 +67,7 @@
         "add returns a string"
       ],
       "answerIndex": 0,
-      "whyChosen": "That trailing int is the return type. Callers receive an int result.",
+      "whyChosen": "That trailing int is the return type. Callers receive an int result. ([Official docs](https://go.dev/tour/welcome/1))",
       "whyOthers": [
         "The parameters a and b are the arguments; the trailing type is separate.",
         "A string return would say string there, not int."
