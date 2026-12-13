@@ -8,7 +8,7 @@
 	import { downloadProgressExport, parseProgress, progressCounts } from '../../lib/progress/exportImport';
 	import type { AnswerRecord, FinishedRecord, ProgressExport } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
-	import { isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste } from '../../lib/content/pack';
+	import { isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste, type PasteCatalog, type PasteSelectedModule } from '../../lib/content/pack';
 	import { createZipBlob } from '../../lib/content/zip';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
@@ -178,6 +178,7 @@
 	});
 	let pasteError = $state('');
 	let pasteTrackId = $state('');
+	let pasteModuleId = $state('');
 
 	function normalizePath(raw: string): string {
 		return raw
@@ -277,7 +278,9 @@
 	// Paste import reuses the same staged pipeline as a picked pack file:
 	// a full pack expands via parsePack, then validateStaged per expanded
 	// file with the same batch cap and reasons. A single lesson or module
-	// paste resolves to just that existing file. The pasted text stays in
+	// paste resolves to the file or files it derives (a new lesson also
+	// stages its updated module file; a new module also stages its lesson
+	// files and the updated track file). The pasted text stays in
 	// the box after a successful staging so it can be edited and staged again.
 	function parsePastedPack(): void {
 		const text = pasteText.trim();
@@ -286,12 +289,32 @@
 			return;
 		}
 		if (!isPackJson(text)) {
+			const pasteCatalog: PasteCatalog = {
+				lessons: data.catalogLessons,
+				modules: Object.entries(data.modulesByTrack).flatMap(([trackId, mods]) =>
+					mods.map((m) => ({
+						trackId,
+						moduleId: m.id,
+						conceptIds: m.concepts.map((c) => c.id),
+						lessonIds: m.lessons,
+						module: m
+					}))
+				),
+				tracks: data.tracks.map((t) => ({ trackId: t.id, moduleIds: t.modules, trackFile: t }))
+			};
+			const selectedParts = pasteModuleId ? pasteModuleId.split('/') : [];
+			const selectedModule: PasteSelectedModule =
+				pasteModuleId === '__new__'
+					? 'new-module'
+					: selectedParts.length === 2
+						? { trackId: selectedParts[0] ?? '', moduleId: selectedParts[1] ?? '' }
+						: null;
 			let peek: unknown;
 			try {
 				peek = JSON.parse(text);
 			} catch {
 				// Let the lesson resolver produce the canonical not-JSON error.
-				const resolved = parseSingleLessonPaste(text, data.catalogLessons, pasteTrackId || null);
+				const resolved = parseSingleLessonPaste(text, pasteCatalog, pasteTrackId || null, selectedModule);
 				pasteError = resolved.ok ? 'That does not look like a pack, one lesson, or one module. Paste stepwise-pack JSON, one lesson JSON, or one module.json.' : resolved.error;
 				return;
 			}
@@ -299,14 +322,11 @@
 				typeof peek === 'object' && peek !== null && !Array.isArray(peek)
 					? (peek as Record<string, unknown>)
 					: null;
-			const tracksWithModule = Object.entries(data.modulesByTrack).flatMap(([trackId, mods]) =>
-				mods.map((m) => ({ trackId, moduleId: m.id }))
-			);
 			const resolved =
 				record && Array.isArray(record.steps)
-					? parseSingleLessonPaste(text, data.catalogLessons, pasteTrackId || null)
+					? parseSingleLessonPaste(text, pasteCatalog, pasteTrackId || null, selectedModule)
 					: record && Array.isArray(record.concepts) && Array.isArray(record.lessons)
-						? parseSingleModulePaste(text, tracksWithModule, pasteTrackId || null)
+						? parseSingleModulePaste(text, pasteCatalog, pasteTrackId || null, selectedModule)
 						: null;
 			if (!resolved) {
 				pasteError =
@@ -322,16 +342,18 @@
 			importError = '';
 			companionDown = false;
 			const next: StagedFile[] = [];
-			if (staged.length + next.length >= 1000) {
-				next.push({
-					rawPath: 'pasted pack',
-					path: resolved.file.path,
-					text: '',
-					ok: false,
-					reason: 'Batch limit is 1000 files; this file was not staged.'
-				});
-			} else {
-				next.push(validateStaged(resolved.file.path, resolved.file.content));
+			for (const f of resolved.files) {
+				if (staged.length + next.length >= 1000) {
+					next.push({
+						rawPath: 'pasted pack',
+						path: f.path,
+						text: '',
+						ok: false,
+						reason: 'Batch limit is 1000 files; this file was not staged.'
+					});
+					continue;
+				}
+				next.push(validateStaged(f.path, f.content));
 			}
 			staged = [...staged, ...next];
 			return;
@@ -799,14 +821,26 @@
 			<div class="mt-4">
 				<div class="mt-2">
 					<label for="paste-track" class="text-sm font-medium">Track for single lesson or module paste</label>
-					<select id="paste-track" bind:value={pasteTrackId} class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+					<select id="paste-track" bind:value={pasteTrackId} onchange={() => { pasteModuleId = ''; }} class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
 						<option value="">Auto (only track)</option>
 						{#each data.tracks as track (track.id)}<option value={track.id}>{track.title}</option>{/each}
 					</select>
 				</div>
+				<div class="mt-2">
+					<label for="paste-module" class="text-sm font-medium">Module for single lesson or module paste</label>
+					<select id="paste-module" bind:value={pasteModuleId} class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+						<option value="">Auto (from concept or existing id)</option>
+						{#if pasteTrackId}
+							{#each data.modulesByTrack[pasteTrackId] ?? [] as mod (mod.id)}<option value={`${pasteTrackId}/${mod.id}`}>{mod.title}</option>{/each}
+						{:else}
+							{#each data.tracks as track (track.id)}<optgroup label={track.title}>{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}<option value={`${track.id}/${mod.id}`}>{mod.title}</option>{/each}</optgroup>{/each}
+						{/if}
+						<option value="__new__">Add new module…</option>
+					</select>
+				</div>
 				<label for="paste-pack" class="mt-2 block text-sm font-medium">Paste a pack file</label>
 				<textarea id="paste-pack" bind:value={pasteText} rows={6} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
-				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Paste a full pack, one lesson JSON to update it, or one module.json. A single lesson updates the existing lesson with its id in the chosen track.</p>
+				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Paste a full pack, one lesson JSON to add or update it, or one module.json. Pick a module to pin a new lesson to it; Add new module with a module paste carrying full lesson objects creates the module and updates the track for you.</p>
 				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Draft saves in this browser automatically.</p>
 				<button type="button" onclick={parsePastedPack} class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Parse pasted pack</button>
 				{#if pasteError}<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}

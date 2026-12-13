@@ -311,15 +311,118 @@ export function parsePack(text: string): ParsePackResult {
 	return { ok: true, files };
 }
 
-export type ResolveSingleResult = { ok: true; file: PackFile } | { ok: false; error: string };
+export type ResolveSingleResult = { ok: true; files: PackFile[] } | { ok: false; error: string };
 
-// Resolve one pasted lesson JSON to the existing lesson file it updates.
-// The lesson id must already exist in the catalog: new lessons need a full
-// pack with the updated module file. Pure: no filesystem, no app imports.
+export interface PasteCatalogLesson {
+	trackId: string;
+	moduleId: string;
+	lessonId: string;
+	conceptId: string;
+}
+
+export interface PasteCatalogModuleFile {
+	schema: number;
+	id: string;
+	title: string;
+	outcome: string;
+	concepts: Array<{ id: string; title: string; prerequisites: string[]; probeLessonId?: string }>;
+	lessons: string[];
+	[key: string]: unknown;
+}
+
+export interface PasteCatalogModule {
+	trackId: string;
+	moduleId: string;
+	conceptIds: string[];
+	lessonIds: string[];
+	module: PasteCatalogModuleFile;
+}
+
+export interface PasteCatalogTrackFile {
+	schema: number;
+	id: string;
+	title: string;
+	languageVersion: string;
+	profile: string;
+	modules: string[];
+	[key: string]: unknown;
+}
+
+export interface PasteCatalogTrack {
+	trackId: string;
+	moduleIds: string[];
+	trackFile: PasteCatalogTrackFile;
+}
+
+export interface PasteCatalog {
+	lessons: PasteCatalogLesson[];
+	modules: PasteCatalogModule[];
+	tracks: PasteCatalogTrack[];
+}
+
+export type PasteSelectedModule = { trackId: string; moduleId: string } | 'new-module' | null | undefined;
+
+function isSpecificModule(sel: PasteSelectedModule): sel is { trackId: string; moduleId: string } {
+	return typeof sel === 'object' && sel !== null;
+}
+
+function conceptIdsOf(m: PasteCatalogModule): string[] {
+	if (Array.isArray(m.conceptIds)) return m.conceptIds;
+	const concepts = (m.module as { concepts?: unknown } | undefined)?.concepts;
+	if (Array.isArray(concepts)) return concepts.filter(isRecord).map((c) => String(c.id));
+	return [];
+}
+
+function lessonIdsOf(m: PasteCatalogModule): string[] {
+	const lessons = (m.module as { lessons?: unknown } | undefined)?.lessons;
+	if (Array.isArray(lessons)) return lessons as string[];
+	return Array.isArray(m.lessonIds) ? m.lessonIds : [];
+}
+
+function filesForNewLesson(
+	parsed: unknown,
+	catalog: PasteCatalog,
+	target: PasteCatalogModule
+): PackFile[] {
+	const lessonId = (parsed as { id: string }).id;
+	const concept = (parsed as { concept: string }).concept;
+	const currentLessons = [...lessonIdsOf(target)];
+	let insertAt = currentLessons.length;
+	for (let i = currentLessons.length - 1; i >= 0; i--) {
+		const lid = currentLessons[i];
+		const entry = (catalog.lessons ?? []).find(
+			(l) => l.trackId === target.trackId && l.moduleId === target.moduleId && l.lessonId === lid
+		);
+		if (entry && entry.conceptId === concept) {
+			insertAt = i + 1;
+			break;
+		}
+	}
+	const newLessons = [...currentLessons];
+	newLessons.splice(insertAt, 0, lessonId);
+	const updatedModule = { ...target.module, lessons: newLessons };
+	return [
+		{
+			path: target.trackId + '/modules/' + target.moduleId + '/lessons/' + lessonId + '.json',
+			content: JSON.stringify(parsed, null, 2) + '\n'
+		},
+		{
+			path: target.trackId + '/modules/' + target.moduleId + '/module.json',
+			content: JSON.stringify(updatedModule, null, 2) + '\n'
+		}
+	];
+}
+
+// Resolve one pasted lesson JSON. An existing lesson id updates its one
+// file; a new lesson id derives its module registration: the updated
+// module.json is staged alongside the lesson file, inserted after the
+// last lesson in that module teaching the same concept. Pure: no
+// filesystem, no app imports.
 export function parseSingleLessonPaste(
 	text: string,
-	catalogLessons: ReadonlyArray<{ trackId: string; moduleId: string; lessonId: string }>,
-	selectedTrackId?: string | null
+	catalog: PasteCatalog,
+	selectedTrackId?: string | null,
+	selectedModule?: PasteSelectedModule
 ): ResolveSingleResult {
 	let parsed: unknown;
 	try {
@@ -335,47 +438,132 @@ export function parseSingleLessonPaste(
 		return { ok: false, error: 'That lesson JSON is invalid at ' + issueAt(result.issues) + '.' };
 	}
 	const id = (parsed as { id: string }).id;
+	const concept = (parsed as { concept: string }).concept;
+	const catalogLessons = catalog.lessons ?? [];
 	const candidates = catalogLessons.filter((c) => c.lessonId === id);
-	const chosen =
-		candidates.find((c) => c.trackId === selectedTrackId) ??
-		(candidates.length === 1 ? candidates[0] : undefined);
-	if (!chosen) {
-		if (candidates.length === 0) {
+	if (candidates.length > 0) {
+		const chosen =
+			candidates.find((c) => c.trackId === selectedTrackId) ??
+			(candidates.length === 1 ? candidates[0] : undefined);
+		if (!chosen) {
 			return {
 				ok: false,
 				error:
 					'Lesson "' +
 					id +
-					'" is not in any track yet. New lessons need a full pack with the updated module file (see guide step 4).'
+					'" exists in ' +
+					candidates.map((c) => c.trackId).join(', ') +
+					'. Pick its track above, then paste again.'
+			};
+		}
+		if (
+			isSpecificModule(selectedModule) &&
+			(selectedModule.trackId !== chosen.trackId || selectedModule.moduleId !== chosen.moduleId)
+		) {
+			return {
+				ok: false,
+				error:
+					'Lesson "' +
+					id +
+					'" already belongs to module "' +
+					chosen.moduleId +
+					'" in track "' +
+					chosen.trackId +
+					'". Clear the module picker to update it there.'
+			};
+		}
+		if (selectedModule === 'new-module') {
+			return {
+				ok: false,
+				error:
+					'Lesson "' + id + '" already exists in module "' + chosen.moduleId + '". Pick that module or Auto to update it.'
+			};
+		}
+		return {
+			ok: true,
+			files: [
+				{
+					path: chosen.trackId + '/modules/' + chosen.moduleId + '/lessons/' + id + '.json',
+					content: JSON.stringify(parsed, null, 2) + '\n'
+				}
+			]
+		};
+	}
+	if (selectedModule === 'new-module') {
+		return {
+			ok: false,
+			error:
+				'A single lesson cannot start a module. Paste a module JSON with full lesson objects to add a module, or pick the module this lesson belongs to.'
+		};
+	}
+	if (isSpecificModule(selectedModule)) {
+		const target = (catalog.modules ?? []).find(
+			(m) => m.trackId === selectedModule.trackId && m.moduleId === selectedModule.moduleId
+		);
+		if (!target || !conceptIdsOf(target).includes(concept)) {
+			return {
+				ok: false,
+				error:
+					'Module "' +
+					selectedModule.moduleId +
+					'" does not teach concept "' +
+					concept +
+					'". Pick Auto or a module that teaches it, then paste again.'
+			};
+		}
+		return { ok: true, files: filesForNewLesson(parsed, catalog, target) };
+	}
+	let pool = (catalog.modules ?? []).filter((m) => conceptIdsOf(m).includes(concept));
+	if (selectedTrackId) pool = pool.filter((m) => m.trackId === selectedTrackId);
+	if (pool.length === 1) {
+		return { ok: true, files: filesForNewLesson(parsed, catalog, pool[0]) };
+	}
+	if (pool.length === 0) {
+		if (selectedTrackId) {
+			return {
+				ok: false,
+				error:
+					'No module in track "' +
+					selectedTrackId +
+					'" teaches concept "' +
+					concept +
+					'". Pick another track, clear the track picker, or add the lesson with a full pack.'
 			};
 		}
 		return {
 			ok: false,
 			error:
-				'Lesson "' +
-				id +
-				'" exists in ' +
-				candidates.map((c) => c.trackId).join(', ') +
-				'. Pick its track above, then paste again.'
+				'Concept "' +
+				concept +
+				'" is not taught by any module yet. Add a module that teaches it with a new-module paste, or use a full pack.'
 		};
 	}
 	return {
-		ok: true,
-		file: {
-			path: chosen.trackId + '/modules/' + chosen.moduleId + '/lessons/' + id + '.json',
-			content: JSON.stringify(parsed, null, 2) + '\n'
-		}
+		ok: false,
+		error:
+			'Concept "' +
+			concept +
+			'" is taught in more than one module (' +
+			pool.map((m) => m.trackId + '/' + m.moduleId).join(', ') +
+			'). Pick the module above, or add this lesson with a full pack naming the exact module.'
 	};
 }
 
-// Resolve one pasted module.json to the existing module file it updates.
-// The module id must already exist in a track: new modules need a full pack.
-// Like the loose-file picker path, this does not check that the lesson files
-// listed in the module exist. Pure: no filesystem, no app imports.
+function moduleSchemaError(value: unknown): string {
+	const r = v.safeParse(moduleSchema, value);
+	if (r.success) return 'That module JSON is invalid at (root): wrong shape.';
+	return 'That module JSON is invalid at ' + issueAt(r.issues) + '.';
+}
+
+// Resolve one pasted module.json. An existing module id with lesson id
+// strings updates its one file. A new module id with full lesson objects
+// stages the module file, each lesson file, and the updated track.json
+// with the new id appended to modules. Pure: no filesystem, no app imports.
 export function parseSingleModulePaste(
 	text: string,
-	tracksWithModule: ReadonlyArray<{ trackId: string; moduleId: string }>,
-	selectedTrackId?: string | null
+	catalog: PasteCatalog,
+	selectedTrackId?: string | null,
+	selectedModule?: PasteSelectedModule
 ): ResolveSingleResult {
 	let parsed: unknown;
 	try {
@@ -386,22 +574,170 @@ export function parseSingleModulePaste(
 			error: 'That is not valid JSON: ' + (err instanceof Error ? err.message : String(err))
 		};
 	}
+	if (!isRecord(parsed)) {
+		return { ok: false, error: moduleSchemaError(parsed) };
+	}
+	if (typeof parsed.id !== 'string') {
+		return { ok: false, error: moduleSchemaError(parsed) };
+	}
+	const id = parsed.id;
+	const candidates = (catalog.modules ?? []).filter((c) => c.moduleId === id);
+	const lessonsRaw = parsed.lessons;
+	if (!Array.isArray(lessonsRaw)) {
+		return { ok: false, error: moduleSchemaError(parsed) };
+	}
+	if (lessonsRaw.length === 0 && candidates.length === 0) {
+		return {
+			ok: false,
+			error:
+				'A new module paste must include its lesson objects. Paste the module JSON with full lesson objects, or use a full pack.'
+		};
+	}
+	const hasString = lessonsRaw.some((x) => typeof x === 'string');
+	const hasObject = lessonsRaw.some((x) => isRecord(x));
+	const hasOther = lessonsRaw.some((x) => typeof x !== 'string' && !isRecord(x));
+	if (hasString && hasObject) {
+		return {
+			ok: false,
+			error: 'Module lessons must be all lesson ids (existing module) or all full lesson objects (new module).'
+		};
+	}
+	if (hasOther) {
+		return { ok: false, error: moduleSchemaError(parsed) };
+	}
+	if (hasObject) {
+		if (candidates.length > 0) {
+			return {
+				ok: false,
+				error:
+					'Module "' +
+					id +
+					'" already exists in ' +
+					candidates.map((c) => c.trackId).join(', ') +
+					'. Paste its module.json with lesson ids to update it, or paste one lesson at a time.'
+			};
+		}
+		if (isSpecificModule(selectedModule)) {
+			return {
+				ok: false,
+				error:
+					'You picked existing module "' +
+					selectedModule.moduleId +
+					'" above, but this paste creates new module "' +
+					id +
+					'". Pick Add new module or Auto, then paste again.'
+			};
+		}
+		const tracks = catalog.tracks ?? [];
+		let chosenTrack: PasteCatalogTrack | undefined;
+		if (selectedTrackId) chosenTrack = tracks.find((t) => t.trackId === selectedTrackId);
+		else if (tracks.length === 1) chosenTrack = tracks[0];
+		if (!chosenTrack) {
+			return {
+				ok: false,
+				error: 'Pick the track for new module "' + id + '" above, then paste again.'
+			};
+		}
+		const chosenTrackId = chosenTrack.trackId;
+		const lessonIds: string[] = [];
+		for (let i = 0; i < lessonsRaw.length; i++) {
+			const lesson = lessonsRaw[i] as Record<string, unknown>;
+			const lr = v.safeParse(lessonSchema, lesson);
+			if (!lr.success) {
+				const lidLabel = typeof lesson.id === 'string' ? lesson.id : '?';
+				return {
+					ok: false,
+					error:
+						'Lesson at index ' + i + ' ("' + lidLabel + '") in module paste is invalid at ' + issueAt(lr.issues) + '.'
+				};
+			}
+			lessonIds.push(lesson.id as string);
+		}
+		const seen = new Set<string>();
+		for (const lid of lessonIds) {
+			if (seen.has(lid)) {
+				return { ok: false, error: 'Module paste contains duplicate lesson id "' + lid + '".' };
+			}
+			seen.add(lid);
+		}
+		const conceptIds: string[] = Array.isArray(parsed.concepts)
+			? parsed.concepts.filter(isRecord).map((c) => c.id).filter((x): x is string => typeof x === 'string')
+			: [];
+		for (let i = 0; i < lessonsRaw.length; i++) {
+			const lesson = lessonsRaw[i] as Record<string, unknown>;
+			const lid = lesson.id as string;
+			const concept = lesson.concept as string;
+			if (!conceptIds.includes(concept)) {
+				return {
+					ok: false,
+					error: 'Lesson "' + lid + '" has concept "' + concept + '" which is not in this module\'s concepts.'
+				};
+			}
+		}
+		for (const lid of lessonIds) {
+			const existing = (catalog.lessons ?? []).find(
+				(l) => l.trackId === chosenTrackId && l.lessonId === lid
+			);
+			if (existing) {
+				return {
+					ok: false,
+					error:
+						'Lesson "' +
+						lid +
+						'" already exists in track "' +
+						chosenTrackId +
+						'" (module "' +
+						existing.moduleId +
+						'"). Paste it alone to update it.'
+				};
+			}
+		}
+		const moduleCandidate: Record<string, unknown> = { ...parsed, lessons: lessonIds };
+		const mr = v.safeParse(moduleSchema, moduleCandidate);
+		if (!mr.success) {
+			return { ok: false, error: 'That module JSON is invalid at ' + issueAt(mr.issues) + '.' };
+		}
+		const files: PackFile[] = [
+			{
+				path: chosenTrackId + '/modules/' + id + '/module.json',
+				content: JSON.stringify(moduleCandidate, null, 2) + '\n'
+			}
+		];
+		for (const lesson of lessonsRaw) {
+			files.push({
+				path: chosenTrackId + '/modules/' + id + '/lessons/' + String((lesson as Record<string, unknown>).id) + '.json',
+				content: JSON.stringify(lesson, null, 2) + '\n'
+			});
+		}
+		const trackFile = chosenTrack.trackFile;
+		const currentTrackModules = Array.isArray(trackFile.modules) ? trackFile.modules : [];
+		const updatedTrackModules = currentTrackModules.includes(id)
+			? [...currentTrackModules]
+			: [...currentTrackModules, id];
+		const updatedTrack = { ...trackFile, modules: updatedTrackModules };
+		files.push({
+			path: chosenTrackId + '/track.json',
+			content: JSON.stringify(updatedTrack, null, 2) + '\n'
+		});
+		return { ok: true, files };
+	}
 	const result = v.safeParse(moduleSchema, parsed);
 	if (!result.success) {
 		return { ok: false, error: 'That module JSON is invalid at ' + issueAt(result.issues) + '.' };
 	}
-	const id = (parsed as { id: string }).id;
-	const candidates = tracksWithModule.filter((c) => c.moduleId === id);
+	if (candidates.length === 0) {
+		return {
+			ok: false,
+			error:
+				'Module "' +
+				id +
+				'" is not in any track yet, and its lessons are ids only. Paste the module with full lesson objects to add it in one paste, or use a full pack.'
+		};
+	}
 	const chosen =
 		candidates.find((c) => c.trackId === selectedTrackId) ??
 		(candidates.length === 1 ? candidates[0] : undefined);
 	if (!chosen) {
-		if (candidates.length === 0) {
-			return {
-				ok: false,
-				error: 'Module "' + id + '" is not in any track yet. New modules need a full pack.'
-			};
-		}
 		return {
 			ok: false,
 			error:
@@ -412,11 +748,40 @@ export function parseSingleModulePaste(
 				'. Pick its track above, then paste again.'
 		};
 	}
+	if (
+		isSpecificModule(selectedModule) &&
+		(selectedModule.trackId !== chosen.trackId || selectedModule.moduleId !== chosen.moduleId)
+	) {
+		return {
+			ok: false,
+			error:
+				'Module "' +
+				id +
+				'" already exists as "' +
+				chosen.trackId +
+				'/' +
+				chosen.moduleId +
+				'". Pick that module or Auto above, then paste again.'
+			};
+	}
+	if (selectedModule === 'new-module') {
+		return {
+			ok: false,
+			error:
+				'Module "' +
+				id +
+				'" already exists in track "' +
+				chosen.trackId +
+				'". Pick it above or Auto to update it; Add new module is for a new module id.'
+		};
+	}
 	return {
 		ok: true,
-		file: {
-			path: chosen.trackId + '/modules/' + id + '/module.json',
-			content: JSON.stringify(parsed, null, 2) + '\n'
-		}
+		files: [
+			{
+				path: chosen.trackId + '/modules/' + id + '/module.json',
+				content: JSON.stringify(parsed, null, 2) + '\n'
+			}
+		]
 	};
 }

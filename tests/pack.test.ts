@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { expandPack, isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste } from '../src/lib/content/pack';
+import { expandPack, isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste, type PasteCatalog, type PasteCatalogModuleFile, type PasteCatalogTrackFile } from '../src/lib/content/pack';
 
 function lesson(id: string, over: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
@@ -400,29 +400,101 @@ function moduleFile(id: string, over: Record<string, unknown> = {}): Record<stri
 	};
 }
 
-const lessonCatalog = [
-	{ trackId: 'python', moduleId: '01-basics', lessonId: '01-hello' },
-	{ trackId: 'go', moduleId: '01-basics', lessonId: '01-hello' },
-	{ trackId: 'python', moduleId: '02-looping', lessonId: '01-for' }
-];
+function newModulePaste(lessons: unknown[], over: Record<string, unknown> = {}): Record<string, unknown> {
+	return {
+		schema: 1,
+		id: '09-new-module',
+		title: 'New Module',
+		outcome: 'New module outcome.',
+		concepts: [
+			{ id: 'hello', title: 'Hello', prerequisites: [] },
+			{ id: 'loops', title: 'Loops', prerequisites: ['hello'] }
+		],
+		lessons,
+		...over
+	};
+}
 
-const moduleCatalog = [
-	{ trackId: 'python', moduleId: '01-basics' },
-	{ trackId: 'go', moduleId: '01-basics' },
-	{ trackId: 'python', moduleId: '02-looping' }
-];
+const pythonBasicsModule: PasteCatalogModuleFile = {
+	schema: 1,
+	id: '01-basics',
+	title: 'Python Basics',
+	outcome: 'Python basics outcome.',
+	concepts: [
+		{ id: 'hello', title: 'Hello', prerequisites: [] },
+		{ id: 'vars', title: 'Vars', prerequisites: ['hello'] }
+	],
+	lessons: ['01-hello', '02-vars', '03-more']
+};
+
+const goBasicsModule: PasteCatalogModuleFile = {
+	schema: 1,
+	id: '01-basics',
+	title: 'Go Basics',
+	outcome: 'Go basics outcome.',
+	concepts: [{ id: 'hello', title: 'Hello', prerequisites: [] }],
+	lessons: ['01-hello']
+};
+
+const pythonLoopingModule: PasteCatalogModuleFile = {
+	schema: 1,
+	id: '02-looping',
+	title: 'Python Looping',
+	outcome: 'Python looping outcome.',
+	concepts: [{ id: 'loops', title: 'Loops', prerequisites: [] }],
+	lessons: ['01-for', '02-while']
+};
+
+const pythonTrackFile: PasteCatalogTrackFile = {
+	schema: 1,
+	id: 'python',
+	title: 'Python',
+	languageVersion: 'Python 3.12.3',
+	profile: 'python-run',
+	modules: ['01-basics', '02-looping']
+};
+
+const goTrackFile: PasteCatalogTrackFile = {
+	schema: 1,
+	id: 'go',
+	title: 'Go',
+	languageVersion: 'go1.25.4',
+	profile: 'go-run',
+	modules: ['01-basics']
+};
+
+const pasteCatalog: PasteCatalog = {
+	lessons: [
+		{ trackId: 'python', moduleId: '01-basics', lessonId: '01-hello', conceptId: 'hello' },
+		{ trackId: 'python', moduleId: '01-basics', lessonId: '02-vars', conceptId: 'vars' },
+		{ trackId: 'python', moduleId: '01-basics', lessonId: '03-more', conceptId: 'hello' },
+		{ trackId: 'go', moduleId: '01-basics', lessonId: '01-hello', conceptId: 'hello' },
+		{ trackId: 'python', moduleId: '02-looping', lessonId: '01-for', conceptId: 'loops' },
+		{ trackId: 'python', moduleId: '02-looping', lessonId: '02-while', conceptId: 'loops' }
+	],
+	modules: [
+		{ trackId: 'python', moduleId: '01-basics', conceptIds: ['hello', 'vars'], lessonIds: ['01-hello', '02-vars', '03-more'], module: pythonBasicsModule },
+		{ trackId: 'go', moduleId: '01-basics', conceptIds: ['hello'], lessonIds: ['01-hello'], module: goBasicsModule },
+		{ trackId: 'python', moduleId: '02-looping', conceptIds: ['loops'], lessonIds: ['01-for', '02-while'], module: pythonLoopingModule }
+	],
+	tracks: [
+		{ trackId: 'python', moduleIds: ['01-basics', '02-looping'], trackFile: pythonTrackFile },
+		{ trackId: 'go', moduleIds: ['01-basics'], trackFile: goTrackFile }
+	]
+};
 
 describe('parseSingleLessonPaste', () => {
 	test('resolves a unique lesson id to its existing file path and content', () => {
-		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), lessonCatalog);
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), pasteCatalog);
 		if (!r.ok) throw new Error(r.error);
-		expect(r.file.path).toBe('python/modules/02-looping/lessons/01-for.json');
-		expect(r.file.content).toBe(JSON.stringify(lesson('01-for'), null, 2) + '\n');
+		expect(r.files.length).toBe(1);
+		expect(r.files[0].path).toBe('python/modules/02-looping/lessons/01-for.json');
+		expect(r.files[0].content).toBe(JSON.stringify(lesson('01-for'), null, 2) + '\n');
 	});
 
 	test('ambiguous lesson id without a selected track lists the tracks', () => {
-		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello')), lessonCatalog);
-		if (r.ok) throw new Error('expected ambiguous failure, got ' + r.file.path);
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello')), pasteCatalog);
+		if (r.ok) throw new Error('expected ambiguous failure, got ' + r.files[0].path);
 		expect(r.error).toContain('Lesson "01-hello" exists in');
 		expect(r.error).toContain('python');
 		expect(r.error).toContain('go');
@@ -430,44 +502,122 @@ describe('parseSingleLessonPaste', () => {
 	});
 
 	test('ambiguous lesson id with a selected track resolves the chosen track', () => {
-		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello')), lessonCatalog, 'go');
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello')), pasteCatalog, 'go');
 		if (!r.ok) throw new Error(r.error);
-		expect(r.file.path).toBe('go/modules/01-basics/lessons/01-hello.json');
-		expect(JSON.parse(r.file.content).id).toBe('01-hello');
+		expect(r.files[0].path).toBe('go/modules/01-basics/lessons/01-hello.json');
+		expect(JSON.parse(r.files[0].content).id).toBe('01-hello');
 	});
 
-	test('unknown lesson id error points to a full pack', () => {
-		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new')), lessonCatalog);
-		if (r.ok) throw new Error('expected unknown failure, got ' + r.file.path);
-		expect(r.error).toContain('Lesson "09-new" is not in any track yet.');
-		expect(r.error).toContain('full pack with the updated module file (see guide step 4)');
+	test('mismatched selected track falls back to the sole candidate', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), pasteCatalog, 'go');
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files[0].path).toBe('python/modules/02-looping/lessons/01-for.json');
+	});
+
+	test('existing lesson with a matching pinned module updates one file', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), pasteCatalog, null, { trackId: 'python', moduleId: '02-looping' });
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.length).toBe(1);
+		expect(r.files[0].path).toBe('python/modules/02-looping/lessons/01-for.json');
+	});
+
+	test('pinned module differing from an existing lesson module is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), pasteCatalog, null, { trackId: 'python', moduleId: '01-basics' });
+		if (r.ok) throw new Error('expected pin mismatch failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Lesson "01-for" already belongs to module "02-looping" in track "python". Clear the module picker to update it there.');
+	});
+
+	test('new-module pin with an existing lesson is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-for')), pasteCatalog, null, 'new-module');
+		if (r.ok) throw new Error('expected new-module pin failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Lesson "01-for" already exists in module "02-looping". Pick that module or Auto to update it.');
+	});
+
+	test('new lesson auto-resolves by concept and inserts after the last same-concept lesson', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('04-vars-new', { concept: 'vars' })), pasteCatalog);
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.map((f) => f.path)).toEqual([
+			'python/modules/01-basics/lessons/04-vars-new.json',
+			'python/modules/01-basics/module.json'
+		]);
+		const mod = JSON.parse(r.files[1].content);
+		expect(mod.lessons).toEqual(['01-hello', '02-vars', '04-vars-new', '03-more']);
+		expect(mod.id).toBe(pythonBasicsModule.id);
+		expect(mod.title).toBe(pythonBasicsModule.title);
+		expect(mod.outcome).toBe(pythonBasicsModule.outcome);
+		expect(mod.schema).toBe(pythonBasicsModule.schema);
+		expect(mod.concepts).toEqual(pythonBasicsModule.concepts);
+	});
+
+	test('new lesson pinned to a module stages lesson and updated module files', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('04-hello-new', { concept: 'hello' })), pasteCatalog, null, { trackId: 'python', moduleId: '01-basics' });
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.map((f) => f.path)).toEqual([
+			'python/modules/01-basics/lessons/04-hello-new.json',
+			'python/modules/01-basics/module.json'
+		]);
+		const mod = JSON.parse(r.files[1].content);
+		expect(mod.lessons).toEqual(['01-hello', '02-vars', '03-more', '04-hello-new']);
+		expect(mod.title).toBe(pythonBasicsModule.title);
+		expect(mod.concepts).toEqual(pythonBasicsModule.concepts);
+	});
+
+	test('pinned module that does not teach the lesson concept is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('04-loop-new', { concept: 'loops' })), pasteCatalog, null, { trackId: 'python', moduleId: '01-basics' });
+		if (r.ok) throw new Error('expected wrong-concept failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module "01-basics" does not teach concept "loops". Pick Auto or a module that teaches it, then paste again.');
+	});
+
+	test('new-module pin with a new lesson is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new')), pasteCatalog, null, 'new-module');
+		if (r.ok) throw new Error('expected new-module pin failure, got ' + r.files[0].path);
+		expect(r.error).toBe('A single lesson cannot start a module. Paste a module JSON with full lesson objects to add a module, or pick the module this lesson belongs to.');
+	});
+
+	test('concept taught by no module in the selected track is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new', { concept: 'nope' })), pasteCatalog, 'python');
+		if (r.ok) throw new Error('expected tracked unknown-concept failure, got ' + r.files[0].path);
+		expect(r.error).toBe('No module in track "python" teaches concept "nope". Pick another track, clear the track picker, or add the lesson with a full pack.');
+	});
+
+	test('concept taught by no module in any track is an error', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new', { concept: 'nope' })), pasteCatalog);
+		if (r.ok) throw new Error('expected untracked unknown-concept failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Concept "nope" is not taught by any module yet. Add a module that teaches it with a new-module paste, or use a full pack.');
+	});
+
+	test('concept taught in more than one module is an error naming them', () => {
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new', { concept: 'hello' })), pasteCatalog);
+		if (r.ok) throw new Error('expected multi-module failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Concept "hello" is taught in more than one module (python/01-basics, go/01-basics). Pick the module above, or add this lesson with a full pack naming the exact module.');
 	});
 
 	test('invalid lesson schema error names the field', () => {
-		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello', { minutes: 0 })), lessonCatalog);
-		if (r.ok) throw new Error('expected schema failure, got ' + r.file.path);
+		const r = parseSingleLessonPaste(JSON.stringify(lesson('01-hello', { minutes: 0 })), pasteCatalog);
+		if (r.ok) throw new Error('expected schema failure, got ' + r.files[0].path);
 		expect(r.error).toContain('That lesson JSON is invalid at');
 		expect(r.error).toContain('minutes');
 	});
 
 	test('non-JSON lesson paste error is reported', () => {
-		const r = parseSingleLessonPaste('{bad', lessonCatalog);
-		if (r.ok) throw new Error('expected JSON failure, got ' + r.file.path);
+		const r = parseSingleLessonPaste('{bad', pasteCatalog);
+		if (r.ok) throw new Error('expected JSON failure, got ' + r.files[0].path);
 		expect(r.error).toContain('That is not valid JSON:');
 	});
 });
 
 describe('parseSingleModulePaste', () => {
 	test('resolves a unique module id to its existing file path and content', () => {
-		const r = parseSingleModulePaste(JSON.stringify(moduleFile('02-looping')), moduleCatalog);
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('02-looping')), pasteCatalog);
 		if (!r.ok) throw new Error(r.error);
-		expect(r.file.path).toBe('python/modules/02-looping/module.json');
-		expect(r.file.content).toBe(JSON.stringify(moduleFile('02-looping'), null, 2) + '\n');
+		expect(r.files.length).toBe(1);
+		expect(r.files[0].path).toBe('python/modules/02-looping/module.json');
+		expect(r.files[0].content).toBe(JSON.stringify(moduleFile('02-looping'), null, 2) + '\n');
 	});
 
 	test('ambiguous module id without a selected track lists the tracks', () => {
-		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), moduleCatalog);
-		if (r.ok) throw new Error('expected ambiguous failure, got ' + r.file.path);
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), pasteCatalog);
+		if (r.ok) throw new Error('expected ambiguous failure, got ' + r.files[0].path);
 		expect(r.error).toContain('Module "01-basics" exists in');
 		expect(r.error).toContain('python');
 		expect(r.error).toContain('go');
@@ -475,24 +625,145 @@ describe('parseSingleModulePaste', () => {
 	});
 
 	test('ambiguous module id with a selected track resolves the chosen track', () => {
-		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), moduleCatalog, 'go');
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), pasteCatalog, 'go');
 		if (!r.ok) throw new Error(r.error);
-		expect(r.file.path).toBe('go/modules/01-basics/module.json');
-		expect(JSON.parse(r.file.content).id).toBe('01-basics');
+		expect(r.files[0].path).toBe('go/modules/01-basics/module.json');
+		expect(JSON.parse(r.files[0].content).id).toBe('01-basics');
 	});
 
-	test('unknown module id error points to a full pack', () => {
-		const r = parseSingleModulePaste(JSON.stringify(moduleFile('09-new')), moduleCatalog);
-		if (r.ok) throw new Error('expected unknown failure, got ' + r.file.path);
-		expect(r.error).toContain('Module "09-new" is not in any track yet.');
-		expect(r.error).toContain('New modules need a full pack.');
+	test('existing module with a matching pinned module updates one file', () => {
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('02-looping')), pasteCatalog, null, { trackId: 'python', moduleId: '02-looping' });
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.length).toBe(1);
+		expect(r.files[0].path).toBe('python/modules/02-looping/module.json');
+	});
+
+	test('specific pin differing from an existing module is an error', () => {
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('02-looping')), pasteCatalog, null, { trackId: 'go', moduleId: '01-basics' });
+		if (r.ok) throw new Error('expected pin mismatch failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module "02-looping" already exists as "python/02-looping". Pick that module or Auto above, then paste again.');
+	});
+
+	test('new-module pin with an existing module is an error', () => {
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected new-module pin failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module "01-basics" already exists in track "python". Pick it above or Auto to update it; Add new module is for a new module id.');
+	});
+
+	test('new module id with lesson id strings only is an error', () => {
+		const r = parseSingleModulePaste(JSON.stringify(moduleFile('09-new')), pasteCatalog);
+		if (r.ok) throw new Error('expected string-lessons failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module "09-new" is not in any track yet, and its lessons are ids only. Paste the module with full lesson objects to add it in one paste, or use a full pack.');
 	});
 
 	test('invalid module schema error names the field', () => {
 		const bad = moduleFile('01-basics', { concepts: [{ id: 'hello', prerequisites: [] }] });
-		const r = parseSingleModulePaste(JSON.stringify(bad), moduleCatalog);
-		if (r.ok) throw new Error('expected schema failure, got ' + r.file.path);
+		const r = parseSingleModulePaste(JSON.stringify(bad), pasteCatalog);
+		if (r.ok) throw new Error('expected schema failure, got ' + r.files[0].path);
 		expect(r.error).toContain('That module JSON is invalid at');
 		expect(r.error).toContain('concepts');
 	});
+
+	test('new module with full lesson objects stages module, lessons, and track files', () => {
+		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' }), lesson('02-new-loop', { concept: 'loops' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.map((f) => f.path)).toEqual([
+			'python/modules/09-new-module/module.json',
+			'python/modules/09-new-module/lessons/01-new-hello.json',
+			'python/modules/09-new-module/lessons/02-new-loop.json',
+			'python/track.json'
+		]);
+		expect(JSON.parse(r.files[0].content)).toEqual({ ...paste, lessons: ['01-new-hello', '02-new-loop'] });
+		expect(JSON.parse(r.files[1].content).id).toBe('01-new-hello');
+		expect(JSON.parse(r.files[2].content).id).toBe('02-new-loop');
+		expect(JSON.parse(r.files[3].content)).toEqual({ ...pythonTrackFile, modules: [...pythonTrackFile.modules, '09-new-module'] });
+		for (const f of r.files) expect(f.content.endsWith('\n')).toBe(true);
+	});
+
+	test('new module in a sole-track catalog resolves without a selected track', () => {
+		const singleTrackCatalog: PasteCatalog = { lessons: pasteCatalog.lessons, modules: pasteCatalog.modules, tracks: [pasteCatalog.tracks[0]] };
+		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), singleTrackCatalog, null, 'new-module');
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files[0].path).toBe('python/modules/09-new-module/module.json');
+		expect(r.files[r.files.length - 1].path).toBe('python/track.json');
+	});
+
+	test('new module with several tracks and no selected track is an error', () => {
+		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, null, 'new-module');
+		if (r.ok) throw new Error('expected multi-track failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Pick the track for new module "09-new-module" above, then paste again.');
+	});
+
+	test('duplicate inline lesson ids in a new module paste are an error', () => {
+		const paste = newModulePaste([lesson('01-dup'), lesson('01-dup')]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected duplicate failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module paste contains duplicate lesson id "01-dup".');
+	});
+
+	test('inline lesson concept outside the new module concepts is an error', () => {
+		const paste = newModulePaste([lesson('01-x', { concept: 'vars' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected concept failure, got ' + r.files[0].path);
+		expect(r.error).toBe("Lesson \"01-x\" has concept \"vars\" which is not in this module's concepts.");
+	});
+
+	test('inline lesson already in the chosen track is an error', () => {
+		const paste = newModulePaste([lesson('01-hello', { concept: 'hello' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected existing-lesson failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Lesson "01-hello" already exists in track "python" (module "01-basics"). Paste it alone to update it.');
+	});
+
+	test('inline lesson existing only in another track is allowed', () => {
+		const paste = newModulePaste([lesson('01-for', { concept: 'loops' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'go', 'new-module');
+		if (!r.ok) throw new Error(r.error);
+		expect(r.files.map((f) => f.path)).toEqual([
+			'go/modules/09-new-module/module.json',
+			'go/modules/09-new-module/lessons/01-for.json',
+			'go/track.json'
+		]);
+		expect(JSON.parse(r.files[2].content)).toEqual({ ...goTrackFile, modules: [...goTrackFile.modules, '09-new-module'] });
+	});
+
+	test('new module paste with no lessons is an error', () => {
+		const paste = newModulePaste([]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected empty failure, got ' + r.files[0].path);
+		expect(r.error).toBe('A new module paste must include its lesson objects. Paste the module JSON with full lesson objects, or use a full pack.');
+	});
+
+	test('mixed string and object lessons are an error', () => {
+		const paste = newModulePaste(['01-hello', lesson('02-x', { concept: 'hello' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected mixed failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module lessons must be all lesson ids (existing module) or all full lesson objects (new module).');
+	});
+
+	test('existing module paste with full lesson objects is an error', () => {
+		const paste = { ...moduleFile('01-basics'), lessons: [lesson('01-hello')] };
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog);
+		if (r.ok) throw new Error('expected existing-objects failure, got ' + r.files[0].path);
+		expect(r.error).toBe('Module "01-basics" already exists in python, go. Paste its module.json with lesson ids to update it, or paste one lesson at a time.');
+	});
+
+	test('specific existing-module pin with a new module paste is an error', () => {
+		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', { trackId: 'python', moduleId: '01-basics' });
+		if (r.ok) throw new Error('expected specific-pin failure, got ' + r.files[0].path);
+		expect(r.error).toBe('You picked existing module "01-basics" above, but this paste creates new module "09-new-module". Pick Add new module or Auto, then paste again.');
+	});
+
+	test('invalid inline lesson names its index, id, and field', () => {
+		const paste = newModulePaste([lesson('01-bad', { minutes: 0 })]);
+		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', 'new-module');
+		if (r.ok) throw new Error('expected invalid-lesson failure, got ' + r.files[0].path);
+		expect(r.error).toContain('Lesson at index 0 ("01-bad") in module paste is invalid at');
+		expect(r.error).toContain('minutes');
+	});
 });
+
