@@ -10,7 +10,7 @@
 	import { Agentation, type AnnotationProps } from 'sv-agentation';
 
 	let { data, children }: LayoutProps = $props();
-	const playgroundAnnotationProps: AnnotationProps = {};
+	const playgroundAnnotationProps: AnnotationProps = { toolbarPosition: 'bottom-center' };
 
 	// Stepwise theme is custom: ThemeToggle stores system|light|dark in
 	// localStorage "stepwise-theme" and app.html/ThemeToggle resolve it to

@@ -22,8 +22,7 @@
 		aiStorageKey,
 		trackTitle,
 		lessonTitle,
-		examMode = false,
-		probe = false
+		examMode = false
 	}: {
 		step: RunStep;
 		// Persisted learner edits (Player-owned). When present they seed the
@@ -37,7 +36,6 @@
 		trackTitle: string;
 		lessonTitle: string;
 		examMode?: boolean;
-		probe?: boolean;
 	} = $props();
 	const profile = $derived(runProfileForLang(step.lang));
 	let busy = $state(false);
@@ -224,7 +222,7 @@
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute()} />
-{#if !examMode && !probe}
+{#if !examMode}
 	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}
 {#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}

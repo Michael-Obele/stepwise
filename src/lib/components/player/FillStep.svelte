@@ -25,7 +25,6 @@
 		trackTitle,
 		lessonTitle,
 		aiStorageKey,
-		probe = false,
 		onAnswer,
 		onCheck,
 		onSkip
@@ -43,7 +42,6 @@
 		trackTitle: string;
 		lessonTitle: string;
 		aiStorageKey: string;
-		probe?: boolean;
 		onAnswer: (blankId: string, choiceIndex: number) => void;
 		onCheck: () => void;
 		onSkip: () => void;
@@ -299,6 +297,6 @@
 		{/if}
 	{/if}
 {/if}
-{#if !examMode && !probe}
+{#if !examMode}
 	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="fill" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

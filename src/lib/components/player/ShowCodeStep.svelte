@@ -13,7 +13,7 @@
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import { extractStepContext } from '../../ai/explain';
-	let { step, focusIndex, storageKey, aiStorageKey, trackTitle, lessonTitle, examMode = false, probe = false }: { step: ShowCodeStep; focusIndex: number; storageKey: string; aiStorageKey: string; trackTitle: string; lessonTitle: string; examMode?: boolean; probe?: boolean } = $props();
+	let { step, focusIndex, storageKey, aiStorageKey, trackTitle, lessonTitle, examMode = false }: { step: ShowCodeStep; focusIndex: number; storageKey: string; aiStorageKey: string; trackTitle: string; lessonTitle: string; examMode?: boolean } = $props();
 
 	const TRY_IT_CAP = 16000;
 	const lineCount = $derived(step.code.split('\n').length);
@@ -207,6 +207,6 @@
 		>Try it</button>
 	</div>
 {/if}
-{#if !examMode && !probe}
+{#if !examMode}
 	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="showCode" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

@@ -37,7 +37,7 @@
 		// suppressed (exam via EditStep's disabledReason), no load or write
 		// runs: the ask path is unreachable there by construction, and this
 		// guard keeps persistence entirely out of that branch. In Player's
-		// exam/probe lessons the panel is not mounted at all.
+		// exam lessons the panel is not mounted at all.
 		if (disabledReason) return;
 		const keyAtMount = storageKey;
 		void getSettingValue<unknown>(keyAtMount)

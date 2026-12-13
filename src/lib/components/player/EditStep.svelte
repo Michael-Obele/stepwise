@@ -16,6 +16,8 @@
 	import EditorHighlight from './EditorHighlight.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
+	import CodeBlock from './CodeBlock.svelte';
 	import { extractStepContext } from '../../ai/explain';
 	let {
 		step,
@@ -35,6 +37,7 @@
 		attestedText = '',
 		onCheckPress,
 		examMode = false,
+		showAnswerAvailable = false,
 		onCheckAttempt
 	}: {
 		step: EditStep;
@@ -54,6 +57,7 @@
 		attestedText?: string;
 		onCheckPress?: () => void;
 		examMode?: boolean;
+		showAnswerAvailable?: boolean;
 		onCheckAttempt?: (passed: boolean) => void;
 	} = $props();
 
@@ -248,6 +252,18 @@
 		onAttested(paste);
 	}
 
+	// Show-answer escape hatch: Player's gate (2+ failed checks) makes the
+	// gate visible; revealing records the step as skipped via onSkip, the
+	// same callback as the Skip task button and FillStep's gate. Player
+	// remounts steps per index ({#key index}), which resets this state.
+	let revealed = $state(false);
+	const solutionEntries = $derived(isFilesEdit(step) ? Object.entries(step.solutionFiles) : []);
+	const legacySolution = $derived(isFilesEdit(step) ? undefined : step.solution);
+	function revealAnswer() {
+		revealed = true;
+		onSkip();
+	}
+
 	async function replaceSelection(insert: string, ta: HTMLTextAreaElement, path?: string) {
 		const start = ta.selectionStart ?? ta.value.length;
 		const end = ta.selectionEnd ?? start;
@@ -416,8 +432,22 @@
 	</div>
 {/if}
 
-{#if !lesson.probe}
 <div class="mt-4"><AiExplainPanel trackTitle={trackId} lessonTitle={lesson.title} stepType="edit" contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + stepIndex} disabledReason={examMode ? 'AI help is not available during an exam.' : undefined} /></div>
+
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !revealed} onShowAnswer={revealAnswer} />
+
+{#if revealed}
+	<div class="mt-3">
+		<p class="mb-2 text-sm font-medium">Solution</p>
+		{#if legacySolution !== undefined}
+			<CodeBlock code={legacySolution} lang={step.lang} />
+		{:else}
+			{#each solutionEntries as [path, text]}
+				<p class="mt-2 mb-1 font-mono text-sm">{path}</p>
+				<CodeBlock code={text} lang={step.lang} />
+			{/each}
+		{/if}
+	</div>
 {/if}
 
 <div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
