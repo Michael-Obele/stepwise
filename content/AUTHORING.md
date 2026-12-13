@@ -165,7 +165,8 @@ A probe lets a learner who already knows a concept prove it and skip the ladder 
 The lesson JSON is the oracle; learner code is graded by behaviour tests, never by comparing code text to `solution`. `solution` is one sample answer that must pass. Both halves are checker-enforced:
 
 - `solution` + `tests` must pass (exit 0).
-- `starter` + `tests` must fail at least one test or not compile. A starter that already passes fails validation: "edit starter already passes tests".
+- `starter` + `tests` must fail at least one test by assertion (a wrong return value or wrong output). A starter that already passes fails validation: "edit starter already passes tests".
+- Starter compile gate (checker-enforced, all languages, legacy and files mode): the starter must compile cleanly, warning-free by construction (no unused imports, and no unused assignments or variables left dangling), and fail by assertion. Ship placeholder bodies with the correct signature, for example a body returning `0`, `None`, or an empty value, so the starter runs to a clean assertion failure. The checker fails a starter whose test result shows a compile or syntax error ("edit starter must compile and fail by assertion, not by compile error"), naming the lesson, step, and first compile error line.
 
 Test file naming per language (profiles write learner code to a fixed temp layout):
 
@@ -178,7 +179,7 @@ Test file naming per language (profiles write learner code to a fixed temp layou
 
 Python profiles: `python-run` writes learner code to `main.py` and runs `python3 main.py`; `python-test` writes `main.py` plus the test files and runs `python3 -m unittest discover -s . -p "test_*.py" -v`. Test files live at the temp root and import the learner module as `main`.
 
-Test file paths must be relative and contain no `..` segments (the schema rejects them; Dart's `../main.dart` is inside the file *content*, not the path). Keep the function signature in `starter` identical to `solution` except for the body the learner must fix, and make the wrong starter wrong in an instructive way (for example, returns `0` or the wrong branch), not a syntax error, unless the lesson is explicitly about that error.
+Test file paths must be relative and contain no `..` segments (the schema rejects them; Dart's `../main.dart` is inside the file *content*, not the path). Keep the function signature in `starter` identical to `solution` except for the body the learner must fix, and make the wrong starter wrong in an instructive way (for example, returns `0` or the wrong branch), not a syntax error. The starter compile gate has no exception for a lesson about that error: a starter that fails only because it does not compile fails the checker.
 
 ### Files mode (multi-file edit steps)
 
@@ -187,7 +188,7 @@ A files-mode edit step replaces `starter`/`solution` with `starterFiles`/`soluti
 - Exactly one representation: legacy `starter`+`solution` XOR `starterFiles`+`solutionFiles`. Both, either alone, or a half-pair fails schema validation and the checker with the XOR rule named.
 - At most 8 files per record, at most 20 KB each. Paths follow the same traversal rules as test files: relative, no `..` segments, no leading `/`.
 - The player shows a file-tab editor (one textarea per file, state per path); check runs the learner files as a project overlay written into the runner temp root before the test files. Legacy single-file steps render the old editor unchanged.
-- Checker semantics are the same contract, per file set: `solutionFiles` + tests must pass, `starterFiles` + tests must fail. A files-mode starter that already passes fails validation exactly like a legacy one.
+- Checker semantics are the same contract, per file set: `solutionFiles` + tests must pass, `starterFiles` + tests must fail by assertion. A files-mode starter that already passes fails validation exactly like a legacy one, and a files-mode starter that does not compile fails the starter compile gate exactly like a legacy one (all languages, files mode included).
 - Profile scaffolding still lands first (Go `go.mod`, Rust `Cargo.toml`, Dart `pubspec.yaml`), then your files, then test files; a starter file with the skeleton name (for example `main.go`) replaces that skeleton content. Omit `go.mod` from Go starter files: the profile writes its own (`module stepwise-tmp`, `go 1.25`), and the same content in your record is harmless but pointless.
 - Rust files mode means `src/lib.rs` plus the modules it declares (with `mod` lines); Dart means `main.dart` plus relative imports; Python means `main.py` plus the modules it imports. Go multi-file packages are just more `.go` files in `package main`.
 

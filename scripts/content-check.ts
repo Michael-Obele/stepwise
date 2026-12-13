@@ -711,6 +711,49 @@ export function normalizeRecallAnswer(text: string, n?: { caseFold?: boolean; st
 	return out;
 }
 
+// Edit-starter compile gate: a starter graded tests-failed may have failed
+// by assertion (the required placeholder behaviour) or by not compiling at
+// all (a broken shipped starter). Test profiles merge stdout and stderr
+// into detail, so classify by language-specific compile markers only.
+// Conservative on purpose: each signature names a compiler or build
+// failure, never an assertion line, and scoped corpus runs prove no
+// shipped assertion-failing starter matches.
+function starterCompileErrorLine(profile: string, detail: string): string | null {
+	if (!detail) return null;
+	const lines = detail.split('\n');
+	const firstLine = (line: string) => line.trim().slice(0, 200);
+	if (profile === 'rust-test') {
+		const line = lines.find((l) => /error\[E\d+\]/.test(l) || /error: could not compile/.test(l) || /^error: aborting due to/.test(l.trim()));
+		return line ? firstLine(line) : null;
+	}
+	if (profile === 'go-test') {
+		// A run that reached a test reports --- FAIL; a build failure never does.
+		if (detail.includes('--- FAIL')) return null;
+		const positionLine = lines.find((l) => /\.go:\d+:\d+:\s*(syntax error|undefined:|cannot use|expected .* found|declared and not used|imported and not used|too few values|missing return)/.test(l));
+		if (positionLine) return firstLine(positionLine);
+		const vetLine = lines.find((l) => /\bvet:/.test(l));
+		if (vetLine && lines.some((l) => /^# .*\[.*\.test\]/.test(l.trim()))) return firstLine(vetLine);
+		// Current go test reports vet and build failures as [build failed] with
+		// a # header and a position line whose wording is not listed above,
+		// and no --- FAIL because no test ran.
+		const buildLine = lines.find((l) => l.includes('[build failed]'));
+		if (buildLine) {
+			const pos = lines.find((l) => /\.go:\d+:\d+:/.test(l));
+			return firstLine(pos ?? buildLine);
+		}
+		return null;
+	}
+	if (profile === 'dart-test') {
+		const line = lines.find((l) => /\.dart:\d+:\d+: (Error|error expected|Expected a declaration|The getter .* isn't defined|Undefined name|The function .* isn't defined)/.test(l) || /Failed to load/.test(l));
+		return line ? firstLine(line) : null;
+	}
+	if (profile === 'python-test') {
+		const line = lines.find((l) => /\b(SyntaxError|IndentationError|TabError)\b/.test(l));
+		return line ? firstLine(line) : null;
+	}
+	return null;
+}
+
 async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promise<void> {
 	for (let i = 0; i < lesson.steps.length; i++) {
 		const step = lesson.steps[i];
@@ -832,6 +875,9 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 					addSkip(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
 				} else if (start.kind === 'tests-passed') {
 					fail(sat, 'edit starterFiles already passes tests; the task proves nothing');
+				} else if (start.kind === 'tests-failed') {
+					const compileLine = starterCompileErrorLine(profile, start.detail);
+					if (compileLine) fail(sat, 'edit starter must compile and fail by assertion, not by compile error: ' + compileLine);
 				}
 			} else {
 				const sol = await runProfile(profile, { code: step.solution, testFiles: merged });
@@ -845,6 +891,9 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 					addSkip(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
 				} else if (start.kind === 'tests-passed') {
 					fail(sat, 'edit starter already passes tests; the task proves nothing');
+				} else if (start.kind === 'tests-failed') {
+					const compileLine = starterCompileErrorLine(profile, start.detail);
+					if (compileLine) fail(sat, 'edit starter must compile and fail by assertion, not by compile error: ' + compileLine);
 				}
 			}
 		}

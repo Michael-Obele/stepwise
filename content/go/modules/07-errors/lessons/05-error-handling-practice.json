@@ -113,7 +113,7 @@
       "type": "edit",
       "lang": "go",
       "say": "Wrap the sentinel in load with fmt.Errorf and %w. Tests check both the chain and the context.",
-      "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", ErrNotFound\n}\n\nfunc main() {}\n",
+      "starter": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", fmt.Errorf(\"load %d: %v\", id, ErrNotFound)\n}\n\nfunc main() {}\n",
       "task": "Make load wrap ErrNotFound with load context that includes the id.",
       "solution": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", fmt.Errorf(\"load %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {}\n",
       "tests": [
