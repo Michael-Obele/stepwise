@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "id": "06-joined-sum-shell",
+  "title": "Joined sum from a shell",
+  "concept": "joining",
+  "prerequisites": [
+    "joining"
+  ],
+  "minutes": 15,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch16-01-threads.html",
+    "https://doc.rust-lang.org/book/ch16-02-message-passing.html"
+  ],
+  "steps": [
+    {
+      "type": "showCode",
+      "say": "The shell is written; the body is yours next. `joined_sum` takes two values, and `main` prints the placeholder result for 6 and 10.",
+      "lang": "rust",
+      "code": "fn joined_sum(first: i32, second: i32) -> i32 {\n    // body below: spawn a worker for first, a worker for second, join both\n    first * 0 + second * 0\n}\n\nfn main() {\n    println!(\"{}\", joined_sum(6, 10));\n}",
+      "expectedOutput": "0",
+      "focus": [
+        {
+          "lines": [
+            1,
+            4
+          ],
+          "note": "The signature takes two values. The placeholder line returns 0 until the body is written.",
+          "goal": "Declare joined sum shell"
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "main calls the shell with 6 and 10 and prints the placeholder result.",
+          "goal": "Call helper in main"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the printed value for 4 and 5. Read the placeholder line before choosing.",
+      "lang": "rust",
+      "code": "fn joined_sum(first: i32, second: i32) -> i32 {\n    // body below: spawn a worker for first, a worker for second, join both\n    first * 0 + second * 0\n}\n\nfn main() {\n    println!(\"{}\", joined_sum(4, 5));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "16",
+        "0",
+        "9"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The placeholder multiplies each parameter by 0, so the result is 0 for 4 and 5. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
+      "whyOthers": [
+        "16 is the sample sum from the shell setup with 6 and 10, and the placeholder returns 0 here before any worker runs. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))",
+        "9 would be the sum from a completed body for 4 and 5, and this shell contains a placeholder body instead. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))"
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the worker bodies yourself. The first worker returns `first`, and the second worker returns `second`.",
+      "code": "fn joined_sum(first: i32, second: i32) -> i32 {\n    let h1 = std::thread::spawn(move || {{blank1}});\n    let h2 = std::thread::spawn(move || {{blank2}});\n    h1.join().unwrap() + h2.join().unwrap()\n}\n\nfn main() {\n    println!(\"{}\", joined_sum(6, 10));\n}",
+      "expectedOutput": "16",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "first",
+            "second",
+            "first + second"
+          ],
+          "answerIndex": 0,
+          "why": "`first` sends 6 into the first worker closure, so h1 joins back with 6. `second` sends 10 into the first worker, so the joined sum shifts up by 4. `first + second` sends 16 into the first worker, and the second worker adds 10 again for a total of 26. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))"
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "second",
+            "first",
+            "second * 2"
+          ],
+          "answerIndex": 0,
+          "why": "`second` sends 10 into the second worker closure, so h2 joins back with 10 and the sum is 16. `first` sends 6 into the second worker, so the joined sum drops to 12. `second * 2` sends 20 into the second worker, so the joined sum rises to 26. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))"
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run the completed body with 20 and 3. Each worker returns a value to main, and the joins add them in main.",
+      "lang": "rust",
+      "code": "fn joined_sum(first: i32, second: i32) -> i32 {\n    let h1 = std::thread::spawn(move || first);\n    let h2 = std::thread::spawn(move || second);\n    h1.join().unwrap() + h2.join().unwrap()\n}\n\nfn main() {\n    println!(\"{}\", joined_sum(20, 3));\n}",
+      "expectedOutput": "23",
+      "note": "Press Run. The workers return 20 and 3, and main prints their sum, 23, after both joins."
+    },
+    {
+      "type": "edit",
+      "say": "Now write the body unaided in the library file. Spawn a worker for each parameter, join both handles, and add the results.",
+      "lang": "rust",
+      "task": "Spawn workers returning first and second, join both, and return their sum.",
+      "starter": "pub fn joined_sum(first: i32, second: i32) -> i32 {\n    let _ = (first, second);\n    0\n}\n",
+      "solution": "pub fn joined_sum(first: i32, second: i32) -> i32 {\n    let h1 = std::thread::spawn(move || first);\n    let h2 = std::thread::spawn(move || second);\n    h1.join().unwrap() + h2.join().unwrap()\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/joined_sum.rs": "use stepwise_tmp::joined_sum;\n\n#[test]\nfn sums_joined_values() {\n    assert_eq!(joined_sum(6, 10), 16);\n    assert_eq!(joined_sum(20, 3), 23);\n    assert_eq!(joined_sum(4, 5), 9);\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::joined_sum;\n\nfn main() {\n    println!(\"{} {}\", joined_sum(6, 10), joined_sum(20, 3));\n}\n"
+      }
+    },
+    {
+      "type": "recall",
+      "say": "Recall the wrapper that join returns before the recap.",
+      "mode": "choice",
+      "template": "`join` waits for a worker and returns its value in a {{blank1}} for main to unwrap.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "Result",
+            "JoinHandle",
+            "closure"
+          ],
+          "answerIndex": 0,
+          "why": "`Result` is the wrapper `join` returns, holding the worker value in Ok for unwrap to read. `JoinHandle` is the handle type handed back at spawn time, and main already holds that handle before joining. `closure` is the worker body passed to spawn, and join does not return the closure itself. ([Official docs](https://doc.rust-lang.org/book/ch16-01-threads.html))"
+        }
+      ],
+      "nextConcept": "unit-tests"
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the wait, the Result, and the addition in main.",
+      "bullets": [
+        "`join` waits for a worker to finish.",
+        "The joined value arrives in a Result for main to unwrap.",
+        "Workers return values, and main adds them after the joins."
+      ],
+      "nextConcept": "unit-tests"
+    }
+  ]
+}

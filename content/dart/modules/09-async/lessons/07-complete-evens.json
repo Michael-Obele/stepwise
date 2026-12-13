@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "id": "07-complete-evens",
+  "title": "Complete the even stream",
+  "concept": "async-generators",
+  "prerequisites": [
+    "async-generators"
+  ],
+  "minutes": 18,
+  "sources": [
+    "https://dart.dev/language/async",
+    "https://dart.dev/libraries/dart-async"
+  ],
+  "steps": [
+    {
+      "type": "showCode",
+      "say": "The shell is written; the body is yours next. `evensUpTo` takes `max`, and `main` reads the stream until it ends, then prints `done`.",
+      "lang": "dart",
+      "code": "Stream<int> evensUpTo(int max) async* {\n  // body below: yield each even number from 2 up to max\n}\n\nvoid main() async {\n  await for (var n in evensUpTo(6)) {\n    print(n);\n  }\n  print('done');\n}",
+      "expectedOutput": "done",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "The signature declares an async generator. The comment marks where the body belongs.",
+          "goal": "Declare generator shell"
+        },
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "note": "main consumes the placeholder stream and prints done after it ends.",
+          "goal": "Consume stream in main"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the output for max 4. Read the shell body line before choosing.",
+      "lang": "dart",
+      "code": "Stream<int> evensUpTo(int max) async* {\n  // body below: yield each even number from 2 up to max\n}\n\nvoid main() async {\n  await for (var n in evensUpTo(4)) {\n    print(n);\n  }\n  print('done');\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2\n4\ndone",
+        "done",
+        "0\ndone"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The shell body has a comment and no yield line, so the stream ends with no values. main then prints done. ([Official docs](https://dart.dev/language/async))",
+      "whyOthers": [
+        "2 and 4 belong to the completed body, which this shell does not contain yet. ([Official docs](https://dart.dev/language/async))",
+        "The shell yields no placeholder value; the body line is a comment, so main reaches the final print with nothing consumed. ([Official docs](https://dart.dev/language/async))"
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the body yourself. The loop must start at 2, step by 2, and emit the counter.",
+      "code": "Stream<int> evensUpTo(int max) async* {\n  {{blank1}} {\n    {{blank2}}\n  }\n}\n\nvoid main() async {\n  await for (var n in evensUpTo(6)) {\n    print(n);\n  }\n}",
+      "expectedOutput": "2\n4\n6",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "for (var i = 2; i <= max; i += 2)",
+            "for (var i = 1; i <= max; i++)",
+            "for (var i = 2; i < max; i += 2)"
+          ],
+          "answerIndex": 0,
+          "why": "`for (var i = 2; i <= max; i += 2)` starts at 2, steps by 2, and includes max when max is even, so i takes 2, 4, and 6 here. `for (var i = 1; i <= max; i++)` starts at 1 and steps by 1, so odd values enter the stream too. `for (var i = 2; i < max; i += 2)` stops before 6 when max is 6, so the value 6 is missing. ([Official docs](https://dart.dev/language/async))"
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "yield i;",
+            "yield* i;",
+            "print(i);"
+          ],
+          "answerIndex": 0,
+          "why": "`yield i;` emits the current even value into the stream, so main prints 2, 4, and 6 in order. `yield* i;` delegates to a stream, and i is one int value here, so that form does not emit i as a single stream value. `print(i);` writes to the console from inside the generator and emits no stream value to main. ([Official docs](https://dart.dev/language/async))"
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run the completed body with max 7. The step size of 2 lands on 2, 4, and 6.",
+      "lang": "dart",
+      "code": "Stream<int> evensUpTo(int max) async* {\n  for (var i = 2; i <= max; i += 2) {\n    yield i;\n  }\n}\n\nvoid main() async {\n  await for (var n in evensUpTo(7)) {\n    print(n);\n  }\n}",
+      "expectedOutput": "2\n4\n6",
+      "note": "Press Run. With max 7 the loop still stops at 6, since the next value would be 8."
+    },
+    {
+      "type": "edit",
+      "say": "Now write a variant with the same generator shape. `multiplesOfThree` yields 3, 6, and 9 up to max. The starter yields 0 as a placeholder.",
+      "lang": "dart",
+      "task": "Yield each multiple of 3 from 3 up to max, inclusive.",
+      "starter": "Stream<int> multiplesOfThree(int max) async* {\n  yield 0;\n}\n\nvoid main() {}\n",
+      "solution": "Stream<int> multiplesOfThree(int max) async* {\n  for (var i = 3; i <= max; i += 3) {\n    yield i;\n  }\n}\n\nvoid main() {}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "test/edit_test.dart": "import 'package:test/test.dart';\nimport '../main.dart';\n\nvoid main() {\n  test('multiplesOfThree yields multiples of 3', () async {\n    var values = await multiplesOfThree(9).toList();\n    expect(values, [3, 6, 9]);\n  });\n\n  test('multiplesOfThree is empty below 3', () async {\n    var values = await multiplesOfThree(2).toList();\n    expect(values.isEmpty, true);\n  });\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "type": "recall",
+      "say": "Recall the generator marker before the recap. Name the word that emits one stream value.",
+      "mode": "choice",
+      "template": "`async*` makes the function return a Stream, and {{blank1}} emits one value into that stream.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "yield",
+            "print",
+            "return"
+          ],
+          "answerIndex": 0,
+          "why": "`yield` emits one value into the stream returned by an `async*` function. `print` writes a line to the console and emits no stream value. `return` ends the function call without emitting a stream value in this generator shape. ([Official docs](https://dart.dev/language/async))"
+        }
+      ],
+      "nextConcept": "imports-and-libraries"
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the shell, the yield line, and the variant you wrote.",
+      "bullets": [
+        "`async*` functions return a Stream.",
+        "`yield` emits one value at a time.",
+        "A loop in the body chooses each value to emit."
+      ],
+      "nextConcept": "imports-and-libraries"
+    }
+  ]
+}

@@ -30,6 +30,7 @@
     "01-project-store",
     "02-project-handlers",
     "03-project-integration",
-    "04-project-cli-import"
+    "04-project-cli-import",
+    "05-parse-import-label"
   ]
 }

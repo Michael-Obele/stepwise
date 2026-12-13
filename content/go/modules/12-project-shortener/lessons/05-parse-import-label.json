@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "05-parse-import-label",
+  "title": "Parse import labels",
+  "concept": "shortener-errors",
+  "prerequisites": [
+    "shortener-errors"
+  ],
+  "minutes": 21,
+  "sources": [
+    "https://pkg.go.dev/strings#Fields",
+    "https://pkg.go.dev/bufio#Scanner",
+    "https://pkg.go.dev/fmt#Println"
+  ],
+  "steps": [
+    {
+      "type": "showCode",
+      "say": "The shell is written; the body is yours next. `parseImportLabel` takes one line, and `main` prints check values from the placeholder result.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\t// body below: split line into code, URL, and label\n\treturn \"\", \"\", \"\", false\n}\n\nfunc main() {\n\tcode, url, label, ok := parseImportLabel(\"gopl https://example.org docs\")\n\tfmt.Println(code == \"\", url == \"\", label == \"\", ok)\n}",
+      "expectedOutput": "true true true false",
+      "focus": [
+        {
+          "lines": [
+            5,
+            8
+          ],
+          "note": "The signature lists code, URL, and label results plus a bool for a valid line shape.",
+          "goal": "Declare label splitter signature"
+        },
+        {
+          "lines": [
+            10,
+            13
+          ],
+          "note": "main calls the shell and prints whether each result is blank, plus the bool.",
+          "goal": "Call splitter in main"
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the check values for this call. Read the placeholder return line before choosing.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\t// body below: split line into code, URL, and label\n\treturn \"\", \"\", \"\", false\n}\n\nfunc main() {\n\tcode, url, label, ok := parseImportLabel(\"abc123 https://example.com home\")\n\tfmt.Println(code == \"\", url == \"\", label == \"\", ok)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "gopl https://example.org docs true",
+        "true true true false",
+        "false false false true"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "The placeholder returns blank strings and false, so the three comparisons print true and ok prints false. ([Official docs](https://pkg.go.dev/strings#Fields))",
+      "whyOthers": [
+        "That line shows a completed body at work, and the shell body here returns blanks with false. ([Official docs](https://pkg.go.dev/strings#Fields))",
+        "Blank results make each equality check print true, and the bool from the placeholder is false. ([Official docs](https://pkg.go.dev/strings#Fields))"
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the body yourself. Split the line into fields and return them in line order.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\tfields := {{blank1}}\n\tif len(fields) != 3 {\n\t\treturn \"\", \"\", \"\", false\n\t}\n\t{{blank2}}\n}\n\nfunc main() {\n\tcode, url, label, ok := parseImportLabel(\"gopl https://example.org docs\")\n\tfmt.Println(code, url, label, ok)\n}",
+      "expectedOutput": "gopl https://example.org docs true",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "strings.Fields(line)",
+            "strings.Split(line, \",\")",
+            "strings.Split(line, \"-\")"
+          ],
+          "answerIndex": 0,
+          "why": "`strings.Fields(line)` splits on runs of whitespace, so the sample line gives code, URL, and label as three fields. `strings.Split(line, \",\")` looks for commas, and the sample line has no comma, so the guard sees a single field. `strings.Split(line, \"-\")` looks for hyphens, and the sample line has hyphens inside words, so the fields cut at the wrong places. ([Official docs](https://pkg.go.dev/strings#Fields))"
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "return fields[0], fields[1], fields[2], true",
+            "return fields[2], fields[1], fields[0], true",
+            "return fields[0], fields[0], fields[2], true"
+          ],
+          "answerIndex": 0,
+          "why": "`return fields[0], fields[1], fields[2], true` sends code, URL, and label in line order with true for a valid shape. `return fields[2], fields[1], fields[0], true` reverses code and label, so main prints the label where the code belongs. `return fields[0], fields[0], fields[2], true` repeats the code in the URL slot, so main prints the code twice. ([Official docs](https://pkg.go.dev/strings#Fields))"
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "say": "Run the completed helper on a padded line. `strings.Fields` splits on whitespace runs and ignores the padding at the edges.",
+      "lang": "go",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\tfields := strings.Fields(line)\n\tif len(fields) != 3 {\n\t\treturn \"\", \"\", \"\", false\n\t}\n\treturn fields[0], fields[1], fields[2], true\n}\n\nfunc main() {\n\tcode, url, label, ok := parseImportLabel(\"  gopl   https://example.org   docs  \")\n\tfmt.Println(code, url, label, ok)\n}",
+      "expectedOutput": "gopl https://example.org docs true",
+      "note": "Press Run. Extra spaces around and between fields still give the same three values for this padded line."
+    },
+    {
+      "type": "edit",
+      "say": "Now write the body unaided in this standalone helper. The shell signature is the one from the skeleton, and the tests use a home label and padded lines.",
+      "lang": "go",
+      "task": "Split line into fields, return code, URL, and label with true for a three-field line, and return blanks with false for a different field count.",
+      "starter": "package main\n\n// parseImportLabel splits one import line into code, URL, and label.\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\treturn \"\", \"\", \"\", false\n}\n",
+      "solution": "package main\n\nimport \"strings\"\n\n// parseImportLabel splits one import line into code, URL, and label.\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\tfields := strings.Fields(line)\n\tif len(fields) != 3 {\n\t\treturn \"\", \"\", \"\", false\n\t}\n\treturn fields[0], fields[1], fields[2], true\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "main_test.go": "package main\n\nimport \"testing\"\n\nfunc TestParseImportLabel(t *testing.T) {\n\tcode, url, label, ok := parseImportLabel(\"abc123 https://example.com home\")\n\tif !ok || code != \"abc123\" || url != \"https://example.com\" || label != \"home\" {\n\t\tt.Errorf(\"parseImportLabel valid line = %q, %q, %q, %v; want abc123, https://example.com, home, true\", code, url, label, ok)\n\t}\n}\n\nfunc TestParseImportLabelPaddedLine(t *testing.T) {\n\tcode, url, label, ok := parseImportLabel(\"  gopl   https://example.org   docs  \")\n\tif !ok || code != \"gopl\" || url != \"https://example.org\" || label != \"docs\" {\n\t\tt.Errorf(\"parseImportLabel padded line = %q, %q, %q, %v; want gopl, https://example.org, docs, true\", code, url, label, ok)\n\t}\n}\n\nfunc TestParseImportLabelRejectsBadLines(t *testing.T) {\n\tfor _, line := range []string{\"\", \"onlyone\", \"a b\", \"a b c d\"} {\n\t\tcode, url, label, ok := parseImportLabel(line)\n\t\tif ok || code != \"\" || url != \"\" || label != \"\" {\n\t\t\tt.Errorf(\"parseImportLabel(%q) = %q, %q, %q, %v; want blanks with false\", line, code, url, label, ok)\n\t\t}\n\t}\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tscanner := bufio.NewScanner(os.Stdin)\n\tnext := func(fallback string) string {\n\t\tif scanner.Scan() {\n\t\t\tif text := strings.TrimSpace(scanner.Text()); text != \"\" {\n\t\t\t\treturn text\n\t\t\t}\n\t\t}\n\t\treturn fallback\n\t}\n\tline := next(\"abc123\") + \" \" + next(\"https://example.com\") + \" \" + next(\"home\")\n\tcode, url, label, ok := parseImportLabel(line)\n\tif !ok {\n\t\tfmt.Println(\"bad import\")\n\t\treturn\n\t}\n\tfmt.Println(code, url, label)\n}\n",
+        "inputs": [
+          {
+            "id": "code",
+            "label": "Import code",
+            "default": "abc123"
+          },
+          {
+            "id": "url",
+            "label": "URL to import",
+            "default": "https://example.com"
+          },
+          {
+            "id": "label",
+            "label": "Import label",
+            "default": "home"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recall",
+      "say": "Recall the field count for a label line before the recap.",
+      "mode": "choice",
+      "template": "A valid label import line holds {{blank1}} fields in code, URL, and label order.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "three",
+            "two",
+            "four"
+          ],
+          "answerIndex": 0,
+          "why": "`three` matches the field count in the guard for this line shape, with code, URL, and label in order. `two` would reject a valid three-field line at the guard. `four` would accept a line with a fourth field and shift the meaning of the label slot. ([Official docs](https://pkg.go.dev/strings#Fields))"
+        }
+      ],
+      "nextConcept": null
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the split, the guard, and the label result.",
+      "bullets": [
+        "`strings.Fields` splits a line on whitespace runs.",
+        "The guard checks the field count for this line shape.",
+        "`parseImportLabel` returns blanks with false for a bad shape."
+      ],
+      "nextConcept": null
+    }
+  ]
+}

@@ -45,6 +45,7 @@
     "02-channels",
     "03-shared-state",
     "04-send-sync",
-    "05-joining"
+    "05-joining",
+    "06-joined-sum-shell"
   ]
 }
