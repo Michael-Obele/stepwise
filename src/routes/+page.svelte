@@ -133,6 +133,7 @@
 
     const totalLessons = $derived(data.catalogLessons.length);
     const heroTrackWords = $derived(data.tracks.map((t) => t.title));
+    const heroTrackWordsDotted = $derived(heroTrackWords.map((w) => w + "."));
     const heroTrackWordsLabel = $derived.by(() => {
         if (heroTrackWords.length <= 1) return heroTrackWords[0] ?? "";
         if (heroTrackWords.length === 2)
@@ -359,11 +360,11 @@
                     <div
                         class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        <span class="block">Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}{:else}<div
+                        <span class="block">Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}.{:else}<div
                                 data-word-rotate-track
                                 class="inline-flex align-baseline [&>div]:py-0"
                                 ><WordRotate
-                                    words={heroTrackWords}
+                                    words={heroTrackWordsDotted}
                                     duration={2500}
                                     as="span"
                                     class="inline-block"
@@ -374,7 +375,7 @@
                                         transition: { duration: 0.12, ease: "easeOut" },
                                     }}
                                 /></div
-                            >{/if}.</span> {totalLessons} lessons
+                            >{/if}</span> {totalLessons} lessons
                         across {data.tracks.length} tracks today: Dart, Go, and Rust complete,
                         Python starter pack. Stepwise can learn any language next. With the
                         companion (a helper app on your computer) or a local copy, your
