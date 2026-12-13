@@ -6,7 +6,7 @@
   "prerequisites": [
     "closure-captures"
   ],
-  "minutes": 8,
+  "minutes": 10,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-01-closures.html"
   ],
@@ -122,6 +122,41 @@
         "Plain Fn forbids mutating captures, so this closure is not Fn.",
         "Any capturing counter needs FnMut; naming a signature alone does not change its captures."
       ]
+    },
+    {
+      "type": "match",
+      "say": "Match each Fn trait to the call freedom it names. Read how the closure treats its captures.",
+      "question": "Match each trait to the behaviour it allows.",
+      "pairs": [
+        {
+          "id": "fn-trait",
+          "left": "Fn",
+          "right": "repeat calls, captures read",
+          "why": "An Fn closure reads its captures and can be called again and again. [Rust Book: Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)"
+        },
+        {
+          "id": "fnmut-trait",
+          "left": "FnMut",
+          "right": "repeat calls, captures may change",
+          "why": "An FnMut closure may change captured values, and repeated calls still work. [Rust Book: Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)"
+        },
+        {
+          "id": "fnonce-trait",
+          "left": "FnOnce",
+          "right": "one call, captures may be consumed",
+          "why": "An FnOnce closure may consume a capture, so its call happens one time. [Rust Book: Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)"
+        }
+      ],
+      "options": [
+        "one call, captures may be consumed",
+        "repeat calls, captures may change",
+        "sorts captured values in place",
+        "repeat calls, captures read"
+      ],
+      "distractors": [
+        "sorts captured values in place"
+      ],
+      "explanation": "Each right side names the call freedom from the diagram at the top of this lesson. The sorting option fits none of the three traits. [Rust Book: Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)"
     },
     {
       "type": "fill",

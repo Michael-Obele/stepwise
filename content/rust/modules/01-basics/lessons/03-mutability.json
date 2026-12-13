@@ -178,6 +178,32 @@
       "note": "Press Run to execute. The mut binding moved from 10 to 15."
     },
     {
+      "type": "recall",
+      "mode": "text",
+      "say": "Close without looking back. Recall the rule for changing a variable value.",
+      "template": "A plain {{blank1}} binding stays fixed, but {{blank2}} lets the same variable take a new value.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "accepted": [
+            "let"
+          ],
+          "model": "let",
+          "hint": "It starts a plain binding."
+        },
+        {
+          "id": "blank2",
+          "accepted": [
+            "mut",
+            "let mut"
+          ],
+          "model": "mut",
+          "hint": "Add it after let to allow reassignment."
+        }
+      ],
+      "nextConcept": "functions"
+    },
+    {
       "type": "recap",
       "say": "Close by naming immutability by default, mut reassignment, and shadowing as a new binding.",
       "bullets": [

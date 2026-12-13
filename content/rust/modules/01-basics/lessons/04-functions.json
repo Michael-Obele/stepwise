@@ -74,6 +74,63 @@
       ]
     },
     {
+      "type": "parsons",
+      "lang": "rust",
+      "say": "Assemble the add program yourself. One tray line does not belong.",
+      "task": "Assemble a program that prints the sum 5 from add(2, 3).",
+      "lines": [
+        {
+          "id": "print-sum",
+          "code": "    println!(\"{}\", sum);"
+        },
+        {
+          "id": "fn-main",
+          "code": "fn main() {"
+        },
+        {
+          "id": "helper",
+          "code": "fn add(a: i32, b: i32) -> i32 {"
+        },
+        {
+          "id": "extra-print",
+          "code": "    println!(\"done\");"
+        },
+        {
+          "id": "sum-let",
+          "code": "    let sum = add(2, 3);"
+        },
+        {
+          "id": "helper-close",
+          "code": "}"
+        },
+        {
+          "id": "add-body",
+          "code": "    a + b"
+        },
+        {
+          "id": "close-main",
+          "code": "}"
+        }
+      ],
+      "solutionOrder": [
+        "helper",
+        "add-body",
+        "helper-close",
+        "fn-main",
+        "sum-let",
+        "print-sum",
+        "close-main"
+      ],
+      "expectedOutput": "5",
+      "explanation": "The add helper comes first, then main binds sum to add(2, 3) and prints 5. The extra print stays in the tray because it adds a done line the expected output lacks. [Rust Book: How functions work](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "Placing this line prints done as well, so the program output gains a line beyond 5."
+        }
+      ]
+    },
+    {
       "type": "fill",
       "say": "Complete the return expression yourself. Pick the expression that yields the sum for add(2, 3).",
       "code": "fn add(a: i32, b: i32) -> i32 {\n    {{blank1}}\n}\n\nfn main() {\n    println!(\"{}\", add(2, 3));\n}",

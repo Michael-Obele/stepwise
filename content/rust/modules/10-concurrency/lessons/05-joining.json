@@ -6,7 +6,7 @@
   "prerequisites": [
     "send-sync"
   ],
-  "minutes": 8,
+  "minutes": 9,
   "sources": [
     "https://doc.rust-lang.org/book/ch16-01-threads.html"
   ],
@@ -133,6 +133,36 @@
         "There is no default return value to unwrap from a panicked thread.",
         "join returns the Err as a value instead of panicking itself."
       ]
+    },
+    {
+      "type": "order",
+      "say": "Now order the joining steps yourself. Use the timeline: spawn, finish, join, then print.",
+      "question": "Put these steps from this lesson in the order they happen.",
+      "items": [
+        {
+          "id": "print-results",
+          "text": "main prints the joined results"
+        },
+        {
+          "id": "join-in-order",
+          "text": "main joins h1, then h2"
+        },
+        {
+          "id": "spawn-workers",
+          "text": "main spawns both workers"
+        },
+        {
+          "id": "workers-finish",
+          "text": "both workers finish and their values wait"
+        }
+      ],
+      "solutionOrder": [
+        "spawn-workers",
+        "workers-finish",
+        "join-in-order",
+        "print-results"
+      ],
+      "explanation": "Main spawns both workers first. Their values wait in the handles, main joins h1 then h2, and the print runs after both joins. [Rust Book: Threads](https://doc.rust-lang.org/book/ch16-01-threads.html)"
     },
     {
       "type": "fill",
