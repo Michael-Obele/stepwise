@@ -355,10 +355,8 @@
             <Reveal
                 class="relative lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center"
             >
-                <div>
-                    class="rounded-3xl
-                    shadow-[0_0_60px_-12px_rgba(16,185,129,0.35)]
-                    dark:shadow-[0_0_80px_-16px_rgba(16,185,129,0.5)]"<DemoCard
+                <div class="rounded-3xl">
+                    <DemoCard
                         highlightedCode={data.demoHighlightedCode ?? undefined}
                     />
                 </div>
