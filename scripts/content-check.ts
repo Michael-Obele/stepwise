@@ -1,4 +1,5 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { join } from 'node:path';
 import * as v from 'valibot';
 import { lessonSchema, moduleSchema, trackSchema } from '../src/lib/content/schema';
@@ -18,12 +19,81 @@ let focusWithoutGoal = 0;
 const sizes: { path: string; bytes: number }[] = [];
 let lessonsChecked = 0;
 
+// Lessons are checked with bounded concurrency: at most this many lessons
+// run at once. Each lesson still runs its own steps sequentially, so the
+// runner profiles' own cap of 4 active runs (MAX_ACTIVE_RUNS in
+// src/lib/runner/profiles.ts) is saturated but never exceeded, and its
+// waiter queue stays empty.
+const LESSON_CHECK_CONCURRENCY = 4;
+
+// Per-lesson output sink. fail/warn/addSkip and the pending/focus helpers
+// route here while a lesson runs (via lessonSinkStorage, so interleaved
+// lessons each land in their own sink) and to the global accumulators
+// otherwise. main merges each lesson's sink into the globals in original
+// lesson order after the pool, so printed output is identical to a
+// sequential run.
+interface LessonSink {
+	failures: string[];
+	warnings: string[];
+	skips: string[];
+	pendingRecallNextConcept: { at: string; nextConcept: string | null }[];
+	pendingRecapNextConcept: { at: string; nextConcept: string | null }[];
+	pendingLessonPrerequisites: { at: string; prerequisites: string[] }[];
+	focusWithoutGoal: number;
+}
+const lessonSinkStorage = new AsyncLocalStorage<LessonSink>();
+function newLessonSink(): LessonSink {
+	return { failures: [], warnings: [], skips: [], pendingRecallNextConcept: [], pendingRecapNextConcept: [], pendingLessonPrerequisites: [], focusWithoutGoal: 0 };
+}
+function mergeLessonSink(sink: LessonSink): void {
+	failures.push(...sink.failures);
+	warnings.push(...sink.warnings);
+	skips.push(...sink.skips);
+	pendingRecallNextConcept.push(...sink.pendingRecallNextConcept);
+	pendingRecapNextConcept.push(...sink.pendingRecapNextConcept);
+	pendingLessonPrerequisites.push(...sink.pendingLessonPrerequisites);
+	focusWithoutGoal += sink.focusWithoutGoal;
+}
+async function runLessonsWithConcurrency<T>(items: T[], run: (item: T) => Promise<void>): Promise<void> {
+	let nextIndex = 0;
+	const workers = Array.from({ length: Math.min(LESSON_CHECK_CONCURRENCY, items.length) }, async () => {
+		for (;;) {
+			const index = nextIndex++;
+			if (index >= items.length) return;
+			await run(items[index] as T);
+		}
+	});
+	await Promise.all(workers);
+}
+
 function fail(at: string, msg: string): void {
-	failures.push(at + ': ' + msg);
+	(lessonSinkStorage.getStore()?.failures ?? failures).push(at + ': ' + msg);
 }
 
 function warn(at: string, msg: string): void {
-	warnings.push(at + ': ' + msg);
+	(lessonSinkStorage.getStore()?.warnings ?? warnings).push(at + ': ' + msg);
+}
+
+function addSkip(entry: string): void {
+	(lessonSinkStorage.getStore()?.skips ?? skips).push(entry);
+}
+
+function addPendingRecallNextConcept(pending: { at: string; nextConcept: string | null }): void {
+	(lessonSinkStorage.getStore()?.pendingRecallNextConcept ?? pendingRecallNextConcept).push(pending);
+}
+
+function addPendingRecapNextConcept(pending: { at: string; nextConcept: string | null }): void {
+	(lessonSinkStorage.getStore()?.pendingRecapNextConcept ?? pendingRecapNextConcept).push(pending);
+}
+
+function addPendingLessonPrerequisites(pending: { at: string; prerequisites: string[] }): void {
+	(lessonSinkStorage.getStore()?.pendingLessonPrerequisites ?? pendingLessonPrerequisites).push(pending);
+}
+
+function noteFocusWithoutGoal(): void {
+	const sink = lessonSinkStorage.getStore();
+	if (sink) sink.focusWithoutGoal++;
+	else focusWithoutGoal++;
 }
 
 function parseWith<T>(schema: v.GenericSchema<T>, data: unknown, at: string): T | null {
@@ -185,23 +255,34 @@ function hasGloss(lesson: Lesson, token: string): boolean {
 	const sentences = texts.join('\n').split(/(?<=[.!?])\s+|\n+/);
 	return sentences.some((sent) => { const low = sent.toLowerCase(); return verbRe.test(sent) && (low.includes(needle) || (stem !== '' && low.includes(stem))); });
 }
+// Tokens present anywhere in this lesson's code strings: the set R1 folds
+// into the track-seen set after the lesson. Pure, so main can compute each
+// lesson's track-seen prefix snapshot before lessons run concurrently.
+function lessonSeenTokens(track: Track, lesson: Lesson): Set<string> {
+	const tokens = BEGINNER_TOKENS[trackLanguage(track)];
+	const seen = new Set<string>();
+	if (!tokens) return seen;
+	for (const step of lesson.steps) {
+		const texts = R1_GRADED_TYPES.has(step.type) ? gradedFirstUseStrings(step) : learnerCodeStrings(step);
+		for (const t of tokenPresentInTexts(texts, tokens)) seen.add(t);
+	}
+	return seen;
+}
 function checkFirstUse(track: Track, lesson: Lesson, at: string, trackSeen: Set<string>): void {
 	const tokens = BEGINNER_TOKENS[trackLanguage(track)];
 	if (!tokens) return;
 	const preSeen = new Set(trackSeen);
 	const taughtBeforeGraded = new Set<string>();
 	const candidates = new Set<string>();
-	const lessonSeen = new Set<string>();
 	for (const step of lesson.steps) {
 		const graded = R1_GRADED_TYPES.has(step.type);
 		const texts = graded ? gradedFirstUseStrings(step) : learnerCodeStrings(step);
 		const present = tokenPresentInTexts(texts, tokens);
-		for (const t of present) lessonSeen.add(t);
 		if (graded) { for (const t of present) if (!preSeen.has(t) && !taughtBeforeGraded.has(t)) candidates.add(t); }
 		else { for (const t of present) taughtBeforeGraded.add(t); }
 	}
 	for (const t of tokens) if (candidates.has(t) && !hasGloss(lesson, t)) warn(at, 'first use of ' + JSON.stringify(t) + ' in a graded step with no gloss in this lesson');
-	for (const t of lessonSeen) trackSeen.add(t);
+	for (const t of lessonSeenTokens(track, lesson)) trackSeen.add(t);
 }
 function checkWhySourceLinks(lesson: Lesson, at: string): void {
 	const whys = whyFields(lesson).filter((w) => w.text.trim() !== '');
@@ -399,12 +480,12 @@ async function runAndCompare(
 ): Promise<void> {
 	const profile = profileForRun(track.profile);
 	if (!profile) {
-		skips.push(at + ': ' + what + ' compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
+		addSkip(at + ': ' + what + ' compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
 		return;
 	}
 	const r = await runProfile(profile, { code, argv: runInput?.argv, stdin: runInput?.stdin });
 	if (r.kind === 'tool-missing') {
-		skips.push(at + ': ' + what + ' compile-run SKIPPED (tool missing: ' + profile + ', reinstall recorded at M4)');
+		addSkip(at + ': ' + what + ' compile-run SKIPPED (tool missing: ' + profile + ', reinstall recorded at M4)');
 		return;
 	}
 	if (r.kind === 'timeout') {
@@ -458,12 +539,12 @@ async function distractorChangesResult(
 ): Promise<boolean> {
 	const profile = profileForRun(track.profile);
 	if (!profile) {
-		skips.push(at + ': ' + what + ' SKIPPED (no runner profile for ' + track.id + ' yet)');
+		addSkip(at + ': ' + what + ' SKIPPED (no runner profile for ' + track.id + ' yet)');
 		return true;
 	}
 	const r = await runProfile(profile, { code });
 	if (r.kind === 'tool-missing') {
-		skips.push(at + ': ' + what + ' SKIPPED (tool missing: ' + profile + ')');
+		addSkip(at + ': ' + what + ' SKIPPED (tool missing: ' + profile + ')');
 		return true;
 	}
 	if (r.kind === 'timeout') return true;
@@ -528,7 +609,7 @@ async function checkTraceProbe(
 ): Promise<void> {
 	const profile = profileForRun(track.profile);
 	if (!profile) {
-		skips.push(sat + ': trace probe SKIPPED (no runner profile for ' + track.id + ' yet)');
+		addSkip(sat + ': trace probe SKIPPED (no runner profile for ' + track.id + ' yet)');
 		return;
 	}
 	let probeCode = step.probeCode;
@@ -542,7 +623,7 @@ async function checkTraceProbe(
 	}
 	const r = await runProfile(profile, { code: probeCode });
 	if (r.kind === 'tool-missing') {
-		skips.push(sat + ': trace probe SKIPPED (tool missing: ' + profile + ')');
+		addSkip(sat + ': trace probe SKIPPED (tool missing: ' + profile + ')');
 		return;
 	}
 	if (r.kind === 'timeout') {
@@ -601,12 +682,12 @@ async function checkSpotbugBuggy(
 ): Promise<void> {
 	const profile = profileForRun(track.profile);
 	if (!profile) {
-		skips.push(sat + ': spotbug buggy-code check SKIPPED (no runner profile for ' + track.id + ' yet)');
+		addSkip(sat + ': spotbug buggy-code check SKIPPED (no runner profile for ' + track.id + ' yet)');
 		return;
 	}
 	const r = await runProfile(profile, { code });
 	if (r.kind === 'tool-missing') {
-		skips.push(sat + ': spotbug buggy-code check SKIPPED (tool missing: ' + profile + ')');
+		addSkip(sat + ': spotbug buggy-code check SKIPPED (tool missing: ' + profile + ')');
 		return;
 	}
 	if (r.kind === 'timeout') return; // hangs: does not produce expected output
@@ -705,14 +786,14 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			if (!starterHasEntrypoint && step.demo) {
 				const demoRunProfile = profileForRun(track.profile);
 				if (!demoRunProfile) {
-					skips.push(sat + ': edit demo check SKIPPED (no runner profile for ' + track.id + ' yet)');
+					addSkip(sat + ': edit demo check SKIPPED (no runner profile for ' + track.id + ' yet)');
 				} else {
 					const demoStdin = (step.demo.inputs ?? []).map((inp) => inp.default ?? '').join('\n');
 					const demoRun = 'starterFiles' in step
 						? await runProfile(demoRunProfile, { code: '', files: step.solutionFiles, demoMain: step.demo.main, stdin: demoStdin })
 						: await runProfile(demoRunProfile, { code: step.solution, demoMain: step.demo.main, stdin: demoStdin });
 					if (demoRun.kind === 'tool-missing') {
-						skips.push(sat + ': edit demo check SKIPPED (tool missing: ' + demoRunProfile + ')');
+						addSkip(sat + ': edit demo check SKIPPED (tool missing: ' + demoRunProfile + ')');
 					} else if (demoRun.kind !== 'ran') {
 						fail(sat, 'edit demo.main must run clean against the solution with default inputs, got ' + demoRun.kind + (demoRun.kind === 'skipped' ? ': ' + demoRun.reason.slice(0, 300) : demoRun.kind === 'timeout' ? ' (limit ' + demoRun.limitSeconds + 's)' : ''));
 					} else if (demoRun.stderr.trim() !== '') {
@@ -724,7 +805,7 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 			}
 			const testProfile = profileForTest(track.profile);
 			if (!testProfile) {
-				skips.push(sat + ': edit compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
+				addSkip(sat + ': edit compile-run SKIPPED (no runner profile for ' + track.id + ' yet; track imports fine, code steps are unverified until a profile is added)');
 				continue;
 			}
 			const profile = testProfile;
@@ -742,32 +823,235 @@ async function checkLessonCode(track: Track, lesson: Lesson, at: string): Promis
 				}
 				const sol = await runProfile(profile, { code: '', files: step.solutionFiles, testFiles: merged });
 				if (sol.kind === 'tool-missing') {
-					skips.push(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
+					addSkip(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
 				} else if (sol.kind !== 'tests-passed') {
 					fail(sat, 'edit solutionFiles must pass tests, got ' + sol.kind + (sol.kind === 'tests-failed' ? ': ' + sol.detail.slice(0, 300) : ''));
 				}
 				const start = await runProfile(profile, { code: '', files: step.starterFiles, testFiles: merged });
 				if (start.kind === 'tool-missing') {
-					skips.push(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
+					addSkip(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
 				} else if (start.kind === 'tests-passed') {
 					fail(sat, 'edit starterFiles already passes tests; the task proves nothing');
 				}
 			} else {
 				const sol = await runProfile(profile, { code: step.solution, testFiles: merged });
 				if (sol.kind === 'tool-missing') {
-					skips.push(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
+					addSkip(sat + ': edit compile-run SKIPPED (tool missing: ' + profile + ')');
 				} else if (sol.kind !== 'tests-passed') {
 					fail(sat, 'edit solution must pass tests, got ' + sol.kind + (sol.kind === 'tests-failed' ? ': ' + sol.detail.slice(0, 300) : ''));
 				}
 				const start = await runProfile(profile, { code: step.starter, testFiles: merged });
 				if (start.kind === 'tool-missing') {
-					skips.push(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
+					addSkip(sat + ': edit starter check SKIPPED (tool missing: ' + profile + ')');
 				} else if (start.kind === 'tests-passed') {
 					fail(sat, 'edit starter already passes tests; the task proves nothing');
 				}
 			}
 		}
 	}
+}
+
+// One lesson's sequential checks, exactly as the old inline loop ran them:
+// id/concept, every step in order, then sequence/exam/beginner/code. Runs
+// inside the lesson's sink so its output merges in lesson order (see
+// lessonSinkStorage); trackSeenSnapshot is this lesson's track-seen prefix.
+async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Module, moduleId: string, lessonId: string, trackSeenSnapshot: Set<string>): Promise<void> {
+	if (lesson.id !== lessonId) fail(at, 'id must match file name ' + lessonId);
+	if (!mod.concepts.some((c) => c.id === lesson.concept)) {
+		fail(at, 'concept not in module concepts: ' + lesson.concept);
+	}
+	lesson.steps.forEach((s, i) => {
+		checkSayRich(at + ' step[' + i + ']', s.say);
+		if (s.type === 'predict' || s.type === 'quiz') {
+		checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
+		const satChoice = at + ' step[' + i + ']';
+		checkWhyRich(satChoice + ' whyChosen', s.whyChosen);
+		s.whyOthers.forEach((w, wi) => checkWhyRich(satChoice + ' whyOthers[' + wi + ']', w));
+	}
+		if (s.type === 'fill') {
+			for (const b of s.blanks) checkChoices(at + ' step[' + i + ']', b.choices, b.answerIndex, [b.why].slice(0, Math.max(0, b.choices.length - 1)).concat(Array(Math.max(0, b.choices.length - 2)).fill('')));
+		for (const b of s.blanks) checkWhyRich(at + ' step[' + i + '] blank ' + b.id + ' why', b.why);
+			const satFill = at + ' step[' + i + ']';
+			const fillBlankIds = s.blanks.map((b) => b.id);
+			if (new Set(fillBlankIds).size !== fillBlankIds.length) fail(satFill, 'fill blank ids must be unique');
+			const fillMarkers = [...s.code.matchAll(/\{\{([^{}]+)\}\}/g)].map((m) => m[1]);
+			if (fillMarkers.length !== fillBlankIds.length || !sameSet(fillMarkers, fillBlankIds)) {
+				fail(satFill, 'fill markers ' + JSON.stringify(fillMarkers) + ' must equal blank ids ' + JSON.stringify(fillBlankIds) + ', each exactly once');
+			}
+		}
+		if (s.type === 'recap') {
+			addPendingRecapNextConcept({ at: at + ' step[' + i + ']', nextConcept: s.nextConcept });
+		}
+		addPendingLessonPrerequisites({ at, prerequisites: [...lesson.prerequisites] });
+		if (s.type === 'showCode') {
+			const lineCount = s.code.split('\n').length;
+			for (const f of s.focus) {
+				if (!f.goal) noteFocusWithoutGoal();
+				// Deviation: design 3.7.1 makes out-of-bounds focus a failure, but 9 shipped ranges
+				// exceed their code and migration requires those lessons unchanged. Warn; player clamps.
+				if (!(f.lines[0] >= 1 && f.lines[0] <= f.lines[1] && f.lines[1] <= lineCount)) {
+					warn(at + ' step[' + i + ']', 'showCode focus lines ' + f.lines[0] + '-' + f.lines[1] + ' outside code (1-' + lineCount + '); player clamps the highlight');
+				}
+			}
+		}
+		if (s.type === 'parsons') {
+			const sat2 = at + ' step[' + i + ']';
+			checkWhyRich(sat2 + ' explanation', s.explanation);
+			for (const d of s.distractors ?? []) checkWhyRich(sat2 + ' distractor ' + d.id + ' why', d.why);
+			const lineIds = s.lines.map((l) => l.id);
+			if (new Set(lineIds).size !== lineIds.length) fail(sat2, 'parsons line ids must be unique');
+			if (new Set(s.solutionOrder).size !== s.solutionOrder.length) fail(sat2, 'parsons solutionOrder ids must be unique');
+			for (const id of s.solutionOrder) if (!lineIds.includes(id)) fail(sat2, 'parsons solutionOrder id missing from lines: ' + id);
+			const distIds = (s.distractors ?? []).map((d) => d.id);
+			if (new Set(distIds).size !== distIds.length) fail(sat2, 'parsons distractor ids must be unique');
+			for (const id of distIds) {
+				if (!lineIds.includes(id)) fail(sat2, 'parsons distractor id missing from lines: ' + id);
+				if (s.solutionOrder.includes(id)) fail(sat2, 'parsons distractor id also in solutionOrder: ' + id);
+			}
+			const accounted = [...s.solutionOrder, ...distIds];
+			if (!sameSet(accounted, lineIds) || accounted.length !== lineIds.length) {
+				fail(sat2, 'parsons lines must partition exactly into solutionOrder plus distractors');
+			}
+			for (let k = 0; k < (s.acceptOrders ?? []).length; k++) {
+				const ao = s.acceptOrders![k];
+				if (!sameSet(ao, s.solutionOrder) || ao.length !== s.solutionOrder.length) {
+					fail(sat2, 'parsons acceptOrders[' + k + '] must include exactly the solutionOrder id set');
+				}
+			}
+			const presented = lineIds.filter((id) => s.solutionOrder.includes(id));
+			if (sameArray(presented, s.solutionOrder)) fail(sat2, 'parsons presented order already equals solutionOrder; the task is already solved');
+		}
+		if (s.type === 'order') {
+			const sat2 = at + ' step[' + i + ']';
+			checkWhyRich(sat2 + ' explanation', s.explanation);
+			const ids = s.items.map((it) => it.id);
+			const texts = s.items.map((it) => it.text);
+			if (new Set(ids).size !== ids.length) fail(sat2, 'order item ids must be unique');
+			if (new Set(texts).size !== texts.length) fail(sat2, 'order item texts must be unique');
+			if (!sameSet(s.solutionOrder, ids) || s.solutionOrder.length !== ids.length) fail(sat2, 'order solutionOrder must be a permutation of all item ids');
+			if (sameArray(ids, s.solutionOrder)) fail(sat2, 'order presented order already equals solutionOrder; the task is already solved');
+		}
+		if (s.type === 'match') {
+			const sat2 = at + ' step[' + i + ']';
+			checkWhyRich(sat2 + ' explanation', s.explanation);
+			for (const pr of s.pairs) if (pr.why !== undefined) checkWhyRich(sat2 + ' pair ' + pr.id + ' why', pr.why);
+			const ids = s.pairs.map((pr) => pr.id);
+			const lefts = s.pairs.map((pr) => pr.left);
+			const rights = s.pairs.map((pr) => pr.right);
+			const dists = s.distractors ?? [];
+			if (new Set(ids).size !== ids.length) fail(sat2, 'match pair ids must be unique');
+			if (new Set(lefts).size !== lefts.length) fail(sat2, 'match left values must be unique');
+			if (new Set(rights).size !== rights.length) fail(sat2, 'match right values must be unique');
+			if (new Set([...rights, ...dists]).size !== rights.length + dists.length) fail(sat2, 'match rights plus distractors must all be unique and disjoint');
+			const allRights = [...rights, ...dists];
+			if (!sameSet(s.options, allRights) || s.options.length !== allRights.length) fail(sat2, 'match options must be a permutation of all pair rights plus distractors');
+		}
+		if (s.type === 'trace') {
+			const sat2 = at + ' step[' + i + ']';
+			checkChoices(sat2, s.choices, s.answerIndex, s.whyOthers);
+			checkWhyRich(sat2 + ' whyChosen', s.whyChosen);
+			s.whyOthers.forEach((w, wi) => checkWhyRich(sat2 + ' whyOthers[' + wi + ']', w));
+			const lineCount = s.code.split('\n').length;
+			let prev = 0;
+			s.frames.forEach((frame, fi) => {
+				if (!Number.isInteger(frame.afterLine) || frame.afterLine < 1 || frame.afterLine > lineCount) {
+					fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' outside code (1-' + lineCount + ')');
+				}
+				if (frame.afterLine <= prev) {
+					fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' must be strictly greater than previous frame afterLine ' + prev);
+				}
+				prev = frame.afterLine;
+				const names = frame.vars.map((v) => v.name);
+				if (new Set(names).size !== names.length) fail(sat2, 'trace frame[' + fi + '] var names must be unique');
+			});
+			if (!Number.isInteger(s.questionFrame) || s.questionFrame < 0 || s.questionFrame >= s.frames.length) {
+				fail(sat2, 'trace questionFrame ' + s.questionFrame + ' out of range (0-' + (s.frames.length - 1) + ')');
+			} else {
+				const qframe = s.frames[s.questionFrame];
+				const qvar = qframe?.vars.find((v) => v.name === s.questionVar);
+				if (!qvar) {
+					fail(sat2, 'trace questionVar ' + JSON.stringify(s.questionVar) + ' not present in question frame[' + s.questionFrame + '] vars');
+				} else {
+					const correct = s.choices[s.answerIndex];
+					if (correct !== undefined && !outputsMatch(correct, qvar.value, s.normalize)) {
+						fail(sat2, 'trace choices[answerIndex] ' + JSON.stringify(correct) + ' must equal (normalized) questionVar ' + s.questionVar + ' value ' + JSON.stringify(qvar.value) + ' in frame[' + s.questionFrame + ']');
+					}
+				}
+			}
+		}
+		if (s.type === 'spotbug') {
+			const sat2 = at + ' step[' + i + ']';
+			checkWhyRich(sat2 + ' explanation', s.explanation);
+			const codeLines = s.code.split('\n');
+			const fixedLines = s.fixedCode.split('\n');
+			if (codeLines.length < 2) fail(sat2, 'spotbug code must have at least 2 lines, got ' + codeLines.length);
+			if (!Number.isInteger(s.bugLine) || s.bugLine < 1 || s.bugLine > codeLines.length) {
+				fail(sat2, 'spotbug bugLine ' + s.bugLine + ' outside code (1-' + codeLines.length + ')');
+			} else if (fixedLines.length !== codeLines.length) {
+				fail(sat2, 'spotbug fixedCode line count ' + fixedLines.length + ' must equal code line count ' + codeLines.length);
+			} else {
+				const rtrim = (x: string) => x.replace(/\s+$/, '');
+				codeLines.forEach((line, li) => {
+					if (li === s.bugLine - 1) {
+						if (rtrim(line) === rtrim(fixedLines[li])) fail(sat2, 'spotbug fixedCode line ' + s.bugLine + ' (bugLine) must differ from buggy code');
+					} else if (rtrim(line) !== rtrim(fixedLines[li] ?? '')) {
+						fail(sat2, 'spotbug fixedCode line ' + (li + 1) + ' differs from code but only bugLine ' + s.bugLine + ' may change');
+					}
+				});
+			}
+		}
+		if (s.type === 'recall') {
+			const sat2 = at + ' step[' + i + ']';
+			const markers = [...s.template.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1]);
+			const blankIds = s.blanks.map((b) => b.id);
+			if (new Set(blankIds).size !== blankIds.length) fail(sat2, 'recall blank ids must be unique');
+			if (markers.length !== blankIds.length || !sameSet(markers, blankIds)) {
+				fail(sat2, 'recall template markers ' + JSON.stringify(markers) + ' must equal blank ids ' + JSON.stringify(blankIds) + ', each exactly once');
+			}
+			if (s.mode === 'choice') {
+				for (const b of s.blanks) {
+					if (new Set(b.choices).size !== b.choices.length) fail(sat2, 'recall blank ' + b.id + ' choices must be unique');
+					if (b.answerIndex < 0 || b.answerIndex >= b.choices.length || !Number.isInteger(b.answerIndex)) fail(sat2, 'recall blank ' + b.id + ' answerIndex out of range: ' + b.answerIndex);
+					checkWhyRich(sat2 + ' blank ' + b.id + ' why', b.why);
+				}
+			} else {
+				for (const b of s.blanks) {
+					const normAccepted = b.accepted.map((a) => normalizeRecallAnswer(a, s.normalize));
+					if (normAccepted.some((a) => a === '')) fail(sat2, 'recall text blank ' + b.id + ' has an accepted answer that is empty after normalization');
+					if (new Set(normAccepted).size !== normAccepted.length) fail(sat2, 'recall text blank ' + b.id + ' accepted answers must be unique after normalization');
+					if (!normAccepted.includes(normalizeRecallAnswer(b.model, s.normalize))) fail(sat2, 'recall text blank ' + b.id + ' model answer must be an accepted answer after normalization');
+				}
+			}
+			addPendingRecallNextConcept({ at: sat2, nextConcept: s.nextConcept });
+		}
+		if (s.type === 'diagram') {
+			const ids = new Set(s.visual.nodes.map((n) => n.id));
+			if (ids.size !== s.visual.nodes.length) fail(at + ' step[' + i + ']', 'diagram node ids must be unique');
+			for (const e of s.visual.edges) {
+				if (!ids.has(e.from) || !ids.has(e.to)) fail(at + ' step[' + i + ']', 'diagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
+			}
+			for (const sid of s.visual.start) {
+				if (!ids.has(sid)) fail(at + ' step[' + i + ']', 'diagram start id missing: ' + sid);
+			}
+			for (const h of s.visual.highlights) {
+				for (const hid of h) if (!ids.has(hid)) fail(at + ' step[' + i + ']', 'diagram highlight id missing: ' + hid);
+			}
+			const covered = new Set(s.visual.highlights.flat());
+			for (const n of s.visual.nodes) if (!covered.has(n.id)) fail(at + ' step[' + i + ']', 'diagram node never highlighted: ' + n.id);
+			if (s.stageNotes !== undefined && s.stageNotes.length !== s.visual.highlights.length) {
+				fail(at + ' step[' + i + ']', 'diagram stageNotes length ' + s.stageNotes.length + ' must equal highlights length ' + s.visual.highlights.length);
+			}
+			if (s.animate === true && s.visual.highlights.length < 2) {
+				fail(at + ' step[' + i + ']', 'diagram animate requires at least 2 highlights');
+			}
+		}
+	});
+	checkSequence(lesson, at);
+	checkExam(lesson, at);
+	// checkFirstUse mutates the set it is given; hand it a copy of the prefix
+	// snapshot so the stored snapshot is never the mutated one.
+	checkBeginnerCoverage(track, lesson, at, track.modules.indexOf(moduleId), new Set(trackSeenSnapshot));
+	await checkLessonCode(track, lesson, at);
 }
 
 async function main(): Promise<void> {
@@ -791,225 +1075,43 @@ async function main(): Promise<void> {
 			if (!mod) continue;
 			if (mod.id !== moduleId) fail(moduleAt, 'id must match folder name ' + moduleId);
 			for (const c of mod.concepts) allConcepts.push({ id: c.id, prerequisites: c.prerequisites, probeLessonId: c.probeLessonId, at: moduleAt });
+			const lessonSinks: LessonSink[] = [];
+			const runnableLessons: { lesson: Lesson; at: string; lessonId: string; sink: LessonSink; trackSeenSnapshot: Set<string> }[] = [];
 			for (const lessonId of mod.lessons) {
-				if (!KEBAB_ID_RE.test(lessonId)) { fail('content/' + trackId + '/' + moduleId + '/' + lessonId + '.json', 'lesson id must be kebab-case: ' + lessonId); continue; }
+				const sink = newLessonSink();
+				lessonSinks.push(sink);
+				if (!KEBAB_ID_RE.test(lessonId)) { lessonSinkStorage.run(sink, () => fail('content/' + trackId + '/' + moduleId + '/' + lessonId + '.json', 'lesson id must be kebab-case: ' + lessonId)); continue; }
 				const lessonPath = join(root, trackId, 'modules', moduleId, 'lessons', lessonId + '.json');
 				const at = lessonPath.replace(process.cwd() + '/', '');
 				const st = await stat(lessonPath).catch(() => null);
 				if (!st) {
-					fail(at, 'listed lesson file missing');
+					lessonSinkStorage.run(sink, () => fail(at, 'listed lesson file missing'));
 					continue;
 				}
 				sizes.push({ path: at, bytes: st.size });
-				if (st.size > 2 * 1024 * 1024) fail(at, 'file over 2 MB: ' + st.size);
+				if (st.size > 2 * 1024 * 1024) lessonSinkStorage.run(sink, () => fail(at, 'file over 2 MB: ' + st.size));
 				const rawLesson = await readJson(lessonPath);
 				const rawSources = rawLesson && typeof rawLesson === 'object' && !Array.isArray(rawLesson) ? (rawLesson as { sources?: unknown }).sources : undefined;
 				let lessonForParse: unknown = rawLesson;
 				if (!Array.isArray(rawSources) || rawSources.length === 0) {
-					warn(at, 'lesson has no sources; add official doc links');
+					lessonSinkStorage.run(sink, () => warn(at, 'lesson has no sources; add official doc links'));
 					// WARN-only: the schema requires at least 1 source, so parse a placeholder copy;
 					// step checks still run and empty sources alone does not fail the check.
 					if (rawLesson && typeof rawLesson === 'object' && !Array.isArray(rawLesson)) lessonForParse = { ...(rawLesson as Record<string, unknown>), sources: ['https://example.invalid/source'] };
 				}
-				const lesson = parseWith(lessonSchema, lessonForParse, at) as Lesson | null;
+				const lesson = lessonSinkStorage.run(sink, () => parseWith(lessonSchema, lessonForParse, at)) as Lesson | null;
 				if (!lesson) continue;
 				lessonsChecked++;
-				if (lesson.id !== lessonId) fail(at, 'id must match file name ' + lessonId);
-				if (!mod.concepts.some((c) => c.id === lesson.concept)) {
-					fail(at, 'concept not in module concepts: ' + lesson.concept);
-				}
 				trackLessonProbes.push({ id: lesson.id, concept: lesson.concept, probe: lesson.probe, at });
-				lesson.steps.forEach((s, i) => {
-					checkSayRich(at + ' step[' + i + ']', s.say);
-					if (s.type === 'predict' || s.type === 'quiz') {
-					checkChoices(at + ' step[' + i + ']', s.choices, s.answerIndex, s.whyOthers);
-					const satChoice = at + ' step[' + i + ']';
-					checkWhyRich(satChoice + ' whyChosen', s.whyChosen);
-					s.whyOthers.forEach((w, wi) => checkWhyRich(satChoice + ' whyOthers[' + wi + ']', w));
-				}
-					if (s.type === 'fill') {
-						for (const b of s.blanks) checkChoices(at + ' step[' + i + ']', b.choices, b.answerIndex, [b.why].slice(0, Math.max(0, b.choices.length - 1)).concat(Array(Math.max(0, b.choices.length - 2)).fill('')));
-					for (const b of s.blanks) checkWhyRich(at + ' step[' + i + '] blank ' + b.id + ' why', b.why);
-						const satFill = at + ' step[' + i + ']';
-						const fillBlankIds = s.blanks.map((b) => b.id);
-						if (new Set(fillBlankIds).size !== fillBlankIds.length) fail(satFill, 'fill blank ids must be unique');
-						const fillMarkers = [...s.code.matchAll(/\{\{([^{}]+)\}\}/g)].map((m) => m[1]);
-						if (fillMarkers.length !== fillBlankIds.length || !sameSet(fillMarkers, fillBlankIds)) {
-							fail(satFill, 'fill markers ' + JSON.stringify(fillMarkers) + ' must equal blank ids ' + JSON.stringify(fillBlankIds) + ', each exactly once');
-						}
-					}
-					if (s.type === 'recap') {
-						pendingRecapNextConcept.push({ at: at + ' step[' + i + ']', nextConcept: s.nextConcept });
-					}
-					pendingLessonPrerequisites.push({ at, prerequisites: [...lesson.prerequisites] });
-					if (s.type === 'showCode') {
-						const lineCount = s.code.split('\n').length;
-						for (const f of s.focus) {
-							if (!f.goal) focusWithoutGoal++;
-							// Deviation: design 3.7.1 makes out-of-bounds focus a failure, but 9 shipped ranges
-							// exceed their code and migration requires those lessons unchanged. Warn; player clamps.
-							if (!(f.lines[0] >= 1 && f.lines[0] <= f.lines[1] && f.lines[1] <= lineCount)) {
-								warn(at + ' step[' + i + ']', 'showCode focus lines ' + f.lines[0] + '-' + f.lines[1] + ' outside code (1-' + lineCount + '); player clamps the highlight');
-							}
-						}
-					}
-					if (s.type === 'parsons') {
-						const sat2 = at + ' step[' + i + ']';
-						checkWhyRich(sat2 + ' explanation', s.explanation);
-						for (const d of s.distractors ?? []) checkWhyRich(sat2 + ' distractor ' + d.id + ' why', d.why);
-						const lineIds = s.lines.map((l) => l.id);
-						if (new Set(lineIds).size !== lineIds.length) fail(sat2, 'parsons line ids must be unique');
-						if (new Set(s.solutionOrder).size !== s.solutionOrder.length) fail(sat2, 'parsons solutionOrder ids must be unique');
-						for (const id of s.solutionOrder) if (!lineIds.includes(id)) fail(sat2, 'parsons solutionOrder id missing from lines: ' + id);
-						const distIds = (s.distractors ?? []).map((d) => d.id);
-						if (new Set(distIds).size !== distIds.length) fail(sat2, 'parsons distractor ids must be unique');
-						for (const id of distIds) {
-							if (!lineIds.includes(id)) fail(sat2, 'parsons distractor id missing from lines: ' + id);
-							if (s.solutionOrder.includes(id)) fail(sat2, 'parsons distractor id also in solutionOrder: ' + id);
-						}
-						const accounted = [...s.solutionOrder, ...distIds];
-						if (!sameSet(accounted, lineIds) || accounted.length !== lineIds.length) {
-							fail(sat2, 'parsons lines must partition exactly into solutionOrder plus distractors');
-						}
-						for (let k = 0; k < (s.acceptOrders ?? []).length; k++) {
-							const ao = s.acceptOrders![k];
-							if (!sameSet(ao, s.solutionOrder) || ao.length !== s.solutionOrder.length) {
-								fail(sat2, 'parsons acceptOrders[' + k + '] must include exactly the solutionOrder id set');
-							}
-						}
-						const presented = lineIds.filter((id) => s.solutionOrder.includes(id));
-						if (sameArray(presented, s.solutionOrder)) fail(sat2, 'parsons presented order already equals solutionOrder; the task is already solved');
-					}
-					if (s.type === 'order') {
-						const sat2 = at + ' step[' + i + ']';
-						checkWhyRich(sat2 + ' explanation', s.explanation);
-						const ids = s.items.map((it) => it.id);
-						const texts = s.items.map((it) => it.text);
-						if (new Set(ids).size !== ids.length) fail(sat2, 'order item ids must be unique');
-						if (new Set(texts).size !== texts.length) fail(sat2, 'order item texts must be unique');
-						if (!sameSet(s.solutionOrder, ids) || s.solutionOrder.length !== ids.length) fail(sat2, 'order solutionOrder must be a permutation of all item ids');
-						if (sameArray(ids, s.solutionOrder)) fail(sat2, 'order presented order already equals solutionOrder; the task is already solved');
-					}
-					if (s.type === 'match') {
-						const sat2 = at + ' step[' + i + ']';
-						checkWhyRich(sat2 + ' explanation', s.explanation);
-						for (const pr of s.pairs) if (pr.why !== undefined) checkWhyRich(sat2 + ' pair ' + pr.id + ' why', pr.why);
-						const ids = s.pairs.map((pr) => pr.id);
-						const lefts = s.pairs.map((pr) => pr.left);
-						const rights = s.pairs.map((pr) => pr.right);
-						const dists = s.distractors ?? [];
-						if (new Set(ids).size !== ids.length) fail(sat2, 'match pair ids must be unique');
-						if (new Set(lefts).size !== lefts.length) fail(sat2, 'match left values must be unique');
-						if (new Set(rights).size !== rights.length) fail(sat2, 'match right values must be unique');
-						if (new Set([...rights, ...dists]).size !== rights.length + dists.length) fail(sat2, 'match rights plus distractors must all be unique and disjoint');
-						const allRights = [...rights, ...dists];
-						if (!sameSet(s.options, allRights) || s.options.length !== allRights.length) fail(sat2, 'match options must be a permutation of all pair rights plus distractors');
-					}
-					if (s.type === 'trace') {
-						const sat2 = at + ' step[' + i + ']';
-						checkChoices(sat2, s.choices, s.answerIndex, s.whyOthers);
-						checkWhyRich(sat2 + ' whyChosen', s.whyChosen);
-						s.whyOthers.forEach((w, wi) => checkWhyRich(sat2 + ' whyOthers[' + wi + ']', w));
-						const lineCount = s.code.split('\n').length;
-						let prev = 0;
-						s.frames.forEach((frame, fi) => {
-							if (!Number.isInteger(frame.afterLine) || frame.afterLine < 1 || frame.afterLine > lineCount) {
-								fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' outside code (1-' + lineCount + ')');
-							}
-							if (frame.afterLine <= prev) {
-								fail(sat2, 'trace frame[' + fi + '] afterLine ' + frame.afterLine + ' must be strictly greater than previous frame afterLine ' + prev);
-							}
-							prev = frame.afterLine;
-							const names = frame.vars.map((v) => v.name);
-							if (new Set(names).size !== names.length) fail(sat2, 'trace frame[' + fi + '] var names must be unique');
-						});
-						if (!Number.isInteger(s.questionFrame) || s.questionFrame < 0 || s.questionFrame >= s.frames.length) {
-							fail(sat2, 'trace questionFrame ' + s.questionFrame + ' out of range (0-' + (s.frames.length - 1) + ')');
-						} else {
-							const qframe = s.frames[s.questionFrame];
-							const qvar = qframe?.vars.find((v) => v.name === s.questionVar);
-							if (!qvar) {
-								fail(sat2, 'trace questionVar ' + JSON.stringify(s.questionVar) + ' not present in question frame[' + s.questionFrame + '] vars');
-							} else {
-								const correct = s.choices[s.answerIndex];
-								if (correct !== undefined && !outputsMatch(correct, qvar.value, s.normalize)) {
-									fail(sat2, 'trace choices[answerIndex] ' + JSON.stringify(correct) + ' must equal (normalized) questionVar ' + s.questionVar + ' value ' + JSON.stringify(qvar.value) + ' in frame[' + s.questionFrame + ']');
-								}
-							}
-						}
-					}
-					if (s.type === 'spotbug') {
-						const sat2 = at + ' step[' + i + ']';
-						checkWhyRich(sat2 + ' explanation', s.explanation);
-						const codeLines = s.code.split('\n');
-						const fixedLines = s.fixedCode.split('\n');
-						if (codeLines.length < 2) fail(sat2, 'spotbug code must have at least 2 lines, got ' + codeLines.length);
-						if (!Number.isInteger(s.bugLine) || s.bugLine < 1 || s.bugLine > codeLines.length) {
-							fail(sat2, 'spotbug bugLine ' + s.bugLine + ' outside code (1-' + codeLines.length + ')');
-						} else if (fixedLines.length !== codeLines.length) {
-							fail(sat2, 'spotbug fixedCode line count ' + fixedLines.length + ' must equal code line count ' + codeLines.length);
-						} else {
-							const rtrim = (x: string) => x.replace(/\s+$/, '');
-							codeLines.forEach((line, li) => {
-								if (li === s.bugLine - 1) {
-									if (rtrim(line) === rtrim(fixedLines[li])) fail(sat2, 'spotbug fixedCode line ' + s.bugLine + ' (bugLine) must differ from buggy code');
-								} else if (rtrim(line) !== rtrim(fixedLines[li] ?? '')) {
-									fail(sat2, 'spotbug fixedCode line ' + (li + 1) + ' differs from code but only bugLine ' + s.bugLine + ' may change');
-								}
-							});
-						}
-					}
-					if (s.type === 'recall') {
-						const sat2 = at + ' step[' + i + ']';
-						const markers = [...s.template.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1]);
-						const blankIds = s.blanks.map((b) => b.id);
-						if (new Set(blankIds).size !== blankIds.length) fail(sat2, 'recall blank ids must be unique');
-						if (markers.length !== blankIds.length || !sameSet(markers, blankIds)) {
-							fail(sat2, 'recall template markers ' + JSON.stringify(markers) + ' must equal blank ids ' + JSON.stringify(blankIds) + ', each exactly once');
-						}
-						if (s.mode === 'choice') {
-							for (const b of s.blanks) {
-								if (new Set(b.choices).size !== b.choices.length) fail(sat2, 'recall blank ' + b.id + ' choices must be unique');
-								if (b.answerIndex < 0 || b.answerIndex >= b.choices.length || !Number.isInteger(b.answerIndex)) fail(sat2, 'recall blank ' + b.id + ' answerIndex out of range: ' + b.answerIndex);
-								checkWhyRich(sat2 + ' blank ' + b.id + ' why', b.why);
-							}
-						} else {
-							for (const b of s.blanks) {
-								const normAccepted = b.accepted.map((a) => normalizeRecallAnswer(a, s.normalize));
-								if (normAccepted.some((a) => a === '')) fail(sat2, 'recall text blank ' + b.id + ' has an accepted answer that is empty after normalization');
-								if (new Set(normAccepted).size !== normAccepted.length) fail(sat2, 'recall text blank ' + b.id + ' accepted answers must be unique after normalization');
-								if (!normAccepted.includes(normalizeRecallAnswer(b.model, s.normalize))) fail(sat2, 'recall text blank ' + b.id + ' model answer must be an accepted answer after normalization');
-							}
-						}
-						pendingRecallNextConcept.push({ at: sat2, nextConcept: s.nextConcept });
-					}
-					if (s.type === 'diagram') {
-						const ids = new Set(s.visual.nodes.map((n) => n.id));
-						if (ids.size !== s.visual.nodes.length) fail(at + ' step[' + i + ']', 'diagram node ids must be unique');
-						for (const e of s.visual.edges) {
-							if (!ids.has(e.from) || !ids.has(e.to)) fail(at + ' step[' + i + ']', 'diagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
-						}
-						for (const sid of s.visual.start) {
-							if (!ids.has(sid)) fail(at + ' step[' + i + ']', 'diagram start id missing: ' + sid);
-						}
-						for (const h of s.visual.highlights) {
-							for (const hid of h) if (!ids.has(hid)) fail(at + ' step[' + i + ']', 'diagram highlight id missing: ' + hid);
-						}
-						const covered = new Set(s.visual.highlights.flat());
-						for (const n of s.visual.nodes) if (!covered.has(n.id)) fail(at + ' step[' + i + ']', 'diagram node never highlighted: ' + n.id);
-						if (s.stageNotes !== undefined && s.stageNotes.length !== s.visual.highlights.length) {
-							fail(at + ' step[' + i + ']', 'diagram stageNotes length ' + s.stageNotes.length + ' must equal highlights length ' + s.visual.highlights.length);
-						}
-						if (s.animate === true && s.visual.highlights.length < 2) {
-							fail(at + ' step[' + i + ']', 'diagram animate requires at least 2 highlights');
-						}
-					}
-				});
-				checkSequence(lesson, at);
-				checkExam(lesson, at);
-				checkBeginnerCoverage(track, lesson, at, track.modules.indexOf(moduleId), trackSeenTokens);
-				await checkLessonCode(track, lesson, at);
+				// Snapshot the track-seen prefix before this lesson, then fold this
+				// lesson's tokens in. This is the exact sequence the sequential loop
+				// fed checkFirstUse, computed up front so the pool needs no shared set.
+				const trackSeenSnapshot = new Set(trackSeenTokens);
+				for (const t of lessonSeenTokens(track, lesson)) trackSeenTokens.add(t);
+				runnableLessons.push({ lesson, at, lessonId, sink, trackSeenSnapshot });
 			}
+			await runLessonsWithConcurrency(runnableLessons, (job) => lessonSinkStorage.run(job.sink, () => checkOneLesson(track, job.lesson, job.at, mod, moduleId, job.lessonId, job.trackSeenSnapshot)));
+			for (const sink of lessonSinks) mergeLessonSink(sink);
 		}
 		const conceptIds = new Set(allConcepts.map((c) => c.id));
 		for (const c of allConcepts) {
