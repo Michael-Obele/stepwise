@@ -6,7 +6,7 @@
   "prerequisites": [
     "try-and-catch"
   ],
-  "minutes": 7,
+  "minutes": 8,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
@@ -94,6 +94,41 @@
         "The success path runs finally too, as the last example showed.",
         "A finally block needs no catch printing anything."
       ]
+    },
+    {
+      "type": "order",
+      "say": "Now order the events yourself, using the first program.",
+      "question": "Put these events in the order they happen in the first showCode program.",
+      "items": [
+        {
+          "id": "finally-print",
+          "text": "finally prints"
+        },
+        {
+          "id": "try-print",
+          "text": "try prints"
+        },
+        {
+          "id": "after-print",
+          "text": "after prints"
+        },
+        {
+          "id": "throw-runs",
+          "text": "the throw runs"
+        },
+        {
+          "id": "catch-print",
+          "text": "catch prints"
+        }
+      ],
+      "solutionOrder": [
+        "try-print",
+        "throw-runs",
+        "catch-print",
+        "finally-print",
+        "after-print"
+      ],
+      "explanation": "try prints first, the throw sends control to catch, finally runs next, and after prints last. ([Official docs](https://dart.dev/language/error-handling))"
     },
     {
       "type": "fill",

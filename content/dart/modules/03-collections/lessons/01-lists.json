@@ -136,6 +136,18 @@
       ]
     },
     {
+      "type": "spotbug",
+      "lang": "dart",
+      "say": "One line in this program is wrong. It should print the length, then the first element.",
+      "question": "Which line is the bug?",
+      "code": "void main() {\n  var scores = [10, 20, 30];\n  print(scores.length);\n  print(scores[1]);\n}",
+      "bugLine": 4,
+      "fixedCode": "void main() {\n  var scores = [10, 20, 30];\n  print(scores.length);\n  print(scores[0]);\n}",
+      "expectedOutput": "3\n10",
+      "hint": "The first element sits at index 0.",
+      "explanation": "List indexes start at 0, so scores[0] reads the first element, 10. ([Official docs](https://dart.dev/language/collections))"
+    },
+    {
       "type": "fill",
       "say": "Complete the call yourself. The list holds ints, so the added value must be an int.",
       "code": "void main() {\n  var scores = [10, 20];\n  scores.add({{blank1}});\n  print(scores.length);\n}",

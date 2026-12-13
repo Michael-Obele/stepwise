@@ -97,6 +97,48 @@
       ]
     },
     {
+      "type": "match",
+      "say": "Match each expression to the value it reads from the records.",
+      "question": "Match each expression to its value in the first showCode program.",
+      "pairs": [
+        {
+          "id": "first-field",
+          "left": "point.$1",
+          "right": "3",
+          "why": "The first positional field holds 3."
+        },
+        {
+          "id": "second-field",
+          "left": "point.$2",
+          "right": "4",
+          "why": "The second positional field holds 4."
+        },
+        {
+          "id": "user-name",
+          "left": "user.name",
+          "right": "Ada",
+          "why": "The name field holds Ada."
+        },
+        {
+          "id": "user-score",
+          "left": "user.score",
+          "right": "10",
+          "why": "The score field holds 10."
+        }
+      ],
+      "options": [
+        "Ada",
+        "point[0]",
+        "3",
+        "10",
+        "4"
+      ],
+      "distractors": [
+        "point[0]"
+      ],
+      "explanation": "Each expression reads the field named on its left, so the values follow the record entries. ([Official docs](https://dart.dev/language/records))"
+    },
+    {
       "type": "fill",
       "say": "Complete the field access yourself. The first positional field of (3, 4) is 3.",
       "code": "void main() {\n  var point = (3, 4);\n  print(point.{{blank1}});\n}",

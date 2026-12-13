@@ -90,6 +90,58 @@
       ]
     },
     {
+      "type": "parsons",
+      "lang": "dart",
+      "say": "Now assemble the for-in program yourself. One tray line does not belong.",
+      "task": "Assemble a program that prints Ada, then Grace.",
+      "lines": [
+        {
+          "id": "print-name",
+          "code": "    print(name);"
+        },
+        {
+          "id": "main-open",
+          "code": "void main() {"
+        },
+        {
+          "id": "loop-close",
+          "code": "  }"
+        },
+        {
+          "id": "extra-print",
+          "code": "  print('extra');"
+        },
+        {
+          "id": "names-decl",
+          "code": "  var names = ['Ada', 'Grace'];"
+        },
+        {
+          "id": "main-close",
+          "code": "}"
+        },
+        {
+          "id": "loop-open",
+          "code": "  for (var name in names) {"
+        }
+      ],
+      "solutionOrder": [
+        "main-open",
+        "names-decl",
+        "loop-open",
+        "print-name",
+        "loop-close",
+        "main-close"
+      ],
+      "expectedOutput": "Ada\nGrace",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "Placing it adds an extra line to the output before the two names."
+        }
+      ],
+      "explanation": "main opens first, the list is then declared, and the for-in loop visits each name in order. The extra print stays in the tray. ([Official docs](https://dart.dev/language/loops))"
+    },
+    {
       "type": "fill",
       "say": "Complete the loop condition yourself. The loop should count i = 0, 1, 2 and stop before 3.",
       "code": "void main() {\n  var total = 0;\n  for (var i = 0; i < {{blank1}}; i++) {\n    total = total + i;\n  }\n  print(total);\n}",

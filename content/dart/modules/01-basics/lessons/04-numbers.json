@@ -39,6 +39,67 @@
       ]
     },
     {
+      "type": "trace",
+      "lang": "dart",
+      "say": "Trace the two variables line by line. whole stays at 7 while ratio takes the slash result.",
+      "code": "void main() {\n  int whole = 7;\n  double ratio = whole / 2;\n  print(whole);\n  print(ratio);\n  print(whole ~/ 2);\n}",
+      "expectedOutput": "7\n3.5\n3",
+      "frames": [
+        {
+          "afterLine": 2,
+          "vars": [
+            {
+              "name": "whole",
+              "value": "7"
+            }
+          ],
+          "note": "whole is set to 7."
+        },
+        {
+          "afterLine": 3,
+          "vars": [
+            {
+              "name": "whole",
+              "value": "7"
+            },
+            {
+              "name": "ratio",
+              "value": "3.5"
+            }
+          ],
+          "note": "Slash divides whole by 2 into ratio."
+        },
+        {
+          "afterLine": 6,
+          "vars": [
+            {
+              "name": "whole",
+              "value": "7"
+            },
+            {
+              "name": "ratio",
+              "value": "3.5"
+            }
+          ],
+          "note": "Both prints read the same stored values."
+        }
+      ],
+      "questionFrame": 1,
+      "questionVar": "ratio",
+      "question": "After line 3, what is ratio?",
+      "choices": [
+        "3.5",
+        "3",
+        "7"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Slash divides as a double, so 7 / 2 gives ratio 3.5. ([Official docs](https://dart.dev/language/built-in-types))",
+      "whyOthers": [
+        "3 is whole ~/ 2, the truncating result printed at line 6, not ratio.",
+        "7 is whole, the starting value before the division."
+      ]
+    },
+    {
       "type": "predict",
       "lang": "dart",
       "say": "Predict the fractional result. Slash in Dart is double division, never integer truncation.",

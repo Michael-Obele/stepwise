@@ -101,6 +101,31 @@
       "note": "Press Run. The final name and the const limit print together."
     },
     {
+      "type": "recall",
+      "mode": "text",
+      "say": "Close without looking back. Recall the final and const rule.",
+      "template": "A {{blank1}} value is set at run time, while a {{blank2}} value is known at compile time.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "accepted": [
+            "final"
+          ],
+          "model": "final",
+          "hint": "It gets its value when the program runs."
+        },
+        {
+          "id": "blank2",
+          "accepted": [
+            "const"
+          ],
+          "model": "const",
+          "hint": "Its value is known before compilation."
+        }
+      ],
+      "nextConcept": null
+    },
+    {
       "type": "recap",
       "say": "Close by separating run-time single assignment from compile-time constants.",
       "bullets": [
