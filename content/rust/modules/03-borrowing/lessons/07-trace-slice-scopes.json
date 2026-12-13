@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "id": "07-trace-slice-scopes",
+  "title": "Trace slices through scopes",
+  "concept": "slices",
+  "prerequisites": [
+    "slices"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-03-slices.html",
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A slice borrows part of an owner. When the block holding the slice ends, the owner can change, and a new slice can view the new text."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the block first. first views two bytes inside the block; after the block, push_str changes text and head(&text) views it again.",
+      "code": "fn head(s: &str) -> &str {\n    &s[..2]\n}\n\nfn main() {\n    let mut text = String::from(\"rust\");\n    {\n        let first = &text[..2];\n        println!(\"{}\", first);\n    }\n    text.push_str(\"acean\");\n    println!(\"{} {}\", head(&text), text[4..].len());\n}",
+      "expectedOutput": "ru\nru 5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "head returns &s[..2], a two byte view of its argument."
+        },
+        {
+          "lines": [
+            7,
+            10
+          ],
+          "note": "first prints ru inside the block. The slice borrow ends at the closing brace."
+        },
+        {
+          "lines": [
+            11,
+            12
+          ],
+          "note": "After the block, push_str changes text to rustacean. head(&text) views ru again, and text[4..] has length 5."
+        }
+      ]
+    },
+    {
+      "type": "trace",
+      "lang": "rust",
+      "say": "Trace text through the block. start reads lake, then push_str changes the owner outside that block.",
+      "code": "fn main() {\n    let mut text = String::from(\"lake\");\n    {\n        let start = &text[..3];\n        println!(\"{}\", start);\n    }\n    text.push_str(\"side\");\n    let end = &text[4..];\n    println!(\"{} {}\", text, end);\n}",
+      "expectedOutput": "lak\nlakeside side",
+      "frames": [
+        {
+          "afterLine": 4,
+          "vars": [
+            {
+              "name": "start",
+              "value": "lak"
+            },
+            {
+              "name": "text",
+              "value": "lake"
+            }
+          ],
+          "note": "start views the first three bytes. The owner still holds lake."
+        },
+        {
+          "afterLine": 7,
+          "vars": [
+            {
+              "name": "text",
+              "value": "lakeside"
+            }
+          ],
+          "note": "The block ended, so push_str appends side to the owner."
+        },
+        {
+          "afterLine": 8,
+          "vars": [
+            {
+              "name": "end",
+              "value": "side"
+            },
+            {
+              "name": "text",
+              "value": "lakeside"
+            }
+          ],
+          "note": "A new slice starts at byte 4 in the changed owner."
+        }
+      ],
+      "questionFrame": 2,
+      "questionVar": "end",
+      "question": "After line 8, what is end?",
+      "choices": [
+        "side",
+        "lake",
+        "lak"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "end views text from byte 4, and the pushed owner is lakeside, so end is side. ([Official docs](https://doc.rust-lang.org/book/ch04-03-slices.html))",
+      "whyOthers": [
+        "lake is the owner text before push_str at line 7 changes it to lakeside.",
+        "lak is start, the slice from the earlier block, not end in the changed owner."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "Check why the owner can change after the block.",
+      "question": "Why can text.push_str run after the start block?",
+      "choices": [
+        "start's borrow ended at the block close, so text is free to change",
+        "start copied its three bytes out of text",
+        "push_str moves text into a new owner"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "start is a borrowed view inside the block, so its borrow ends before push_str changes text. ([Official docs](https://doc.rust-lang.org/book/ch04-03-slices.html))",
+      "whyOthers": [
+        "A slice borrows bytes in place; start holds no copied String of its own.",
+        "push_str appends to text in place, and text remains the owner afterwards."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the new slice yourself. Choose the range that views the changed tail.",
+      "code": "fn main() {\n    let mut text = String::from(\"pine\");\n    {\n        let first = &text[..2];\n        println!(\"{}\", first);\n    }\n    text.push_str(\"cone\");\n    println!(\"{}\", &text[{{blank1}}]);\n}",
+      "expectedOutput": "pi\ncone",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "4..",
+            "..4",
+            "4"
+          ],
+          "answerIndex": 0,
+          "why": "4.. starts at byte 4 in pinecone, giving cone. ..4 stops at byte 4, giving pine instead. Plain 4 is a number, and indexing with a bare number fails to compile here."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Now return a two byte head slice yourself in the library file. head was shown in the first example.",
+      "task": "Return the first two bytes of s as a &str slice.",
+      "starter": "pub fn head(s: &str) -> &str {\n    &s[..0]\n}\n",
+      "solution": "pub fn head(s: &str) -> &str {\n    &s[..2]\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/head_slice.rs": "use stepwise_tmp::head;\n\n#[test]\nfn returns_two_byte_head() {\n    assert_eq!(head(\"rustacean\"), \"ru\");\n    assert_eq!(head(\"stepwise\"), \"st\");\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::head;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let text = lines.next().unwrap_or(\"\").trim();\n    let text = if text.is_empty() { \"rustacean\" } else { text };\n    println!(\"{}\", head(text));\n}",
+        "inputs": [
+          {
+            "id": "text",
+            "label": "Text",
+            "default": "rustacean"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "say": "Close by tracing owner, slice, then changed owner.",
+      "bullets": [
+        "A slice in a block borrows the owner inside that block.",
+        "After the block, push_str changed lake to lakeside.",
+        "A new slice then viewed side in the changed owner."
+      ],
+      "nextConcept": "borrow-rules"
+    }
+  ]
+}
