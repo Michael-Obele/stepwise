@@ -28,14 +28,16 @@
             10,
             12
           ],
-          "note": "var p *Point leaves p at the pointer zero value: nil."
+          "note": "var p *Point leaves p at the pointer zero value: nil.",
+          "goal": "Leave p nil at zero value"
         },
         {
           "lines": [
             12,
             12
           ],
-          "note": "p == nil is true."
+          "note": "p == nil is true.",
+          "goal": "Confirm p equals nil"
         }
       ]
     },

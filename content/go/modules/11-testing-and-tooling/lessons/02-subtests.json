@@ -28,7 +28,8 @@
             19,
             25
           ],
-          "note": "t.Run wraps each row so failures print the subtest name."
+          "note": "t.Run wraps each row so failures print the subtest name.",
+          "goal": "Run each row as subtest"
         }
       ]
     },

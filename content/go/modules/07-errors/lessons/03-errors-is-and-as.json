@@ -28,7 +28,8 @@
             7,
             11
           ],
-          "note": "err wraps ErrNotFound; errors.Is(err, ErrNotFound) is true."
+          "note": "err wraps ErrNotFound; errors.Is(err, ErrNotFound) is true.",
+          "goal": "Check wrapped error with Is"
         }
       ]
     },
@@ -62,7 +63,8 @@
             18,
             21
           ],
-          "note": "errors.As unwraps until it finds *codedError and stores it in ce."
+          "note": "errors.As unwraps until it finds *codedError and stores it in ce.",
+          "goal": "Extract codedError with As"
         }
       ]
     },

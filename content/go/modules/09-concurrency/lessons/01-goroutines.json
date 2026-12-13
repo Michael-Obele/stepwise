@@ -28,14 +28,16 @@
             9,
             13
           ],
-          "note": "go launches the anonymous func concurrently; Done signals completion."
+          "note": "go launches the anonymous func concurrently; Done signals completion.",
+          "goal": "Launch worker and signal Done"
         },
         {
           "lines": [
             14,
             16
           ],
-          "note": "Wait blocks until the counter reaches zero, so worker prints first."
+          "note": "Wait blocks until the counter reaches zero, so worker prints first.",
+          "goal": "Wait for worker before finishing"
         }
       ]
     },

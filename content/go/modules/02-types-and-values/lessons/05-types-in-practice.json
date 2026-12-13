@@ -28,7 +28,8 @@
             6,
             6
           ],
-          "note": "1 is an int, 1.5 is a float64, and \"x\" is a string, as %T reports."
+          "note": "1 is an int, 1.5 is a float64, and \"x\" is a string, as %T reports.",
+          "goal": "Read literal types with %T"
         }
       ]
     },

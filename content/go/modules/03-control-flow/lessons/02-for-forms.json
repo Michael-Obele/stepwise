@@ -28,7 +28,8 @@
             6,
             8
           ],
-          "note": "i starts at 0, the loop runs while i < 3, and i++ runs after each turn."
+          "note": "i starts at 0, the loop runs while i < 3, and i++ runs after each turn.",
+          "goal": "Start, test, and step loop"
         }
       ]
     },
@@ -101,7 +102,8 @@
             6,
             10
           ],
-          "note": "Only the condition remains. The body must shrink n or the loop never ends."
+          "note": "Only the condition remains. The body must shrink n or the loop never ends.",
+          "goal": "Shrink n toward zero"
         }
       ]
     },

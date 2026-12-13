@@ -28,14 +28,16 @@
             6,
             8
           ],
-          "note": "&x takes x's address; *p = 6 writes 6 into that address."
+          "note": "&x takes x's address; *p = 6 writes 6 into that address.",
+          "goal": "Point p at x, write 6"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "x now holds 6."
+          "note": "x now holds 6.",
+          "goal": "Read updated value of x"
         }
       ]
     },

@@ -28,14 +28,16 @@
             5,
             5
           ],
-          "note": "...int makes nums a variadic parameter: zero or more ints."
+          "note": "...int makes nums a variadic parameter: zero or more ints.",
+          "goal": "Accept zero or more ints"
         },
         {
           "lines": [
             6,
             10
           ],
-          "note": "Inside, nums behaves like a []int slice you can range over."
+          "note": "Inside, nums behaves like a []int slice you can range over.",
+          "goal": "Sum ints passed as nums"
         }
       ]
     },

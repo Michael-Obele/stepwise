@@ -28,7 +28,8 @@
             6,
             8
           ],
-          "note": "First variable is the index, second is the element value."
+          "note": "First variable is the index, second is the element value.",
+          "goal": "Read index and value pairs"
         }
       ]
     },
@@ -62,7 +63,8 @@
             11,
             14
           ],
-          "note": "One-variable range over a map yields keys only; sorting makes output stable."
+          "note": "One-variable range over a map yields keys only; sorting makes output stable.",
+          "goal": "Collect map keys then sort"
         }
       ]
     },

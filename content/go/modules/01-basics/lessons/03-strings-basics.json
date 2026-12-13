@@ -29,14 +29,16 @@
             6,
             7
           ],
-          "note": "Two string variables are declared with short declarations. `greet := \"Stepwise\"` creates greet holding that text. Plain = only stores into a name that already exists."
+          "note": "Two string variables are declared with short declarations. `greet := \"Stepwise\"` creates greet holding that text. Plain = only stores into a name that already exists.",
+          "goal": "Create greet and name strings"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "Plus joins the strings. The middle \" \" supplies the separating space."
+          "note": "Plus joins the strings. The middle \" \" supplies the separating space.",
+          "goal": "Join strings with a space"
         }
       ]
     },
@@ -70,7 +72,8 @@
             7,
             7
           ],
-          "note": "%s takes name, %q takes the literal Go and wraps it in quotes. The \\n adds the newline."
+          "note": "%s takes name, %q takes the literal Go and wraps it in quotes. The \\n adds the newline.",
+          "goal": "Format strings with %s and %q"
         }
       ]
     },

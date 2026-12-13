@@ -28,14 +28,16 @@
             9,
             11
           ],
-          "note": "Error() string on *TooSmallError makes it an error type."
+          "note": "Error() string on *TooSmallError makes it an error type.",
+          "goal": "Make TooSmallError an error type"
         },
         {
           "lines": [
             14,
             16
           ],
-          "note": "Printing the error uses Error(): too small: 2."
+          "note": "Printing the error uses Error(): too small: 2.",
+          "goal": "Print error through Error method"
         }
       ]
     },

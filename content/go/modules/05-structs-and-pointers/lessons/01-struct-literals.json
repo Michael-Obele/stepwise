@@ -28,14 +28,16 @@
             5,
             8
           ],
-          "note": "The type declaration lists field names and types."
+          "note": "The type declaration lists field names and types.",
+          "goal": "Declare Point fields x and y"
         },
         {
           "lines": [
             11,
             12
           ],
-          "note": "Point{1, 2} sets x to 1 and y to 2; p.x reads the first field."
+          "note": "Point{1, 2} sets x to 1 and y to 2; p.x reads the first field.",
+          "goal": "Set Point fields and read x"
         }
       ]
     },

@@ -28,7 +28,8 @@
             7,
             9
           ],
-          "note": "Errorf builds load: plus the wrapped error's message."
+          "note": "Errorf builds load: plus the wrapped error's message.",
+          "goal": "Wrap base error with context"
         }
       ]
     },

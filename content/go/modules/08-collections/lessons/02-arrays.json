@@ -28,7 +28,8 @@
             6,
             8
           ],
-          "note": "[3]int fixes the length at 3; elements start at the zero value 0."
+          "note": "[3]int fixes the length at 3; elements start at the zero value 0.",
+          "goal": "Declare array and set index 0"
         }
       ]
     },

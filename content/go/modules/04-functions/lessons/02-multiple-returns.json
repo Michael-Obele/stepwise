@@ -28,14 +28,16 @@
             5,
             7
           ],
-          "note": "The result list (int, int) promises two ints; return supplies a / b, then a % b."
+          "note": "The result list (int, int) promises two ints; return supplies a / b, then a % b.",
+          "goal": "Return quotient and remainder together"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "7 / 2 is 3 and 7 % 2 is 1, printed as 3 1."
+          "note": "7 / 2 is 3 and 7 % 2 is 1, printed as 3 1.",
+          "goal": "Print quotient and remainder"
         }
       ]
     },

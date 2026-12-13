@@ -29,7 +29,8 @@
             5,
             5
           ],
-          "note": "[T comparable] permits == comparisons of elements."
+          "note": "[T comparable] permits == comparisons of elements.",
+          "goal": "Allow == comparisons on T"
         }
       ]
     },

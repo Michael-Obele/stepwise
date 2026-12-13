@@ -28,14 +28,16 @@
             9,
             12
           ],
-          "note": "Employee embeds Person (no field name) and adds Role."
+          "note": "Employee embeds Person (no field name) and adds Role.",
+          "goal": "Embed Person and add Role"
         },
         {
           "lines": [
             15,
             16
           ],
-          "note": "e.Name reads the promoted field from the embedded Person."
+          "note": "e.Name reads the promoted field from the embedded Person.",
+          "goal": "Read promoted Name field"
         }
       ]
     },

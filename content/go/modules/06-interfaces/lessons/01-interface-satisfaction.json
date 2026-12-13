@@ -28,21 +28,24 @@
             5,
             7
           ],
-          "note": "Shape requires one method: Area() int."
+          "note": "Shape requires one method: Area() int.",
+          "goal": "Require Area method from Shape"
         },
         {
           "lines": [
             13,
             15
           ],
-          "note": "Square provides Area, so var sh Shape = Square{...} is legal."
+          "note": "Square provides Area, so var sh Shape = Square{...} is legal.",
+          "goal": "Give Square its Area method"
         },
         {
           "lines": [
             17,
             17
           ],
-          "note": "sh.Area() calls the Square method through the interface."
+          "note": "sh.Area() calls the Square method through the interface.",
+          "goal": "Call Area through Shape interface"
         }
       ]
     },

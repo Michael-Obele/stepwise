@@ -27,14 +27,16 @@
             6,
             8
           ],
-          "note": "score := 72 runs first; the test score >= 60 uses it."
+          "note": "score := 72 runs first; the test score >= 60 uses it.",
+          "goal": "Initialize score before testing"
         },
         {
           "lines": [
             9,
             11
           ],
-          "note": "The else branch can also read score, but only inside this chain."
+          "note": "The else branch can also read score, but only inside this chain.",
+          "goal": "Read score inside else branch"
         }
       ]
     },

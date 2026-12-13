@@ -28,7 +28,8 @@
             8,
             13
           ],
-          "note": "Buffered value makes the case ready; default is skipped."
+          "note": "Buffered value makes the case ready; default is skipped.",
+          "goal": "Receive buffered value from channel"
         }
       ]
     },

@@ -28,14 +28,16 @@
             6,
             8
           ],
-          "note": "any holds 42 as an int; i.(int) extracts the int value."
+          "note": "any holds 42 as an int; i.(int) extracts the int value.",
+          "goal": "Extract int from any value"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "42 + 1 is 43."
+          "note": "42 + 1 is 43.",
+          "goal": "Add one to extracted int"
         }
       ]
     },

@@ -28,14 +28,16 @@
             11,
             17
           ],
-          "note": "Each row holds a, b, and want: one test case per row."
+          "note": "Each row holds a, b, and want: one test case per row.",
+          "goal": "List test rows with expected results"
         },
         {
           "lines": [
             16,
             18
           ],
-          "note": "The loop checks every row against the table."
+          "note": "The loop checks every row against the table.",
+          "goal": "Check each row against want"
         }
       ]
     },

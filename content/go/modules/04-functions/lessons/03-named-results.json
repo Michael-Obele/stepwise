@@ -28,14 +28,16 @@
             5,
             8
           ],
-          "note": "(q int, r int) names both results; q and r start at 0."
+          "note": "(q int, r int) names both results; q and r start at 0.",
+          "goal": "Assign named results q and r"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "Bare return returns the current q and r values."
+          "note": "Bare return returns the current q and r values.",
+          "goal": "Return named results without values"
         }
       ]
     },

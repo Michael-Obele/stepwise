@@ -28,7 +28,8 @@
             6,
             11
           ],
-          "note": "Cases test day in order. case 2 matches, so Tue prints and the rest are skipped."
+          "note": "Cases test day in order. case 2 matches, so Tue prints and the rest are skipped.",
+          "goal": "Match day against switch cases"
         }
       ]
     },

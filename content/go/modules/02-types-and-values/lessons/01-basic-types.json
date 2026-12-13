@@ -28,14 +28,16 @@
             6,
             9
           ],
-          "note": "count is an int, price is a float64, open is a bool, and name is a string."
+          "note": "count is an int, price is a float64, open is a bool, and name is a string.",
+          "goal": "Declare four typed values"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "Println prints all four values separated by spaces."
+          "note": "Println prints all four values separated by spaces.",
+          "goal": "Print all four values"
         }
       ]
     },

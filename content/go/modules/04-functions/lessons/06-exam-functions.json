@@ -32,14 +32,16 @@
             5,
             11
           ],
-          "note": "The inner func closes over n from stepper's frame."
+          "note": "The inner func closes over n from stepper's frame.",
+          "goal": "Capture n inside returned func"
         },
         {
           "lines": [
             14,
             16
           ],
-          "note": "s() makes n 12, then the same n becomes 14."
+          "note": "s() makes n 12, then the same n becomes 14.",
+          "goal": "Call stepper twice, watch n"
         }
       ]
     },

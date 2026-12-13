@@ -28,7 +28,8 @@
             6,
             8
           ],
-          "note": "[]int{1, 2, 3} builds a slice; append extends it with 4."
+          "note": "[]int{1, 2, 3} builds a slice; append extends it with 4.",
+          "goal": "Build slice and append 4"
         }
       ]
     },

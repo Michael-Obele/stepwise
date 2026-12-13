@@ -28,7 +28,8 @@
             5,
             5
           ],
-          "note": "A plain []int signature says exactly what this function does."
+          "note": "A plain []int signature says exactly what this function does.",
+          "goal": "Use plain []int without generics"
         }
       ]
     },

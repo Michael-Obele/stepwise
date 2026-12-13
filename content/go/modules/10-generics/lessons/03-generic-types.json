@@ -28,21 +28,24 @@
             5,
             7
           ],
-          "note": "type Stack[T any] declares a generic struct type."
+          "note": "type Stack[T any] declares a generic struct type.",
+          "goal": "Declare generic Stack holding T items"
         },
         {
           "lines": [
             9,
             11
           ],
-          "note": "The Push method reuses the same [T] receiver form."
+          "note": "The Push method reuses the same [T] receiver form.",
+          "goal": "Push values onto Stack items"
         },
         {
           "lines": [
             14,
             17
           ],
-          "note": "Stack[int] instantiates the type for ints."
+          "note": "Stack[int] instantiates the type for ints.",
+          "goal": "Instantiate Stack for ints"
         }
       ]
     },

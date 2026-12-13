@@ -28,14 +28,16 @@
             7,
             7
           ],
-          "note": "defer registers the Println now but does not run it yet."
+          "note": "defer registers the Println now but does not run it yet.",
+          "goal": "Register deferred print for later"
         },
         {
           "lines": [
             4,
             11
           ],
-          "note": "When announce returns, the deferred call runs: deferred prints after end."
+          "note": "When announce returns, the deferred call runs: deferred prints after end.",
+          "goal": "Run deferred call on return"
         }
       ]
     },

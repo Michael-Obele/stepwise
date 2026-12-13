@@ -28,14 +28,16 @@
             6,
             10
           ],
-          "note": "make(chan int) creates an unbuffered channel."
+          "note": "make(chan int) creates an unbuffered channel.",
+          "goal": "Create channel and start sender"
         },
         {
           "lines": [
             7,
             11
           ],
-          "note": "Send blocks until the receive on the next line takes 42."
+          "note": "Send blocks until the receive on the next line takes 42.",
+          "goal": "Send 42 and receive value"
         }
       ]
     },

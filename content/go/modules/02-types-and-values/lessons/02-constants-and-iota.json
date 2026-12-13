@@ -28,14 +28,16 @@
             5,
             6
           ],
-          "note": "Pi and MaxUsers are constants: their values are fixed when the code compiles."
+          "note": "Pi and MaxUsers are constants: their values are fixed when the code compiles.",
+          "goal": "Fix Pi and MaxUsers values"
         },
         {
           "lines": [
             9,
             9
           ],
-          "note": "Constants can be used anywhere a value is needed."
+          "note": "Constants can be used anywhere a value is needed.",
+          "goal": "Use constants as plain values"
         }
       ]
     },

@@ -28,14 +28,16 @@
             6,
             10
           ],
-          "note": "The inner func closes over sum from adder's frame."
+          "note": "The inner func closes over sum from adder's frame.",
+          "goal": "Capture sum inside returned func"
         },
         {
           "lines": [
             14,
             16
           ],
-          "note": "a(1) makes sum 1; a(2) makes the same sum 3."
+          "note": "a(1) makes sum 1; a(2) makes the same sum 3.",
+          "goal": "Call closure twice, watch sum"
         }
       ]
     },

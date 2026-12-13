@@ -28,14 +28,16 @@
             13,
             18
           ],
-          "note": "Lock around n++ removes the race entirely."
+          "note": "Lock around n++ removes the race entirely.",
+          "goal": "Lock around shared increment"
         },
         {
           "lines": [
             21,
             22
           ],
-          "note": "This program is race-free; -race reports nothing for it."
+          "note": "This program is race-free; -race reports nothing for it.",
+          "goal": "Print n after safe increments"
         }
       ]
     },

@@ -28,14 +28,16 @@
             6,
             9
           ],
-          "note": "[]any mixes types; each element keeps its own dynamic type."
+          "note": "[]any mixes types; each element keeps its own dynamic type.",
+          "goal": "Hold mixed types in []any"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "%T prints int, then string, then bool."
+          "note": "%T prints int, then string, then bool.",
+          "goal": "Print dynamic type of v"
         }
       ]
     },

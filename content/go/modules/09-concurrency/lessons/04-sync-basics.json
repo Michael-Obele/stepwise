@@ -28,14 +28,16 @@
             12,
             19
           ],
-          "note": "Lock, increment, Unlock: the mutex serializes the shared update."
+          "note": "Lock, increment, Unlock: the mutex serializes the shared update.",
+          "goal": "Guard shared increment with mutex"
         },
         {
           "lines": [
             21,
             22
           ],
-          "note": "Wait ensures all increments landed before printing."
+          "note": "Wait ensures all increments landed before printing.",
+          "goal": "Wait, then print final n"
         }
       ]
     },

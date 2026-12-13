@@ -29,21 +29,24 @@
             6,
             6
           ],
-          "note": "score := 72 creates score with value 72. == is the equality test, and = stores a value instead of comparing."
+          "note": "score := 72 creates score with value 72. == is the equality test, and = stores a value instead of comparing.",
+          "goal": "Set score to 72"
         },
         {
           "lines": [
             7,
             9
           ],
-          "note": "The condition score >= 60 is true, so the if block runs and prints pass."
+          "note": "The condition score >= 60 is true, so the if block runs and prints pass.",
+          "goal": "Test score against 60"
         },
         {
           "lines": [
             10,
             12
           ],
-          "note": "The else block is skipped here. It would run only when the condition is false."
+          "note": "The else block is skipped here. It would run only when the condition is false.",
+          "goal": "Skip the else branch here"
         }
       ]
     },
@@ -150,7 +153,8 @@
             8,
             8
           ],
-          "note": "&& joins the tests: age >= 18 and hasTicket must both be true to enter."
+          "note": "&& joins the tests: age >= 18 and hasTicket must both be true to enter.",
+          "goal": "Require both conditions together"
         }
       ]
     },

@@ -29,14 +29,16 @@
             5,
             5
           ],
-          "note": "[T int | float64] restricts T to those two numeric types."
+          "note": "[T int | float64] restricts T to those two numeric types.",
+          "goal": "Restrict T to int or float64"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "1.5 + 2.5 is 4, printed by Println."
+          "note": "1.5 + 2.5 is 4, printed by Println.",
+          "goal": "Sum float arguments to 4"
         }
       ]
     },

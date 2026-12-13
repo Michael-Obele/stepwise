@@ -28,7 +28,8 @@
             10,
             17
           ],
-          "note": "The wrap keeps ErrEmpty in the chain under parse context."
+          "note": "The wrap keeps ErrEmpty in the chain under parse context.",
+          "goal": "Wrap ErrEmpty under parse context"
         }
       ]
     },

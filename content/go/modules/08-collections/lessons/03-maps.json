@@ -28,7 +28,8 @@
             6,
             8
           ],
-          "note": "map[string]int keys strings to ints; m[\"b\"] = 2 adds an entry."
+          "note": "map[string]int keys strings to ints; m[\"b\"] = 2 adds an entry.",
+          "goal": "Add entry b to map"
         }
       ]
     },

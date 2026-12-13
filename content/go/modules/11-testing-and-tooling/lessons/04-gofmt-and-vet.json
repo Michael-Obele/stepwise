@@ -28,7 +28,8 @@
             6,
             10
           ],
-          "note": "gofmt style: tab indents and single spaces around operators."
+          "note": "gofmt style: tab indents and single spaces around operators.",
+          "goal": "Read formatted loop code"
         }
       ]
     },

@@ -28,14 +28,16 @@
             10,
             12
           ],
-          "note": "String() string is the whole Stringer requirement."
+          "note": "String() string is the whole Stringer requirement.",
+          "goal": "Define String method for Point"
         },
         {
           "lines": [
             15,
             15
           ],
-          "note": "Println(Point{1, 2}) prints (1,2), not {1 2}."
+          "note": "Println(Point{1, 2}) prints (1,2), not {1 2}.",
+          "goal": "Print Point through String method"
         }
       ]
     },

@@ -28,7 +28,8 @@
             6,
             9
           ],
-          "note": "The error value is created; Error() gives the string boom."
+          "note": "The error value is created; Error() gives the string boom.",
+          "goal": "Create error value boom"
         }
       ]
     },

@@ -28,7 +28,8 @@
             5,
             12
           ],
-          "note": "Each case returns early; the first true case decides the grade."
+          "note": "Each case returns early; the first true case decides the grade.",
+          "goal": "Return grade from first match"
         }
       ]
     },

@@ -28,14 +28,16 @@
             5,
             5
           ],
-          "note": "[T int | float64] declares the type parameter and its constraint."
+          "note": "[T int | float64] declares the type parameter and its constraint.",
+          "goal": "Constrain T to numeric types"
         },
         {
           "lines": [
             16,
             16
           ],
-          "note": "The compiler infers T as int from the []int argument."
+          "note": "The compiler infers T as int from the []int argument.",
+          "goal": "Infer T as int from argument"
         }
       ]
     },

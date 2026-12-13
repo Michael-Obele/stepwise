@@ -28,14 +28,16 @@
             5,
             7
           ],
-          "note": "Parameters a and b are int; the result type after the parameters is int."
+          "note": "Parameters a and b are int; the result type after the parameters is int.",
+          "goal": "Read parameters and result type"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "The call passes 2 and 3 and prints the returned 5."
+          "note": "The call passes 2 and 3 and prints the returned 5.",
+          "goal": "Call add with 2 and 3"
         }
       ]
     },

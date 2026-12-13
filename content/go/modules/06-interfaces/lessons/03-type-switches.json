@@ -28,7 +28,8 @@
             6,
             12
           ],
-          "note": "switch v.(type) tests the type inside v against each case in order."
+          "note": "switch v.(type) tests the type inside v against each case in order.",
+          "goal": "Switch on dynamic type of v"
         }
       ]
     },

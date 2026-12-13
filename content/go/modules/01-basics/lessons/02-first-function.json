@@ -28,14 +28,16 @@
             5,
             7
           ],
-          "note": "Parameters a and b are both int. The int after the list is the return type, and return hands a + b back."
+          "note": "Parameters a and b are both int. The int after the list is the return type, and return hands a + b back.",
+          "goal": "Read parameters and return type"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "main calls add(2, 3) and prints the returned value."
+          "note": "main calls add(2, 3) and prints the returned value.",
+          "goal": "Call add and print result"
         }
       ],
       "say": "Read the function top to bottom. The highlights walk through its parameters, its return, and the call in main."

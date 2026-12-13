@@ -28,14 +28,16 @@
             5,
             7
           ],
-          "note": "[T any] declares type parameter T with no constraints."
+          "note": "[T any] declares type parameter T with no constraints.",
+          "goal": "Declare unconstrained type parameter T"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "Inference sets T to int from the []int argument."
+          "note": "Inference sets T to int from the []int argument.",
+          "goal": "Infer T as int from slice"
         }
       ]
     },

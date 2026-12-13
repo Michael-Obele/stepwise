@@ -29,14 +29,16 @@
             7,
             7
           ],
-          "note": "count / 2 stays integer division, so the result is 3 with the .5 dropped."
+          "note": "count / 2 stays integer division, so the result is 3 with the .5 dropped.",
+          "goal": "See integer division drop fraction"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "float64(count) converts count first, so the division yields 3.5."
+          "note": "float64(count) converts count first, so the division yields 3.5.",
+          "goal": "Convert before dividing by two"
         }
       ]
     },

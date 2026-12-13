@@ -28,14 +28,16 @@
             6,
             9
           ],
-          "note": "Each variable is declared with no initializer, so it holds its type's zero value."
+          "note": "Each variable is declared with no initializer, so it holds its type's zero value.",
+          "goal": "Declare variables without initializers"
         },
         {
           "lines": [
             10,
             10
           ],
-          "note": "The zeros are 0, 0, false, and the empty string."
+          "note": "The zeros are 0, 0, false, and the empty string.",
+          "goal": "Print each zero value"
         }
       ]
     },

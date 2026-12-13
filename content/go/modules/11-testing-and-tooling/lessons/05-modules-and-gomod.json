@@ -29,7 +29,8 @@
             5,
             7
           ],
-          "note": "go mod init <path> writes module <path> plus a go version line into go.mod."
+          "note": "go mod init <path> writes module <path> plus a go version line into go.mod.",
+          "goal": "See module path printed by main"
         }
       ]
     },

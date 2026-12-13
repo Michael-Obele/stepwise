@@ -28,14 +28,16 @@
             9,
             11
           ],
-          "note": "(c *Counter) is a pointer receiver: c is a pointer to the original Counter, so c.n changes the original."
+          "note": "(c *Counter) is a pointer receiver: c is a pointer to the original Counter, so c.n changes the original.",
+          "goal": "Increment Counter through pointer receiver"
         },
         {
           "lines": [
             15,
             17
           ],
-          "note": "Both Inc calls land on the same c."
+          "note": "Both Inc calls land on the same c.",
+          "goal": "Call Inc twice, read n"
         }
       ]
     },

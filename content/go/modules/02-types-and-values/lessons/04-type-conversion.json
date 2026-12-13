@@ -28,14 +28,16 @@
             6,
             7
           ],
-          "note": "float64(a) converts the int 3 into the float64 value 3."
+          "note": "float64(a) converts the int 3 into the float64 value 3.",
+          "goal": "Convert int a to float64"
         },
         {
           "lines": [
             8,
             8
           ],
-          "note": "%.1f prints that float with one digit after the point."
+          "note": "%.1f prints that float with one digit after the point.",
+          "goal": "Print b to one decimal"
         }
       ]
     },

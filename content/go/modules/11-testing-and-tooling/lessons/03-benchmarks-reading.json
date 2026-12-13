@@ -28,14 +28,16 @@
             11,
             15
           ],
-          "note": "BenchmarkAdd signature: Benchmark name plus *testing.B parameter."
+          "note": "BenchmarkAdd signature: Benchmark name plus *testing.B parameter.",
+          "goal": "Loop add calls under BenchmarkAdd"
         },
         {
           "lines": [
             18,
             18
           ],
-          "note": "main prints the bench command; the benchmark itself needs go test."
+          "note": "main prints the bench command; the benchmark itself needs go test.",
+          "goal": "Print benchmark command from main"
         }
       ]
     },

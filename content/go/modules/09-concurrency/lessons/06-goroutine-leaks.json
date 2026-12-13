@@ -28,14 +28,16 @@
             14,
             22
           ],
-          "note": "select watches done alongside the send case."
+          "note": "select watches done alongside the send case.",
+          "goal": "Watch done beside send case"
         },
         {
           "lines": [
             24,
             25
           ],
-          "note": "close(done) fires the done case; the worker returns."
+          "note": "close(done) fires the done case; the worker returns.",
+          "goal": "Close done to stop worker"
         }
       ]
     },
