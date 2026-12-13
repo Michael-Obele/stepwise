@@ -51,6 +51,18 @@
       ]
     },
     {
+      "type": "spotbug",
+      "say": "One line prints the wrong value. Find the buggy line, then press Check.",
+      "lang": "go",
+      "question": "Which line is the bug?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1}\n\tm[\"b\"] = 2\n\tfmt.Println(m[\"a\"], m[\"c\"])\n}",
+      "bugLine": 8,
+      "fixedCode": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tm := map[string]int{\"a\": 1}\n\tm[\"b\"] = 2\n\tfmt.Println(m[\"a\"], m[\"b\"])\n}",
+      "expectedOutput": "1 2",
+      "hint": "A missing map key gives the zero value 0.",
+      "explanation": "Key c has no inserted value, so m[\"c\"] gives the zero value 0 and the program prints 1 0. Print m[\"b\"] to show the inserted value 2. ([Official docs](https://go.dev/tour/moretypes/20))"
+    },
+    {
       "type": "quiz",
       "say": "One check on missing keys before you add entries yourself.",
       "question": "What does m[\"missing\"] return without comma-ok?",

@@ -93,6 +93,32 @@
       "note": "Press Run. The negative error reaches the if and prints."
     },
     {
+      "type": "recall",
+      "say": "Close without looking back. Recall the constructor and the meaning of a nil error.",
+      "mode": "text",
+      "template": "{{blank1}} builds a simple error, and a nil error value means {{blank2}}.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "accepted": [
+            "errors.New"
+          ],
+          "model": "errors.New",
+          "hint": "The constructor from the errors package."
+        },
+        {
+          "id": "blank2",
+          "accepted": [
+            "success",
+            "no error"
+          ],
+          "model": "success",
+          "hint": "The good outcome for a checked error."
+        }
+      ],
+      "nextConcept": "wrapping-errors"
+    },
+    {
       "type": "recap",
       "say": "Close by naming the key facts from this lesson.",
       "bullets": [

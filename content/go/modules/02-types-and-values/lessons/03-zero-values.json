@@ -40,6 +40,49 @@
       ]
     },
     {
+      "type": "trace",
+      "say": "Trace n frame by frame. It starts at its zero value, then two assignments change it.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tn = 4\n\tn += 1\n\tfmt.Println(n)\n}",
+      "expectedOutput": "5",
+      "frames": [
+        {
+          "afterLine": 6,
+          "vars": [
+            {
+              "name": "n",
+              "value": "0"
+            }
+          ],
+          "note": "Declared with var, n starts at zero."
+        },
+        {
+          "afterLine": 8,
+          "vars": [
+            {
+              "name": "n",
+              "value": "5"
+            }
+          ],
+          "note": "Assignment sets 4, then the next line adds 1."
+        }
+      ],
+      "questionFrame": 1,
+      "questionVar": "n",
+      "question": "After line 8, what is n?",
+      "choices": [
+        "5",
+        "4",
+        "0"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "n starts at 0, line 7 sets it to 4, and line 8 adds 1, giving 5. ([Official docs](https://go.dev/tour/basics/11))",
+      "whyOthers": [
+        "4 is the value after line 7, before line 8 adds 1.",
+        "0 is the zero value at line 6, before the assignments."
+      ]
+    },
+    {
       "type": "predict",
       "lang": "go",
       "say": "n starts at its zero value. Predict n plus 5.",

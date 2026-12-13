@@ -75,6 +75,80 @@
       "say": "One check on the return type before you complete the body yourself."
     },
     {
+      "type": "parsons",
+      "say": "Assemble the add program yourself. Put each line in place so the program prints 5.",
+      "lang": "go",
+      "task": "Assemble a program where add(2, 3) prints 5.",
+      "lines": [
+        {
+          "id": "return-sum",
+          "code": "\treturn a + b"
+        },
+        {
+          "id": "package-line",
+          "code": "package main"
+        },
+        {
+          "id": "main-close",
+          "code": "}"
+        },
+        {
+          "id": "import-line",
+          "code": "import \"fmt\""
+        },
+        {
+          "id": "add-open",
+          "code": "func add(a int, b int) int {"
+        },
+        {
+          "id": "print-call",
+          "code": "\tfmt.Println(add(2, 3))"
+        },
+        {
+          "id": "extra-print",
+          "code": "\tfmt.Println(\"extra\")"
+        },
+        {
+          "id": "add-close",
+          "code": "}"
+        },
+        {
+          "id": "main-open",
+          "code": "func main() {"
+        }
+      ],
+      "solutionOrder": [
+        "package-line",
+        "import-line",
+        "add-open",
+        "return-sum",
+        "add-close",
+        "main-open",
+        "print-call",
+        "main-close"
+      ],
+      "acceptOrders": [
+        [
+          "package-line",
+          "import-line",
+          "add-open",
+          "return-sum",
+          "main-close",
+          "main-open",
+          "print-call",
+          "add-close"
+        ]
+      ],
+      "expectedOutput": "5",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "This print adds an extra line to the output, so the assembled program would print more than 5."
+        }
+      ],
+      "explanation": "Package and import come first, then the add signature and its return line. Main opens next, prints add(2, 3), and closes. The extra print stays in the tray."
+    },
+    {
       "type": "fill",
       "say": "Now complete the return yourself. Pick the operator that makes add(2, 3) print 5.",
       "code": "package main\n\nimport \"fmt\"\n\nfunc add(a int, b int) int {\n\treturn a {{blank1}} b\n}\n\nfunc main() {\n\tfmt.Println(add(2, 3))\n}",

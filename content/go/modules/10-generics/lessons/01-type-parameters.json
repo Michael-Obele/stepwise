@@ -74,6 +74,48 @@
       ]
     },
     {
+      "type": "match",
+      "say": "Match each item to its meaning or result. Each pairing appeared in the steps before this one.",
+      "question": "Match each item to its meaning or result from this lesson.",
+      "pairs": [
+        {
+          "id": "type-param",
+          "left": "[T any]",
+          "right": "declares a type parameter named T",
+          "why": "The signature bracket declares T as a type parameter."
+        },
+        {
+          "id": "slice-t",
+          "left": "[]T",
+          "right": "a slice with elements of type T",
+          "why": "xs has type []T, a slice of T values."
+        },
+        {
+          "id": "call-int",
+          "left": "first([]int{5, 6})",
+          "right": "5",
+          "why": "first returns element 0, and 5 sits at element 0 here."
+        },
+        {
+          "id": "call-string",
+          "left": "first([]string{\"a\", \"b\"})",
+          "right": "a",
+          "why": "first returns element 0, and a sits at element 0 here."
+        }
+      ],
+      "options": [
+        "b",
+        "5",
+        "declares a type parameter named T",
+        "a",
+        "a slice with elements of type T"
+      ],
+      "distractors": [
+        "b"
+      ],
+      "explanation": "Each right side gives the meaning or result shown for its left side. The extra option b sits at element 1, so first does not return it. ([Official docs](https://go.dev/tour/generics/1))"
+    },
+    {
       "type": "fill",
       "say": "Name the type parameter used by the signature.",
       "code": "package main\n\nimport \"fmt\"\n\nfunc first[{{blank1}} any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\tfmt.Println(first([]string{\"a\", \"b\"}))\n}",

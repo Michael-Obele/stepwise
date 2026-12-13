@@ -74,6 +74,36 @@
       ]
     },
     {
+      "type": "order",
+      "say": "Put the defer events in order. Use the showCode and predict programs from this lesson.",
+      "question": "In what order do these events happen in the showCode program?",
+      "items": [
+        {
+          "id": "deferred-runs",
+          "text": "The deferred call runs"
+        },
+        {
+          "id": "defer-registered",
+          "text": "The defer line is reached and the call is registered"
+        },
+        {
+          "id": "function-returns",
+          "text": "The surrounding function returns"
+        },
+        {
+          "id": "normal-lines",
+          "text": "The lines after defer run"
+        }
+      ],
+      "solutionOrder": [
+        "defer-registered",
+        "normal-lines",
+        "function-returns",
+        "deferred-runs"
+      ],
+      "explanation": "The defer line registers the call when reached. Execution continues through the normal lines, the function reaches its return, and the deferred call runs then. ([Official docs](https://go.dev/tour/flowcontrol/10))"
+    },
+    {
       "type": "fill",
       "say": "Schedule the cleanup print. It should appear after work, when main returns.",
       "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"open\")\n\t{{blank1}} fmt.Println(\"closed\")\n\tfmt.Println(\"work\")\n}",
