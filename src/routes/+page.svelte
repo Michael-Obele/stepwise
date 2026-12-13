@@ -8,7 +8,6 @@
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
-    import { GridPattern } from "#lib/components/magic/grid-pattern/index.js";
     import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
     import {
         activityByLesson,
@@ -83,27 +82,26 @@
     const recentFinished = $derived(
         recentFinishedLessons(finishedRecords, data.catalogLessons, 5),
     );
-    const searchResults = $derived.by(() => {
+    const searchMatches = $derived.by(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return [];
         const terms = q.split(/\s+/);
-        return searchIndex
-            .filter((e) => {
-                const haystack = [
-                    e.title,
-                    e.trackTitle,
-                    e.lessonKey,
-                    e.moduleTitle,
-                    e.moduleOutcome,
-                    e.conceptTitle,
-                    e.say,
-                ]
-                    .join(" ")
-                    .toLowerCase();
-                return terms.every((t) => haystack.includes(t));
-            })
-            .slice(0, 20);
+        return searchIndex.filter((e) => {
+            const haystack = [
+                e.title,
+                e.trackTitle,
+                e.lessonKey,
+                e.moduleTitle,
+                e.moduleOutcome,
+                e.conceptTitle,
+                e.say,
+            ]
+                .join(" ")
+                .toLowerCase();
+            return terms.every((t) => haystack.includes(t));
+        });
     });
+    const searchResults = $derived(searchMatches.slice(0, 20));
 
     const totalLessons = $derived(data.catalogLessons.length);
     const marqueeItems = $derived([
@@ -303,8 +301,8 @@
                         id="hero-heading"
                         class="mt-3 text-4xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-5xl"
                     >
-                        Learn Dart, Go, and Rust by clicking through <TextHighlighter>
-                            working code
+                        We distilled coding from AI models into <TextHighlighter>
+                            click-through lessons
                         </TextHighlighter>.
                     </h1>
                     <p
@@ -312,7 +310,7 @@
                     >
                         {totalLessons} lessons across {data.tracks.length} tracks today:
                         Dart, Go, and Rust complete, Python starter pack. Stepwise can
-                        learn any language next. With the companion (a small helper app on your computer) or a local copy, your
+                        learn any language next. With the companion (a helper app on your computer) or a local copy, your
                         machine runs the code and it never reaches us. A deployed copy
                         without the companion cannot run code steps.
                     </p>
@@ -404,10 +402,9 @@
     <LanguageMarquee items={marqueeItems} />
 
     <section
-        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 pt-8 sm:pt-10 pb-8 sm:pb-10"
+        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-8 sm:pt-10 pb-8 sm:pb-10"
     >
-        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
-        <div class="relative mx-auto w-full max-w-6xl px-4">
+        <div class="mx-auto w-full max-w-6xl px-4">
             <Reveal>
                 <div class="mx-auto max-w-3xl">
                     <PixelArt />
@@ -432,10 +429,10 @@
                     id="any-language-heading"
                     class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
-                    Any language, not just these tracks
+                    Any language, not only these tracks
                 </h2>
                 <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    The next language comes as a pack you make. Here is how.
+                    The next language comes as a pack you make.
                 </p>
             </Reveal>
             <div
@@ -585,11 +582,10 @@
     <section
         id="how"
         aria-labelledby="how-heading"
-        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
+        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
     >
-        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
         <div
-            class="relative mx-auto w-full max-w-6xl px-4 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20"
+            class="mx-auto w-full max-w-6xl px-4 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20"
         >
             <div class="lg:sticky lg:top-28 lg:self-start">
                 <Reveal>
@@ -734,10 +730,9 @@
 
     <section
         aria-labelledby="tracks-heading"
-        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 pt-12 sm:pt-16"
+        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-12 sm:pt-16"
     >
-        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
-        <div class="relative mx-auto w-full max-w-6xl px-4">
+        <div class="mx-auto w-full max-w-6xl px-4">
             <Reveal class="max-w-[42rem]">
                 <h2
                     id="tracks-heading"
@@ -774,7 +769,10 @@
                                 >
                                     {track.modules.length} modules · {track.languageVersion}
                                     · {trackLessonCount(track.id)} lessons{#if mounted}
-                                        · {trackFinishedCount(track.id)} finished{/if}
+                                        · <span
+                                            class="font-medium text-emerald-800 dark:text-emerald-300"
+                                            >{trackFinishedCount(track.id)} finished</span
+                                        >{/if}
                                 </span>
                             </span>
                         </a>
@@ -823,6 +821,21 @@
                     aria-label="Search lessons and concepts"
                     class="mt-3 min-h-11 w-full max-w-[32rem] rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
                 />
+                {#if !searchQuery.trim() || (!searchLoading && !searchError)}
+                    <p
+                        class="mt-2 text-sm text-neutral-500 dark:text-neutral-400"
+                        aria-live="polite"
+                    >
+                        {#if !searchQuery.trim()}
+                            {totalLessons} lessons. Type to narrow.
+                        {:else if searchMatches.length > searchResults.length}
+                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length === 1 ? 'matches' : 'match'},
+                            showing first {searchResults.length}.
+                        {:else}
+                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length === 1 ? 'matches' : 'match'}.
+                        {/if}
+                    </p>
+                {/if}
                 <p class="sr-only" aria-live="polite">
                     {searchQuery.trim() && searchResults.length > 0
                         ? activeResult +
@@ -1231,10 +1244,9 @@
     <section
         id="settings"
         aria-label="Settings"
-        class="relative w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16 pb-12 sm:pb-16"
+        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16 pb-12 sm:pb-16"
     >
-        <GridPattern width={40} height={40} class="opacity-40 dark:opacity-25" />
-        <div class="relative mx-auto w-full max-w-6xl px-4">
+        <div class="mx-auto w-full max-w-6xl px-4">
             <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
             <SavingStatus />
             <p
