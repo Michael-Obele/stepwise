@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import DemoCard from "../lib/components/landing/DemoCard.svelte";
     import SiteFooter from "../lib/components/landing/SiteFooter.svelte";
-    import PixelArt from "../lib/components/landing/PixelArt.svelte";
     import TextHighlighter from "../lib/components/landing/TextHighlighter.svelte";
     import ScrambleIn from "../lib/components/landing/ScrambleIn.svelte";
     import Reveal from "../lib/components/landing/Reveal.svelte";
@@ -400,18 +399,6 @@
     </section>
 
     <LanguageMarquee items={marqueeItems} />
-
-    <section
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-8 sm:pt-10 pb-8 sm:pb-10"
-    >
-        <div class="mx-auto w-full max-w-6xl px-4">
-            <Reveal>
-                <div class="mx-auto max-w-3xl">
-                    <PixelArt />
-                </div>
-            </Reveal>
-        </div>
-    </section>
 
     <section
         id="any-language"
