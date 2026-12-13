@@ -968,11 +968,9 @@
                     <ScrambleIn text="Run code on your machine" />
                 </h2>
                 <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    With the companion or a local copy, your machine runs the code.
-                    It never reaches us. A deployed copy without the companion
-                    cannot run code steps. Install one toolchain to start. Each row
-                    links to the official page. It also shows the command that
-                    checks your install.
+                    With the companion, a small helper on your machine, or a
+                    local copy, your code runs on your machine, not ours. A
+                    deployed copy needs the companion to run code steps.
                 </p>
             </Reveal>
             <div class="mt-6 max-w-3xl sm:mt-8">
@@ -980,40 +978,6 @@
                     <h3 class="text-xl font-semibold sm:text-2xl">
                         For a deployed copy: the companion
                     </h3>
-                    <p
-                        class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                    >
-                        A deployed copy cannot run code steps by itself. The
-                        companion runs on your machine. It runs the code for that
-                        copy.
-                    </p>
-                    <ol
-                        class="mt-4 max-w-xl list-decimal space-y-3 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400"
-                    >
-                        <li>
-                            Install it with <code class="font-mono break-all">
-                                curl -fsSL
-                                https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh
-                                | sh
-                            </code>
-                            on macOS or Linux. Or run the downloaded
-                            <code class="font-mono">stepwise-companion.mjs</code>
-                            file with
-                            <code class="font-mono">
-                                bun stepwise-companion.mjs
-                            </code>. In a repo clone, run
-                            <code class="font-mono">bun run companion</code>. It
-                            listens on this machine only.
-                        </li>
-                        <li>
-                            Copy the pairing token and port it prints on the first
-                            run. The default port is 18923.
-                        </li>
-                        <li>
-                            Paste them into the Companion section on any Run or edit
-                            step. Save. Check the connection.
-                        </li>
-                    </ol>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <code
                             class="min-w-0 flex-1 break-all rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100"
@@ -1063,6 +1027,13 @@
                             Copy did not work in this browser. Select the command
                             and copy it manually.
                         </p>{/if}
+                    <p
+                        class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        Copy the token and port it prints on first run (default
+                        18923), paste them into Companion on any Run or edit
+                        step, save, and check the connection.
+                    </p>
                     <p class="mt-6">
                         <a
                             href="/guide"
@@ -1073,158 +1044,16 @@
                     </p>
                 </Reveal>
             </div>
-            <div
-                class="mt-12 border-b border-neutral-200 lg:mt-16 dark:border-pine-800"
+            <p
+                class="mt-8 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400"
             >
-                <Reveal>
-                    <h3 class="text-xl font-semibold">Toolchains</h3>
-                    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-                        Install one. Then run its check command.
-                    </p>
-                </Reveal>
-                <Reveal>
-                    <div
-                        class="grid gap-2 border-t border-neutral-200 py-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8 dark:border-pine-800"
-                    >
-                        <h4 class="text-lg font-semibold">Dart</h4>
-                        <div>
-                            <p
-                                class="text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Install: <a
-                                    href="https://dart.dev/get-dart"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    dart.dev/get-dart
-                                </a>
-                            </p>
-                            <p
-                                class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Check: <code
-                                    class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900"
-                                >
-                                    dart --version
-                                </code>
-                            </p>
-                            <p
-                                class="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
-                            >
-                                It prints a Dart SDK version line.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-                <Reveal delay={80}>
-                    <div
-                        class="grid gap-2 border-t border-neutral-200 py-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8 dark:border-pine-800"
-                    >
-                        <h4 class="text-lg font-semibold">Go</h4>
-                        <div>
-                            <p
-                                class="text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Install: <a
-                                    href="https://go.dev/doc/install"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    go.dev/doc/install
-                                </a>
-                            </p>
-                            <p
-                                class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Check: <code
-                                    class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900"
-                                >
-                                    go version
-                                </code>
-                            </p>
-                            <p
-                                class="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
-                            >
-                                It prints a go version line with your system at the
-                                end.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-                <Reveal delay={160}>
-                    <div
-                        class="grid gap-2 border-t border-neutral-200 py-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8 dark:border-pine-800"
-                    >
-                        <h4 class="text-lg font-semibold">Rust</h4>
-                        <div>
-                            <p
-                                class="text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Install: <a
-                                    href="https://www.rust-lang.org/tools/install"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    rust-lang.org/tools/install
-                                </a>
-                            </p>
-                            <p
-                                class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Check: <code
-                                    class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900"
-                                >
-                                    cargo --version
-                                </code>
-                            </p>
-                            <p
-                                class="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
-                            >
-                                It prints a cargo version line.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-                <Reveal delay={240}>
-                    <div
-                        class="grid gap-2 border-t border-neutral-200 py-6 sm:grid-cols-[8rem_1fr] sm:gap-x-8 dark:border-pine-800"
-                    >
-                        <h4 class="text-lg font-semibold">Python</h4>
-                        <div>
-                            <p
-                                class="text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Install: <a
-                                    href="https://www.python.org/downloads/"
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    python.org/downloads
-                                </a>
-                            </p>
-                            <p
-                                class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"
-                            >
-                                Check: <code
-                                    class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900"
-                                >
-                                    python3 --version
-                                </code>
-                            </p>
-                            <p
-                                class="mt-1 text-sm text-neutral-500 dark:text-neutral-400"
-                            >
-                                It prints your Python version, such as Python
-                                3.12.x.
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
-            </div>
+                Need a language tool first? See <a
+                    href="/guide#toolchains"
+                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                >
+                    Toolchains
+                </a> in the guide.
+            </p>
         </div>
     </section>
 
