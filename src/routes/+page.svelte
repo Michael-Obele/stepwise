@@ -359,7 +359,7 @@
                     <div
                         class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}{:else}<div
+                        <span class="block">Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}{:else}<div
                                 data-word-rotate-track
                                 class="inline-flex align-baseline [&>div]:py-0"
                                 ><WordRotate
@@ -374,7 +374,7 @@
                                         transition: { duration: 0.12, ease: "easeOut" },
                                     }}
                                 /></div
-                            >{/if}. {totalLessons} lessons
+                            >{/if}.</span> {totalLessons} lessons
                         across {data.tracks.length} tracks today: Dart, Go, and Rust complete,
                         Python starter pack. Stepwise can learn any language next. With the
                         companion (a helper app on your computer) or a local copy, your
