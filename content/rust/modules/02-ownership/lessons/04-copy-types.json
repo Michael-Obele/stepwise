@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "04-copy-types",
+  "title": "Types that copy instead of moving",
+  "concept": "copy-types",
+  "prerequisites": [
+    "borrow"
+  ],
+  "minutes": 14,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Assignment treats types differently. An i32 is Copy, which means assignment copies the value and the first name stays usable. A String moves instead."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the two assignments side by side. count copies into copied, then word moves into moved, and each later print uses a name that still holds its value.",
+      "code": "fn main() {\n    let count = 10;\n    let copied = count;\n    println!(\"{} {}\", count, copied);\n    let word = String::from(\"rust\");\n    let moved = word;\n    println!(\"{}\", moved);\n}",
+      "expectedOutput": "10 10\nrust",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "note": "count is an i32, and i32 is Copy: assigning it copies the value, so count and copied both print 10."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "word is a String, and assigning it moves the value to moved, which is the name that prints rust."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict the copy. An i32 assignment leaves the first name holding its value.",
+      "code": "fn main() {\n    let score = 7;\n    let saved = score;\n    println!(\"{}\", score + saved);\n    println!(\"{}\", score);\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "14\n7",
+        "7\n7",
+        "error: score moved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "score is an i32, so let saved = score copies 7; the sum prints 14, then score prints 7. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "whyOthers": [
+        "Copying leaves score usable, and 7 + 7 makes 14 for the first line.",
+        "An i32 assignment copies here, so printing score afterwards compiles and prints 7."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on which assignment leaves the first name usable.",
+      "question": "Which value still works after let b = a; in this lesson?",
+      "choices": [
+        "An i32 a, because assignment copies it",
+        "A String a, because assignment copies it",
+        "Both names, because assignment copies String too"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Assignment copies an i32, so a stays usable after let b = a. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "whyOthers": [
+        "A String assignment moves the value, so a stops working after the move.",
+        "Assignment moves a String in this lesson, and a second owner holding it afterwards breaks the one-owner rule."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the copy yourself. Pick the name whose i32 value stored receives.",
+      "code": "fn main() {\n    let total = 3;\n    let stored = {{blank1}};\n    println!(\"{} {}\", total, stored);\n}",
+      "expectedOutput": "3 3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "total",
+            "stored",
+            "total.len()"
+          ],
+          "answerIndex": 0,
+          "why": "`total` puts an i32 value in stored, so both names print 3. `stored` on the right side names the binding being created and does not exist yet, so the program fails to read it. `total.len()` calls a length method that an i32 value does not have here. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)"
+        }
+      ]
+    },
+    {
+      "type": "run",
+      "lang": "rust",
+      "say": "Run the copying helper yourself. x is copied into saved inside copy_sum, and value stays usable in main after the call.",
+      "code": "fn copy_sum(x: i32) -> i32 {\n    let saved = x;\n    x + saved\n}\n\nfn main() {\n    let value = 4;\n    println!(\"{}\", copy_sum(value));\n    println!(\"{}\", value);\n}",
+      "expectedOutput": "8\n4",
+      "note": "Press Run. copy_sum copies x into saved and prints 8, and value still prints in main."
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Now write the copying helper yourself. Return x plus its copy, so copy_sum(4) gives 8. The Rust Book page What is ownership is linked above the editor if you get stuck.",
+      "task": "Return x plus a copy of x.",
+      "starter": "pub fn copy_sum(x: i32) -> i32 {\n    0\n}\n",
+      "solution": "pub fn copy_sum(x: i32) -> i32 {\n    let saved = x;\n    x + saved\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/copy_sum.rs": "use stepwise_tmp::copy_sum;\n\n#[test]\nfn doubles_by_copying() {\n    assert_eq!(copy_sum(4), 8);\n    assert_eq!(copy_sum(7), 14);\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::copy_sum;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let value: i32 = buf.trim().parse().unwrap_or(4);\n    println!(\"{}\", copy_sum(value));\n}",
+        "inputs": [
+          {
+            "id": "value",
+            "label": "Value",
+            "default": "4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "say": "Close by contrasting the copy with the move: i32 assignment copies, String assignment moves.",
+      "bullets": [
+        "i32 assignment copies the value.",
+        "Both names stay usable after an i32 copy.",
+        "String assignment moves the value instead."
+      ],
+      "nextConcept": "references"
+    }
+  ]
+}

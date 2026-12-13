@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "id": "03-borrow-to-read",
+  "title": "Borrow to read without moving",
+  "concept": "borrow",
+  "prerequisites": [
+    "move"
+  ],
+  "minutes": 12,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "Moving a String into a function takes the name away from the caller. Borrowing with &String lets the function read the text while the caller keeps owning it."
+    },
+    {
+      "type": "diagram",
+      "say": "The boxes show the caller keeping the String. text_len holds a borrow, which is read access through &word, and returns to the owner.",
+      "caption": "Borrowing lends read access",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "caller",
+            "label": "caller owns word",
+            "sub": "String owner"
+          },
+          {
+            "id": "borrow",
+            "label": "&word borrow",
+            "sub": "read access"
+          },
+          {
+            "id": "helper",
+            "label": "text_len reads",
+            "sub": "length only"
+          },
+          {
+            "id": "after",
+            "label": "caller prints word",
+            "sub": "still the owner"
+          }
+        ],
+        "edges": [
+          {
+            "from": "caller",
+            "to": "borrow",
+            "label": "lends"
+          },
+          {
+            "from": "borrow",
+            "to": "helper",
+            "label": "reads"
+          },
+          {
+            "from": "helper",
+            "to": "after",
+            "label": "returns"
+          }
+        ],
+        "start": [
+          "caller"
+        ],
+        "highlights": [
+          [
+            "caller",
+            "borrow"
+          ],
+          [
+            "borrow",
+            "helper"
+          ],
+          [
+            "after"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the borrowing helper. &word lends the String for the call, text_len returns its length, and word still prints afterwards.",
+      "code": "fn text_len(text: &String) -> i32 {\n    text.len() as i32\n}\n\nfn main() {\n    let word = String::from(\"rust\");\n    println!(\"{}\", text_len(&word));\n    println!(\"{}\", word);\n}",
+      "expectedOutput": "4\nrust",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "&String is a borrow: text_len can read the length through it without becoming the owner."
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "note": "&word lends the String for one call, then word prints because the caller kept it."
+        },
+        {
+          "lines": [
+            9,
+            9
+          ],
+          "note": "word is still usable here because the borrow ended when text_len returned."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "Predict the borrowing version. The helper reads the length, and the caller still owns the name.",
+      "code": "fn text_len(text: &String) -> i32 { text.len() as i32 }\n\nfn main() {\n    let name = String::from(\"cargo\");\n    println!(\"{}\", text_len(&name));\n    println!(\"{}\", name.len());\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "5\n5",
+        "5\ncargo",
+        "error: name moved"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "text_len borrows name and returns 5, then the caller prints name.len() as 5 again. [Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)",
+      "whyOthers": [
+        "The second print reads name.len(), so 5 appears again rather than the text cargo.",
+        "Borrowing with &name leaves name owned by the caller, so printing its length works."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One check on who owns the String after a borrowing call returns.",
+      "question": "After let n = text_len(&word); in this lesson, who owns word?",
+      "choices": [
+        "The caller still owns word",
+        "text_len owns word now",
+        "Both caller and text_len own word"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Borrowing reads through &word and returns a number; word stays owned by its caller. [Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)",
+      "whyOthers": [
+        "text_len received a reference, so it reads the String and returns without taking ownership.",
+        "One value has one owner here; the caller kept ownership while text_len held a borrow."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the borrowing call yourself. The helper reads the text, and the caller prints it afterwards.",
+      "code": "fn text_len(text: &String) -> i32 { text.len() as i32 }\n\nfn main() {\n    let label = String::from(\"stepwise\");\n    println!(\"{}\", text_len({{blank1}}));\n    println!(\"{}\", label);\n}",
+      "expectedOutput": "8\nstepwise",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "&label",
+            "label",
+            "label.len()"
+          ],
+          "answerIndex": 0,
+          "why": "`&label` lends the String for the call, so text_len returns 8 and the caller still prints label afterwards. Passing plain `label` would move the String into the call and leave label unusable for the second print, and `label.len()` is a number where text_len expects a reference to a String. [Rust Book: References and borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)"
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Now write the borrowing helper yourself. The starter returns 0; make it return the text length through the reference. The Rust Book page References and borrowing is linked above the editor if you get stuck.",
+      "task": "Return the length of the borrowed text as an i32.",
+      "starter": "pub fn text_len(text: &String) -> i32 {\n    0\n}\n",
+      "solution": "pub fn text_len(text: &String) -> i32 {\n    text.len() as i32\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/text_len.rs": "use stepwise_tmp::text_len;\n\n#[test]\nfn reads_length_without_moving() {\n    let word = String::from(\"rust\");\n    assert_eq!(text_len(&word), 4);\n    assert_eq!(word, \"rust\");\n}\n\n#[test]\nfn reads_cargo() {\n    assert_eq!(text_len(&String::from(\"cargo\")), 5);\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::text_len;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let word = buf.trim().to_string();\n    println!(\"{}\", text_len(&word));\n}",
+        "inputs": [
+          {
+            "id": "word",
+            "label": "Word",
+            "default": "rust"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the borrow: the helper reads through a reference, and the caller keeps the String.",
+      "bullets": [
+        "A function taking &String borrows the text.",
+        "The caller keeps ownership after the call.",
+        "Borrowing reads the value; moving hands it over."
+      ],
+      "nextConcept": "copy-types"
+    }
+  ]
+}

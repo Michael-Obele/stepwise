@@ -45,6 +45,7 @@
     "02-integration-tests",
     "03-doc-tests",
     "04-cargo-commands",
-    "05-workflow"
+    "05-workflow",
+    "06-exam-testing-and-cargo"
   ]
 }

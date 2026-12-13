@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "02-ownership",
   "title": "Ownership",
-  "outcome": "You can explain and use Rust ownership moves without losing the value.",
+  "outcome": "You can explain and use Rust ownership moves, borrow values to read them, and tell copy types from moves.",
   "concepts": [
     {
       "id": "move",
@@ -17,10 +17,19 @@
       "prerequisites": [
         "move"
       ]
+    },
+    {
+      "id": "copy-types",
+      "title": "Copy types",
+      "prerequisites": [
+        "borrow"
+      ]
     }
   ],
   "lessons": [
     "01-move",
-    "02-spot-the-bug"
+    "02-spot-the-bug",
+    "03-borrow-to-read",
+    "04-copy-types"
   ]
 }

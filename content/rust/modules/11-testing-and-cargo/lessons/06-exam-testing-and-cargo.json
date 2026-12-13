@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "id": "06-exam-testing-and-cargo",
+  "title": "Exam: testing and Cargo",
+  "concept": "workflow",
+  "prerequisites": [
+    "workflow"
+  ],
+  "minutes": 12,
+  "exam": {
+    "timeLimitMinutes": 10,
+    "passPercent": 70
+  },
+  "sources": [
+    "https://doc.rust-lang.org/book/ch11-01-writing-tests.html",
+    "https://doc.rust-lang.org/book/ch11-02-running-tests.html",
+    "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "This timed exam checks testing and Cargo: unit tests beside the code, running them with cargo test, and the everyday build loop. Feedback waits until you submit your exam."
+    },
+    {
+      "type": "showCode",
+      "lang": "rust",
+      "say": "Read the helper first. rect_area returns w * h, where the arrow -> i32 names the return type, and main checks it with an assert before printing.",
+      "code": "fn rect_area(w: i32, h: i32) -> i32 {\n    w * h\n}\n\nfn main() {\n    assert_eq!(rect_area(6, 2), 12);\n    println!(\"{}\", rect_area(6, 2));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "rect_area is a pure helper: given width and height it returns their product."
+        },
+        {
+          "lines": [
+            5,
+            6
+          ],
+          "note": "The assert mirrors a passing test, then the same call prints 12."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "lang": "rust",
+      "say": "A passing assert stays silent, then the same call prints. Predict the single line.",
+      "code": "fn rect_area(w: i32, h: i32) -> i32 { w * h }\n\nfn main() {\n    assert_eq!(rect_area(5, 3), 15);\n    println!(\"{}\", rect_area(5, 3));\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "15",
+        "8",
+        "error: assert failed"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "rect_area multiplies 5 by 3 to 15, the assert passes silently, and println shows 15. [Rust Book: Running tests](https://doc.rust-lang.org/book/ch11-02-running-tests.html)",
+      "whyOthers": [
+        "rect_area multiplies 5 by 3, so the printed value is 15 rather than a sum.",
+        "The assert compares 15 with 15 and passes silently, so no error line appears."
+      ]
+    },
+    {
+      "type": "quiz",
+      "say": "One question on what cargo test reports about a failed assert.",
+      "question": "A #[test] function asserts 2 + 2 equals 5 under cargo test. What does the runner report?",
+      "choices": [
+        "That test failed",
+        "Nothing; the assert is skipped",
+        "The crate fails to compile"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "A failed assert panics inside that test, and cargo test reports the test as failed. [Rust Book: Writing tests](https://doc.rust-lang.org/book/ch11-01-writing-tests.html)",
+      "whyOthers": [
+        "Asserts run inside test builds, so a wrong comparison fails that test.",
+        "The code compiles fine; the mismatch surfaces as a failed test result."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the area helper so the assert and the print agree on 12.",
+      "code": "fn rect_area(w: i32, h: i32) -> i32 { w {{blank1}} h }\n\nfn main() {\n    assert_eq!(rect_area(3, 4), 12);\n    println!(\"{}\", rect_area(3, 4));\n}",
+      "expectedOutput": "12",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "*",
+            "+",
+            "-"
+          ],
+          "answerIndex": 0,
+          "why": "`*` gives 3 * 4 = 12, satisfying the assert and the printed line. `+` would give 7 and fail the assert, while `-` would give -1 and also fail it. [Rust Book: Writing tests](https://doc.rust-lang.org/book/ch11-01-writing-tests.html)"
+        }
+      ]
+    },
+    {
+      "type": "parsons",
+      "lang": "rust",
+      "say": "Assemble the area program yourself. One tray line does not belong.",
+      "task": "Assemble a program that prints the area 12 for sides 6 and 2.",
+      "lines": [
+        {
+          "id": "print-area",
+          "code": "    println!(\"{}\", area);"
+        },
+        {
+          "id": "area-let",
+          "code": "    let area = rect_area(6, 2);"
+        },
+        {
+          "id": "fn-main",
+          "code": "fn main() {"
+        },
+        {
+          "id": "close-main",
+          "code": "}"
+        },
+        {
+          "id": "helper",
+          "code": "fn rect_area(w: i32, h: i32) -> i32 { w * h }"
+        },
+        {
+          "id": "extra-print",
+          "code": "    println!(\"done\");"
+        }
+      ],
+      "solutionOrder": [
+        "helper",
+        "fn-main",
+        "area-let",
+        "print-area",
+        "close-main"
+      ],
+      "expectedOutput": "12",
+      "explanation": "The helper comes first, then main computes rect_area(6, 2) as 12 and prints it. The extra print stays in the tray because it adds a line the expected output does not have. [Rust Book: Running tests](https://doc.rust-lang.org/book/ch11-02-running-tests.html)",
+      "distractors": [
+        {
+          "id": "extra-print",
+          "why": "Placing this line adds a done line to the output, so the assembled program would not print 12 alone."
+        }
+      ]
+    },
+    {
+      "type": "edit",
+      "lang": "rust",
+      "say": "Fix rect_area yourself. The starter returns 0; make it return width times height. The Rust Book page Writing tests is linked above the editor if you get stuck.",
+      "task": "Return width times height for the rectangle sides.",
+      "starter": "pub fn rect_area(w: i32, h: i32) -> i32 {\n    0\n}\n",
+      "solution": "pub fn rect_area(w: i32, h: i32) -> i32 {\n    w * h\n}\n",
+      "tests": [
+        {
+          "name": "visible",
+          "files": {
+            "tests/rect_area.rs": "use stepwise_tmp::rect_area;\n\n#[test]\nfn area_of_sides() {\n    assert_eq!(rect_area(3, 4), 12);\n    assert_eq!(rect_area(5, 2), 10);\n}\n"
+          }
+        }
+      ],
+      "demo": {
+        "main": "use stepwise_tmp::rect_area;\nuse std::io::Read;\n\nfn main() {\n    let mut buf = String::new();\n    let _ = std::io::stdin().read_to_string(&mut buf);\n    let mut lines = buf.lines();\n    let w: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(6);\n    let h: i32 = lines.next().unwrap_or(\"\").trim().parse().unwrap_or(2);\n    println!(\"{}\", rect_area(w, h));\n}",
+        "inputs": [
+          {
+            "id": "width",
+            "label": "Width",
+            "default": "6"
+          },
+          {
+            "id": "height",
+            "label": "Height",
+            "default": "2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "recap",
+      "say": "Submit when you reach this step. The score counts your first attempt on each graded step, and feedback appears with the result.",
+      "bullets": [
+        "Unit tests sit beside the code under #[cfg(test)].",
+        "A failed assert fails that test under cargo test.",
+        "The daily loop runs fmt, check, clippy, test, then build."
+      ],
+      "nextConcept": null
+    }
+  ]
+}
