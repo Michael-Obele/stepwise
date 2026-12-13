@@ -6,7 +6,7 @@
   "prerequisites": [
     "string-type"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch08-03-hash-maps.html"
   ],
@@ -146,6 +146,31 @@
       "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(\"blue\", 2);\n    scores.remove(\"blue\");\n    println!(\"{}\", scores.get(\"blue\").unwrap_or(&0));\n}",
       "expectedOutput": "0",
       "note": "Press Run. The removed key looked up as None, so unwrap_or printed 0."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. lookup dereferences the get result, or the zero default when the key is absent.",
+      "lang": "rust",
+      "code": "use std::collections::HashMap;\n\nfn lookup(m: &HashMap<String, i32>, key: &str) -> i32 {\n    *m.get(key).unwrap_or(&0)\n}\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(String::from(\"red\"), 5);\n    println!(\"{}\", lookup(&scores, \"red\"));\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "lookup dereferences the get result, or the zero default when the key is absent.",
+          "goal": "Read lookup complete"
+        },
+        {
+          "lines": [
+            7,
+            11
+          ],
+          "note": "main inserts red with value 5, calls lookup, and prints 5.",
+          "goal": "See lookup in main"
+        }
+      ]
     },
     {
       "type": "edit",

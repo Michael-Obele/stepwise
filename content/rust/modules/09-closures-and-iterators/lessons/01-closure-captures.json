@@ -148,6 +148,31 @@
       "note": "Press Run. The move closure owned word and measured its length 4."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. scaled_sum captures factor in the closure, multiplies each element by it, and sums the results.",
+      "lang": "rust",
+      "code": "fn scaled_sum(v: &[i32], factor: i32) -> i32 {\n    v.iter().map(|n| *n * factor).sum()\n}\n\nfn main() {\n    println!(\"{}\", scaled_sum(&[1, 2, 3], 10));\n}",
+      "expectedOutput": "60",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "scaled_sum multiplies each element by the captured factor, then sums.",
+          "goal": "Read scaled_sum complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls scaled_sum on 1, 2, and 3 with factor 10, and prints 60.",
+          "goal": "See scaled_sum in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Capture a factor yourself in the library file. Scale every element through a closure.",
       "lang": "rust",

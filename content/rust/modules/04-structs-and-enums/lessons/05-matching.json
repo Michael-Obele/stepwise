@@ -162,6 +162,31 @@
       "note": "Press Run. None did not match, so t kept its starting value 7."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. points matches Start to 0 and returns the number carried by Score.",
+      "lang": "rust",
+      "code": "enum Event {\n    Start,\n    Score(u32),\n}\n\nfn points(e: &Event) -> u32 {\n    match e {\n        Event::Start => 0,\n        Event::Score(n) => *n,\n    }\n}\n\nfn main() {\n    println!(\"{}\", points(&Event::Start));\n    println!(\"{}\", points(&Event::Score(7)));\n}",
+      "expectedOutput": "0\n7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            11
+          ],
+          "note": "points matches Start to 0 and returns the number carried by Score.",
+          "goal": "Read points complete"
+        },
+        {
+          "lines": [
+            13,
+            16
+          ],
+          "note": "main calls points on Start and on Score(7), and prints 0 then 7.",
+          "goal": "See points in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Finish with a matching spec. Score each event variant and return its points.",
       "lang": "rust",

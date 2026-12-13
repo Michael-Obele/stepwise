@@ -162,6 +162,31 @@
       "note": "Press Run. collect gathered the mapped values into a new Vec."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. doubled_sum maps each element to twice its value, then sum adds the mapped values.",
+      "lang": "rust",
+      "code": "fn doubled_sum(v: &[i32]) -> i32 {\n    v.iter().map(|n| *n * 2).sum()\n}\n\nfn main() {\n    println!(\"{}\", doubled_sum(&[1, 2, 3]));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "doubled_sum maps each element to twice its value, then sum adds them.",
+          "goal": "Read doubled_sum complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls doubled_sum on 1, 2, and 3, and prints 12.",
+          "goal": "See doubled_sum in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Transform and sum yourself in the library file. Double every element through an iterator chain.",
       "lang": "rust",

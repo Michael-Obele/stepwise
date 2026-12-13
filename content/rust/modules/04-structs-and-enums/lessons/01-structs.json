@@ -160,6 +160,31 @@
       "note": "Press Run. The point fields feed the sum of squares, printing 25."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. area multiplies the width and height fields of the borrowed rectangle, and main prints 12 for 3 by 4.",
+      "lang": "rust",
+      "code": "struct Rectangle {\n    width: u32,\n    height: u32,\n}\n\nfn area(r: &Rectangle) -> u32 {\n    r.width * r.height\n}\n\nfn main() {\n    let rect = Rectangle { width: 3, height: 4 };\n    println!(\"{}\", area(&rect));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            8
+          ],
+          "note": "area multiplies the width and height fields read through the borrowed rectangle.",
+          "goal": "Read area complete"
+        },
+        {
+          "lines": [
+            10,
+            13
+          ],
+          "note": "main builds a 3 by 4 rectangle, calls area, and prints 12.",
+          "goal": "See area in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Now compute an area yourself in the library file. Multiply the public fields of the rectangle.",
       "lang": "rust",

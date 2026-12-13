@@ -150,6 +150,31 @@
       "note": "Press Run. No reference result means no output lifetime; lengths 4 and 2 printed as 6."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. head returns the first four bytes of the borrowed text as a slice, with no lifetime written in the signature.",
+      "lang": "rust",
+      "code": "fn head(s: &str) -> &str {\n    &s[..4]\n}\n\nfn main() {\n    println!(\"{}\", head(\"rustacean\"));\n}",
+      "expectedOutput": "rust",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "head slices the first four bytes of the borrowed text.",
+          "goal": "Read head complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls head on rustacean and prints rust.",
+          "goal": "See head in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Slice through elision yourself in the library file. Return the leading slice of the borrowed text.",
       "lang": "rust",

@@ -161,6 +161,31 @@
       "note": "Press Run. The worker returned done, and main printed the joined value."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. sum_threaded spawns two workers, joins both handles, and returns 6 plus 10.",
+      "lang": "rust",
+      "code": "fn sum_threaded() -> i32 {\n    let h1 = std::thread::spawn(|| (1..=3).sum::<i32>());\n    let h2 = std::thread::spawn(|| 10);\n    h1.join().unwrap() + h2.join().unwrap()\n}\n\nfn main() {\n    println!(\"{}\", sum_threaded());\n}",
+      "expectedOutput": "16",
+      "focus": [
+        {
+          "lines": [
+            1,
+            5
+          ],
+          "note": "sum_threaded spawns two workers and adds their joined results.",
+          "goal": "Read sum_threaded complete"
+        },
+        {
+          "lines": [
+            7,
+            9
+          ],
+          "note": "main calls sum_threaded and prints 16.",
+          "goal": "See sum_threaded in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Finish with a joining spec. Sum two worker results collected in main.",
       "lang": "rust",

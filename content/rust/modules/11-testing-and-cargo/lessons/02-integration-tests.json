@@ -149,6 +149,31 @@
       "note": "Press Run. The greeting matched, so pass printed."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. is_even compares the remainder after division by two with zero, and main prints true for 4.",
+      "lang": "rust",
+      "code": "fn is_even(n: i32) -> bool {\n    n % 2 == 0\n}\n\nfn main() {\n    println!(\"{}\", is_even(4));\n}",
+      "expectedOutput": "true",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "is_even returns true when the remainder after division by two is zero.",
+          "goal": "Read is_even complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls is_even on 4 and prints true.",
+          "goal": "See is_even in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Prove the public API yourself in the library file. The tests/ file grades it as an external crate.",
       "lang": "rust",

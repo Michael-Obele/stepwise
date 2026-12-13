@@ -6,7 +6,7 @@
   "prerequisites": [
     "slices"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
   ],
@@ -158,6 +158,31 @@
       "code": "fn main() {\n    let mut n = 3;\n    let doubled = {\n        let r = &n;\n        *r * 2\n    };\n    let w = &mut n;\n    *w += doubled;\n    println!(\"{}\", n);\n}",
       "expectedOutput": "9",
       "note": "Press Run. The reader finished in its block, then the writer added 6 to reach 9."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. tag borrows the text and format builds a new owned String with square brackets around it.",
+      "lang": "rust",
+      "code": "fn tag(s: &str) -> String {\n    format!(\"[{}]\", s)\n}\n\nfn main() {\n    println!(\"{}\", tag(\"rust\"));\n}",
+      "expectedOutput": "[rust]",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "tag builds a new owned String with the borrowed text inside square brackets.",
+          "goal": "Read tag complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls tag on rust and prints [rust].",
+          "goal": "See tag in main"
+        }
+      ]
     },
     {
       "type": "edit",

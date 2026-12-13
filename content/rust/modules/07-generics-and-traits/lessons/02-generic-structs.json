@@ -148,6 +148,31 @@
       "note": "Press Run. Mix<i32, &str> printed its number and word fields."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. swap builds a new Pair with the two fields exchanged, and main prints 4 then 3.",
+      "lang": "rust",
+      "code": "struct Pair<T> {\n    first: T,\n    second: T,\n}\n\nfn swap<T>(p: Pair<T>) -> Pair<T> {\n    Pair { first: p.second, second: p.first }\n}\n\nfn main() {\n    let swapped = swap(Pair { first: 3, second: 4 });\n    println!(\"{} {}\", swapped.first, swapped.second);\n}",
+      "expectedOutput": "4 3",
+      "focus": [
+        {
+          "lines": [
+            1,
+            8
+          ],
+          "note": "swap builds a new Pair with first and second exchanged.",
+          "goal": "Read swap complete"
+        },
+        {
+          "lines": [
+            10,
+            13
+          ],
+          "note": "main swaps 3 and 4, then prints 4 3.",
+          "goal": "See swap in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Swap a pair yourself in the library file. Build a new Pair with the fields exchanged.",
       "lang": "rust",

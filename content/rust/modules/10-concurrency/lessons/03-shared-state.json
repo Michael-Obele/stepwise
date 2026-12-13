@@ -148,6 +148,31 @@
       "note": "Press Run. Two locked increments of 2 took 10 to 14, read after both joins."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. bumped shares a Mutex counter with a worker, joins the worker, then reads 7 under the lock.",
+      "lang": "rust",
+      "code": "fn bumped() -> i32 {\n    use std::sync::{Arc, Mutex};\n    let counter = Arc::new(Mutex::new(0));\n    let c = Arc::clone(&counter);\n    let h = std::thread::spawn(move || { *c.lock().unwrap() += 7; });\n    h.join().unwrap();\n    let n = *counter.lock().unwrap();\n    n\n}\n\nfn main() {\n    println!(\"{}\", bumped());\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            9
+          ],
+          "note": "bumped adds 7 to the shared counter from a worker, joins it, then reads the total.",
+          "goal": "Read bumped complete"
+        },
+        {
+          "lines": [
+            11,
+            13
+          ],
+          "note": "main calls bumped and prints 7.",
+          "goal": "See bumped in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Share a counter yourself in the library file. Add seven from a worker and return the total.",
       "lang": "rust",

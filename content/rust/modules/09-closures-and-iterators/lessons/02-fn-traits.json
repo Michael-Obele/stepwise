@@ -150,6 +150,31 @@
       "note": "Press Run. next incremented its captured n and returned 1."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. apply_twice calls f on x, then calls f again on that result, so starting at 3 prints 5.",
+      "lang": "rust",
+      "code": "fn apply_twice<F: Fn(i32) -> i32>(f: F, x: i32) -> i32 {\n    f(f(x))\n}\n\nfn main() {\n    println!(\"{}\", apply_twice(|n| n + 1, 3));\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "apply_twice calls f on x, then calls f again on the result.",
+          "goal": "Read apply_twice complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main applies the add one closure twice starting at 3 and prints 5.",
+          "goal": "See apply_twice in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Apply twice yourself in the library file. Feed the function's own output back into the closure.",
       "lang": "rust",

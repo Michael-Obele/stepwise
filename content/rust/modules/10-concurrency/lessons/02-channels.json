@@ -6,7 +6,7 @@
   "prerequisites": [
     "threads"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch16-02-message-passing.html"
   ],
@@ -159,6 +159,31 @@
       "code": "fn main() {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || {\n        tx.send(String::from(\"hi\")).unwrap();\n        tx.send(String::from(\"go\")).unwrap();\n    });\n    for v in rx { println!(\"{}\", v); }\n}",
       "expectedOutput": "hi\ngo",
       "note": "Press Run. The receiver printed hi then go as they arrived."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. sum_via_channel spawns a sender for 1, 2, and 3, then sums the values received over the channel.",
+      "lang": "rust",
+      "code": "fn sum_via_channel() -> i32 {\n    let (tx, rx) = std::sync::mpsc::channel();\n    std::thread::spawn(move || {\n        for n in 1..=3 { tx.send(n).unwrap(); }\n    });\n    rx.iter().sum()\n}\n\nfn main() {\n    println!(\"{}\", sum_via_channel());\n}",
+      "expectedOutput": "6",
+      "focus": [
+        {
+          "lines": [
+            1,
+            7
+          ],
+          "note": "sum_via_channel spawns a sender for 1, 2, and 3, then sums what rx receives.",
+          "goal": "Read sum_via_channel complete"
+        },
+        {
+          "lines": [
+            9,
+            11
+          ],
+          "note": "main calls sum_via_channel and prints 6.",
+          "goal": "See sum_via_channel in main"
+        }
+      ]
     },
     {
       "type": "edit",

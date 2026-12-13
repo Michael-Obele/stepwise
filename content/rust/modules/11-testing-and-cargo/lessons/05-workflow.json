@@ -176,6 +176,31 @@
       "note": "Press Run. The assert held and the greeting printed, like a green test gate."
     },
     {
+      "type": "showCode",
+      "say": "Read the finished helper first. area_rect returns width times height, and main prints 12 for sides 3 and 4.",
+      "lang": "rust",
+      "code": "fn area_rect(w: i32, h: i32) -> i32 {\n    w * h\n}\n\nfn main() {\n    println!(\"{}\", area_rect(3, 4));\n}",
+      "expectedOutput": "12",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "area_rect returns width times height.",
+          "goal": "Read area_rect complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls area_rect on 3 and 4 and prints 12.",
+          "goal": "See area_rect in main"
+        }
+      ]
+    },
+    {
       "type": "edit",
       "say": "Finish the workflow with a spec. Implement the rectangle area the tests will gate.",
       "lang": "rust",

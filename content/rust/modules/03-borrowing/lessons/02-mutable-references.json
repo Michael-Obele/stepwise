@@ -6,7 +6,7 @@
   "prerequisites": [
     "references"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
   ],
@@ -147,6 +147,31 @@
       "code": "fn shout(s: &mut String) {\n    s.push('!');\n}\n\nfn main() {\n    let mut word = String::from(\"go\");\n    shout(&mut word);\n    println!(\"{}\", word);\n}",
       "expectedOutput": "go!",
       "note": "Press Run. shout appended the exclamation mark to main's String."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. append_bang pushes the exclamation mark through the mutable reference, and main prints the changed word.",
+      "lang": "rust",
+      "code": "fn append_bang(s: &mut String) {\n    s.push('!');\n}\n\nfn main() {\n    let mut word = String::from(\"hi\");\n    append_bang(&mut word);\n    println!(\"{}\", word);\n}",
+      "expectedOutput": "hi!",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "append_bang pushes the character into the borrowed String, so the caller value changes.",
+          "goal": "Read append_bang complete"
+        },
+        {
+          "lines": [
+            5,
+            9
+          ],
+          "note": "main calls append_bang on word, then prints hi!.",
+          "goal": "See append_bang in main"
+        }
+      ]
     },
     {
       "type": "edit",

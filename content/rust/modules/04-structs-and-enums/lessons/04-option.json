@@ -6,7 +6,7 @@
   "prerequisites": [
     "enums"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html",
     "https://doc.rust-lang.org/book/ch06-02-match.html"
@@ -165,6 +165,31 @@
       "code": "fn main() {\n    let v = Some(3).map(|n| n + 1);\n    println!(\"{}\", match v { Some(n) => n, None => 0 });\n}",
       "expectedOutput": "4",
       "note": "Press Run. map turned Some(3) into Some(4), which the match printed."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. head_or returns the first element when first gives Some, and the fallback when the slice is empty.",
+      "lang": "rust",
+      "code": "fn head_or(v: &[i32], fallback: i32) -> i32 {\n    match v.first() {\n        Some(n) => *n,\n        None => fallback,\n    }\n}\n\nfn main() {\n    println!(\"{}\", head_or(&[7, 8], 42));\n}",
+      "expectedOutput": "7",
+      "focus": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "note": "head_or matches on first, dereferencing Some or returning the fallback for None.",
+          "goal": "Read head_or complete"
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "main calls head_or on 7 and 8 with fallback 42, and prints 7.",
+          "goal": "See head_or in main"
+        }
+      ]
     },
     {
       "type": "edit",

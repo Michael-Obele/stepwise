@@ -6,7 +6,7 @@
   "prerequisites": [
     "dangling"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-03-slices.html",
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
@@ -149,6 +149,31 @@
       "code": "fn first(s: &str) -> &str {\n    &s[..4]\n}\n\nfn main() {\n    println!(\"{}\", first(\"rustacean\"));\n}",
       "expectedOutput": "rust",
       "note": "Press Run. first returned the leading four-byte slice rust."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. head_len returns the space index when find succeeds, and the full length when it does not.",
+      "lang": "rust",
+      "code": "fn head_len(s: &str) -> usize {\n    match s.find(' ') {\n        Some(i) => i,\n        None => s.len(),\n    }\n}\n\nfn main() {\n    println!(\"{}\", head_len(\"hello world\"));\n}",
+      "expectedOutput": "5",
+      "focus": [
+        {
+          "lines": [
+            1,
+            6
+          ],
+          "note": "head_len matches on find for a space, returning its index or the full length.",
+          "goal": "Read head_len complete"
+        },
+        {
+          "lines": [
+            8,
+            10
+          ],
+          "note": "main calls head_len on hello world and prints 5.",
+          "goal": "See head_len in main"
+        }
+      ]
     },
     {
       "type": "edit",

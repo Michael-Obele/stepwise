@@ -6,7 +6,7 @@
   "prerequisites": [
     "result"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
   ],
@@ -159,6 +159,31 @@
       "code": "fn total(parts: &[&str]) -> Result<i32, std::num::ParseIntError> {\n    let mut sum = 0;\n    for p in parts { sum += p.parse::<i32>()?; }\n    Ok(sum)\n}\n\nfn main() {\n    println!(\"{}\", match total(&[\"1\", \"2\", \"3\"]) { Ok(v) => v, Err(_) => -1 });\n}",
       "expectedOutput": "6",
       "note": "Press Run. Every part parsed, so total returned Ok(6) to main."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the finished helper first. add_two parses with the question operator, so a parse error returns early, then adds two to a good parse.",
+      "lang": "rust",
+      "code": "fn add_two(s: &str) -> Result<i32, std::num::ParseIntError> {\n    Ok(s.parse::<i32>()? + 2)\n}\n\nfn main() {\n    println!(\"{:?}\", add_two(\"40\"));\n}",
+      "expectedOutput": "Ok(42)",
+      "focus": [
+        {
+          "lines": [
+            1,
+            3
+          ],
+          "note": "add_two parses with the question operator and adds two to a successful parse.",
+          "goal": "Read add_two complete"
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "main calls add_two on 40 and prints Ok(42).",
+          "goal": "See add_two in main"
+        }
+      ]
     },
     {
       "type": "edit",
