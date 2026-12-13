@@ -21,7 +21,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="h-64 w-full" role="img" tabindex="0" aria-describedby="curriculum-chart-data" aria-label={chartLabel}>
+<div class="h-80 w-full sm:h-96" role="img" tabindex="0" aria-describedby="curriculum-chart-data" aria-label={chartLabel}>
 	<BarChart
 		data={rows}
 		x="track"

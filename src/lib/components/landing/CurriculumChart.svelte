@@ -47,7 +47,7 @@
 		{#if Inner}
 			<Inner {rows} />
 		{:else}
-			<div class="flex h-64 w-full items-center justify-center px-4 text-center text-sm text-neutral-500 dark:text-neutral-400">
+			<div class="flex h-80 w-full items-center justify-center px-4 text-center text-sm text-neutral-500 dark:text-neutral-400 sm:h-96">
 				{loadError ? 'Chart could not load. The numbers are in the table below.' : 'Chart loads when it scrolls into view. The numbers are in the table below.'}
 			</div>
 		{/if}
