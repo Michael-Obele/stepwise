@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, unfinishedProbeConcepts } from '../../../lib/progress/logic';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../../lib/progress/logic';
 	import { loadProgress } from '../../../lib/progress/store';
 	import type { PageProps } from './$types';
 
@@ -32,13 +32,9 @@
 			finishedConcepts
 		).map(conceptTitle);
 	}
-	const upNextId = $derived.by(() => {
-		if (!mounted || !storageOk) return undefined;
-		const lesson = data.lessonMetas.find(
-			(l) => !isFinished(l.lessonId) && missingFor(l.lessonId, l.prerequisites).length === 0
-		);
-		return lesson?.lessonId;
-	});
+	// One definition everywhere: the track-wide next lesson in catalog order.
+	const nextLesson = $derived(mounted && storageOk ? nextLessonInOrder(data.allLessons, finishedKeys) : undefined);
+	const upNextId = $derived(nextLesson?.lessonId);
 
 	onMount(async () => {
 		try {

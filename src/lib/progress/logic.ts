@@ -169,6 +169,20 @@ export function pickContinueLesson<T extends LessonForProgress>(
 	return orderedLessons.find((l) => isCandidate(l));
 }
 
+/** First unfinished, unlocked, non-probe lesson in catalog order (array order as given). */
+export function nextLessonInOrder<T extends LessonForProgress & { probe?: boolean }>(
+	orderedLessons: T[],
+	finishedKeys: Set<string>,
+): T | undefined {
+	const finishedConcepts = finishedConceptIds(orderedLessons, finishedKeys);
+	return orderedLessons.find(
+		(lesson) =>
+			lesson.probe !== true &&
+			!finishedKeys.has(lessonKey(lesson.trackId, lesson.lessonId)) &&
+			!lessonIsLocked(lesson, finishedConcepts, finishedKeys),
+	);
+}
+
 export interface SubStageMaxes {
 	showCodeMax?: number;
 	diagramMaxStage?: number;

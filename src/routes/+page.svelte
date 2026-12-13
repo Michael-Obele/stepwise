@@ -10,6 +10,7 @@
     import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
     import {
         activityByLesson,
+        nextLessonInOrder,
         pickContinueLesson,
         recentFinishedLessons,
     } from "../lib/progress/logic";
@@ -78,6 +79,18 @@
             ? pickContinueLesson(data.catalogLessons, finishedKeys, activity)
             : undefined,
     );
+    const nextByTrack = $derived.by(() => {
+        const map = new Map<string, (typeof data.catalogLessons)[number]>();
+        if (!mounted) return map;
+        for (const track of data.tracks) {
+            const next = nextLessonInOrder(
+                data.catalogLessons.filter((l) => l.trackId === track.id),
+                finishedKeys,
+            );
+            if (next) map.set(track.id, next);
+        }
+        return map;
+    });
     const recentFinished = $derived(
         recentFinishedLessons(finishedRecords, data.catalogLessons, 5),
     );
@@ -334,7 +347,7 @@
                                 )}
                                 class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                             >
-                                Continue
+                                Continue: {continueLesson.title}
                             </a>
                         {:else}
                             <a
@@ -773,6 +786,16 @@
                                             >{trackFinishedCount(track.id)} finished</span
                                         >{/if}
                                 </span>
+                                {#if mounted}
+                                    {@const trackNext = nextByTrack.get(track.id)}
+                                    {@const trackFinished = trackFinishedCount(track.id)}
+                                    {@const trackTotal = trackLessonCount(track.id)}
+                                    {#if trackNext}
+                                        <span class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300">{trackFinished === 0 ? `Start with ${trackNext.title}` : `Next: ${trackNext.title}`}</span>
+                                    {:else if trackTotal > 0 && trackFinished === trackTotal}
+                                        <span class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300">All finished</span>
+                                    {/if}
+                                {/if}
                             </span>
                         </a>
                     {/each}
