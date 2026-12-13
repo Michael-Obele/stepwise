@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { companionBaseUrl, companionHealth, getCompanionHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
-	let { onTokenSaved }: { onTokenSaved?: () => void } = $props();
+	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
 	let draftHost = $state('127.0.0.1');
 	let hostProblem = $state('');
@@ -11,7 +11,25 @@
 	let originProblem = $state<{ origin: string; configPath: string | null } | null>(null);
 	let tokenProblem = $state(false);
 	let outdatedProblem = $state(false);
+	let currentOrigin = $state('');
+	let siteCopied = $state(false);
+	let snippetCopied = $state(false);
+	let copyFailed = $state(false);
+	const allowedOriginsSnippet = $derived('"allowedOrigins": ["' + (currentOrigin || originProblem?.origin || '') + '"]');
+	async function copyText(text: string, which: 'site' | 'snippet'): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(text);
+			copyFailed = false;
+			if (which === 'site') siteCopied = true;
+			else snippetCopied = true;
+		} catch {
+			siteCopied = false;
+			snippetCopied = false;
+			copyFailed = true;
+		}
+	}
 	onMount(async () => {
+		currentOrigin = window.location.origin;
 		draftHost = getCompanionHost();
 		draftPort = Number.parseInt(getCompanionPort(), 10);
 		const token = getCompanionToken();
@@ -29,6 +47,9 @@
 		);
 	}
 	async function checkConnection() {
+		siteCopied = false;
+		snippetCopied = false;
+		copyFailed = false;
 		const health = await companionHealth();
 		if (health.kind === 'ok') {
 			originProblem = null;
@@ -91,7 +112,7 @@
 	}
 </script>
 
-<details class="mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
+<details open={forceOpen || undefined} class="mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
 	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Companion: {companionStatusPhrase(companionStatus.kind)}</summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
 		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
@@ -152,6 +173,14 @@
 				<li>Save the config file.</li>
 				<li>Restart the companion.</li>
 			</ol>
+			<p class="mt-2">Add your deployed site address when the app is not on localhost.</p>
+			<pre class="mt-2 overflow-x-auto rounded-lg bg-neutral-900 px-3 py-2 font-mono text-xs text-neutral-100 dark:bg-pine-950"><code>{allowedOriginsSnippet}</code></pre>
+			<div class="mt-2 flex flex-wrap gap-2">
+				<button type="button" onclick={() => void copyText(window.location.origin, 'site')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{siteCopied ? 'Copied' : 'Copy site address'}</button>
+				<button type="button" onclick={() => void copyText(allowedOriginsSnippet, 'snippet')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{snippetCopied ? 'Copied' : 'Copy snippet'}</button>
+			</div>
+			<span aria-live="polite" class="sr-only">{siteCopied || snippetCopied ? 'Copied.' : ''}</span>
+			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address or snippet above and copy it manually.</p>{/if}
 			<p class="mt-2"><a href="/guide#troubleshooting" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide troubleshooting</a></p>
 		</div>
 	{/if}

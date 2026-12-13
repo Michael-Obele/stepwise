@@ -39,6 +39,19 @@
 
 	let promptBox = $state<HTMLTextAreaElement | undefined>(undefined);
 	let promptCopied = $state(false);
+	let copyCopiedId = $state('');
+	let copyFailedId = $state('');
+
+	async function copyCommand(id: string, text: string): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(text);
+			copyCopiedId = id;
+			copyFailedId = '';
+		} catch {
+			copyCopiedId = '';
+			copyFailedId = id;
+		}
+	}
 
 	// Guide subnav scroll-spy. The sticky SiteNav is 56px (top-14 offset
 	// below) plus this subnav row (py-2 around min-h-11 links, about 61px),
@@ -121,6 +134,19 @@
 	}
 </script>
 
+{#snippet copyCommandButton(id: string, text: string, label: string)}
+	<div class="mt-2 flex flex-wrap items-center gap-2">
+		<button
+			type="button"
+			aria-label={label}
+			onclick={() => void copyCommand(id, text)}
+			class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800"
+		>{copyCopiedId === id ? 'Copied' : 'Copy'}</button>
+		<p class="text-sm text-neutral-600 dark:text-neutral-400">Copy, then paste into a terminal on your computer.</p>
+	</div>
+	{#if copyFailedId === id}<p class="mt-1 text-sm text-red-700 dark:text-red-300" role="alert">Copy did not work in this browser. Select the command above and copy it manually.</p>{/if}
+{/snippet}
+
 <svelte:head>
 	<title>Set up Stepwise on your machine</title>
 	<meta
@@ -168,7 +194,7 @@
 			<li>Install Bun, then install Dart, Go, Rust, or Python; you only need the language you want to learn first.</li>
 			<li>Download <a href="/downloads/stepwise-companion.mjs" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">stepwise-companion.mjs</a> and run <code class="font-mono">bun stepwise-companion.mjs</code>. It listens on this machine only and prints a pairing token.</li>
 			<li>Open any Run or Check step, paste the token in its Companion section, and save.</li>
-			<li>Allow this site's origin before you check: a fresh companion config allows no browser origins. Add the exact origin shown in the refusal message (for example <code class="font-mono">http://127.0.0.1:5200</code> for a local copy, or <code class="font-mono">https://your-site.example</code> for a deployed copy) to <code class="font-mono">allowedOrigins</code> in the config file path the companion printed, save that file, and restart the companion.</li>
+			<li>A localhost-served app works with no config edit: when the companion listens on this machine only and its <code class="font-mono">allowedOrigins</code> is empty, pages served from localhost, 127.0.0.1, or [::1] are accepted as they are. If the app is not on localhost, add your deployed site address instead: put <code class="font-mono">"allowedOrigins": ["https://your-site.example"]</code> with your real site address in the config file path the companion printed, save that file, and restart the companion.</li>
 			<li>Check the connection in the Companion section. It should say the companion is reachable and list its profiles.</li>
 			<li>Learn. Progress stays in this browser; no account, nothing uploaded.</li>
 		</ol>
@@ -186,11 +212,13 @@
 					<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Linux/macOS:</p>
 					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh</code></pre>
+					{@render copyCommandButton('install-curl', 'curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh', 'Copy Linux and macOS install command')}
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
 					<pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex</code></pre>
+					{@render copyCommandButton('install-powershell', 'irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex', 'Copy Windows PowerShell install command')}
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
-					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">If your site origin says <code class="font-mono">origin-not-allowed</code>, add that exact origin to <code class="font-mono">allowedOrigins</code> in the config file it prints, then restart the companion.</p>
+					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">If your site origin says <code class="font-mono">origin-not-allowed</code>, the app is not being served from localhost (or the companion is in LAN mode). Add your deployed site address to <code class="font-mono">allowedOrigins</code> in the config file it prints, using a line like <code class="font-mono">"allowedOrigins": ["https://your-site.example"]</code> with your real site address, then restart the companion. A localhost-served app needs no such edit.</p>
 					<h4 class="mt-4 font-medium">Uninstall the companion</h4>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Stop the companion first. On Linux or macOS, delete the launcher at <code class="font-mono">~/.local/bin/stepwise-companion</code>, the bundle folder at <code class="font-mono">~/.local/share/stepwise</code>, and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>. On Windows, delete the install folder the installer prints (it holds the bundle and the <code class="font-mono">stepwise-companion.cmd</code> launcher) and the config at <code class="font-mono">~/.config/stepwise/companion.json</code>, and remove that install folder from your user PATH.</p>
 					<p class="mt-2 text-sm"><a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download stepwise-companion.mjs</a></p>
@@ -209,6 +237,7 @@
 					<h3 class="font-medium">Bun</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The JavaScript runtime that runs the companion file. Install it from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>, then verify with the command below.</p>
 					<pre class="mt-2 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun --version</code></pre>
+					{@render copyCommandButton('verify-bun', 'bun --version', 'Copy Bun verify command')}
 				</div>
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
@@ -219,6 +248,7 @@
 go version
 cargo --version
 python3 --version</code></pre>
+					{@render copyCommandButton('verify-toolchains', 'dart --version\ngo version\ncargo --version\npython3 --version', 'Copy toolchain verify commands')}
 					<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">A version line from the one you installed means it is ready. Full notes are in <a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install a language toolchain</a> below.</p>
 				</div>
 			</div>
@@ -248,6 +278,7 @@ python3 --version</code></pre>
 			then check it works:
 		</p>
 		<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>bun --version</code></pre>
+			{@render copyCommandButton('verify-bun-clone', 'bun --version', 'Copy Bun verify command')}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Any recent Bun version works. The command prints a version number such as 1.4.5.</p>
 
 		<h3 class="mt-6 font-medium">Clone the repo and install packages</h3>
@@ -276,6 +307,7 @@ bun install</code></pre>
 						Install from <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dart.dev/get-dart</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>dart --version</code></pre>
+					{@render copyCommandButton('verify-dart', 'dart --version', 'Copy Dart verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">Dart SDK version:</code>, for example Dart SDK version: 3.8.0 (stable) on your platform.</p>
 				</div>
 			</div>
@@ -287,6 +319,7 @@ bun install</code></pre>
 						Install from <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">go.dev/doc/install</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>go version</code></pre>
+					{@render copyCommandButton('verify-go', 'go version', 'Copy Go verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: <code class="font-mono">go version go1.25.x linux/amd64</code>. The last part changes with your system.</p>
 				</div>
 			</div>
@@ -298,6 +331,7 @@ bun install</code></pre>
 						Install from <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">rust-lang.org/tools/install</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>cargo --version</code></pre>
+					{@render copyCommandButton('verify-cargo', 'cargo --version', 'Copy Cargo verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">cargo</code>, for example cargo 1.89.0 (a1fdb2bdc 2025-06-15).</p>
 				</div>
 			</div>
@@ -309,6 +343,7 @@ bun install</code></pre>
 						Install from <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">www.python.org/downloads</a>
 					</p>
 					<pre class="mt-3 overflow-x-auto rounded-xl bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100"><code>python3 --version</code></pre>
+					{@render copyCommandButton('verify-python', 'python3 --version', 'Copy Python verify command')}
 					<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Expected shape: a line starting with <code class="font-mono">Python</code> followed by a version number, for example Python 3.12.3.</p>
 				</div>
 			</div>
@@ -339,16 +374,20 @@ bun install</code></pre>
 			With a token saved, a small program on your machine runs the code first. By default it listens on
 			127.0.0.1 only. To pair it:
 		</p>
+		<div class="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-pine-800 dark:bg-pine-950">
+			<p class="font-medium">Using your phone?</p>
+			<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">You install the helper on your computer. On your phone, open the same site, open a lesson step that runs code, and when Run asks you to pair, connect there. A phone cannot reach a loopback-only companion, so for a phone on the same Wi-Fi start the companion on your computer with <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0</code> (LAN mode), then set the companion address on the phone to the LAN address printed at startup and paste the token.</p>
+		</div>
 		<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>Run the companion: from the download above, run <code class="font-mono">bun stepwise-companion.mjs</code> in a folder that holds your content, or in a repo clone run <code class="font-mono">bun run companion</code>. Leave it running.</li>
 			<li>On the first run it creates <code class="font-mono">~/.config/stepwise/companion.json</code> and prints a pairing token, a port (default 18923), and the config path. Copy the token from that terminal output. On later runs the token stays in the config file.</li>
 			<li>Open any lesson step that runs code, open its Companion section, paste the token, set the port if your config uses a different one, then choose Save token.</li>
-			<li>Allow this site's origin before you check: a fresh companion config allows no browser origins. Add the exact origin shown in the refusal message (for example <code class="font-mono">http://127.0.0.1:5200</code> for a local copy, or <code class="font-mono">https://your-site.example</code> for a deployed copy) to <code class="font-mono">allowedOrigins</code> in the config file path printed above, save that file, and restart the companion.</li>
+			<li>Check the origin: a localhost-served app works with no config edit, because on a loopback bind with an empty <code class="font-mono">allowedOrigins</code> the companion accepts localhost, 127.0.0.1, and [::1] origins. If the app is not on localhost, add your deployed site address: put <code class="font-mono">"allowedOrigins": ["https://your-site.example"]</code> with your real site address in the config file path printed above (or the exact origin shown in any refusal message), save that file, and restart the companion.</li>
 			<li>Choose Check connection in the Companion section. It should say the companion is reachable and list its profiles.</li>
 			<li>With a token saved, Run and Check try the companion first and fall back to the app server.</li>
 		</ol>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			The companion pill in the site navigation shows the live companion state, so you can tell at a glance whether it is connected. The pairing box lives on the dashboard, where it is always visible, and in the Companion section of lesson steps that run code. Every companion start also prints the config file path and a reminder to add browser origins to allowedOrigins in that file, then restart.
+			The companion pill in the site navigation shows the live companion state, so you can tell at a glance whether it is connected. The pairing box lives on the dashboard, where it is always visible, and in the Companion section of lesson steps that run code. Every companion start also prints the config file path and whether the implicit loopback allowance is active. On a loopback bind with an empty allowedOrigins, localhost-served pages just work; deployed origins still belong in allowedOrigins in that file, followed by a restart.
 		</p>
 		<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 			To use another config file, set <code class="font-mono">STEPWISE_COMPANION_CONFIG</code> before starting the companion; to send imports to another content folder, set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder.
@@ -365,7 +404,7 @@ bun install</code></pre>
 			<li>On the PC, start the companion bound to the LAN with <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0</code>. On Linux/macOS: <code class="font-mono">STEPWISE_COMPANION_HOST=0.0.0.0 stepwise-companion</code>. On Windows PowerShell: <code class="font-mono">$env:STEPWISE_COMPANION_HOST="0.0.0.0"; stepwise-companion</code>. It prints LAN addresses like <code class="font-mono">http://192.168.1.20:18923</code>.</li>
 			<li>On the phone, on the same Wi-Fi, open the site, then open a lesson and its Companion section.</li>
 			<li>Set Companion address to the PC LAN address printed at startup (for example <code class="font-mono">192.168.1.20</code>, no <code class="font-mono">http://</code> and no port), paste the token, choose Save token, then Check connection.</li>
-			<li>If the origin is refused, add the phone page origin shown (for example <code class="font-mono">http://192.168.1.20:5200</code>) to <code class="font-mono">allowedOrigins</code> in the config file, save it, restart the companion, and check again. If you use both the phone and the PC browser, the loopback PC-browser origin may need its own entry too (for example <code class="font-mono">http://127.0.0.1:5200</code>).</li>
+			<li>LAN mode has no implicit loopback allowance, so if the origin is refused, add the phone page origin shown to <code class="font-mono">allowedOrigins</code> in the config file, for example <code class="font-mono">"allowedOrigins": ["http://192.168.1.20:5200"]</code> with your real phone page address. If you use both the phone and the PC browser, add the PC browser origin too (for example <code class="font-mono">http://127.0.0.1:5200</code>). Save the file, restart the companion, and check again.</li>
 			<li>Security warning: use this only on a trusted home network. Anyone on the LAN with the token can run code on this PC. Stop the companion with Ctrl+C when you are done. The default loopback mode needs none of this.</li>
 		</ol>
 
@@ -498,9 +537,9 @@ Copy-Item -Recurse content\&lt;track&gt; "$env:TEMP\stepwise-scoped\"</code></pr
 
 		<h3 class="mt-6 font-medium">The companion says origin-not-allowed</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			The companion only answers browser origins listed in its config file. Edit <code class="font-mono">~/.config/stepwise/companion.json</code>,
+			A page served from localhost normally needs no origin edit: on a loopback bind with an empty <code class="font-mono">allowedOrigins</code>, localhost, 127.0.0.1, and [::1] origins are accepted. If you see <code class="font-mono">origin-not-allowed</code>, the app is likely deployed or the companion is in LAN mode. Edit <code class="font-mono">~/.config/stepwise/companion.json</code>,
 			add the exact origin of the page you opened to <code class="font-mono">allowedOrigins</code> (for example
-			<code class="font-mono">"http://127.0.0.1:5200"</code>), save, then restart the companion. The error message names the origin it refused.
+			<code class="font-mono">"allowedOrigins": ["http://127.0.0.1:5200"]</code> with your real page address), save, then restart the companion. The error message names the origin it refused.
 		</p>
 
 		<h3 class="mt-6 font-medium">The companion token does not work</h3>

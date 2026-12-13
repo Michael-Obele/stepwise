@@ -12,6 +12,13 @@ import { spawn } from "child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "fs/promises";
 import { tmpdir } from "os";
 import { dirname, join, resolve, sep } from "path";
+
+// src/lib/runner/entrypoint.ts
+function stripEmptyGoMains(code) {
+  return code.replace(/func\s+main\s*\(\s*\)\s*\{\s*\}/g, "");
+}
+
+// src/lib/runner/profiles.ts
 var INSTALL_URLS = {
   "dart-run": "https://dart.dev/get-dart",
   "dart-test": "https://dart.dev/get-dart",
@@ -235,7 +242,14 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
   try {
     let out;
     if (profile === "go-run") {
-      await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...overlay });
+      if (input.demoMain !== undefined) {
+        const strippedOverlay = {};
+        for (const [p, c] of Object.entries(overlay))
+          strippedOverlay[p] = stripEmptyGoMains(c);
+        await writeFiles(dir, { "go.mod": GO_MOD, "main.go": stripEmptyGoMains(input.code), ...strippedOverlay, "demo_main.go": input.demoMain });
+      } else {
+        await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...overlay });
+      }
       out = await runCmd(["go", "run", ".", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "go-test") {
       await writeFiles(dir, { "go.mod": GO_MOD, "main.go": input.code, ...overlay, ...input.testFiles ?? {} });
@@ -244,7 +258,7 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else if (profile === "rust-run") {
-      const files = { "Cargo.toml": CARGO_TOML, "src/main.rs": input.code, ...overlay };
+      const files = input.demoMain !== undefined ? { "Cargo.toml": CARGO_TOML, "src/lib.rs": input.code, ...overlay, "src/main.rs": input.demoMain } : { "Cargo.toml": CARGO_TOML, "src/main.rs": input.code, ...overlay };
       const cacheDir = await rustCacheDir(profile, files);
       await writeFiles(dir, files);
       out = await runCmd(["cargo", "run", "--quiet", ...runArgv.length > 0 ? ["--", ...runArgv] : []], dir, timeoutMs, { CARGO_TARGET_DIR: cacheDir }, input.stdin);
@@ -257,10 +271,14 @@ async function runProfileInner(profile, input, timeoutOverrideMs) {
         return { kind: "timeout", limitSeconds: timeoutMs / 1000 };
       return out.code === 0 ? { kind: "tests-passed", detail: out.stdout, ms: out.ms } : { kind: "tests-failed", detail: out.stdout + out.stderr, ms: out.ms };
     } else if (profile === "dart-run") {
-      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": input.code, ...overlay });
+      const dartMain = input.demoMain !== undefined ? (overlay["main.dart"] ?? input.code) + `
+` + input.demoMain : input.code;
+      await writeFiles(dir, { "pubspec.yaml": PUBSPEC, "main.dart": dartMain, ...overlay, ...input.demoMain !== undefined && overlay["main.dart"] !== undefined ? { "main.dart": dartMain } : {} });
       out = await runCmd(["dart", "main.dart", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "python-run") {
-      await writeFiles(dir, { "main.py": input.code, ...overlay, ...input.testFiles ?? {} });
+      const pyMain = input.demoMain !== undefined ? (overlay["main.py"] ?? input.code) + `
+` + input.demoMain : input.code;
+      await writeFiles(dir, { "main.py": pyMain, ...overlay, ...input.testFiles ?? {}, ...input.demoMain !== undefined ? { "main.py": pyMain } : {} });
       const pythonCmd = await resolvePythonCommand() ?? "python3";
       out = await runCmd([pythonCmd, "main.py", ...runArgv], dir, timeoutMs, undefined, input.stdin);
     } else if (profile === "python-test") {
@@ -350,6 +368,15 @@ async function runProfile(profile, input, options) {
   if (input.stdin !== undefined && input.stdin.length > 10 * 1024) {
     return { kind: "skipped", reason: "stdin must be at most 10 KB." };
   }
+  if (input.demoMain !== undefined) {
+    if (typeof input.demoMain !== "string" || input.demoMain.length > 16000) {
+      return { kind: "skipped", reason: "demoMain must be a string of at most 16000 characters." };
+    }
+    if (input.testFiles && Object.keys(input.testFiles).length > 0) {
+      return { kind: "skipped", reason: "demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other." };
+    }
+    inputBytes += Buffer.byteLength(input.demoMain, "utf8");
+  }
   if (input.files !== undefined && !validateProjectFiles(input.files)) {
     return { kind: "skipped", reason: "Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys." };
   }
@@ -435,7 +462,8 @@ function companionHost() {
   return trimmed;
 }
 function isLoopbackHost(host) {
-  return host === "127.0.0.1" || host === "localhost" || /^127\.\d+\.\d+\.\d+$/.test(host);
+  const lower = host.toLowerCase();
+  return lower === "127.0.0.1" || lower === "localhost" || lower === "::1" || lower === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(lower);
 }
 var boundHost = companionHost();
 async function loadOrCreateConfig(path) {
@@ -490,6 +518,11 @@ function isValidStdin(value) {
     return true;
   return typeof value === "string" && value.length <= 10 * 1024;
 }
+function isValidDemoMain(value) {
+  if (value === undefined)
+    return true;
+  return typeof value === "string" && value.length <= 16000;
+}
 var configFile = configPath();
 var { config, created } = await loadOrCreateConfig(configFile);
 if (config.token.length < 16) {
@@ -498,12 +531,27 @@ if (config.token.length < 16) {
 var port = envPort() ?? config.port;
 var allowedOrigins = config.allowedOrigins;
 var contentRoot = resolve2(process.env.STEPWISE_CONTENT_ROOT ?? join2(process.cwd(), "content"));
+function isImplicitLoopbackActive() {
+  return allowedOrigins.length === 0 && isLoopbackHost(boundHost);
+}
+function isLoopbackOrigin(origin) {
+  try {
+    const hostname = new URL(origin).hostname.toLowerCase();
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+  } catch {
+    return false;
+  }
+}
 function originAllowed(origin) {
-  return origin === null || allowedOrigins.includes(origin);
+  if (origin === null)
+    return true;
+  if (allowedOrigins.includes(origin))
+    return true;
+  return isImplicitLoopbackActive() && isLoopbackOrigin(origin);
 }
 function jsonResponse(body, status, origin, extraHeaders) {
   const headers = { "content-type": "application/json" };
-  if (origin && allowedOrigins.includes(origin)) {
+  if (origin && originAllowed(origin)) {
     headers["access-control-allow-origin"] = origin;
     headers["vary"] = "Origin";
   }
@@ -552,7 +600,7 @@ var server = Bun.serve({
         "access-control-allow-private-network": "true",
         vary: "Origin"
       };
-      if (origin && allowedOrigins.includes(origin))
+      if (origin && originAllowed(origin))
         headers["access-control-allow-origin"] = origin;
       return new Response(null, { status: 204, headers });
     }
@@ -589,10 +637,10 @@ var server = Bun.serve({
       if (typeof profile === "string" && profile.length > 0 && !PROFILES.includes(profile)) {
         return jsonResponse({ error: "unknown-profile", message: "No runner profile named " + profile + " in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts." }, 400, origin);
       }
-      if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin)) {
-        return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), and stdin (at most 10 KB)." }, 400, origin);
+      if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin) || !isValidDemoMain(body.demoMain)) {
+        return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), stdin (at most 10 KB), and optional demoMain (at most 16000 characters, cannot combine with testFiles)." }, 400, origin);
       }
-      const result = await runProfile(profile, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin });
+      const result = await runProfile(profile, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin, demoMain: body.demoMain });
       return jsonResponse(result, 200, origin);
     }
     if (url.pathname === "/import-curriculum" && req.method === "POST") {
@@ -674,6 +722,11 @@ if (!isLoopbackHost(boundHost)) {
       }
     }
   }
+}
+if (isImplicitLoopbackActive()) {
+  console.log("Implicit loopback origins: active. With an empty allowedOrigins on this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted; deployed origins still need an allowedOrigins entry.");
+} else {
+  console.log("Implicit loopback origins: inactive. Only origins listed in allowedOrigins are accepted.");
 }
 console.log("Config: " + configFile);
 console.log("Content root: " + contentRoot);

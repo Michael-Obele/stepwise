@@ -70,6 +70,7 @@ if (Test-Path $ConfigFile) {
         $Rng.Dispose()
     }
     $Token = ([System.BitConverter]::ToString($TokenBytes) -replace '-', '').ToLowerInvariant()
+    # allowedOrigins starts empty. Sites served from localhost, 127.0.0.1, or [::1] work with no config edit on a loopback bind; add deployed site addresses to allowedOrigins when the app is not on localhost.
     $ConfigObject = [ordered]@{ port = $Port; token = $Token; allowedOrigins = @() }
     $Json = $ConfigObject | ConvertTo-Json
     Set-Content -Path $ConfigFile -Value $Json -Encoding Ascii
@@ -119,5 +120,5 @@ Write-Host 'Next steps:'
 Write-Host '1. Run: stepwise-companion'
 Write-Host '2. Open the Stepwise site in your browser.'
 Write-Host '3. Open any lesson step that runs code, open its Companion section, paste the token above, set the port if your config uses a different one (default 18923), then choose Save token and Check connection.'
-Write-Host 'Note: the companion only answers browser origins listed under allowedOrigins in the config file. If a step says origin-not-allowed, add the exact origin of the page you opened to allowedOrigins, save the config file, then restart the companion.'
+Write-Host 'Note: the companion answers browser origins listed under allowedOrigins in the config file, plus localhost-served origins by default (localhost, 127.0.0.1, [::1]) while allowedOrigins is empty on a loopback bind. If a step says origin-not-allowed, add the exact origin of the page you opened to allowedOrigins, save the config file, then restart the companion.'
 Write-Host 'To uninstall: stop the companion, then delete the launcher, bundle folder, and config file printed above. On Windows, also remove the install folder from your user PATH.'

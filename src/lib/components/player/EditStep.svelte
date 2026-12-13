@@ -7,7 +7,7 @@
 	import { buildFixPrompt } from '../../content/fixprompt';
 	import { downloadZip } from '../../content/zip';
 	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
 	import { hasEffectiveEntrypoint } from '../../runner/entrypoint';
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import type { ProfileName, RunResult } from '../../runner/profiles';
@@ -132,6 +132,16 @@
 	});
 
 	const noRunner = $derived(runProfileName === null);
+	// Open pairing when the latest attempt shows the companion is not set up:
+	// a missing tool, a skipped reason naming the companion/pairing, or any
+	// skipped attempt with no token saved yet. Never on ran/passed/failed results.
+	const companionForceOpen = $derived.by(() => {
+		if (!result) return false;
+		if (result.kind === 'tool-missing') return true;
+		if (result.kind !== 'skipped') return false;
+		if (/companion|origin|token|pair|not configured/i.test(result.reason)) return true;
+		return !getCompanionToken();
+	});
 	// Run needs an entrypoint in the current editor text; library-code lessons
 	// (e.g. a rust `pub fn` with no `main`) can only be checked, not run.
 	const entryHasMain = $derived.by(() => {
@@ -461,4 +471,4 @@
 </details>
 {/if}
 
-<CompanionPairing />
+<CompanionPairing forceOpen={companionForceOpen} />

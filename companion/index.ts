@@ -59,7 +59,8 @@ function companionHost(): string {
 }
 
 function isLoopbackHost(host: string): boolean {
-	return host === '127.0.0.1' || host === 'localhost' || /^127\.\d+\.\d+\.\d+$/.test(host);
+	const lower = host.toLowerCase();
+	return lower === '127.0.0.1' || lower === 'localhost' || lower === '::1' || lower === '[::1]' || /^127\.\d+\.\d+\.\d+$/.test(lower);
 }
 
 const boundHost = companionHost();
@@ -131,13 +132,28 @@ const port = envPort() ?? config.port;
 const allowedOrigins = config.allowedOrigins;
 const contentRoot = resolve(process.env.STEPWISE_CONTENT_ROOT ?? join(process.cwd(), 'content'));
 
+function isImplicitLoopbackActive(): boolean {
+	return allowedOrigins.length === 0 && isLoopbackHost(boundHost);
+}
+
+function isLoopbackOrigin(origin: string): boolean {
+	try {
+		const hostname = new URL(origin).hostname.toLowerCase();
+		return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]';
+	} catch {
+		return false;
+	}
+}
+
 function originAllowed(origin: string | null): boolean {
-	return origin === null || allowedOrigins.includes(origin);
+	if (origin === null) return true;
+	if (allowedOrigins.includes(origin)) return true;
+	return isImplicitLoopbackActive() && isLoopbackOrigin(origin);
 }
 
 function jsonResponse(body: unknown, status: number, origin: string | null, extraHeaders?: Record<string, string>): Response {
 	const headers: Record<string, string> = { 'content-type': 'application/json' };
-	if (origin && allowedOrigins.includes(origin)) {
+	if (origin && originAllowed(origin)) {
 		headers['access-control-allow-origin'] = origin;
 		headers['vary'] = 'Origin';
 	}
@@ -199,7 +215,7 @@ const server = Bun.serve({
 				'access-control-allow-private-network': 'true',
 				vary: 'Origin',
 			};
-			if (origin && allowedOrigins.includes(origin)) headers['access-control-allow-origin'] = origin;
+			if (origin && originAllowed(origin)) headers['access-control-allow-origin'] = origin;
 			return new Response(null, { status: 204, headers });
 		}
 		if (url.pathname === '/health' && req.method === 'GET') {
@@ -307,6 +323,11 @@ if (!isLoopbackHost(boundHost)) {
 			}
 		}
 	}
+}
+if (isImplicitLoopbackActive()) {
+	console.log('Implicit loopback origins: active. With an empty allowedOrigins on this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted; deployed origins still need an allowedOrigins entry.');
+} else {
+	console.log('Implicit loopback origins: inactive. Only origins listed in allowedOrigins are accepted.');
 }
 console.log('Config: ' + configFile);
 console.log('Content root: ' + contentRoot);

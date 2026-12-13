@@ -19,19 +19,20 @@ interface HttpResult {
 	status: number;
 	body: any;
 	text: string;
+	headers: Record<string, string | string[] | undefined>;
 }
 
 function httpCall(
 	method: string,
 	path: string,
-	options?: { origin?: string; token?: string; body?: unknown },
+	options?: { origin?: string; token?: string; body?: unknown; base?: string },
 ): Promise<HttpResult> {
 	return new Promise((resolvePromise, rejectPromise) => {
 		const headers: Record<string, string> = {};
 		if (options?.origin) headers.origin = options.origin;
 		if (options?.token) headers['x-stepwise-token'] = options.token;
 		if (options?.body !== undefined) headers['content-type'] = 'application/json';
-		const req = httpRequest(base + path, { method, headers }, (res) => {
+		const req = httpRequest((options?.base ?? base) + path, { method, headers }, (res) => {
 			const chunks: Buffer[] = [];
 			res.on('data', (chunk: Buffer) => chunks.push(chunk));
 			res.on('end', () => {
@@ -42,7 +43,7 @@ function httpCall(
 				} catch {
 					body = null;
 				}
-				resolvePromise({ status: res.statusCode ?? 0, body, text });
+				resolvePromise({ status: res.statusCode ?? 0, body, text, headers: res.headers });
 			});
 		});
 		req.on('error', rejectPromise);
@@ -179,6 +180,81 @@ describe('companion routes', () => {
 		expect(result.body.ok).toBe(true);
 		expect(Array.isArray(result.body.profiles)).toBe(true);
 		expect(result.body.profiles).toContain('python-test');
+	});
+
+	test('implicit loopback: Origin http://localhost:5173 is not 403 with empty allowedOrigins', async () => {
+		const result = await httpCall('GET', '/health', { origin: 'http://localhost:5173' });
+		expect(result.status).toBe(200);
+		expect(result.body.ok).toBe(true);
+		expect(result.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+	});
+
+	test('implicit loopback: Origin http://127.0.0.1:5200 is not 403 with empty allowedOrigins', async () => {
+		const result = await httpCall('GET', '/health', { origin: 'http://127.0.0.1:5200' });
+		expect(result.status).toBe(200);
+		expect(result.body.ok).toBe(true);
+		expect(result.headers['access-control-allow-origin']).toBe('http://127.0.0.1:5200');
+	});
+
+	test('implicit loopback: Origin http://[::1]:5173 is not 403 with empty allowedOrigins', async () => {
+		const result = await httpCall('GET', '/health', { origin: 'http://[::1]:5173' });
+		expect(result.status).toBe(200);
+		expect(result.headers['access-control-allow-origin']).toBe('http://[::1]:5173');
+	});
+
+	test('implicit loopback: remote Origin https://evil.example.com still gets 403', async () => {
+		const result = await httpCall('GET', '/health', { origin: 'https://evil.example.com' });
+		expect(result.status).toBe(403);
+		expect(result.body.error).toBe('origin-not-allowed');
+	});
+
+	test('implicit loopback: OPTIONS preflight from http://localhost:5173 gets 204 with CORS origin', async () => {
+		const result = await httpCall('OPTIONS', '/run', { origin: 'http://localhost:5173' });
+		expect(result.status).toBe(204);
+		expect(result.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+	});
+
+	test('LAN mode (STEPWISE_COMPANION_HOST=0.0.0.0): implicit loopback allowance is off', async () => {
+		const lanPort = 18999;
+		const lanBase = 'http://127.0.0.1:' + lanPort;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		let lanProc: any;
+		try {
+			lanProc = Bun.spawn(['bun', join(repoRoot, 'companion/index.ts')], {
+				cwd: repoRoot,
+				env: {
+					...process.env,
+					STEPWISE_COMPANION_CONFIG: configPath,
+					STEPWISE_COMPANION_PORT: String(lanPort),
+					STEPWISE_COMPANION_HOST: '0.0.0.0',
+					STEPWISE_CONTENT_ROOT: contentRoot,
+				},
+				stdout: 'pipe',
+				stderr: 'pipe',
+			});
+			const deadline = Date.now() + 5000;
+			let healthy = false;
+			while (Date.now() < deadline) {
+				try {
+					const probe = await httpCall('GET', '/health', { base: lanBase });
+					if (probe.status === 200) { healthy = true; break; }
+				} catch { /* companion not up yet */ }
+				await Bun.sleep(100);
+			}
+			expect(healthy).toBe(true);
+			const loopbackOrigin = await httpCall('GET', '/health', { base: lanBase, origin: 'http://localhost:5173' });
+			expect(loopbackOrigin.status).toBe(403);
+			expect(loopbackOrigin.body.error).toBe('origin-not-allowed');
+			const noOrigin = await httpCall('GET', '/health', { base: lanBase });
+			expect(noOrigin.status).toBe(200);
+		} finally {
+			if (lanProc) {
+				try { lanProc.kill('SIGTERM'); } catch { /* already gone */ }
+				await Promise.race([Promise.resolve(lanProc.exited), Bun.sleep(2000)]);
+				try { lanProc.kill('SIGKILL'); } catch { /* already gone */ }
+				lanProc.exited?.catch?.(() => {});
+			}
+		}
 	});
 
 	test('GET /nope gets 404', async () => {

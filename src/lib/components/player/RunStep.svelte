@@ -3,7 +3,7 @@
 	import SayText from './SayText.svelte';
 	import type { RunStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '../../runner/clientRun';
 	import type { RunResult } from '../../runner/profiles';
 	import { buildFixPrompt } from '../../content/fixprompt';
 	import CodeBlock from './CodeBlock.svelte';
@@ -48,6 +48,16 @@
 		});
 	});
 	const noRunner = $derived(profile === null);
+	// Open pairing when the latest attempt shows the companion is not set up:
+	// a missing tool, a skipped reason naming the companion/pairing, or any
+	// skipped attempt with no token saved yet. Never on ran/passed/failed results.
+	const companionForceOpen = $derived.by(() => {
+		if (!result) return false;
+		if (result.kind === 'tool-missing') return true;
+		if (result.kind !== 'skipped') return false;
+		if (/companion|origin|token|pair|not configured/i.test(result.reason)) return true;
+		return !getCompanionToken();
+	});
 	// argv/stdin inputs (project-scale lessons): authored defaults, editable.
 	// Shown only when the step authors them, so plain run steps render unchanged.
 	const hasRunInputs = $derived(step.argv !== undefined || step.stdin !== undefined);
@@ -186,4 +196,4 @@
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} onRetry={() => void execute()} />
-{#if !noRunner}<CompanionPairing />{/if}
+{#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}

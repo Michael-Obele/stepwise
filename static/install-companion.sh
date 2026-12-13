@@ -65,6 +65,7 @@ if [ -f "$CONFIG_FILE" ]; then
 else
   TOKEN="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   printf '%s\n' 'Wrote a new companion config with a fresh pairing token.'
+  # allowedOrigins starts empty. Sites served from localhost, 127.0.0.1, or [::1] work with no config edit on a loopback bind; add deployed site addresses to allowedOrigins when the app is not on localhost.
   (umask 077; printf '{\n  "port": %s,\n  "token": "%s",\n  "allowedOrigins": []\n}\n' "$PORT" "$TOKEN" > "$CONFIG_FILE")
 fi
 
@@ -92,7 +93,7 @@ printf '%s\n' 'Next steps:'
 printf '%s\n' '1. Run: stepwise-companion'
 printf '%s\n' '2. Open the Stepwise site in your browser.'
 printf '%s\n' '3. Open any lesson step that runs code, open its Companion section, paste the token above, set the port if your config uses a different one (default 18923), then choose Save token and Check connection.'
-printf '%s\n' 'Note: the companion only answers browser origins listed under allowedOrigins in the config file. If a step says origin-not-allowed, add the exact origin of the page you opened to allowedOrigins, save the config file, then restart the companion.'
+printf '%s\n' 'Note: the companion answers browser origins listed under allowedOrigins in the config file, plus localhost-served origins by default (localhost, 127.0.0.1, [::1]) while allowedOrigins is empty on a loopback bind. If a step says origin-not-allowed, add the exact origin of the page you opened to allowedOrigins, save the config file, then restart the companion.'
 case ":${PATH:-}:" in
 *":$BIN_DIR:"*)
   ;;
