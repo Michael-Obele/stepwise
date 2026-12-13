@@ -251,7 +251,7 @@
 		</p>
 	{/if}
 
-	<section aria-labelledby="hero-heading" class="relative overflow-clip py-10 sm:py-14 lg:py-16">
+	<section aria-labelledby="hero-heading" class="relative overflow-clip pt-8 sm:pt-10 lg:pt-12 pb-10 sm:pb-12">
 		<div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-24 size-96 rounded-full bg-emerald-400/10 blur-3xl dark:bg-emerald-500/20"></div>
 		<div aria-hidden="true" class="pointer-events-none absolute top-48 -left-32 size-80 rounded-full bg-teal-300/10 blur-3xl dark:bg-teal-500/10"></div>
 		<div class="relative grid gap-x-8 gap-y-8 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-5">
@@ -306,8 +306,7 @@
 		</dl>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section class="py-10">
+	<section class="border-t border-neutral-200 pt-8 sm:pt-10 pb-8 sm:pb-10 dark:border-pine-800">
 		<Reveal>
 			<div class="mx-auto max-w-3xl">
 				<PixelArt />
@@ -315,14 +314,13 @@
 		</Reveal>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 py-20 sm:py-24">
-		<Reveal>
+	<section id="any-language" aria-labelledby="any-language-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 sm:pt-16 dark:border-pine-800">
+		<Reveal class="max-w-3xl">
 			<p class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">New language packs</p>
 			<h2 id="any-language-heading" class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Any language, not just these tracks</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">The next language comes as a pack you make. Here is how.</p>
 		</Reveal>
-		<div class="mt-10 border-b border-neutral-200 lg:mt-12 dark:border-pine-800">
+		<div class="mt-6 border-b border-neutral-200 sm:mt-8 dark:border-pine-800">
 			<Reveal>
 				<div class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800">
 					<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">01</span>
@@ -360,12 +358,11 @@
 		</Reveal>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section id="how" aria-labelledby="how-heading" class="scroll-mt-24 py-20 sm:py-24">
+	<section id="how" aria-labelledby="how-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 sm:pt-16 dark:border-pine-800">
 		<div class="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 xl:gap-20">
 			<div class="lg:sticky lg:top-28 lg:self-start">
 				<Reveal>
-					<h2 id="how-heading" class="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl"><ScrambleIn text="How a lesson works" /></h2>
+					<h2 id="how-heading" class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl"><ScrambleIn text="How a lesson works" /></h2>
 					<p class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400">The usual shape is see, predict, then write. Most lessons start with a predict step. Short steps. No long pages to skim.</p>
 				</Reveal>
 			</div>
@@ -404,9 +401,8 @@
 		</div>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 py-20 sm:py-24">
-		<Reveal>
+	<section id="curriculum" aria-labelledby="curriculum-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 sm:pt-16 dark:border-pine-800">
+		<Reveal class="max-w-3xl">
 			<h2 id="curriculum-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl"><ScrambleIn text="What is in the plan" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				{totalLessons} lessons across {data.tracks.length} tracks. Go has the most lessons. Its testing and tooling lessons spread across a module of their own. The Go track ends with a project. Three lessons build a URL shortener file by file. You edit several files as you go. One Go lesson is a timed exam. The pass mark is 70 percent. Test-out probes let you pass to skip a concept you already know. Finished lessons return in a dashboard review queue after 7 days.
@@ -417,14 +413,13 @@
 		</Reveal>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section aria-labelledby="tracks-heading" class="py-20 sm:py-24">
-		<Reveal>
+	<section aria-labelledby="tracks-heading" class="border-t border-neutral-200 pt-12 sm:pt-16 dark:border-pine-800">
+		<Reveal class="max-w-3xl">
 			<h2 id="tracks-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl">Pick a track</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Start with one language. You can switch tracks at any time. Progress saves per lesson in this browser.</p>
 		</Reveal>
 		<Reveal>
-			<div class="mt-10 border-b border-neutral-200 dark:border-pine-800">
+			<div class="mt-6 border-b border-neutral-200 sm:mt-8 dark:border-pine-800">
 				{#each data.tracks as track, i (track.id)}
 					<a href={'/' + track.id} class="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-4 border-t border-neutral-200 py-6 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-8 dark:border-pine-800 dark:hover:bg-pine-950 hover:bg-neutral-50">
 						<span aria-hidden="true" class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700">0{i + 1}</span>
@@ -453,7 +448,7 @@
 			</a>
 		{/if}
 
-		<section aria-label="Search lessons" class="mt-10">
+		<section aria-label="Search lessons" class="mt-8 sm:mt-10">
 			<h3 class="text-xl font-semibold">Search lessons</h3>
 			<input
 				type="search"
@@ -465,7 +460,7 @@
 				onkeydown={handleSearchKeydown}
 				placeholder="Search by title, concept, or a word from a lesson…"
 				aria-label="Search lessons and concepts"
-				class="mt-3 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
+				class="mt-3 min-h-11 w-full max-w-[32rem] rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
 			/>
 			<p class="sr-only" aria-live="polite">{searchQuery.trim() && searchResults.length > 0 ? (activeResult + 1) + ' of ' + searchResults.length + ': ' + searchResults[activeResult].title : ''}</p>
 			{#if searchError}
@@ -474,7 +469,7 @@
 				{#if searchLoading}
 						<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">Searching…</p>
 					{:else if searchResults.length > 0}
-					<ul aria-label="Search results" class="mt-3 border-b border-neutral-200 dark:border-pine-800">
+					<ul aria-label="Search results" class="mt-3 w-full max-w-[32rem] border-b border-neutral-200 dark:border-pine-800">
 						{#each searchResults as result, i (result.lessonKey)}
 							<li>
 								<a
@@ -523,15 +518,14 @@
 		</section>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section id="install" aria-labelledby="install-heading" class="scroll-mt-24 py-20 sm:py-24">
-		<Reveal>
+	<section id="install" aria-labelledby="install-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 sm:pt-16 dark:border-pine-800">
+		<Reveal class="max-w-3xl">
 			<h2 id="install-heading" class="text-3xl font-semibold tracking-tight sm:text-4xl"><ScrambleIn text="Run code on your machine" /></h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
 				With the companion or a local copy, your machine runs the code. It never reaches us. A deployed copy without the companion cannot run code steps. Install one toolchain to start. Each row links to the official page. It also shows the command that checks your install.
 			</p>
 		</Reveal>
-		<div class="mt-10 max-w-3xl lg:mt-12">
+		<div class="mt-6 max-w-3xl sm:mt-8">
 			<Reveal>
 				<h3 class="text-xl font-semibold sm:text-2xl">For a deployed copy: the companion</h3>
 				<p class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400">A deployed copy cannot run code steps by itself. The companion runs on your machine. It runs the code for that copy.</p>
@@ -595,14 +589,13 @@
 		</div>
 	</section>
 
-	<div aria-hidden="true" class="h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent dark:via-emerald-500/50"></div>
-	<section id="settings" aria-label="Settings" class="scroll-mt-24 py-14">
+	<section id="settings" aria-label="Settings" class="scroll-mt-24 border-t border-neutral-200 pt-12 sm:pt-16 pb-12 sm:pb-16 dark:border-pine-800">
 		<h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
-		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Theme follows your system setting. The toggle at the top of this page can force light or dark.</p>
-		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">You can work through lessons by keyboard. Screen readers hear step results. The motion choice below applies.</p>
-		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Import a new curriculum pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.</p>
+		<p class="mt-1 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400">Theme follows your system setting. The toggle at the top of this page can force light or dark.</p>
+		<p class="mt-1 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400">You can work through lessons by keyboard. Screen readers hear step results. The motion choice below applies.</p>
+		<p class="mt-1 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400">Import a new curriculum pack on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>.</p>
 
-		<div class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800">
+		<div class="mt-6 border-t border-neutral-200 pt-8 sm:mt-8 dark:border-pine-800">
 			<h3 class="font-medium">Progress file</h3>
 			<div class="mt-2 flex flex-wrap gap-2">
 				<button
