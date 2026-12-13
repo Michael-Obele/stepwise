@@ -32,7 +32,7 @@ async function lessonFileExists(trackId: string, lessonId: string): Promise<bool
 export const load: PageServerLoad = async ({ params }) => {
 	try {
 		const { lesson, module: mod } = await getLesson(params.track, params.lesson);
-		await highlightLessonSteps(lesson);
+		await highlightLessonSteps(lesson, params.track);
 		let trackTitle = params.track;
 		let nextLesson: { href: string; title: string } | null = null;
 		let nextConcept: { slug: string; title: string; href: string } | null = null;

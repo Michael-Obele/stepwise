@@ -30,7 +30,7 @@
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">{step.question}</p>
 <ReorderList
-	items={step.items.map((it) => ({ id: it.id, label: it.text }))}
+	items={step.items.map((it) => ({ id: it.id, label: it.text, highlightedCode: it.highlightedCode }))}
 	mode="order"
 	solutionOrder={step.solutionOrder}
 	explanation={step.explanation}

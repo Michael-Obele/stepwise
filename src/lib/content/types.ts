@@ -14,7 +14,8 @@ export type PredictStep = StepBase & { type: 'predict'; lang: string; code: stri
 export type QuizStep = StepBase & { type: 'quiz'; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[] };
 export type RunStep = StepBase & { type: 'run'; lang: string; code: string; highlightedCode?: HighlightedCode; expectedOutput: string; note: string; acceptOutputs?: string[]; normalize?: Normalize; argv?: string[]; stdin?: string };
 export type Normalize = { trim?: boolean; sortLines?: boolean; numericTolerance?: number | null };
-export type FillStep = StepBase & { type: 'fill'; code: string; expectedOutput: string; acceptOutputs?: string[]; normalize?: Normalize; blanks: { id: string; choices: string[]; answerIndex: number; why: string }[] };
+// Fill highlightedCode tokenizes code with each {{id}} blank replaced by the word `blank`; the client splits token text on those spans. Per-line/per-item/per-pair highlight fields below are single-snippet HighlightedCode values parallel to their text.
+export type FillStep = StepBase & { type: 'fill'; code: string; highlightedCode?: HighlightedCode; expectedOutput: string; acceptOutputs?: string[]; normalize?: Normalize; blanks: { id: string; choices: string[]; answerIndex: number; why: string }[] };
 export type EditTestGroup = { name: string; files: Record<string, string> };
 // Exactly one representation per edit step (schema XOR rule + checker): legacy
 // single-file starter/solution, or files-mode starterFiles/solutionFiles.
@@ -30,13 +31,13 @@ export function isFilesEdit(step: EditStep): step is EditFilesStep {
 	return 'starterFiles' in step;
 }
 export type DiagramStep = StepBase & { type: 'diagram'; caption: string; stageNotes?: string[]; animate?: boolean; visual: { kind: string; nodes: { id: string; label: string; sub?: string }[]; edges: { from: string; to: string; label?: string }[]; start: string[]; highlights: string[][] } };
-export type ParsonsStep = StepBase & { type: 'parsons'; lang: string; task: string; lines: { id: string; code: string }[]; solutionOrder: string[]; expectedOutput: string; normalize?: Normalize; acceptOrders?: string[][]; distractors?: { id: string; why: string }[]; explanation: string };
-export type OrderStep = StepBase & { type: 'order'; question: string; items: { id: string; text: string }[]; solutionOrder: string[]; explanation: string };
-export type MatchStep = StepBase & { type: 'match'; question: string; pairs: { id: string; left: string; right: string; why?: string }[]; options: string[]; distractors?: string[]; explanation: string };
+export type ParsonsStep = StepBase & { type: 'parsons'; lang: string; task: string; lines: { id: string; code: string; highlightedCode?: HighlightedCode }[]; solutionOrder: string[]; expectedOutput: string; normalize?: Normalize; acceptOrders?: string[][]; distractors?: { id: string; why: string }[]; explanation: string };
+export type OrderStep = StepBase & { type: 'order'; question: string; items: { id: string; text: string; highlightedCode?: HighlightedCode }[]; solutionOrder: string[]; explanation: string };
+export type MatchStep = StepBase & { type: 'match'; question: string; pairs: { id: string; left: string; right: string; why?: string; highlightedLeft?: HighlightedCode; highlightedRight?: HighlightedCode }[]; options: string[]; distractors?: string[]; explanation: string };
 export type TraceFrameVar = { name: string; value: string; expr?: string };
 export type TraceFrame = { afterLine: number; vars: TraceFrameVar[]; note?: string };
 export type TraceStep = StepBase & { type: 'trace'; lang: string; code: string; highlightedCode?: HighlightedCode; expectedOutput: string; normalize?: Normalize; frames: TraceFrame[]; questionFrame: number; questionVar: string; question: string; choices: string[]; answerIndex: number; whyChosen: string; whyOthers: string[]; probeCode?: string };
-export type SpotbugStep = StepBase & { type: 'spotbug'; lang: string; question: string; code: string; bugLine: number; fixedCode: string; expectedOutput: string; normalize?: Normalize; hint?: string; explanation: string };
+export type SpotbugStep = StepBase & { type: 'spotbug'; lang: string; question: string; code: string; highlightedCode?: HighlightedCode; bugLine: number; fixedCode: string; expectedOutput: string; normalize?: Normalize; hint?: string; explanation: string };
 export type RecallNormalize = { caseFold?: boolean; stripPunctuation?: boolean };
 export type RecallChoiceBlank = { id: string; choices: string[]; answerIndex: number; why: string };
 export type RecallTextBlank = { id: string; accepted: string[]; model: string; hint?: string };

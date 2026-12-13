@@ -27,6 +27,14 @@
 	} = $props();
 
 	const lines = $derived(step.code.split('\n'));
+	const highlightedLines = $derived.by(() => {
+		const hc = step.highlightedCode;
+		if (!hc || hc.lines.length !== lines.length) return null;
+		for (let i = 0; i < lines.length; i++) {
+			if ((hc.lines[i] ?? []).map((t) => t.text).join('') !== lines[i]) return null;
+		}
+		return hc.lines;
+	});
 	const correct = $derived(pickedLine === step.bugLine);
 	const doneCorrect = $derived(!examMode && checked && correct);
 	const locked = $derived(revealed || skipped);
@@ -81,7 +89,7 @@
 				class="sr-only"
 			/>
 			<span aria-hidden="true" class="w-8 shrink-0 text-right text-neutral-500 dark:text-neutral-400 select-none">{lineNo}</span>
-			<span class="min-w-0 whitespace-pre-wrap break-all">{line || ' '}</span>
+			<span class="min-w-0 whitespace-pre-wrap break-all">{#if highlightedLines}{#each highlightedLines[li] ?? [] as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if (highlightedLines[li] ?? []).length === 0}{' '}{/if}{:else}{line || ' '}{/if}</span>
 			{#if showBugMark && lineNo === step.bugLine}
 				<span class="ml-auto shrink-0 rounded bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">bug</span>
 			{/if}

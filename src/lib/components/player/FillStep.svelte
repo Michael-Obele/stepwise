@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { FillStep } from '../../content/types';
+	import type { FillStep, HighlightToken } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
 	import { hasEntrypoint } from '../../runner/entrypoint';
@@ -127,33 +127,91 @@
 		const target = event.currentTarget as HTMLSelectElement;
 		if (target.value !== '') onAnswer(blankId, Number(target.value));
 	}
+	type HlSeg = { kind: 'text'; text: string; token: HighlightToken } | { kind: 'select'; blankId: string };
+	// Server tokenized fill code with each {{id}} replaced by the word 'blank'.
+	// Split tokens at the placeholder spans computed from the original {{id}}
+	// offsets (never a naive split on the substring "blank", which would cut
+	// real identifiers/strings containing it). Any mismatch -> null -> plain.
+	const highlightedLines = $derived.by((): HlSeg[][] | null => {
+		const hc = step.highlightedCode;
+		if (!hc) return null;
+		const codeLines = step.code.split('\n');
+		if (hc.lines.length !== codeLines.length) return null;
+		const out: HlSeg[][] = [];
+		for (let li = 0; li < codeLines.length; li++) {
+			const tokens = hc.lines[li] ?? [];
+			const expected = codeLines[li].replace(/\{\{[^}]+\}\}/g, 'blank');
+			if (tokens.map((t) => t.text).join('') !== expected) return null;
+			const spans: { start: number; end: number; blankId: string }[] = [];
+			let expPos = 0;
+			for (const part of codeLines[li].split(/(\{\{[^}]+\}\})/g)) {
+				const bid = blankIdFor(part);
+				if (bid !== null) {
+					if (!blankFor(bid)) return null;
+					spans.push({ start: expPos, end: expPos + 5, blankId: bid });
+					expPos += 5;
+				} else expPos += part.length;
+			}
+			const ranges: { start: number; end: number }[] = [];
+			let tp = 0;
+			for (const t of tokens) { ranges.push({ start: tp, end: tp + t.text.length }); tp += t.text.length; }
+			for (const sp of spans) { if (!ranges.some((r) => r.start <= sp.start && sp.end <= r.end)) return null; }
+			const segs: HlSeg[] = [];
+			tokens.forEach((token, ti) => {
+				const r = ranges[ti];
+				let cursor = r.start;
+				for (const sp of spans) {
+					if (sp.start >= r.end || sp.end <= r.start) continue;
+					if (sp.start > cursor) segs.push({ kind: 'text', text: token.text.slice(cursor - r.start, sp.start - r.start), token });
+					segs.push({ kind: 'select', blankId: sp.blankId });
+					cursor = sp.end;
+				}
+				if (cursor < r.end) segs.push({ kind: 'text', text: token.text.slice(cursor - r.start), token });
+			});
+			out.push(segs);
+		}
+		return out;
+	});
+
 </script>
+
+{#snippet blankSelect(blankId: string)}
+	{@const blank = blankFor(blankId)}
+	<label class="sr-only" for="fill-{blankId}">Choose blank {blankId}</label>
+	<select
+		id="fill-{blankId}"
+		value={answers[blankId] ?? ''}
+		onchange={(e) => blank && handleSelect(blankId, e)}
+		style="width: {blank ? selectWidth(blankId) : 12}ch"
+		class="mx-1 inline-block min-h-11 max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+	>
+		<option value="" disabled>choose</option>
+		{#if blank}
+			{#each blank.choices as choice, ci}<option value={ci}>{choice}</option>{/each}
+		{/if}
+	</select>
+{/snippet}
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 
+{#if highlightedLines}
+<div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
+	<div class="min-w-max font-mono text-sm leading-7 whitespace-pre">
+		{#each highlightedLines as segs, li}{#if li > 0}{'\n'}{/if}{#each segs as seg}{#if seg.kind === 'select'}{@render blankSelect(seg.blankId)}{:else if seg.token.light}<span class="sw-token" style="--sw-light:{seg.token.light}{seg.token.dark ? ';--sw-dark:' + seg.token.dark : ''}">{seg.text}</span>{:else}{seg.text}{/if}{/each}{/each}
+	</div>
+</div>
+{:else}
 <div class="min-w-0 overflow-x-auto rounded-lg bg-neutral-900 p-4 text-neutral-100">
 	<div class="min-w-max font-mono text-sm leading-7 whitespace-pre">
 		{#each parts as part, pi}
 			{@const blankId = blankIdFor(part)}
 			{#if blankId !== null && blankFor(blankId)}
-				{@const blank = blankFor(blankId)}
-				<label class="sr-only" for="fill-{blankId}">Choose blank {blankId}</label>
-				<select
-					id="fill-{blankId}"
-					value={answers[blankId] ?? ''}
-					onchange={(e) => blank && handleSelect(blankId, e)}
-					style="width: {blank ? selectWidth(blankId) : 12}ch"
-					class="mx-1 inline-block min-h-11 max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
-				>
-					<option value="" disabled>choose</option>
-					{#if blank}
-						{#each blank.choices as choice, ci}<option value={ci}>{choice}</option>{/each}
-					{/if}
-				</select>
+				{@render blankSelect(blankId)}
 			{:else}<span>{part}</span>{/if}
 		{/each}
 	</div>
 </div>
+{/if}
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if skipped && !examMode}

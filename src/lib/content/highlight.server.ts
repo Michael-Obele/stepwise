@@ -95,23 +95,55 @@ export async function highlightCode(code: string, langOrProfile: string | undefi
 	}
 }
 
-const CODE_BLOCK_STEP_TYPES = new Set(['showCode', 'predict', 'run', 'trace']);
+const CODE_BLOCK_STEP_TYPES = new Set(['showCode', 'predict', 'run', 'trace', 'spotbug']);
 
 /**
- * Tokenize the CodeBlock display snippets of a lesson in place (showCode,
- * predict, run, trace steps only). Editors (edit starter/solution/tests)
- * and other step types are left untouched. Unknown languages simply get no
- * highlightedCode field and render exactly as before. Safe on malformed
- * preview drafts: non-object steps and non-string code/lang are skipped.
+ * Tokenize display snippets of a lesson in place: whole-code steps
+ * (showCode, predict, run, trace, spotbug), fill code with each {{id}}
+ * blank replaced by the placeholder word `blank` (the client splits token
+ * text on those spans and renders its selects there), every parsons line,
+ * every order item, and every match pair's left/right strings. Steps with
+ * their own lang use it; fill/order/match carry none, so they use
+ * `trackLang` (the track slug the lesson page already passes as lang).
+ * Editors (edit starter/solution/tests), fixedCode, and other step types
+ * are left untouched. Unknown languages simply get no highlight field and
+ * render exactly as before. Safe on malformed preview drafts: non-object
+ * steps and non-string code/lang/text are skipped. No size caps exist in
+ * highlightCode beyond the schema maxLengths on these fields.
  */
-export async function highlightLessonSteps(lesson: Lesson): Promise<Lesson> {
+export async function highlightLessonSteps(lesson: Lesson, trackLang?: string): Promise<Lesson> {
 	if (!lesson || !Array.isArray(lesson.steps)) return lesson;
 	for (const step of lesson.steps) {
 		if (!step || typeof step !== 'object') continue;
-		if (!CODE_BLOCK_STEP_TYPES.has(step.type)) continue;
-		const candidate = step as { code?: unknown; lang?: unknown; highlightedCode?: HighlightedCode };
-		if (typeof candidate.code !== 'string' || typeof candidate.lang !== 'string') continue;
-		candidate.highlightedCode = (await highlightCode(candidate.code, candidate.lang)) ?? undefined;
+		if (CODE_BLOCK_STEP_TYPES.has(step.type)) {
+			const candidate = step as { code?: unknown; lang?: unknown; highlightedCode?: HighlightedCode };
+			if (typeof candidate.code !== 'string' || typeof candidate.lang !== 'string') continue;
+			candidate.highlightedCode = (await highlightCode(candidate.code, candidate.lang)) ?? undefined;
+		} else if (step.type === 'fill') {
+			const candidate = step as { code?: unknown; highlightedCode?: HighlightedCode };
+			if (typeof candidate.code !== 'string') continue;
+			const placeholderCode = candidate.code.replace(/\{\{[^}]+\}\}/g, 'blank');
+			candidate.highlightedCode = (await highlightCode(placeholderCode, trackLang)) ?? undefined;
+		} else if (step.type === 'parsons') {
+			if (typeof step.lang !== 'string' || !Array.isArray(step.lines)) continue;
+			for (const line of step.lines) {
+				if (!line || typeof line !== 'object' || typeof line.code !== 'string') continue;
+				line.highlightedCode = (await highlightCode(line.code, step.lang)) ?? undefined;
+			}
+		} else if (step.type === 'order') {
+			if (!Array.isArray(step.items)) continue;
+			for (const item of step.items) {
+				if (!item || typeof item !== 'object' || typeof item.text !== 'string') continue;
+				item.highlightedCode = (await highlightCode(item.text, trackLang)) ?? undefined;
+			}
+		} else if (step.type === 'match') {
+			if (!Array.isArray(step.pairs)) continue;
+			for (const pair of step.pairs) {
+				if (!pair || typeof pair !== 'object') continue;
+				if (typeof pair.left === 'string') pair.highlightedLeft = (await highlightCode(pair.left, trackLang)) ?? undefined;
+				if (typeof pair.right === 'string') pair.highlightedRight = (await highlightCode(pair.right, trackLang)) ?? undefined;
+			}
+		}
 	}
 	return lesson;
 }

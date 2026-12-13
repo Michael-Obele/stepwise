@@ -31,7 +31,7 @@
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">Task: {step.task}</p>
 <ReorderList
-	items={step.lines.map((l) => ({ id: l.id, label: l.code }))}
+	items={step.lines.map((l) => ({ id: l.id, label: l.code, highlightedCode: l.highlightedCode }))}
 	mode="parsons"
 	lang={step.lang}
 	solutionOrder={step.solutionOrder}

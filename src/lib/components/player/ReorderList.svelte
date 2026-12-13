@@ -12,7 +12,9 @@
 	import OutputPanel from './OutputPanel.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 
-	type Item = { id: string; label: string };
+	import type { HighlightedCode, HighlightToken } from '../../content/types';
+
+	type Item = { id: string; label: string; highlightedCode?: HighlightedCode };
 	let {
 		items,
 		mode,
@@ -182,10 +184,22 @@
 		announce('Removed "' + labelOf(id) + '" to the tray.');
 	}
 
+	function validTokenLines(label: string, hc: HighlightedCode | undefined): HighlightToken[][] | null {
+		if (!hc) return null;
+		const textLines = label.split('\n');
+		if (hc.lines.length !== textLines.length) return null;
+		for (let i = 0; i < textLines.length; i++) {
+			if ((hc.lines[i] ?? []).map((t) => t.text).join('') !== textLines[i]) return null;
+		}
+		return hc.lines;
+	}
+
 	const btn =
 		'inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
 	const rowText = $derived(mode === 'parsons' ? 'font-mono text-sm whitespace-pre' : 'text-sm');
 </script>
+
+{#snippet codeTokens(label: string, hc: HighlightedCode | undefined)}{@const tokenLines = validTokenLines(label, hc)}{#if tokenLines}{#each tokenLines as tls, ti}{#if ti > 0}{'\n'}{/if}{#each tls as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if tls.length === 0}{' '}{/if}{/each}{:else}{label}{/if}{/snippet}
 
 <p aria-live="polite" aria-atomic="true" class="sr-only">{announcement}</p>
 
@@ -204,7 +218,7 @@
 				ondragstart={(e) => dragStart(e, item.id)}
 			>
 				<button type="button" class={btn} disabled={locked} aria-label={'Place: ' + item.label} onclick={() => place(item.id)}>Place</button>
-				<span class={rowText}>{item.label}</span>
+				<span class={rowText}>{@render codeTokens(item.label, item.highlightedCode)}</span>
 			</li>
 		{:else}
 			<li class="text-sm text-neutral-600 dark:text-neutral-400">Tray is empty. Every line is in your program.</li>
@@ -232,7 +246,7 @@
 			ondrop={(e) => dropOnPlaced(e, id)}
 		>
 			<span class="w-7 shrink-0 text-right font-mono text-xs text-neutral-600 dark:text-neutral-300" aria-hidden="true">{i + 1}.</span>
-			<span class="min-w-0 flex-1 {rowText}">{labelOf(id)}</span>
+			<span class="min-w-0 flex-1 {rowText}">{@render codeTokens(labelOf(id), byId.get(id)?.highlightedCode)}</span>
 			<button type="button" class={btn} disabled={locked || i === 0} aria-label={'Move "' + labelOf(id) + '" up'} onclick={() => move(id, -1)}>Move up</button>
 			<button type="button" class={btn} disabled={locked || i === placed.length - 1} aria-label={'Move "' + labelOf(id) + '" down'} onclick={() => move(id, 1)}>Move down</button>
 			{#if mode === 'parsons'}

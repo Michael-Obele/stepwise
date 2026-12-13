@@ -51,6 +51,12 @@
 					: ''
 	);
 
+	function leftTokens(pair: MatchStep['pairs'][number]) {
+		const hc = pair.highlightedLeft;
+		if (!hc || hc.lines.length !== 1) return null;
+		const tokens = hc.lines[0] ?? [];
+		return tokens.map((t) => t.text).join('') === pair.left ? tokens : null;
+	}
 	function handleSelect(pairId: string, event: Event) {
 		const value = (event.currentTarget as HTMLSelectElement).value;
 		if (value !== '') onSelect(pairId, value);
@@ -66,8 +72,9 @@
 
 <div class="space-y-3">
 	{#each step.pairs as pair}
+		{@const leftToks = leftTokens(pair)}
 		<div class="flex flex-wrap items-center gap-3">
-			<label class="min-w-40 flex-1 font-medium" for={'match-' + pair.id}>{pair.left}</label>
+			<label class="min-w-40 flex-1 font-medium" for={'match-' + pair.id}>{#if leftToks}{#each leftToks as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if leftToks.length === 0}{' '}{/if}{:else}{pair.left}{/if}</label>
 			<select
 				id={'match-' + pair.id}
 				value={selections[pair.id] ?? ''}
