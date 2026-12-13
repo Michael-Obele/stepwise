@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, lessonIsLocked, missingPrerequisites } from '../../../../lib/progress/logic';
+	import { finishedConceptIds, lessonIsLocked, missingPrerequisites, nextLessonInOrder } from '../../../../lib/progress/logic';
 	import { loadProgress } from '../../../../lib/progress/store';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
@@ -12,6 +12,16 @@
 	let mounted = $state(false);
 	let finishedKeys = $state<Set<string>>(new Set());
 	const finishedConcepts = $derived(finishedConceptIds(data.allLessons, finishedKeys));
+	const nextLesson = $derived(mounted ? nextLessonInOrder(data.allLessons, finishedKeys) : undefined);
+	function shortSourceLabel(source: string): string {
+		try {
+			const url = new URL(source);
+			const path = url.pathname.replace(/\/$/, '');
+			return path.length > 0 ? url.host + path : url.host;
+		} catch {
+			return source.replace(/^https?:\/\//, '').replace(/\/$/, '');
+		}
+	}
 	function isFinished(lessonId: string): boolean {
 		return finishedKeys.has(data.track.id + '/' + lessonId);
 	}
@@ -53,15 +63,37 @@
 			{#each data.lessons as lesson}
 				{@const missing = missingTitles(lesson)}
 				{@const locked = mounted && lessonIsLocked({ trackId: lesson.trackId, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
+				{@const finished = mounted && isFinished(lesson.lessonId)}
 				<li class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
-					<a
-						href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-						class="text-lg font-semibold text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
-					>
+					<div class="flex flex-wrap items-center gap-2">
+						<a
+							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
+							class="text-lg font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+						>
+						{#if nextLesson && nextLesson.lessonId === lesson.lessonId && lesson.trackId === nextLesson.trackId}
+							<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
+						{/if}
+					</div>
 					<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
 						{lesson.moduleTitle} · about {lesson.minutes} minutes
 					</p>
-					{#if mounted && isFinished(lesson.lessonId)}
+					{#if locked}
+						<a
+							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
+							class="mt-3 inline-flex min-h-12 items-center rounded-full border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Open this lesson anyway</a
+						>
+					{:else if finished}
+						<a
+							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
+							class="mt-3 inline-flex min-h-12 items-center rounded-full border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Retake this lesson</a
+						>
+					{:else}
+						<a
+							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
+							class="mt-3 inline-flex min-h-12 items-center rounded-full bg-neutral-900 px-5 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start this lesson</a
+						>
+					{/if}
+					{#if finished}
 						<p class="mt-2"><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span></p>
 					{/if}
 					{#if locked}
@@ -79,9 +111,10 @@
 								<li>
 									<a
 										href={source}
+										title={source}
 										target="_blank"
-										rel="noreferrer"
-										class="break-all text-emerald-800 underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{source}</a
+										rel="noreferrer noopener"
+										class="break-all rounded-sm text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{shortSourceLabel(source)}</a
 									>
 								</li>
 							{/each}
