@@ -43,7 +43,7 @@ In order, every lesson must contain:
 3. At least one do-class step (`fill`, `edit`, or `parsons`). `spotbug` satisfies no slot; it is enrichment between predict and do.
 4. `recap` as the last step, or `recall` as the last step in the closing role (it carries `nextConcept`). A closing `recall` does not count as the predict-class step in rule 2.
 
-Support fading across a module (authoring rule, not checker-enforced): early lessons lean on complete `showCode` plus `fill`; middle lessons add `edit` with a working-shaped starter; the module's final lesson states its edit task as a spec sentence with a starter that is only a skeleton. Never jump from full examples straight to a blank page inside one lesson.
+Support fading across a module (authoring rule, not checker-enforced): early lessons lean on complete `showCode` plus `fill`; middle lessons add `edit` with a working-shaped starter; the module's final lesson states its edit task as a spec sentence with a starter that is only a skeleton. Never jump from full examples straight to a blank page inside one lesson. Fade by module position: complete worked examples in early modules; in later modules show skeleton or completion-first examples (signature and setup shown, body completed in `fill` or `edit`). Put recall before recap for the core rule in most lessons.
 
 
 ### Beginner coverage rules (checker warnings, R1-R8)
@@ -70,7 +70,7 @@ When using a thin type, a scoped checker PASS on that lesson is required proof.
 | Type | Required fields beyond `type`/`say` | Checker behaviour |
 | --- | --- | --- |
 | `say` | none | Markdown-lite and safety checks only (section 2); no word-count limit |
-| `showCode` | `lang`, `code`, `focus` (array of `{lines:[from,to], note, goal?}`, 1-based lines; `goal` names the purpose of the range (aim for at most 80 chars; schema allows 320)) | Always set `expectedOutput`: the checker compiles and runs `code` and compares trimmed stdout. Without `expectedOutput` the checker skips the run, so an unverified example can slip in. The player shows `goal` as the heading above `note` when present. |
+| `showCode` | `lang`, `code`, `focus` (array of `{lines:[from,to], note, goal}`, 1-based lines; `goal` is required on every focus entry: a 2 to 6 word verb phrase naming that range's subgoal (aim for at most 80 chars; schema allows 320)) | Always set `expectedOutput`: the checker compiles and runs `code` and compares trimmed stdout. Without `expectedOutput` the checker skips the run, so an unverified example can slip in. The checker fails any focus entry with no `goal` (subgoal label required). The player shows `goal` as the heading above `note`. |
 | `predict` | `lang`, `code`, `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (exactly one line per wrong choice) | Runs `code`; `choices[answerIndex]` must equal the actual trimmed stdout. |
 | `run` | `lang`, `code`, `expectedOutput`, `note`, optional `argv` (at most 8 strings), optional `stdin` (at most 10 KB) | Runs `code` with `argv`/`stdin` fed through (no shell); stdout must match `expectedOutput` under `normalize`. The player shows editable argument and stdin inputs when either field is present. |
 | `fill` | `code` with `{{blankId}}` markers, `expectedOutput`, `blanks` (at least 1; each `id`, `choices` at least 2 (aim 2 to 4), `answerIndex`, `why`). No `lang` field on fill. | Substitutes each blank's chosen choice, then compiles, runs, and compares to `expectedOutput`. |
@@ -98,6 +98,7 @@ The only exception is intentional-error code that is the exercise itself: a `spo
 - Joining `solutionOrder` line codes with newlines is the assembled program. The checker compiles and runs it and compares stdout to `expectedOutput` under `normalize`. Indentation is part of `code`, so write lines exactly as they should appear.
 - Each `acceptOrders` entry must contain exactly the `solutionOrder` id set and is compile-run the same way; use it only for genuinely interchangeable lines (for example two closing braces whose indentation differs).
 - Distractor probe: the checker inserts each distractor line after the first solution line and runs it. It must fail to compile, time out, or change the output. An inert distractor (comment, dead assignment the program never prints) fails the lesson, the same way an edit starter that already passes does. `why` explains on a wrong inclusion in the player.
+- Parsons bridge: place a parsons step assembling a function before an `edit` step that writes the same or a similar function, and include a distractor line in that parsons step.
 - Keep one logical line per entry. A line split mid-expression produces a program that does not compile and the checker reports the compiler output with the step named.
 
 ## 4b. Trace rules and the probe method

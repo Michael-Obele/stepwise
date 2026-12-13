@@ -15,7 +15,6 @@ const pendingRecallNextConcept: { at: string; nextConcept: string | null }[] = [
 const pendingRecapNextConcept: { at: string; nextConcept: string | null }[] = [];
 const pendingLessonPrerequisites: { at: string; prerequisites: string[] }[] = [];
 const KEBAB_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
-let focusWithoutGoal = 0;
 const sizes: { path: string; bytes: number }[] = [];
 let lessonsChecked = 0;
 
@@ -26,7 +25,7 @@ let lessonsChecked = 0;
 // waiter queue stays empty.
 const LESSON_CHECK_CONCURRENCY = 4;
 
-// Per-lesson output sink. fail/warn/addSkip and the pending/focus helpers
+// Per-lesson output sink. fail/warn/addSkip and the pending helpers
 // route here while a lesson runs (via lessonSinkStorage, so interleaved
 // lessons each land in their own sink) and to the global accumulators
 // otherwise. main merges each lesson's sink into the globals in original
@@ -39,11 +38,10 @@ interface LessonSink {
 	pendingRecallNextConcept: { at: string; nextConcept: string | null }[];
 	pendingRecapNextConcept: { at: string; nextConcept: string | null }[];
 	pendingLessonPrerequisites: { at: string; prerequisites: string[] }[];
-	focusWithoutGoal: number;
 }
 const lessonSinkStorage = new AsyncLocalStorage<LessonSink>();
 function newLessonSink(): LessonSink {
-	return { failures: [], warnings: [], skips: [], pendingRecallNextConcept: [], pendingRecapNextConcept: [], pendingLessonPrerequisites: [], focusWithoutGoal: 0 };
+	return { failures: [], warnings: [], skips: [], pendingRecallNextConcept: [], pendingRecapNextConcept: [], pendingLessonPrerequisites: [] };
 }
 function mergeLessonSink(sink: LessonSink): void {
 	failures.push(...sink.failures);
@@ -52,7 +50,6 @@ function mergeLessonSink(sink: LessonSink): void {
 	pendingRecallNextConcept.push(...sink.pendingRecallNextConcept);
 	pendingRecapNextConcept.push(...sink.pendingRecapNextConcept);
 	pendingLessonPrerequisites.push(...sink.pendingLessonPrerequisites);
-	focusWithoutGoal += sink.focusWithoutGoal;
 }
 async function runLessonsWithConcurrency<T>(items: T[], run: (item: T) => Promise<void>): Promise<void> {
 	let nextIndex = 0;
@@ -88,12 +85,6 @@ function addPendingRecapNextConcept(pending: { at: string; nextConcept: string |
 
 function addPendingLessonPrerequisites(pending: { at: string; prerequisites: string[] }): void {
 	(lessonSinkStorage.getStore()?.pendingLessonPrerequisites ?? pendingLessonPrerequisites).push(pending);
-}
-
-function noteFocusWithoutGoal(): void {
-	const sink = lessonSinkStorage.getStore();
-	if (sink) sink.focusWithoutGoal++;
-	else focusWithoutGoal++;
 }
 
 function parseWith<T>(schema: v.GenericSchema<T>, data: unknown, at: string): T | null {
@@ -933,9 +924,10 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 		}
 		addPendingLessonPrerequisites({ at, prerequisites: [...lesson.prerequisites] });
 		if (s.type === 'showCode') {
+			const sat = at + ' step[' + i + ']';
 			const lineCount = s.code.split('\n').length;
 			for (const f of s.focus) {
-				if (!f.goal) noteFocusWithoutGoal();
+				if (!f.goal) fail(sat, 'showCode focus range has no goal (subgoal label required)');
 				// Deviation: design 3.7.1 makes out-of-bounds focus a failure, but 9 shipped ranges
 				// exceed their code and migration requires those lessons unchanged. Warn; player clamps.
 				if (!(f.lines[0] >= 1 && f.lines[0] <= f.lines[1] && f.lines[1] <= lineCount)) {
@@ -1213,7 +1205,6 @@ async function main(): Promise<void> {
 	console.log('lessons checked: ' + lessonsChecked);
 	console.log('largest lesson files: ' + sizes.slice(0, 3).map((s) => s.path + ' (' + s.bytes + ' B)').join(', '));
 	for (const s of skips) console.log('SKIP ' + s);
-	if (focusWithoutGoal > 0) console.log('WARN focus ranges without goal: ' + focusWithoutGoal + ' (non-blocking; goal is optional until a future schema bump)');
 	for (const w of warnings) console.log('WARN ' + w);
 	if (failures.length > 0) {
 		console.log('FAILURES (' + failures.length + '):');
