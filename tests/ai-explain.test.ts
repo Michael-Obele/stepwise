@@ -1,11 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	AI_ANSWER_A_CAP,
 	AI_CONFIG_KEY,
 	AI_KEY_KEY,
+	AI_REASONING_CAP,
+	AI_THREAD_LAST_ANSWER_CAP,
+	AI_THREAD_MAX_MESSAGES,
+	AI_THREAD_OLDER_ANSWER_CAP,
+	AI_THREAD_TOTAL_CAP,
 	buildExplainMessages,
 	clearAiConfig,
 	extractStepContext,
 	fetchExplain,
+	fetchExplainTurn,
+	historyForProvider,
+	legacyRecordToThread,
 	loadAiConfig,
 	loadAiKey,
 	mergeLoadedAiField,
@@ -13,9 +22,11 @@ import {
 	saveAiKey,
 	testConnection,
 	validateAiAnswerRecord,
+	validateAiThreadRecord,
 	validateBaseUrl,
 	type AiConfig,
 	type AiStorage,
+	type AiThreadMessage,
 	type ChatMessage
 } from '../src/lib/ai/explain';
 
@@ -593,4 +604,269 @@ test('cleanAiKey trims whitespace and one pair of surrounding quotes on save and
 	expect(loadAiKey(storage)).toBe('sk-secret-123');
 	storage.setItem('stepwise-ai-key', '  sk-other\n');
 	expect(loadAiKey(storage)).toBe('sk-other');
+});
+
+const HISTORY_MARKER = '\n[... earlier part omitted ...]';
+
+describe('validateAiThreadRecord', () => {
+	test('accepts a valid thread at the caps and returns a normalized copy', () => {
+		const raw = {
+			v: 2,
+			updatedAt: 999,
+			extra: 'dropped',
+			messages: [
+				{ role: 'user', content: 'q'.repeat(1000), at: 1, junk: true },
+				{ role: 'assistant', content: 'a'.repeat(20000), at: 2, reasoning: 'r'.repeat(8000) }
+			]
+		};
+		const valid = validateAiThreadRecord(raw);
+		expect(valid).toEqual({
+			v: 2,
+			updatedAt: 999,
+			messages: [
+				{ role: 'user', content: 'q'.repeat(1000), at: 1 },
+				{ role: 'assistant', content: 'a'.repeat(20000), at: 2, reasoning: 'r'.repeat(8000) }
+			]
+		});
+		expect(valid?.messages).not.toBe(raw.messages);
+	});
+
+	test('accepts an empty user message (asking with no custom question) but rejects empty assistant content', () => {
+		expect(
+			validateAiThreadRecord({
+				v: 2,
+				updatedAt: 1,
+				messages: [
+					{ role: 'user', content: '' },
+					{ role: 'assistant', content: 'answer' }
+				]
+			})
+		).not.toBeNull();
+		expect(
+			validateAiThreadRecord({
+				v: 2,
+				updatedAt: 1,
+				messages: [
+					{ role: 'user', content: 'q' },
+					{ role: 'assistant', content: '' }
+				]
+			})
+		).toBeNull();
+	});
+
+	test('rejects wrong version, message counts, and top-level shapes', () => {
+		const message = { role: 'user', content: 'q' };
+		expect(validateAiThreadRecord({ v: 1, updatedAt: 1, messages: [message] })).toBeNull();
+		expect(validateAiThreadRecord({ v: 3, updatedAt: 1, messages: [message] })).toBeNull();
+		expect(validateAiThreadRecord({ updatedAt: 1, messages: [message] })).toBeNull();
+		expect(validateAiThreadRecord({ v: 2, updatedAt: 1, messages: [] })).toBeNull();
+		expect(
+			validateAiThreadRecord({
+				v: 2,
+				updatedAt: 1,
+				messages: Array.from({ length: AI_THREAD_MAX_MESSAGES + 1 }, () => message)
+			})
+		).toBeNull();
+		expect(
+			validateAiThreadRecord({
+				v: 2,
+				updatedAt: 1,
+				messages: Array.from({ length: AI_THREAD_MAX_MESSAGES }, () => message)
+			})
+		).not.toBeNull();
+		expect(validateAiThreadRecord(null)).toBeNull();
+		expect(validateAiThreadRecord('nope')).toBeNull();
+		expect(validateAiThreadRecord([message])).toBeNull();
+		expect(validateAiThreadRecord({ v: 2, updatedAt: 1, messages: 'nope' })).toBeNull();
+	});
+
+	test('rejects bad roles, oversize fields, and bad timestamps', () => {
+		const wrap = (messages: unknown) => ({ v: 2, updatedAt: 10, messages });
+		const assistant = { role: 'assistant', content: 'a' };
+		expect(validateAiThreadRecord(wrap([{ role: 'system', content: 'q' }]))).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ content: 'q' }]))).toBeNull();
+		expect(validateAiThreadRecord(wrap(['q']))).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ role: 'user', content: 'q'.repeat(1001) }, assistant]))).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ role: 'user', content: 'q' }, { role: 'assistant', content: 'a'.repeat(20001) }]))).toBeNull();
+		expect(
+			validateAiThreadRecord(
+				wrap([{ role: 'user', content: 'q' }, { role: 'assistant', content: 'a', reasoning: 'r'.repeat(AI_REASONING_CAP + 1) }])
+			)
+		).toBeNull();
+		expect(
+			validateAiThreadRecord(wrap([{ role: 'user', content: 'q' }, { role: 'assistant', content: 'a', reasoning: '' }]))
+		).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ role: 'user', content: 'q', at: -1 }]))).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ role: 'user', content: 'q', at: Number.NaN }]))).toBeNull();
+		expect(validateAiThreadRecord(wrap([{ role: 'user', content: 'q', at: 'now' }]))).toBeNull();
+		const oneMessage = [{ role: 'user', content: 'q' }];
+		expect(validateAiThreadRecord({ v: 2, messages: oneMessage })).toBeNull();
+		expect(validateAiThreadRecord({ v: 2, updatedAt: -1, messages: oneMessage })).toBeNull();
+		expect(validateAiThreadRecord({ v: 2, updatedAt: Number.NaN, messages: oneMessage })).toBeNull();
+		expect(validateAiThreadRecord({ v: 2, updatedAt: 'now', messages: oneMessage })).toBeNull();
+	});
+});
+
+describe('legacyRecordToThread', () => {
+	test('maps a legacy record to a user/assistant pair at the record timestamp', () => {
+		expect(legacyRecordToThread({ q: 'why?', a: 'because', at: 123 })).toEqual([
+			{ role: 'user', content: 'why?', at: 123 },
+			{ role: 'assistant', content: 'because', at: 123 }
+		]);
+		expect(legacyRecordToThread({ q: '', a: 'because', at: 0 })).toEqual([
+			{ role: 'user', content: '', at: 0 },
+			{ role: 'assistant', content: 'because', at: 0 }
+		]);
+	});
+});
+
+describe('historyForProvider', () => {
+	function tenExchanges(): AiThreadMessage[] {
+		const messages: AiThreadMessage[] = [];
+		for (let i = 0; i < 10; i++) {
+			messages.push({ role: 'user', content: 'question-' + i });
+			messages.push({
+				role: 'assistant',
+				content: 'A' + i + '-' + 'x'.repeat(i === 9 ? 7000 : 5000),
+				reasoning: 'SECRET_REASONING_' + i
+			});
+		}
+		return messages;
+	}
+
+	test('keeps the last 8 messages within budget with per-message caps, in order, without reasoning', () => {
+		const history = historyForProvider(tenExchanges());
+		const total = history.reduce((sum, m) => sum + m.content.length, 0);
+		expect(total).toBeLessThanOrEqual(AI_THREAD_TOTAL_CAP);
+		expect(history).toHaveLength(8);
+		expect(history.map((m) => m.role)).toEqual([
+			'user', 'assistant', 'user', 'assistant', 'user', 'assistant', 'user', 'assistant'
+		]);
+		// Chronological: exchanges 6..9 survive, users intact.
+		expect(history.filter((m) => m.role === 'user').map((m) => m.content)).toEqual([
+			'question-6', 'question-7', 'question-8', 'question-9'
+		]);
+		const assistants = history.filter((m) => m.role === 'assistant');
+		for (const older of assistants.slice(0, -1)) {
+			expect(older.content.length).toBe(AI_THREAD_OLDER_ANSWER_CAP + HISTORY_MARKER.length);
+			expect(older.content.endsWith(HISTORY_MARKER)).toBe(true);
+		}
+		const last = assistants[assistants.length - 1];
+		expect(last.content.length).toBe(AI_THREAD_LAST_ANSWER_CAP + HISTORY_MARKER.length);
+		expect(last.content.startsWith('A9-')).toBe(true);
+		expect(last.content.endsWith(HISTORY_MARKER)).toBe(true);
+		// Head-sliced: the retained text is the start of the original answer.
+		expect(assistants[0].content.startsWith('A6-')).toBe(true);
+		// Reasoning never reaches the provider, and only role/content are sent.
+		expect(JSON.stringify(history)).not.toContain('SECRET_REASONING');
+		for (const m of history) expect(Object.keys(m).sort()).toEqual(['content', 'role']);
+	});
+
+	test('drops oldest whole pairs until the total is within the cap', () => {
+		const messages: AiThreadMessage[] = [];
+		for (let i = 6; i < 10; i++) {
+			messages.push({ role: 'user', content: 'Q' + i + '-' + 'q'.repeat(2000) });
+			messages.push({ role: 'assistant', content: 'A' + i + '-' + 'x'.repeat(7000) });
+		}
+		const history = historyForProvider(messages);
+		const total = history.reduce((sum, m) => sum + m.content.length, 0);
+		expect(total).toBeLessThanOrEqual(AI_THREAD_TOTAL_CAP);
+		// The oldest pair (exchange 6) was dropped whole; exchange 7 leads.
+		expect(history).toHaveLength(6);
+		expect(history[0].role).toBe('user');
+		expect(history[0].content.startsWith('Q7-')).toBe(true);
+		expect(JSON.stringify(history)).not.toContain('Q6-');
+	});
+
+	test('passes short history through unchanged and returns [] for empty input', () => {
+		expect(historyForProvider([])).toEqual([]);
+		expect(
+			historyForProvider([
+				{ role: 'user', content: 'earlier q' },
+				{ role: 'assistant', content: 'earlier a', reasoning: 'hidden' }
+			])
+		).toEqual([
+			{ role: 'user', content: 'earlier q' },
+			{ role: 'assistant', content: 'earlier a' }
+		]);
+	});
+});
+
+describe('buildExplainMessages with history', () => {
+	test('puts history between the system prompt and the final user message', () => {
+		const messages = buildExplainMessages({
+			trackTitle: 'Python',
+			lessonTitle: 'Loops',
+			stepType: 'predict',
+			contextText: 'ctx',
+			question: 'follow up?',
+			history: [
+				{ role: 'user', content: 'earlier question' },
+				{ role: 'assistant', content: 'earlier answer', reasoning: 'hidden reasoning' }
+			]
+		});
+		expect(messages).toHaveLength(4);
+		expect(messages[0].role).toBe('system');
+		expect(messages[1]).toEqual({ role: 'user', content: 'earlier question' });
+		expect(messages[2]).toEqual({ role: 'assistant', content: 'earlier answer' });
+		expect(messages[3].role).toBe('user');
+		expect(messages[3].content).toContain('follow up?');
+		expect(messages[3].content).toContain('ctx');
+		expect(JSON.stringify(messages)).not.toContain('hidden reasoning');
+	});
+
+	test('without history the messages are unchanged', () => {
+		const base = { trackTitle: 'Python', lessonTitle: 'Loops', stepType: 'predict', contextText: 'ctx', question: 'q?' };
+		const plain = buildExplainMessages(base);
+		expect(buildExplainMessages({ ...base, history: [] })).toEqual(plain);
+		expect(buildExplainMessages({ ...base, history: undefined })).toEqual(plain);
+		expect(plain.map((m) => m.role)).toEqual(['system', 'user']);
+	});
+});
+
+describe('fetchExplainTurn', () => {
+	const messages: ChatMessage[] = [{ role: 'user', content: 'hi' }];
+
+	test('returns text and reasoning separately', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, {
+				choices: [{ message: { content: 'Visible answer.', reasoning_content: 'Thinking steps.' } }]
+			})) as unknown as typeof fetch;
+		const turn = await fetchExplainTurn({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(turn).toEqual({ text: 'Visible answer.', reasoningText: 'Thinking steps.' });
+		const fallback = await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(fallback).toBe('Visible answer.');
+	});
+
+	test('separates reasoning-only replies and fetchExplain still falls back to reasoning', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, {
+				choices: [{ message: { content: '', reasoning_content: 'Reasoned answer.' } }]
+			})) as unknown as typeof fetch;
+		const turn = await fetchExplainTurn({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(turn).toEqual({ text: '', reasoningText: 'Reasoned answer.' });
+		expect(await fetchExplain({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn })).toBe('Reasoned answer.');
+	});
+
+	test('caps text at the answer cap and reasoning at the reasoning cap, and omits empty reasoning', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, {
+				choices: [{ message: { content: 'x'.repeat(25_000), reasoning_content: 'r'.repeat(9000) } }]
+			})) as unknown as typeof fetch;
+		const turn = await fetchExplainTurn({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn });
+		expect(turn.text.length).toBe(AI_ANSWER_A_CAP);
+		expect(turn.reasoningText?.length).toBe(AI_REASONING_CAP);
+		const plainFetch = (async () =>
+			jsonResponse(200, { choices: [{ message: { content: 'plain' } }] })) as unknown as typeof fetch;
+		const plain = await fetchExplainTurn({ config: baseConfig, key: 'sk-secret-123', messages, fetchFn: plainFetch });
+		expect(plain.text).toBe('plain');
+		expect(plain.reasoningText).toBeUndefined();
+	});
+
+	test('throws the unexpected-reply message when both text and reasoning are empty', async () => {
+		const fetchFn = (async () =>
+			jsonResponse(200, { choices: [{ message: { content: '', reasoning_content: '' } }] })) as unknown as typeof fetch;
+		const message = await thrownMessage(fetchExplainTurn({ config: baseConfig, key: 'k', messages, fetchFn }));
+		expect(message).toContain('no readable text in the response');
+	});
 });

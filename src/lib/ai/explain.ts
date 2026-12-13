@@ -143,6 +143,115 @@ export function validateAiAnswerRecord(raw: unknown): AiAnswerRecord | null {
 	return { q, a, at };
 }
 
+export interface AiThreadMessage {
+	role: 'user' | 'assistant';
+	content: string;
+	at?: number;
+	reasoning?: string;
+}
+
+export interface AiThreadRecord {
+	v: 2;
+	messages: AiThreadMessage[];
+	updatedAt: number;
+}
+
+export const AI_THREAD_MAX_MESSAGES = 40;
+export const AI_THREAD_TOTAL_CAP = 12000;
+export const AI_THREAD_LAST_ANSWER_CAP = 6000;
+export const AI_THREAD_OLDER_ANSWER_CAP = 800;
+export const AI_THREAD_HISTORY_MAX_MESSAGES = 8;
+export const AI_REASONING_CAP = 8000;
+
+const HISTORY_TRUNCATION_MARKER = '\n[... earlier part omitted ...]';
+
+/**
+ * Validate a stored AI conversation thread ({ v: 2, messages, updatedAt }).
+ * Strict, like validateAiAnswerRecord: any wrong type, oversize field,
+ * bad role, bad timestamp, or empty assistant/reasoning content is corrupt
+ * and yields null; oversize is rejected, never truncated.
+ * User content may be empty: asking with no custom question stores an empty
+ * user message (the legacy record's q was allowed to be empty too), and that
+ * must round-trip. Assistant content must be non-empty. If reasoning is
+ * present it must be a non-empty string within AI_REASONING_CAP.
+ */
+export function validateAiThreadRecord(raw: unknown): AiThreadRecord | null {
+	if (!isRecord(raw)) return null;
+	if (raw.v !== 2) return null;
+	if (typeof raw.updatedAt !== 'number' || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) return null;
+	if (!Array.isArray(raw.messages) || raw.messages.length === 0 || raw.messages.length > AI_THREAD_MAX_MESSAGES) {
+		return null;
+	}
+	const messages: AiThreadMessage[] = [];
+	for (const item of raw.messages) {
+		if (!isRecord(item)) return null;
+		const role = item.role;
+		if (role !== 'user' && role !== 'assistant') return null;
+		const cap = role === 'user' ? AI_ANSWER_Q_CAP : AI_ANSWER_A_CAP;
+		if (typeof item.content !== 'string' || item.content.length > cap) return null;
+		if (role === 'assistant' && item.content.length === 0) return null;
+		const message: AiThreadMessage = { role, content: item.content };
+		if (item.at !== undefined) {
+			if (typeof item.at !== 'number' || !Number.isFinite(item.at) || item.at < 0) return null;
+			message.at = item.at;
+		}
+		if (item.reasoning !== undefined) {
+			if (typeof item.reasoning !== 'string' || item.reasoning.length === 0 || item.reasoning.length > AI_REASONING_CAP) {
+				return null;
+			}
+			message.reasoning = item.reasoning;
+		}
+		messages.push(message);
+	}
+	return { v: 2, messages, updatedAt: raw.updatedAt };
+}
+
+/** Map a legacy single-pair record onto a two-message thread. No write-back. */
+export function legacyRecordToThread(record: AiAnswerRecord): AiThreadMessage[] {
+	return [
+		{ role: 'user', content: record.q, at: record.at },
+		{ role: 'assistant', content: record.a, at: record.at }
+	];
+}
+
+function cappedHistoryContent(content: string, cap: number): string {
+	if (content.length <= cap) return content;
+	return content.slice(0, cap) + HISTORY_TRUNCATION_MARKER;
+}
+
+/**
+ * Provider history for a follow-up ask, within a fixed character budget.
+ * Takes the last AI_THREAD_HISTORY_MAX_MESSAGES messages in chronological
+ * order; caps each message (user AI_ANSWER_Q_CAP, newest assistant when it
+ * is the last message AI_THREAD_LAST_ANSWER_CAP, older assistants
+ * AI_THREAD_OLDER_ANSWER_CAP) by head-slicing and appending the
+ * truncation marker only when truncated; then drops oldest messages from
+ * the front (whole user+assistant pairs where possible) until the total is
+ * within AI_THREAD_TOTAL_CAP. Reasoning is never included.
+ */
+export function historyForProvider(messages: readonly AiThreadMessage[]): ChatMessage[] {
+	const window = messages.slice(-AI_THREAD_HISTORY_MAX_MESSAGES);
+	const out: ChatMessage[] = window.map((message, index) => {
+		const isLast = index === window.length - 1;
+		const cap =
+			message.role === 'user'
+				? AI_ANSWER_Q_CAP
+				: isLast
+					? AI_THREAD_LAST_ANSWER_CAP
+					: AI_THREAD_OLDER_ANSWER_CAP;
+		return { role: message.role, content: cappedHistoryContent(message.content, cap) };
+	});
+	const total = (): number => out.reduce((sum, message) => sum + message.content.length, 0);
+	while (out.length > 0 && total() > AI_THREAD_TOTAL_CAP) {
+		if (out.length >= 2 && out[0].role === 'user' && out[1].role === 'assistant') {
+			out.splice(0, 2);
+		} else {
+			out.splice(0, 1);
+		}
+	}
+	return out;
+}
+
 export function clearAiConfig(storage?: AiStorage): boolean {
 	const store = storageOrDefault(storage);
 	if (!store) return false;
@@ -364,6 +473,7 @@ export interface BuildExplainMessagesArgs {
 	contextText: string;
 	question?: string;
 	instructions?: string;
+	history?: readonly AiThreadMessage[];
 }
 
 export function buildExplainMessages(args: BuildExplainMessagesArgs): ChatMessage[] {
@@ -389,8 +499,10 @@ export function buildExplainMessages(args: BuildExplainMessagesArgs): ChatMessag
 		'Step type: ' + args.stepType + '\n\n' +
 		'Context:\n' + cappedContext + '\n\n' +
 		'Question:\n' + question;
+	const historyMessages = args.history ? historyForProvider(args.history) : [];
 	return [
 		{ role: 'system', content: system },
+		...historyMessages,
 		{ role: 'user', content: user }
 	];
 }
@@ -435,7 +547,12 @@ function statusFromError(err: unknown): number | undefined {
 const UNEXPECTED_REPLY_MESSAGE =
 	'The AI provider sent an unexpected reply (no readable text in the response). Check the model name supports chat completions.';
 
-async function requestChat(args: RequestChatArgs): Promise<string> {
+export interface AiExplainTurn {
+	text: string;
+	reasoningText?: string;
+}
+
+async function requestChatTurn(args: RequestChatArgs): Promise<AiExplainTurn> {
 	const key = (args.key ?? '').trim();
 	if (key.length === 0) throw new Error('Add your AI key on the dashboard first.');
 	const model = (args.config.model ?? '').trim();
@@ -510,14 +627,30 @@ async function requestChat(args: RequestChatArgs): Promise<string> {
 	}
 	// Cap at the storage limit (AI_ANSWER_A_CAP) here, at the fetch boundary,
 	// so the live answer, the stored answer and a restored answer are the same
-	// text. Truncation is silent.
-	if (resultText.length > 0) return resultText.slice(0, AI_ANSWER_A_CAP);
-	if (resultReasoning && resultReasoning.length > 0) return resultReasoning.slice(0, AI_ANSWER_A_CAP);
-	throw new Error(UNEXPECTED_REPLY_MESSAGE);
+	// text. Reasoning is capped separately at AI_REASONING_CAP. Truncation is silent.
+	if (resultText.length === 0 && !(resultReasoning && resultReasoning.length > 0)) {
+		throw new Error(UNEXPECTED_REPLY_MESSAGE);
+	}
+	return {
+		text: resultText.slice(0, AI_ANSWER_A_CAP),
+		reasoningText:
+			resultReasoning && resultReasoning.length > 0
+				? resultReasoning.slice(0, AI_REASONING_CAP)
+				: undefined
+	};
+}
+
+async function requestChat(args: RequestChatArgs): Promise<string> {
+	const turn = await requestChatTurn(args);
+	return (turn.text || turn.reasoningText || '').slice(0, AI_ANSWER_A_CAP);
 }
 
 export function fetchExplain(args: FetchExplainArgs): Promise<string> {
 	return requestChat({ ...args, temperature: 0.3 });
+}
+
+export function fetchExplainTurn(args: FetchExplainArgs): Promise<AiExplainTurn> {
+	return requestChatTurn({ ...args, temperature: 0.3 });
 }
 
 export async function testConnection(args: {

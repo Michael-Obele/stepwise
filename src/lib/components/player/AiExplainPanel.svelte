@@ -2,17 +2,30 @@
 	import { onDestroy, onMount } from 'svelte';
 	import {
 		AI_ANSWER_Q_CAP,
+		AI_THREAD_MAX_MESSAGES,
 		buildExplainMessages,
-		fetchExplain,
+		fetchExplainTurn,
+		legacyRecordToThread,
 		loadAiConfig,
 		loadAiKey,
 		validateAiAnswerRecord,
+		validateAiThreadRecord,
 		validateBaseUrl,
-		type AiConfig
+		type AiConfig,
+		type AiThreadMessage
 	} from '../../ai/explain';
 	import { deleteSettingValue, getSettingValue, putSettingValue } from '../../progress/store';
 	import { toast } from 'svelte-sonner';
 	import MarkdownText from './MarkdownText.svelte';
+	import * as Accordion from '../ui/accordion/index.js';
+	import * as Trace from '../ui/trace/index.js';
+
+	const DEFAULT_QUESTION = 'Explain this step in plain words for a beginner.';
+
+	interface Exchange {
+		user?: AiThreadMessage;
+		assistant?: AiThreadMessage;
+	}
 
 	let { trackTitle, lessonTitle, stepType, contextText, storageKey, disabledReason = undefined }: {
 		trackTitle: string;
@@ -24,7 +37,7 @@
 	} = $props();
 
 	let question = $state('');
-	let answer = $state('');
+	let thread = $state<AiThreadMessage[]>([]);
 	let error = $state('');
 	let asking = $state(false);
 	let config = $state<AiConfig | null>(null);
@@ -33,7 +46,7 @@
 	onMount(() => {
 		config = loadAiConfig();
 		savedKey = loadAiKey();
-		// Restore this step's saved answer (if any). When the panel is
+		// Restore this step's saved conversation (if any). When the panel is
 		// suppressed (exam via EditStep's disabledReason), no load or write
 		// runs: the ask path is unreachable there by construction, and this
 		// guard keeps persistence entirely out of that branch. In Player's
@@ -42,13 +55,24 @@
 		const keyAtMount = storageKey;
 		void getSettingValue<unknown>(keyAtMount)
 			.then((raw) => {
-				const valid = validateAiAnswerRecord(raw);
-				if (!valid) return;
-				// Guards: same key as at mount, no newer answer, no ask in
-				// flight, and the question field untouched (typing wins).
-				if (keyAtMount !== storageKey || answer || asking) return;
-				if (!question) question = valid.q;
-				answer = valid.a;
+				const threadRecord = validateAiThreadRecord(raw);
+				let loaded: AiThreadMessage[] | null = threadRecord ? threadRecord.messages : null;
+				if (!loaded) {
+					// Legacy single-pair record: migrate in memory only. Nothing
+					// is written back until the next successful ask saves v2.
+					const legacy = validateAiAnswerRecord(raw);
+					if (legacy) loaded = legacyRecordToThread(legacy);
+				}
+				if (!loaded) return;
+				// Guards: same key as at mount, no newer conversation, no ask
+				// in flight. A non-empty question draft is never overwritten,
+				// but the thread still loads behind it (typing wins).
+				if (keyAtMount !== storageKey || thread.length > 0 || asking) return;
+				thread = loaded;
+				if (!question) {
+					const lastUser = [...loaded].reverse().find((message) => message.role === 'user');
+					if (lastUser) question = lastUser.content;
+				}
 			})
 			.catch(() => {
 				// Storage unavailable: the panel simply starts empty.
@@ -67,6 +91,29 @@
 		}
 	});
 	const ready = $derived(Boolean(config && hasKey && hasModel && baseUrlValid));
+
+	const exchanges = $derived.by((): Exchange[] => {
+		const pairs: Exchange[] = [];
+		for (let i = 0; i < thread.length; i++) {
+			const message = thread[i];
+			if (message.role === 'user') {
+				const next = thread[i + 1];
+				if (next && next.role === 'assistant') {
+					pairs.push({ user: message, assistant: next });
+					i++;
+				} else {
+					// Trailing user-only exchange: should not occur persisted,
+					// but render it gracefully instead of dropping it.
+					pairs.push({ user: message });
+				}
+			} else {
+				pairs.push({ assistant: message });
+			}
+		}
+		return pairs;
+	});
+	const latestExchange = $derived(exchanges[exchanges.length - 1]);
+	const olderExchanges = $derived(exchanges.slice(0, -1));
 
 	let controller: AbortController | undefined;
 	let requestSeq = 0;
@@ -87,7 +134,6 @@
 		toast.loading('Asking your AI...', { id: toastId });
 		asking = true;
 		error = '';
-		answer = '';
 		const timer = setTimeout(() => myController.abort(), 60000);
 		try {
 			const messages = buildExplainMessages({
@@ -95,26 +141,44 @@
 				lessonTitle,
 				stepType,
 				contextText,
-				question,
-				instructions: config.instructions
+				question: questionAtAsk,
+				instructions: config.instructions,
+				history: thread
 			});
-			const text = await fetchExplain({
+			const turn = await fetchExplainTurn({
 				config,
 				key: savedKey,
 				messages,
 				signal: myController.signal
 			});
 			if (mySeq !== requestSeq) return;
-			answer = text;
-			// Persist only a successful, non-stale answer. Errors, aborts and
+			const answerText = turn.text || turn.reasoningText || '';
+			if (!answerText) {
+				error = 'The AI returned an empty answer. Try again.';
+				toast.dismiss(toastId);
+				toast.error(error);
+				return;
+			}
+			const now = Date.now();
+			const assistantMessage: AiThreadMessage = { role: 'assistant', content: answerText, at: now };
+			if (turn.text && turn.reasoningText) assistantMessage.reasoning = turn.reasoningText;
+			const nextThread = [
+				...thread,
+				{ role: 'user', content: questionAtAsk.slice(0, AI_ANSWER_Q_CAP), at: now } as AiThreadMessage,
+				assistantMessage
+			].slice(-AI_THREAD_MAX_MESSAGES);
+			thread = nextThread;
+			// Persist only a successful, non-stale turn. Errors, aborts and
 			// superseded requests return or throw above before this point.
+			// Persist a plain snapshot, not the reactive array.
 			void putSettingValue(storageKey, {
-				q: questionAtAsk.slice(0, AI_ANSWER_Q_CAP),
-				a: text,
-				at: Date.now()
+				v: 2,
+				messages: nextThread.map((message) => ({ ...message })),
+				updatedAt: now
 			}).catch(() => {
-				// Storage unavailable: the answer still shows for this visit.
+				// Storage unavailable: the conversation still shows for this visit.
 			});
+			question = '';
 		} catch (err) {
 			if (mySeq !== requestSeq) return;
 			if (err instanceof Error && err.name === 'AbortError') {
@@ -139,14 +203,14 @@
 		}
 	}
 
-	function clearSavedAnswer(): void {
+	function clearConversation(): void {
 		if (disabledReason || asking) return;
 		requestSeq++;
 		void deleteSettingValue(storageKey).catch(() => {
 			// Storage unavailable: local state still clears below.
 		});
 		question = '';
-		answer = '';
+		thread = [];
 		error = '';
 	}
 </script>
@@ -169,8 +233,42 @@
 			class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Go to dashboard AI settings</a>
 	{:else}
+		{#if thread.length > 0}
+			{#if olderExchanges.length > 0}
+				<Accordion.Root type="single" class="mt-2 w-full">
+					{#each olderExchanges as exchange, i}
+						<Accordion.Item value={`turn-${i}`} class="border-b border-neutral-200 last:border-b-0 dark:border-pine-800">
+							<Accordion.Trigger><span class="line-clamp-1">{exchange.user?.content || DEFAULT_QUESTION}</span></Accordion.Trigger>
+							<Accordion.Content>{#if exchange.assistant}<MarkdownText text={exchange.assistant.content} />{/if}</Accordion.Content>
+						</Accordion.Item>
+					{/each}
+				</Accordion.Root>
+			{/if}
+			{#if latestExchange}
+				<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100">
+					{#if latestExchange.user}
+						<p class="mb-2 text-xs font-medium break-words text-neutral-600 dark:text-neutral-400">{latestExchange.user.content || DEFAULT_QUESTION}</p>
+					{/if}
+					{#if latestExchange.assistant}
+						{#if latestExchange.assistant.reasoning}
+							<Trace.Trace class="mt-1 mb-2">
+								<Trace.TraceCollapsible>
+									<Trace.TraceCollapsibleTrigger>
+										<Trace.TraceLine><Trace.TraceTitle>Reasoning</Trace.TraceTitle></Trace.TraceLine>
+									</Trace.TraceCollapsibleTrigger>
+									<Trace.TraceCollapsibleContent>
+										<pre class="text-xs whitespace-pre-wrap">{latestExchange.assistant.reasoning}</pre>
+									</Trace.TraceCollapsibleContent>
+								</Trace.TraceCollapsible>
+							</Trace.Trace>
+						{/if}
+						<div class="max-h-80 overflow-y-auto"><MarkdownText text={latestExchange.assistant.content} /></div>
+					{/if}
+				</div>
+			{/if}
+		{/if}
 		<div class="mt-2">
-			<label for="ai-explain-question" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Your question (optional)</label>
+			<label for="ai-explain-question" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{thread.length > 0 ? 'Ask a follow-up' : 'Your question (optional)'}</label>
 			<textarea
 				id="ai-explain-question"
 				bind:value={question}
@@ -191,13 +289,12 @@
 		{#if error}
 			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{error}</p>
 		{/if}
-		{#if answer}
-			<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100"><MarkdownText text={answer} /></div>
+		{#if thread.length > 0}
 			<button
 				type="button"
-				onclick={clearSavedAnswer}
+				onclick={clearConversation}
 				class="mt-1 inline-flex min-h-11 items-center text-sm text-neutral-600 underline dark:text-neutral-400 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-			>Clear saved answer</button>
+			>Clear conversation</button>
 		{/if}
 	{/if}
 </details>
