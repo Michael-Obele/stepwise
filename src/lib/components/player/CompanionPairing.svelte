@@ -119,32 +119,55 @@
 		The port defaults to 18923; change it only if your companion config uses another port.
 		With a token saved, Run and Check try the companion first and fall back to the app server.
 	</p>
-	<div class="mt-2 flex flex-wrap gap-2">
-		<input
-			type="password"
-			bind:value={draft}
-			aria-label="Companion token"
-			placeholder="Pairing token"
-			class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-		/>
-		<input
-			type="text"
-			bind:value={draftHost}
-			oninput={() => (hostProblem = '')}
-			aria-label="Companion address"
-			placeholder="127.0.0.1"
-			class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-		/>
-		<input
-			type="number"
-			min="1"
-			max="65535"
-			bind:value={draftPort}
-			aria-label="Companion port"
-			class="min-h-11 w-24 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-		/>
-		<button type="button" onclick={save} class="min-h-11 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</button>
-		<button type="button" onclick={() => void checkConnection()} class="min-h-11 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
+	<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+		<div class="w-full sm:w-auto sm:flex-[2]">
+			<label for="companion-token" class="mb-1 block text-xs font-medium">Pairing token</label>
+			<input
+				id="companion-token"
+				type="password"
+				bind:value={draft}
+				aria-label="Companion token"
+				placeholder="Pairing token"
+				autocomplete="off"
+				autocapitalize="off"
+				autocorrect="off"
+				spellcheck="false"
+				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			/>
+		</div>
+		<div class="w-full sm:w-auto sm:flex-[1.2]">
+			<label for="companion-address" class="mb-1 block text-xs font-medium">Computer address</label>
+			<input
+				id="companion-address"
+				type="text"
+				bind:value={draftHost}
+				oninput={() => (hostProblem = '')}
+				aria-label="Companion address"
+				placeholder="127.0.0.1"
+				inputmode="text"
+				autocapitalize="off"
+				autocomplete="off"
+				spellcheck="false"
+				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			/>
+		</div>
+		<div class="w-full sm:w-24 sm:shrink-0">
+			<label for="companion-port" class="mb-1 block text-xs font-medium">Port</label>
+			<input
+				id="companion-port"
+				type="number"
+				min="1"
+				max="65535"
+				bind:value={draftPort}
+				aria-label="Companion port"
+				inputmode="numeric"
+				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			/>
+		</div>
+		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
+			<button type="button" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</button>
+			<button type="button" onclick={() => void checkConnection()} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
+		</div>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
 	{#if hostProblem}
