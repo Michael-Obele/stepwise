@@ -158,13 +158,14 @@
         const parts: string[] = [];
         if (completeNames.length > 0)
             parts.push(joinNames(completeNames) + " complete");
-        if (starterNames.length > 0)
-            parts.push(
-                joinNames(starterNames) +
-                    (starterNames.length === 1
-                        ? " starter pack"
-                        : " starter packs"),
-            );
+        if (starterNames.length > 0) {
+            const starterClauses = starterNames.map((name) => {
+                const track = data.tracks.find((t) => t.title === name);
+                const count = track ? trackLessonCount(track.id) : 0;
+                return name + " sample pack (" + count + " lessons)";
+            });
+            parts.push(starterClauses.join(", "));
+        }
         return parts.join(", ");
     });
     const marqueeItems = $derived([
@@ -360,7 +361,7 @@
     <title>Stepwise: learn any language by running code</title>
     <meta
         name="description"
-        content="Complete Dart, Go, and Rust tracks today, plus a Python starter pack and generated packs for the next language. You predict what code does, then run it on your machine with the companion or a local copy; a deployed copy without the companion cannot run code steps. No accounts."
+        content="Complete Dart, Go, and Rust tracks today, plus a 3-lesson Python sample pack and generated packs for the next language. You predict what code does, then run it on your machine with the companion or a local copy; a deployed copy without the companion cannot run code steps. No accounts."
     />
 </svelte:head>
 
@@ -656,7 +657,7 @@
                                 class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
                                 Dart, Go, and Rust are complete. Python is a
-                                starter pack.
+                                3-lesson sample pack.
                             </p>
                         </div>
                     </div>

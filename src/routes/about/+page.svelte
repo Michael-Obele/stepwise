@@ -36,7 +36,7 @@
 
 	const totalLessons = $derived(data.catalogLessons.length);
 	const trackNames = $derived(data.tracks.map((t) => t.title).join(', '));
-	// Complete tracks have at least 40 lessons; the rest are starter packs.
+	// Complete tracks have at least 40 lessons; the rest are sample packs.
 	// Derived from the catalog counts already loaded for the charts, so the
 	// sentence stays correct as tracks are added or finish.
 	const curriculumStatus = $derived.by(() => {
@@ -58,10 +58,17 @@
 			parts.push(completeTitles[0] + ' is complete');
 		else if (completeTitles.length > 1)
 			parts.push(joinTitles(completeTitles) + ' are complete');
-		if (starterTitles.length === 1)
-			parts.push(starterTitles[0] + ' is a starter pack with a runner profile in the app');
+		if (starterTitles.length === 1) {
+			const onlyStarter = data.tracks.find((t) => t.title === starterTitles[0]);
+			parts.push(
+				starterTitles[0] +
+					' is a ' +
+					(onlyStarter ? countFor(onlyStarter.id) : 0) +
+					'-lesson sample pack with a runner profile in the app',
+			);
+		}
 		else if (starterTitles.length > 1)
-			parts.push(joinTitles(starterTitles) + ' are starter packs with runner profiles in the app');
+			parts.push(joinTitles(starterTitles) + ' are sample packs with runner profiles in the app');
 		return parts.join(', ');
 	});
 	// Lessons per module number, per track. catalogLessons moduleId plus the
