@@ -719,16 +719,16 @@
 		<div class="mt-4 flex max-w-2xl flex-col gap-4">
 			<div>
 				<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
-				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 			</div>
 			<div>
 				<label for="ai-model" class="text-sm font-medium">Model</label>
-				<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+				<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 			</div>
 			<div>
 				<label for="ai-key" class="text-sm font-medium">API key</label>
 				<div class="mt-1 flex gap-2">
-					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
+					<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
 					<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
 				</div>
 			</div>

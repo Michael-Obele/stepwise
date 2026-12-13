@@ -35,18 +35,17 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href={'/' + data.track.id} class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
+	<a href={'/' + data.track.id} class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.concept.title}</h1>
-	<p class="mt-1 text-neutral-600 dark:text-neutral-400">
-		Concept <span class="font-mono">{data.concept.conceptId}</span>
-		{#if data.concept.prerequisites.length > 0}
-			· builds on
+	{#if data.concept.prerequisites.length > 0}
+		<p class="mt-1 text-neutral-600 dark:text-neutral-400">
+			builds on
 			{#each data.concept.prerequisites as pre, i}{i > 0 ? ', ' : ''}<a
 					href={'/concepts/' + data.track.id + '/' + pre}
-					class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.conceptTitles[pre] ?? pre}</a
+					class="inline-flex min-h-11 items-center text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.conceptTitles[pre] ?? pre}</a
 				>{/each}
-		{/if}
-	</p>
+		</p>
+	{/if}
 
 	{#if data.lessons.length === 0}
 		<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons teach this concept yet.</p>
@@ -61,7 +60,7 @@
 					<div class="flex flex-wrap items-center gap-2">
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="text-lg font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+							class="inline-flex min-h-11 items-center text-lg font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 						>
 						{#if nextLesson && nextLesson.lessonId === lesson.lessonId && lesson.trackId === nextLesson.trackId}
 							<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
@@ -107,7 +106,7 @@
 										title={entry.href}
 										target="_blank"
 										rel="noreferrer noopener"
-										class="break-all rounded-sm text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{entry.label}</a
+										class="inline-flex min-h-11 items-center break-all rounded-sm text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{entry.label}</a
 									>
 								</li>
 							{/each}
