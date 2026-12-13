@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RunResult } from '../../runner/profiles';
+	import { extractRustErrorCodes } from '../../runner/errorcodes';
 	let {
 		title = 'Output',
 		output,
@@ -41,6 +42,12 @@
 	const stderrRest = $derived.by(() => {
 		if (result?.kind !== 'ran') return '';
 		return result.stderr.replace(/^\n+/, '').split('\n').slice(1).join('\n');
+	});
+	const errorCodes = $derived.by(() => {
+		if (!result) return [];
+		if (result.kind === 'ran') return extractRustErrorCodes(result.stderr + '\n' + result.stdout);
+		if (result.kind === 'tests-failed') return extractRustErrorCodes(result.detail);
+		return [];
 	});
 </script>
 
@@ -87,6 +94,14 @@
 	</div>
 	{#if !result}
 		<pre class="overflow-x-auto font-mono text-sm break-words whitespace-pre-wrap">{output ?? ''}</pre>
+	{/if}
+	{#if errorCodes.length > 0}
+		<div class="mt-3 flex flex-wrap items-center gap-1 text-sm">
+			<span class="font-medium text-neutral-800 dark:text-neutral-100">Read the compiler explanation:</span>
+			{#each errorCodes as code}
+				<a href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</a>
+			{/each}
+		</div>
 	{/if}
 	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}
 	{#if via || ms !== undefined}

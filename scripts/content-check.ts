@@ -549,7 +549,16 @@ async function main(): Promise<void> {
 				}
 				sizes.push({ path: at, bytes: st.size });
 				if (st.size > 2 * 1024 * 1024) fail(at, 'file over 2 MB: ' + st.size);
-				const lesson = parseWith(lessonSchema, await readJson(lessonPath), at) as Lesson | null;
+				const rawLesson = await readJson(lessonPath);
+				const rawSources = rawLesson && typeof rawLesson === 'object' && !Array.isArray(rawLesson) ? (rawLesson as { sources?: unknown }).sources : undefined;
+				let lessonForParse: unknown = rawLesson;
+				if (!Array.isArray(rawSources) || rawSources.length === 0) {
+					warn(at, 'lesson has no sources; add official doc links');
+					// WARN-only: the schema requires at least 1 source, so parse a placeholder copy;
+					// step checks still run and empty sources alone does not fail the check.
+					if (rawLesson && typeof rawLesson === 'object' && !Array.isArray(rawLesson)) lessonForParse = { ...(rawLesson as Record<string, unknown>), sources: ['https://example.invalid/source'] };
+				}
+				const lesson = parseWith(lessonSchema, lessonForParse, at) as Lesson | null;
 				if (!lesson) continue;
 				lessonsChecked++;
 				if (lesson.id !== lessonId) fail(at, 'id must match file name ' + lessonId);

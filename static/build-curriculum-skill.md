@@ -25,7 +25,7 @@ Never start by generating files. Before generating anything, ask the user these 
 
 1. Mode: (A) new language track, (B) continue an existing track with new modules, (C) deep-dive lesson(s) inside an existing module, (D) exam lesson, (E) mini-game lesson (trace-race / reorder-race / bug-hunt).
 2. Language (for C/D/E name the existing track: dart/go/rust or an imported one).
-3. Scope: exact topics/subtopics to cover, and anything to exclude.
+3. Scope: exact topics/subtopics to cover, anything to exclude, and any preferred official docs the user already uses (a reference, book, or docs site to link lessons to; if none, you pick official pages).
 4. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
 5. How much: number of lessons or modules and rough minutes each.
 6. For a new language only: toolchain install URL + verify command you found on the official site, and confirm a <track>/README.md with install notes is wanted.
@@ -104,7 +104,9 @@ Full field rules are in AUTHORING.md and `src/lib/content/schema.ts`. The summar
 
 `module.json`: `schema` (1), `id`, `title`, `outcome` (one sentence), `concepts` (array of `{id, title, prerequisites}`), `lessons` (ordered lesson ids). Concepts stay acyclic across the whole track.
 
-`lesson.json`: `schema` (1), `id` (matches file name), `title`, `concept` (exactly one concept id from the parent module), `prerequisites`, `minutes` (integer 3 to 15), `steps` (6 to 14), `sources` (official doc URLs that really exist; teach from them and paraphrase, never copy prose). Exam lessons add `exam` with `timeLimitMinutes` (1 to 180) and `passPercent` (1 to 100); see Mode D.
+`lesson.json`: `schema` (1), `id` (matches file name), `title`, `concept` (exactly one concept id from the parent module), `prerequisites`, `minutes` (integer 3 to 15), `steps` (6 to 14), `sources` (2 to 4 official doc URLs matching the lesson's concepts: reference or book chapters and specific pages, not bare homepages unless that page is the doc itself; every URL must be one you are confident exists, or it stays out of the lesson and is marked UNCONFIRMED in the plan message; teach from them and paraphrase, never copy prose). Exam lessons add `exam` with `timeLimitMinutes` (1 to 180) and `passPercent` (1 to 100); see Mode D.
+
+Sources and docs for stuck learners: agents with repo access write the `sources` field on every lesson (2 to 4 official URLs as above). When a `whyChosen`, `whyOthers`, blank `why`, parsons/order `explanation`, match `why`, or spotbug `explanation` explains an error or a language rule, end that field with a source link to the matching official page, formatted `[Rust Book: Slices](https://doc.rust-lang.org/book/ch04-03-slices.html)` (the doc's own short name for other languages), and include that page in `sources`. For an edit step that commonly trips learners (return type, signature, borrow, or a compiler-enforced rule), name the doc page to read when stuck by title in the step's `say` text, because `say` cannot contain links; the lesson's `sources` line carries the clickable links in the player.
 
 Step fields per type are fixed by the schema. The fifteen types: `say`, `showCode`, `predict`, `run`, `fill`, `quiz`, `edit`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. Every step carries `say`. Unknown fields are stripped silently, so a field the checker never reads proves nothing. Per-type required fields and rules are in AUTHORING.md section 4.
 
@@ -175,7 +177,7 @@ A full new language is Mode A: a new track folder under `content/<track>/...` pl
 - Either one pack file per Single-file pack format above (dashboard pick or `bun run content:import`), or folder is `content/<track>/...` exactly as in File layout, or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
 - Every id matches its folder or file name. Every listed lesson file exists. Every concept id a lesson uses exists in its module.
 - `bun run content:check` passes in a repo clone (skips allowed only for a track with no runner profile yet, and named in the report).
-- No copied prose from official docs; lessons link to the docs in `sources` instead.
+- No copied prose from official docs; lessons link to the docs in `sources` instead. Every lesson carries 2 to 4 official sources, and why or explanation fields that explain an error or rule end with the matching source link.
 - Report includes the checker PASS output pasted verbatim, plus lessons omitted after 3 repair rounds, if any.
 
 ## Done criteria

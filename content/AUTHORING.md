@@ -7,7 +7,7 @@ Author one lesson at a time. A lesson is one JSON file. Never edit app code to m
 1. `content/<track>/track.json` — track id, `languageVersion`, profile name, module order.
 2. The parent `module.json` — outcome sentence, concepts and their prerequisites, lesson order.
 3. The previous lesson in the module (if any) — match its voice, step shape, and support level. Do not repeat its examples verbatim.
-4. The official source pages listed in `sources` for the new lesson. Teach from these; paraphrase in your own words and link them. Never copy prose, examples, or exercise text from them. Official docs only: `go.dev/tour/...`, `pkg.go.dev/fmt`, `dart.dev/language/...`, `doc.rust-lang.org/book/chNN-...`, `docs.python.org/3/tutorial/...`, `docs.python.org/3/library/...`.
+4. The official source pages listed in `sources` for the new lesson (2 to 4 per lesson, matching its concepts: reference or book chapters and specific pages, not bare homepages unless that page is the doc itself; every URL must be one you are confident exists, or leave it out of the lesson and mark it UNCONFIRMED in your plan message). Teach from these; paraphrase in your own words and link them. Never copy prose, examples, or exercise text from them. Official docs only: `go.dev/tour/...`, `pkg.go.dev/fmt`, `dart.dev/language/...`, `doc.rust-lang.org/book/chNN-...`, `docs.python.org/3/tutorial/...`, `docs.python.org/3/library/...`.
 
 If a needed concept id or prerequisite is missing from `module.json`, stop and fix the module file first (concepts stay acyclic track-wide). Do not invent concept ids inside a lesson.
 
@@ -24,13 +24,15 @@ If a needed concept id or prerequisite is missing from `module.json`, stop and f
 | `prerequisites` | concept ids finished before this lesson unlocks it. For the first lesson of a concept, use that concept's prerequisites from `module.json`; for a later lesson in a concept an earlier lesson already teaches, use `[concept]`. Empty only for the first lesson of a track. Never require the concept this same lesson first teaches (that locks the lesson forever). |
 | `minutes` | number, at least 1. Aim for 3 to 15 minutes; the checker sets no maximum |
 | `steps` | at least 1 step. Aim for 6 to 14 steps; the checker sets no maximum and still enforces the section 3 sequence rule |
-| `sources` | official doc URLs only (see section 1), pages that really exist |
+| `sources` | 2 to 4 official doc URLs only (see section 1), pages that really exist and match this lesson's concepts |
 
 **Limits policy.** The checker enforces structure and safety only: the section 3 sequence rule, id and concept references, compile-and-run truth, the edit starter/solution contract, step-integrity rules (uniqueness, ranges, permutations), and a 2 MB lesson-file safety bound. Schema minimums still apply (for example at least 2 choices, at least 1 blank). Every count or length in this guide beyond those minimums is an aim, not a cap: authoring must not be bottlenecked by arbitrary maxima, because code runs on the learner's own machine.
 
 Every step carries `say`: aim for at most 60 visible words, one idea, plain words. The checker sets no word-count limit; the schema allows up to 4000 characters as a sanity bound only. Aim to keep the file under 100 KB. Ids inside track/module/lesson files must match their folder/file names.
 
 `say` may use the markdown-lite subset (capability slice 1): backtick spans for inline code, `**bold**` spans, and lines starting with `- ` as a bullet list (at most 4 bullets, one line each). Nothing else: no headings, links, tables, or raw HTML tags. The checker rejects unmatched backticks or `**`, `](` link syntax, a line starting with `#`, more than 4 bullets, and HTML tags; messages name the step. The 4000-character schema bound counts literal characters, markup included. Example: "The loop keeps only `for count < 3`, so the body must move `count`." Generic-type text such as `<String>` is plain text and stays legal; only real HTML tags are rejected. (The former word-count sentence is gone: no checker word limit remains.)
+
+**Docs for stuck learners.** Every lesson carries 2 to 4 official `sources`. When a `whyChosen`, `whyOthers`, blank `why`, parsons or order `explanation`, match `why`, or spotbug `explanation` explains an error or a language rule, end that field with a source link to the matching official page, formatted `[Rust Book: Slices](https://doc.rust-lang.org/book/ch04-03-slices.html)` (the doc's own short name for other languages), and include that page in `sources`. Never put link syntax in `say` text. For an `edit` step that commonly trips learners (return type, signature, borrow, or a compiler-enforced rule), name the doc page to read when stuck by title in the `say` text, because `say` cannot contain links; the player shows the lesson's sources as a "Docs for this lesson:" line above the editor, so the named doc is one click away. The checker warns (non-failing) on any lesson with missing or empty `sources`: "lesson has no sources; add official doc links".
 
 ## 3. Sequence rule (checker-enforced)
 
@@ -208,7 +210,7 @@ Disposition: omitted from module.json lessons list; module continues without it.
 - Each lesson teaches one concept and lands in its stated minutes when clicked through.
 - Every prediction question can be answered from the steps before it.
 - Every diagram shows the idea without the caption doing all the work.
-- No copied text from official docs; lessons link to the docs in sources instead.
+- No copied text from official docs; lessons link to the docs in sources instead. Every lesson carries 2 to 4 official sources, and why or explanation fields that explain an error or rule end with the matching source link.
 - One lesson per module is opened at phone width and completed with keyboard only (Tab, arrows, Enter, Space).
 
 ## 11. Custom and deep-dive lessons
