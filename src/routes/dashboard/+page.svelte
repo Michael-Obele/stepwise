@@ -528,7 +528,7 @@
 				<ul class="mt-4 flex flex-col gap-1">
 					{#each reviewDue as lesson (lesson.trackId + '/' + lesson.lessonId)}
 						<li>
-							<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+							<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 								<span class="font-medium">{lesson.title}</span>
 								<span class="text-neutral-500 dark:text-neutral-400">({conceptTitle(lesson.trackId, lesson.conceptId)} · {trackOf(lesson.trackId)})</span>
 							</a>
@@ -549,7 +549,7 @@
 				<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 					<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
 						<div class="flex flex-wrap items-baseline justify-between gap-2">
-							<h3 class="text-lg font-semibold"><a href={'/' + track.id} class="rounded-lg focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none hover:underline">{track.title}</a></h3>
+							<h3 class="text-lg font-semibold"><a href={'/' + track.id} class="inline-flex min-h-11 items-center rounded-lg underline decoration-emerald-700/40 underline-offset-4 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none hover:underline">{track.title}</a></h3>
 							<p class="text-sm text-neutral-600 dark:text-neutral-400">{#if mounted}{done} of {total} lessons finished · {pct}%{:else}Loading progress…{/if}</p>
 						</div>
 						<div class="mt-3 h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-pine-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={track.title + ' progress, ' + pct + ' percent'}>
@@ -559,7 +559,7 @@
 						<ul class="mt-2 flex flex-col gap-1">
 							{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}
 								<li>
-									<a href={'/' + track.id + '/' + mod.id} class="inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-1 text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+									<a href={'/' + track.id + '/' + mod.id} class="inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 										<span class="font-medium">{mod.title}</span>
 										<span class="text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) + ' of ' + mod.lessons.length + ' finished' : 'Loading progress…'}</span>
 									</a>
@@ -578,7 +578,7 @@
 			<ul class="mt-4 flex flex-col gap-1">
 				{#each recentFinished as lesson (lesson.trackId + '/' + lesson.lessonId)}
 					<li>
-						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 items-center text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 							{lesson.title} <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)}{#if finishedDate(lesson.trackId, lesson.lessonId)} · {finishedDate(lesson.trackId, lesson.lessonId)}{/if})</span>
 						</a>
 					</li>
@@ -701,8 +701,8 @@
 			</div>
 		{/if}
 
-		<details class="mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
-			<summary class="min-h-11 cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">No companion? Import by hand</summary>
+		<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
+			<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 			<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 				This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
 			</p>

@@ -211,8 +211,8 @@
 	}
 </script>
 
-<details open={forceOpen || undefined} class="mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Companion: {companionStatusPhrase(companionStatus.kind)}</summary>
+<details open={forceOpen || undefined} class="group mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
 		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
 		The port defaults to 18923; change it only if your companion config uses another port.

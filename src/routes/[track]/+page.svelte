@@ -49,7 +49,7 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href="/" class="text-sm text-emerald-700 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
+	<a href="/" class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.track.title}</h1>
 	<p class="mt-1 text-neutral-500 dark:text-neutral-400">{data.track.languageVersion}</p>
 	{#if !mounted && storageOk}
@@ -79,7 +79,7 @@
 			{@const moduleLessons = data.lessons.filter((l) => l.moduleId === mod.id)}
 			{@const doneCount = moduleLessons.filter((l) => isFinished(l.lessonId)).length}
 			<section class="rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
-				<a href={'/' + data.track.id + '/' + mod.id} class="hover:border-emerald-500">
+				<a href={'/' + data.track.id + '/' + mod.id} class="inline-flex min-h-11 items-center underline decoration-emerald-700/40 underline-offset-4 hover:border-emerald-500">
 					<h2 class="text-lg font-semibold">{mod.title}</h2>
 				</a>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{mod.outcome}</p>
@@ -126,14 +126,14 @@
 							{#if locked}
 								<a
 									href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+									class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 								>
 								<span class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
 								<span class="text-neutral-500 dark:text-neutral-400">finish {missing.join(', ')} first</span>
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-									class="font-medium text-emerald-800 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+									class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 								>
 							{/if}
 							{#if mounted && storageOk && isFinished(lesson.lessonId)}

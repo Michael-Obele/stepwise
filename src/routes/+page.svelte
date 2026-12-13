@@ -764,7 +764,7 @@
                     {#each data.tracks as track, i (track.id)}
                         <a
                             href={"/" + track.id}
-                            class="grid grid-cols-[3.5rem_1fr] items-baseline gap-x-4 border-t border-neutral-200 py-6 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-8 dark:border-pine-800 dark:hover:bg-pine-950 hover:bg-neutral-50"
+                            class="grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-x-4 border-t border-neutral-200 py-6 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none sm:grid-cols-[5rem_1fr_auto] sm:gap-x-8 sm:py-8 dark:border-pine-800 dark:hover:bg-pine-950 hover:bg-neutral-50"
                         >
                             <span
                                 aria-hidden="true"
@@ -797,6 +797,7 @@
                                     {/if}
                                 {/if}
                             </span>
+                            <span aria-hidden="true" class="self-center text-2xl text-neutral-400 dark:text-neutral-500">›</span>
                         </a>
                     {/each}
                 </div>

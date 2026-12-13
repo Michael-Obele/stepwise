@@ -442,9 +442,9 @@
 </div>
 
 {#if !examMode}
-<details open={attested} class="mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-		Manual mode
+<details open={attested} class="group mt-5 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
+	<summary class="min-h-11 cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+		Manual mode <span aria-hidden="true" class="ml-1 inline-block transition-transform group-open:rotate-90">›</span>
 		{#if attested}<span class="ml-2 rounded-full bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span>{/if}
 		<span class="mt-1 block text-xs font-normal text-neutral-600 dark:text-neutral-400">Download the exercise folder, run its check locally, then paste the result here.</span>
 	</summary>
