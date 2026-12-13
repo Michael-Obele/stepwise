@@ -6,6 +6,7 @@
 	import { hasEntrypoint } from '../../runner/entrypoint';
 	import type { RunResult } from '../../runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
+	import EditorHighlight from './EditorHighlight.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
@@ -81,15 +82,14 @@
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 {#if trying}
-	<textarea
+	<EditorHighlight
 		bind:value={tryText}
-		disabled={busy}
+		lang={step.lang}
+		ariaLabel="Try-it code editor"
 		rows={lineCount}
-		wrap="off"
-		spellcheck="false"
-		aria-label="Try-it code editor"
-		class="w-full overflow-x-auto rounded-lg border border-neutral-300 bg-white p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:opacity-40"
-	></textarea>
+		disabled={busy}
+		class="w-full overflow-hidden rounded-lg border border-neutral-300 bg-white dark:border-pine-800 dark:bg-pine-800"
+	/>
 	{#if !noRunner}
 		<form {...runCode} class="hidden" aria-hidden="true">
 			<input {...runCode.fields.profile.as('text', 'go-run')} />

@@ -12,6 +12,7 @@
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import type { ProfileName, RunResult } from '../../runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
+	import EditorHighlight from './EditorHighlight.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import { extractStepContext } from '../../ai/explain';
@@ -336,36 +337,38 @@
 		<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
 			{#each gutterLines as n}<div>{n}</div>{/each}
 		</div>
-		<textarea
-			bind:this={textarea}
-			disabled={busy}
+		<EditorHighlight
+			bind:textareaEl={textarea}
 			value={activeText}
+			lang={step.lang}
+			ariaLabel={'Code editor: ' + (activePath ?? '')}
+			rows={lineCount}
+			minRows={6}
+			disabled={busy}
+			resizable
 			oninput={(event) => handleInput(event, activePath)}
 			onkeydown={(event) => handleKeydown(event, activePath)}
-			wrap="off"
-			spellcheck="false"
-			rows={Math.max(lineCount, 6)}
-			aria-label={'Code editor: ' + (activePath ?? '')}
-			class="min-w-0 sm:min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
-		></textarea>
+			class="min-w-0 sm:min-w-[26rem] flex-1"
+		/>
 	</div>
 {:else}
 <div class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
 	<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
 		{#each gutterLines as n}<div>{n}</div>{/each}
 	</div>
-	<textarea
-		bind:this={textarea}
-		disabled={busy}
+	<EditorHighlight
+		bind:textareaEl={textarea}
 		{value}
+		lang={step.lang}
+		ariaLabel="Code editor"
+		rows={lineCount}
+		minRows={6}
+		disabled={busy}
+		resizable
 		oninput={handleInput}
 		onkeydown={handleKeydown}
-		wrap="off"
-		spellcheck="false"
-		rows={Math.max(lineCount, 6)}
-		aria-label="Code editor"
-		class="min-w-0 sm:min-w-[26rem] flex-1 resize-y bg-white dark:bg-pine-800 p-3 font-mono text-sm leading-6 whitespace-pre text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-inset focus-visible:outline-none"
-	></textarea>
+		class="min-w-0 sm:min-w-[26rem] flex-1"
+	/>
 </div>
 {/if}
 
