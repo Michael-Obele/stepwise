@@ -55,6 +55,7 @@
 		"motion-sv": "^0.2.2",
 		"runed": "^0.38.0",
 		"shiki": "^4.6.1",
+		"sv-agentation": "^0.4.0",
 		"svelte-idb": "^0.1.6",
 		"valibot": "^1.6.0"
 	}

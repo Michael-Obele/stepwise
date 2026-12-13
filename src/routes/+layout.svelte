@@ -6,8 +6,11 @@
 	import { Toaster } from "../lib/components/ui/sonner/index.js";
 	import { getReducedMotion } from '../lib/progress/store';
 	import type { LayoutProps } from './$types';
+	import { browser, dev } from '$app/env';
+	import { Agentation, type AnnotationProps } from 'sv-agentation';
 
 	let { data, children }: LayoutProps = $props();
+	const playgroundAnnotationProps: AnnotationProps = {};
 
 	// Stepwise theme is custom: ThemeToggle stores system|light|dark in
 	// localStorage "stepwise-theme" and app.html/ThemeToggle resolve it to
@@ -67,3 +70,4 @@
 	{@render children()}
 </div>
 <Toaster theme={toastTheme} position="bottom-right" closeButton />
+{#if browser && dev}<Agentation {...playgroundAnnotationProps} />{/if}
