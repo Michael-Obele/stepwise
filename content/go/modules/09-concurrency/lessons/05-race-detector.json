@@ -9,7 +9,7 @@
   "minutes": 16,
   "sources": [
     "https://go.dev/blog/race-detector",
-    "https://pkg.go.dev/sync"
+    "https://pkg.go.dev/sync#Mutex"
   ],
   "steps": [
     {

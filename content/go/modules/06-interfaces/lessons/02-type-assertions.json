@@ -6,7 +6,7 @@
   "prerequisites": [
     "interface-satisfaction"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://go.dev/tour/methods/10",
     "https://go.dev/tour/methods/5"
@@ -98,6 +98,23 @@
       "code": "package main\n\nimport \"fmt\"\n\nfunc asString(v any) string {\n\ts, ok := v.(string)\n\tif !ok {\n\t\treturn \"?\"\n\t}\n\treturn s\n}\n\nfunc main() {\n\tfmt.Println(asString(\"yes\"), asString(3))\n}",
       "expectedOutput": "yes ?",
       "note": "Press Run. The string passes; the int falls back to ?."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is asInt working before you fix it. Read the comma-ok check, then use the same form in the editor.",
+      "expectedOutput": "7\n0",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc asInt(v any) int {\n\tn, ok := v.(int)\n\tif !ok {\n\t\treturn 0\n\t}\n\treturn n\n}\n\nfunc main() {\n\tfmt.Println(asInt(7))\n\tfmt.Println(asInt(\"x\"))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            11
+          ],
+          "note": "The comma-ok form returns 0 when the assertion fails.",
+          "goal": "Read the comma-ok check."
+        }
+      ]
     },
     {
       "type": "edit",

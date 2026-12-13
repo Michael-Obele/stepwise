@@ -9,7 +9,7 @@
   "minutes": 19,
   "sources": [
     "https://go.dev/tour/methods/13",
-    "https://pkg.go.dev/fmt"
+    "https://pkg.go.dev/fmt#Stringer"
   ],
   "steps": [
     {
@@ -98,6 +98,23 @@
       "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc main() {\n\tfmt.Println(\"p is\", Point{5, 6})\n}",
       "expectedOutput": "p is (5,6)",
       "note": "Press Run. Stringer applies wherever the value is printed."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is label working through String before you add the method. Read the String method, then write it in the editor.",
+      "expectedOutput": "(1,2)",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tX int\n\tY int\n}\n\nfunc (p Point) String() string {\n\treturn fmt.Sprintf(\"(%d,%d)\", p.X, p.Y)\n}\n\nfunc label(p Point) string {\n\treturn fmt.Sprint(p)\n}\n\nfunc main() {\n\tfmt.Println(label(Point{1, 2}))\n}",
+      "focus": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "The String method formats the point as (1,2).",
+          "goal": "Read the String method that formats the point."
+        }
+      ]
     },
     {
       "type": "edit",

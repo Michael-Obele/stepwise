@@ -93,6 +93,23 @@
       "note": "Press Run. Five lines print, from 5 down to 1."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is classify working before you fix it. Read each case, then return the same letters in the editor.",
+      "expectedOutput": "A\nB\nF",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc classify(score int) string {\n\tswitch {\n\tcase score >= 90:\n\t\treturn \"A\"\n\tcase score >= 80:\n\t\treturn \"B\"\n\tdefault:\n\t\treturn \"F\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(classify(95))\n\tfmt.Println(classify(83))\n\tfmt.Println(classify(40))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            14
+          ],
+          "note": "Each case returns the letter for its score band.",
+          "goal": "Read each case and its returned letter."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Fix classify yourself. The starter returns the wrong letter in two of its three branches.",

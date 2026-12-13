@@ -9,7 +9,7 @@
   "minutes": 9,
   "sources": [
     "https://go.dev/tour/methods/15",
-    "https://pkg.go.dev/errors"
+    "https://pkg.go.dev/errors#As"
   ],
   "steps": [
     {

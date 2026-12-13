@@ -100,6 +100,23 @@
       "note": "Press Run. Generic code works for strings here."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is sum working before you write the loop. Read the range loop, then add the values the same way.",
+      "expectedOutput": "6\n4",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc sum[T int | float64](xs []T) T {\n\tvar total T\n\tfor _, v := range xs {\n\t\ttotal += v\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum([]int{1, 2, 3}))\n\tfmt.Println(sum([]float64{1.5, 2.5}))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            11
+          ],
+          "note": "The loop adds every element into total.",
+          "goal": "Read the range loop that adds."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Implement the loop in sum. The starter returns the zero value without adding.",

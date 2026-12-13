@@ -8,8 +8,8 @@
   ],
   "minutes": 9,
   "sources": [
-    "https://pkg.go.dev/errors",
-    "https://pkg.go.dev/fmt"
+    "https://pkg.go.dev/errors#Unwrap",
+    "https://pkg.go.dev/fmt#Errorf"
   ],
   "steps": [
     {
@@ -44,7 +44,7 @@
         "step: %w"
       ],
       "answerIndex": 0,
-      "whyChosen": "The message is step: fail. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "The message is step: fail. ([Official docs](https://pkg.go.dev/errors#Unwrap))",
       "whyOthers": [
         "fail alone drops the step: context prefix.",
         "%w is a verb; it is replaced by the wrapped message."
@@ -60,10 +60,10 @@
         "Creates nil errors"
       ],
       "answerIndex": 0,
-      "whyChosen": "%w links the new error to the original in a chain.%v only formats text. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "%w links the new error to the original in a chain.%v only formats text. ([Official docs](https://pkg.go.dev/errors#Unwrap))",
       "whyOthers": [
         "Both format; only %w keeps the chain.",
-        "%w never creates a nil error. ([Official docs](https://pkg.go.dev/errors))"
+        "%w never creates a nil error. ([Official docs](https://pkg.go.dev/errors#Unwrap))"
       ]
     },
     {

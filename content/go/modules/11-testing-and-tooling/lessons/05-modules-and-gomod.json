@@ -8,9 +8,9 @@
   ],
   "minutes": 9,
   "sources": [
-    "https://go.dev/doc/tutorial/create-module",
+    "https://pkg.go.dev/cmd/go",
     "https://go.dev/ref/mod",
-    "https://go.dev/doc/tutorial/getting-started"
+    "https://go.dev/doc/modules"
   ],
   "steps": [
     {
@@ -45,7 +45,7 @@
         "1.25"
       ],
       "answerIndex": 0,
-      "whyChosen": "The version line reads go 1.25 in this project layout. ([Official docs](https://go.dev/doc/tutorial/create-module))",
+      "whyChosen": "The version line reads go 1.25 in this project layout. ([Official docs](https://pkg.go.dev/cmd/go))",
       "whyOthers": [
         "A module line would start with the word module.",
         "Bare 1.25 lacks the go directive keyword."
@@ -61,7 +61,7 @@
         "Runs all tests"
       ],
       "answerIndex": 0,
-      "whyChosen": "tidy adds needed requirements and drops unused ones in go.mod and go.sum. ([Official docs](https://go.dev/doc/tutorial/create-module))",
+      "whyChosen": "tidy adds needed requirements and drops unused ones in go.mod and go.sum. ([Official docs](https://pkg.go.dev/cmd/go))",
       "whyOthers": [
         "Formatting is gofmt's job.",
         "Test execution is go test's job."

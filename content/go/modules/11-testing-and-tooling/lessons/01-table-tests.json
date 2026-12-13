@@ -8,8 +8,8 @@
   ],
   "minutes": 18,
   "sources": [
-    "https://pkg.go.dev/testing",
-    "https://go.dev/doc/tutorial/getting-started"
+    "https://pkg.go.dev/testing#T",
+    "https://go.dev/doc/code"
   ],
   "steps": [
     {
@@ -32,8 +32,8 @@
         },
         {
           "lines": [
-            18,
-            20
+            16,
+            18
           ],
           "note": "The loop checks every row against the table."
         }
@@ -50,7 +50,7 @@
         "true"
       ],
       "answerIndex": 0,
-      "whyChosen": "add(2, 2) is 4, which does not equal want 5: false. ([Official docs](https://pkg.go.dev/testing))",
+      "whyChosen": "add(2, 2) is 4, which does not equal want 5: false. ([Official docs](https://pkg.go.dev/testing#T))",
       "whyOthers": [
         "4 does not equal 5, so the row would fail in a real test."
       ]
@@ -65,7 +65,7 @@
         "Print statements"
       ],
       "answerIndex": 0,
-      "whyChosen": "Rows pair inputs with expected outputs for the loop to verify. ([Official docs](https://pkg.go.dev/testing))",
+      "whyChosen": "Rows pair inputs with expected outputs for the loop to verify. ([Official docs](https://pkg.go.dev/testing#T))",
       "whyOthers": [
         "Function bodies stay outside the table.",
         "Tables hold data, not prints."

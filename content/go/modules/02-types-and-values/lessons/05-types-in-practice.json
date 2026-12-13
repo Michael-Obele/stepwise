@@ -8,7 +8,7 @@
   ],
   "minutes": 9,
   "sources": [
-    "https://pkg.go.dev/fmt",
+    "https://pkg.go.dev/fmt#Printf",
     "https://go.dev/tour/basics/11"
   ],
   "steps": [
@@ -44,9 +44,9 @@
         "string"
       ],
       "answerIndex": 0,
-      "whyChosen": "%T prints the declared type, int. ([Official docs](https://pkg.go.dev/fmt))",
+      "whyChosen": "%T prints the declared type, int. ([Official docs](https://pkg.go.dev/fmt#Printf))",
       "whyOthers": [
-        "age was declared int, so it cannot print float64. ([Official docs](https://pkg.go.dev/fmt))",
+        "age was declared int, so it cannot print float64. ([Official docs](https://pkg.go.dev/fmt#Printf))",
         "30 is a number here, and age's type is int, not string."
       ]
     },
@@ -60,7 +60,7 @@
         "1 is too small"
       ],
       "answerIndex": 0,
-      "whyChosen": "An int plus a float64 needs one side converted first, so the compiler rejects it. ([Official docs](https://pkg.go.dev/fmt))",
+      "whyChosen": "An int plus a float64 needs one side converted first, so the compiler rejects it. ([Official docs](https://pkg.go.dev/fmt#Printf))",
       "whyOthers": [
         "Go adds numbers of the same type all the time; the types here differ.",
         "Size is irrelevant; the type mismatch is the problem."
@@ -80,7 +80,7 @@
             "bool"
           ],
           "answerIndex": 0,
-          "why": "count multiplies by 2, so it needs a number type: int. A string or bool cannot multiply by 2 in this expression, and count * 2 prints 6 with int. ([Official docs](https://pkg.go.dev/fmt))"
+          "why": "count multiplies by 2, so it needs a number type: int. A string or bool cannot multiply by 2 in this expression, and count * 2 prints 6 with int. ([Official docs](https://pkg.go.dev/fmt#Printf))"
         }
       ]
     },
@@ -91,6 +91,23 @@
       "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 10\n\ty := float64(x)\n\tfmt.Println(y / 4)\n}",
       "expectedOutput": "2.5",
       "note": "Press Run. Converting x to float64 first makes the division a float division."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is average working before you fix it. Read the conversion line, then write the same division in the editor.",
+      "expectedOutput": "3.5",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc average(total int, count int) float64 {\n\treturn float64(total) / float64(count)\n}\n\nfunc main() {\n\tfmt.Println(average(7, 2))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "Both inputs convert to float64 before the division, so the fraction survives.",
+          "goal": "Read the conversion before the division."
+        }
+      ]
     },
     {
       "type": "edit",

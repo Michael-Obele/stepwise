@@ -10,7 +10,7 @@
   "sources": [
     "https://go.dev/tour/basics/8",
     "https://go.dev/tour/basics/9",
-    "https://pkg.go.dev/fmt"
+    "https://pkg.go.dev/fmt#Printf"
   ],
   "steps": [
     {

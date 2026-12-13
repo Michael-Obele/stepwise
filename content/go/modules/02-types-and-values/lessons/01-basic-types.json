@@ -9,7 +9,7 @@
   "minutes": 8,
   "sources": [
     "https://go.dev/tour/basics/11",
-    "https://pkg.go.dev/fmt"
+    "https://pkg.go.dev/fmt#Println"
   ],
   "steps": [
     {

@@ -6,7 +6,7 @@
   "prerequisites": [
     "function-signatures"
   ],
-  "minutes": 9,
+  "minutes": 17,
   "sources": [
     "https://go.dev/tour/basics/6",
     "https://go.dev/tour/basics/4"
@@ -98,6 +98,23 @@
       "code": "package main\n\nimport \"fmt\"\n\nfunc minmax(a int, b int) (int, int) {\n\tif a < b {\n\t\treturn a, b\n\t}\n\treturn b, a\n}\n\nfunc main() {\n\tfmt.Println(minmax(9, 4))\n}",
       "expectedOutput": "4 9",
       "note": "Press Run. a is not less than b, so the second return gives 4 then 9."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is swap working before you fix it. Read the return order, then hand the values back in that order.",
+      "expectedOutput": "2 1",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc swap(a int, b int) (int, int) {\n\treturn b, a\n}\n\nfunc main() {\n\tx, y := swap(1, 2)\n\tfmt.Println(x, y)\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "swap returns its two parameters in the opposite order.",
+          "goal": "Read the return order."
+        }
+      ]
     },
     {
       "type": "edit",

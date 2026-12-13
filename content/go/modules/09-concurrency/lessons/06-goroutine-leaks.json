@@ -9,7 +9,7 @@
   "minutes": 9,
   "sources": [
     "https://go.dev/tour/concurrency/2",
-    "https://pkg.go.dev/sync"
+    "https://pkg.go.dev/sync#WaitGroup"
   ],
   "steps": [
     {

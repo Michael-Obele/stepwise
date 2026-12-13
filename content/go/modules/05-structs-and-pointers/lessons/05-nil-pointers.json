@@ -100,6 +100,23 @@
       "note": "Press Run. The guard returns 0 for a nil pointer."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is describe working before you guard it. Read the nil check first, then add the same guard in the editor.",
+      "expectedOutput": "none\n3",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Point struct {\n\tx int\n}\n\nfunc describe(p *Point) string {\n\tif p == nil {\n\t\treturn \"none\"\n\t}\n\treturn fmt.Sprint(p.x)\n}\n\nfunc main() {\n\tfmt.Println(describe(nil))\n\tfmt.Println(describe(&Point{x: 3}))\n}",
+      "focus": [
+        {
+          "lines": [
+            9,
+            14
+          ],
+          "note": "The nil check returns none before the field access runs.",
+          "goal": "Read the nil check first."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Add a nil guard to describe. The starter dereferences p blindly and panics on nil.",

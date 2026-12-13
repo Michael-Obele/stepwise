@@ -93,6 +93,23 @@
       "note": "Press Run. The send makes the case ready and ready prints."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is first working before you write the select. Read the receive case, then use the same select in the editor.",
+      "expectedOutput": "hi\nnone",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc first(ch chan string) string {\n\tselect {\n\tcase v := <-ch:\n\t\treturn v\n\tdefault:\n\t\treturn \"none\"\n\t}\n}\n\nfunc main() {\n\tch := make(chan string, 1)\n\tch <- \"hi\"\n\tfmt.Println(first(ch))\n\tempty := make(chan string, 1)\n\tfmt.Println(first(empty))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            12
+          ],
+          "note": "The receive case returns the ready value and default returns none.",
+          "goal": "Read the receive case."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Use select with a default in first. The starter always returns empty text.",

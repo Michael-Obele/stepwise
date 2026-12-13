@@ -8,8 +8,8 @@
   ],
   "minutes": 18,
   "sources": [
-    "https://pkg.go.dev/errors",
-    "https://pkg.go.dev/fmt"
+    "https://pkg.go.dev/errors#Is",
+    "https://pkg.go.dev/fmt#Errorf"
   ],
   "steps": [
     {
@@ -44,7 +44,7 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "A different error value does not match; Is needs the sentinel itself. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "A different error value does not match; Is needs the sentinel itself. ([Official docs](https://pkg.go.dev/errors#Is))",
       "whyOthers": [
         "Identical text does not make errors equal.",
         "Is returns false instead of panicking here."
@@ -60,7 +60,7 @@
         "Wrapping hides the cause"
       ],
       "answerIndex": 0,
-      "whyChosen": "The chain keeps programmatic checks working under friendly text. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "The chain keeps programmatic checks working under friendly text. ([Official docs](https://pkg.go.dev/errors#Is))",
       "whyOthers": [
         "Matching message strings is fragile; Is checks identity.",
         "The cause stays reachable through the chain."
@@ -80,7 +80,7 @@
             "%s"
           ],
           "answerIndex": 0,
-          "why": "%w keeps ErrEmpty reachable so Is is true. %v and %s flatten the message to text, so Is cannot find ErrEmpty in the chain and prints false. ([Official docs](https://pkg.go.dev/errors))"
+          "why": "%w keeps ErrEmpty reachable so Is is true. %v and %s flatten the message to text, so Is cannot find ErrEmpty in the chain and prints false. ([Official docs](https://pkg.go.dev/errors#Is))"
         }
       ]
     },
@@ -91,6 +91,23 @@
       "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrEmpty = errors.New(\"empty input\")\n\nfunc main() {\n\terr := fmt.Errorf(\"parse: %w\", ErrEmpty)\n\tfmt.Println(err)\n}",
       "expectedOutput": "parse: empty input",
       "note": "Press Run. The message is parse: empty input."
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is load working before you wrap the error yourself. Read the wrapped return, then write the same wrap in the editor.",
+      "expectedOutput": "load 9: not found\ntrue",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc load(id int) (string, error) {\n\treturn \"\", fmt.Errorf(\"load %d: %w\", id, ErrNotFound)\n}\n\nfunc main() {\n\t_, err := load(9)\n\tfmt.Println(err)\n\tfmt.Println(errors.Is(err, ErrNotFound))\n}",
+      "focus": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "load wraps the sentinel with its id as context.",
+          "goal": "Read the wrapped return line."
+        }
+      ]
     },
     {
       "type": "edit",

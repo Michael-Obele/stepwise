@@ -8,7 +8,7 @@
   ],
   "minutes": 18,
   "sources": [
-    "https://pkg.go.dev/errors",
+    "https://pkg.go.dev/errors#Is",
     "https://go.dev/tour/methods/15"
   ],
   "steps": [
@@ -44,10 +44,10 @@
         "panic"
       ],
       "answerIndex": 0,
-      "whyChosen": "Is compares error identity, not message text, so a different error does not match. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "Is compares error identity, not message text, so a different error does not match. ([Official docs](https://pkg.go.dev/errors#Is))",
       "whyOthers": [
-        "Same text is not enough; the sentinel value must match. ([Official docs](https://pkg.go.dev/errors))",
-        "Is returns false for this comparison rather than panicking. ([Official docs](https://pkg.go.dev/errors))"
+        "Same text is not enough; the sentinel value must match. ([Official docs](https://pkg.go.dev/errors#Is))",
+        "Is returns false for this comparison rather than panicking. ([Official docs](https://pkg.go.dev/errors#Is))"
       ]
     },
     {
@@ -76,7 +76,7 @@
         "nil"
       ],
       "answerIndex": 0,
-      "whyChosen": "As fills a pointer to your error type variable when the chain matches. ([Official docs](https://pkg.go.dev/errors))",
+      "whyChosen": "As fills a pointer to your error type variable when the chain matches. ([Official docs](https://pkg.go.dev/errors#Is))",
       "whyOthers": [
         "As matches types, not message text.",
         "nil would have nowhere to store the match."
@@ -97,6 +97,23 @@
           ],
           "answerIndex": 0,
           "why": "errors.Is tests the chain for ErrNotFound, so it finds the wrapped sentinel and prints true. As extracts a typed error through a pointer target, and New creates a new error value rather than testing the chain."
+        }
+      ]
+    },
+    {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is isNotFound working before you fix it. Read the Is call, then use the same check in the editor.",
+      "expectedOutput": "true\nfalse",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotFound = errors.New(\"not found\")\n\nfunc isNotFound(err error) bool {\n\treturn errors.Is(err, ErrNotFound)\n}\n\nfunc main() {\n\twrapped := fmt.Errorf(\"get user: %w\", ErrNotFound)\n\tfmt.Println(isNotFound(wrapped))\n\tfmt.Println(isNotFound(errors.New(\"other\")))\n}",
+      "focus": [
+        {
+          "lines": [
+            10,
+            12
+          ],
+          "note": "Is finds the sentinel inside the wrapped error.",
+          "goal": "Read the Is call."
         }
       ]
     },

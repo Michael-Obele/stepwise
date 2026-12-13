@@ -101,6 +101,23 @@
       "note": "Press Run to execute. Integer division gave 4; the converted division gave 4.5."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is halve working before you write it. Read the return line, then make the same call in the editor.",
+      "expectedOutput": "5\n4",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc halve(x int) int {\n\treturn x / 2\n}\n\nfunc main() {\n\tfmt.Println(halve(10))\n\tfmt.Println(halve(9))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "note": "halve returns x / 2, the integer half of its argument.",
+          "goal": "Read the return line that does the halving."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Now write the halves yourself. Make halve return the integer half of its argument, then run Check.",

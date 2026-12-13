@@ -197,6 +197,23 @@
       "note": "Press Run to execute. The condition was false, so the else branch printed mild."
     },
     {
+      "type": "showCode",
+      "lang": "go",
+      "say": "Here is label working before you fix it. Read the branch, then write the same labels in the editor.",
+      "expectedOutput": "pass\nretry",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc label(score int) string {\n\tif score >= 60 {\n\t\treturn \"pass\"\n\t}\n\treturn \"retry\"\n}\n\nfunc main() {\n\tfmt.Println(label(72))\n\tfmt.Println(label(10))\n}",
+      "focus": [
+        {
+          "lines": [
+            5,
+            10
+          ],
+          "note": "label returns \"pass\" when the condition holds and \"retry\" otherwise.",
+          "goal": "See which branch each score takes."
+        }
+      ]
+    },
+    {
       "type": "edit",
       "lang": "go",
       "say": "Now fix the branches yourself. The starter returns the wrong label in each branch; make label return pass for 60 or more.",
