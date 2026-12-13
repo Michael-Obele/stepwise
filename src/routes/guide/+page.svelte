@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { cn } from '#lib/utils.js';
+	import { File, Folder, Tree } from '#lib/components/magic/file-tree/index.js';
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 
@@ -265,6 +266,30 @@ python3 --version</code></pre>
 			<li>Single lessons and exam lessons import the same way into existing tracks: include the updated module file (module.json) in the pack so the app registers the new lesson in its module.</li>
 			<li>Reload the app. Custom packs appear in a locally served copy at once; a deployed copy needs a rebuild and redeploy by whoever runs it before custom packs appear there.</li>
 		</ol>
+		{#if data.packTree}
+			<p class="mt-4 leading-relaxed text-neutral-600 dark:text-neutral-400">Real files in this repo: content/{data.packTree.trackId} modules and lessons.</p>
+			<div class="mt-2 rounded-xl border border-neutral-200 bg-white p-2 dark:border-pine-800 dark:bg-pine-900">
+				<Tree elements={data.packTree.elements} initialExpandedItems={data.packTree.expandedIds}>
+					<Folder class="min-h-11 px-2" element="content" value="content">
+						<Folder class="min-h-11 px-2" element={data.packTree.trackId} value={`content/${data.packTree.trackId}`}>
+							{#if data.packTree.trackFile}<File class="min-h-11 px-2" value={data.packTree.trackFile.id}>{data.packTree.trackFile.name}</File>{/if}
+							<Folder class="min-h-11 px-2" element="modules" value={`content/${data.packTree.trackId}/modules`}>
+								{#each data.packTree.modules as mod (mod.id)}
+									<Folder class="min-h-11 px-2" element={mod.folder} value={mod.id}>
+										{#if mod.moduleFile}<File class="min-h-11 px-2" value={mod.moduleFile.id}>{mod.moduleFile.name}</File>{/if}
+										{#if mod.lessonsFolder}
+											<Folder class="min-h-11 px-2" element="lessons" value={mod.lessonsFolder.id}>
+												{#each mod.lessons as lesson (lesson.id)}<File class="min-h-11 px-2" value={lesson.id}>{lesson.name}</File>{/each}
+											</Folder>
+										{/if}
+									</Folder>
+								{/each}
+							</Folder>
+						</Folder>
+					</Folder>
+				</Tree>
+			</div>
+		{/if}
 		<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">Dashboard import validates structure and schema only, with no compile proof and no sequence check; run <code class="font-mono">bun run content:check</code> in a local copy for compile proof. The clone and no-clone paths are spelled out under Build lessons with any AI below.</p>
 	</section>
 
