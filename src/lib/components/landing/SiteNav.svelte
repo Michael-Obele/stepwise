@@ -28,9 +28,9 @@
 	);
 
 	const sectionLinks = [
+		{ label: 'Any language', href: '/#any-language' },
 		{ label: 'How it works', href: '/#how' },
-		{ label: 'Curriculum', href: '/#curriculum' },
-		{ label: 'Any language', href: '/#any-language' }
+		{ label: 'Curriculum', href: '/#curriculum' }
 	];
 	const guideLinks = [
 		{ label: 'Install', href: '/guide#install' },
@@ -220,8 +220,8 @@
 		>
 			<NavigationMenu.List class="gap-1">
 				{#each sectionLinks as link (link.href)}
-					<!-- Any language joins the visible anchors at lg; below lg it lives in the Learn menu (width math in the report). -->
-					<NavigationMenu.Item class={link.href === '/#any-language' ? 'hidden lg:block' : undefined}>
+					<!-- Curriculum joins the visible anchors at lg; below lg it lives in the Learn menu. Any language and How it works stay visible from md, mirroring landing-page DOM order. -->
+					<NavigationMenu.Item class={link.href === '/#curriculum' ? 'hidden lg:block' : undefined}>
 						<NavigationMenu.Link
 							href={link.href}
 							aria-current={isAnchorActive(link.href) ? 'true' : undefined}
@@ -245,14 +245,14 @@
 							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">On this page</li>
 							<li>
 								<NavigationMenu.Link
-									href="/#any-language"
-									aria-current={isAnchorActive('/#any-language') ? 'true' : undefined}
+									href="/#curriculum"
+									aria-current={isAnchorActive('/#curriculum') ? 'true' : undefined}
 									onclick={() => {
-										activeAnchor = sectionIdFromHref('/#any-language');
+										activeAnchor = sectionIdFromHref('/#curriculum');
 									}}
-									class={cn('w-full px-2 py-1.5', isAnchorActive('/#any-language') && ACTIVE_PILL)}
+									class={cn('w-full px-2 py-1.5', isAnchorActive('/#curriculum') && ACTIVE_PILL)}
 								>
-									Any language
+									Curriculum
 								</NavigationMenu.Link>
 							</li>
 							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
