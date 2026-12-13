@@ -95,6 +95,20 @@ describe('runProfile demoMain guards', () => {
 		if (r.kind === 'skipped') expect(r.reason).toContain('demoMain cannot combine with testFiles');
 	});
 
+	test('empty demoMain with testFiles runs the python tests (remote-form regression)', async () => {
+		for (const demoMain of ['', '  \n\t']) {
+			const r = await runProfile('python-test', {
+				code: 'def add(a, b):\n    return a + b',
+				testFiles: {
+					'test_main.py':
+						'import unittest\n\nfrom main import add\n\n\nclass TestAdd(unittest.TestCase):\n    def test_add_positive(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_add_negative(self):\n        self.assertEqual(add(-1, 1), 0)\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+				},
+				demoMain,
+			});
+			expect(r.kind).toBe('tests-passed');
+		}
+	});
+
 	test('demoMain over 16000 characters is skipped', async () => {
 		const r = await runProfile('python-run', { code: 'x = 1', demoMain: 'x'.repeat(16001) });
 		expect(r.kind).toBe('skipped');

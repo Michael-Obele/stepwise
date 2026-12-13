@@ -421,10 +421,16 @@ export async function runProfile(
 		if (typeof input.demoMain !== 'string' || input.demoMain.length > 16000) {
 			return { kind: 'skipped', reason: 'demoMain must be a string of at most 16000 characters.' };
 		}
-		if (input.testFiles && Object.keys(input.testFiles).length > 0) {
-			return { kind: 'skipped', reason: 'demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other.' };
+		// Empty/whitespace demoMain (remote form sends JSON.stringify('') for
+		// non-demo steps) is absent: skip combine-conflict and length accounting
+		// for empty, and clear it so *-run branches do not treat it as real.
+		if (typeof input.demoMain === 'string' && input.demoMain.trim() === '') input.demoMain = undefined;
+		if (input.demoMain !== undefined) {
+			if (input.testFiles && Object.keys(input.testFiles).length > 0) {
+				return { kind: 'skipped', reason: 'demoMain cannot combine with testFiles: a demo run executes the lesson code through its demo main, while testFiles runs the test profiles. Send one or the other.' };
+			}
+			inputBytes += Buffer.byteLength(input.demoMain, 'utf8');
 		}
-		inputBytes += Buffer.byteLength(input.demoMain, 'utf8');
 	}
 	if (input.files !== undefined && !validateProjectFiles(input.files)) {
 		return { kind: 'skipped', reason: 'Project files are invalid: at most 50 files, each at most 1 MB and 8 MB total, with relative paths and no empty keys.' };

@@ -124,7 +124,12 @@ const runInputSchema = v.object({
 			v.string(),
 			v.maxLength(64 * 1024),
 			v.check((text) => parseDemoMain(text) !== null),
-			v.transform((text) => (text.trim() === '' ? undefined : (parseDemoMain(text) as string))),
+			v.transform((text) => {
+				const parsed = parseDemoMain(text);
+				// EditStep always sends demoMain (JSON.stringify('') when not using a
+				// demo): parsed ''/whitespace means absent, not a real demo main.
+				return parsed === null || parsed.trim() === '' ? undefined : parsed;
+			}),
 		),
 	),
 });
