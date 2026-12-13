@@ -714,7 +714,7 @@
 				<ul class="mt-4 flex flex-col gap-1">
 					{#each reviewDue as lesson (lesson.trackId + '/' + lesson.lessonId)}
 						<li>
-							<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+							<a href={lessonHref(lesson.trackId, lesson.lessonId) + '?review=1'} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 								<span class="font-medium">{lesson.title}</span>
 								<span class="text-neutral-500 dark:text-neutral-400">({conceptTitle(lesson.trackId, lesson.conceptId)} · {trackOf(lesson.trackId)})</span>
 							</a>

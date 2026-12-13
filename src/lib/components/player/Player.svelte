@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
 	import type { Lesson } from '../../content/types';
 	import { downloadProgressExport } from '../../progress/exportImport';
 	import type { AnswerRecord } from '../../progress/exportImport';
@@ -29,7 +30,7 @@
 	import SpotbugStep from './SpotbugStep.svelte';
 	import RecallStep from './RecallStep.svelte';
 	import { normalizeRecallAnswer } from './feedback';
-	import { canShowAnswer, examResume, lastSubStageFor } from '../../progress/logic';
+	import { canShowAnswer, examResume, lastSubStageFor, reviewStartIndex } from '../../progress/logic';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import { extractStepContext } from '../../ai/explain';
 
@@ -66,6 +67,16 @@
 		if (!storageFailed) storageFailed = true;
 	}
 	let previouslyFinished = $state(false);
+	// Review start (set once at hydration when ?review=1 overrides the entry
+	// step on a finished lesson); -1 is no override, banner stays hidden.
+	let reviewStartApplied = $state(-1);
+	const reviewStartText = $derived.by(() => {
+		if (reviewStartApplied < 0) return '';
+		const t = lesson.steps[reviewStartApplied]?.type;
+		if (t === 'recall') return 'Review starts at the recall question.';
+		if (t === 'predict') return 'Review starts at the predict question.';
+		return '';
+	});
 	let examStarted = $state(false);
 	let examDeadlineEpochMs = $state<number | null>(null);
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -306,7 +317,9 @@
 			}
 			// Step position: restore only for unfinished lessons. Finished
 			// lessons keep their existing entry (step 1); exam deadline logic
-			// below is untouched, so exam resume keeps its deadline.
+			// below is untouched, so exam resume keeps its deadline. Review
+			// links (?review=1) on finished lessons override the entry to the
+			// recall or predict step instead (see the else-if below).
 			if (!fin) {
 				// Legacy number or current object; both restore the step, and
 				// sub-stages restore only together with that step (clamped).
@@ -332,6 +345,22 @@
 							if (t !== undefined) traceStage = t;
 						}
 					}
+				}
+			} else if (page.url.searchParams.get('review') === '1') {
+				// Finished lesson reopened from the review queue: enter at the
+				// recall (else predict) step, first sub-stage, ahead of any
+				// saved position (which finished lessons ignore anyway). Exams
+				// and probes get -1 from the helper, so their entry and the
+				// exam gate/deadline below are untouched. This only sets the
+				// display index: the finished record lives apart from the
+				// position write, so nothing here erases a finish or unlock.
+				const start = reviewStartIndex(lesson.steps, { finished: true, exam: examMode, probe: lesson.probe === true });
+				if (start >= 0) {
+					index = start;
+					focusIndex = 0;
+					diagramStage = 0;
+					traceStage = 0;
+					reviewStartApplied = start;
 				}
 			}
 			if (examMode) {
@@ -1001,6 +1030,9 @@
 		>
 			<div class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none" style="width: {progressPercent}%"></div>
 		</div>
+		{#if reviewStartText}
+			<p aria-live="polite" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{reviewStartText}</p>
+		{/if}
 	</header>
 
 	{#if storageFailed}

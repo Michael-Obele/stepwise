@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { lessonKey, nextLessonInOrder, type LessonForProgress } from '../src/lib/progress/logic';
+import { lessonKey, nextLessonInOrder, reviewStartIndex, type LessonForProgress } from '../src/lib/progress/logic';
 
 type Lesson = LessonForProgress & { probe?: boolean };
 
@@ -72,5 +72,39 @@ describe('nextLessonInOrder', () => {
 		const lessons = [dependent, goBase, fallback];
 		const finishedGo = new Set([lessonKey('go', '01')]);
 		expect(nextLessonInOrder(lessons, finishedGo)).toBe(fallback);
+	});
+});
+
+describe('reviewStartIndex', () => {
+	const opts = { finished: true, exam: false, probe: false };
+
+	test('recall-first wins over an earlier predict', () => {
+		const steps = [{ type: 'predict' }, { type: 'say' }, { type: 'recall' }];
+		expect(reviewStartIndex(steps, opts)).toBe(2);
+	});
+
+	test('predict is the fallback when there is no recall', () => {
+		const steps = [{ type: 'say' }, { type: 'predict' }, { type: 'quiz' }];
+		expect(reviewStartIndex(steps, opts)).toBe(1);
+	});
+
+	test('no recall or predict gives -1', () => {
+		const steps = [{ type: 'say' }, { type: 'quiz' }];
+		expect(reviewStartIndex(steps, opts)).toBe(-1);
+	});
+
+	test('unfinished lesson gives -1', () => {
+		const steps = [{ type: 'recall' }, { type: 'predict' }];
+		expect(reviewStartIndex(steps, { finished: false, exam: false, probe: false })).toBe(-1);
+	});
+
+	test('exam gives -1', () => {
+		const steps = [{ type: 'recall' }, { type: 'predict' }];
+		expect(reviewStartIndex(steps, { finished: true, exam: true, probe: false })).toBe(-1);
+	});
+
+	test('probe gives -1', () => {
+		const steps = [{ type: 'recall' }, { type: 'predict' }];
+		expect(reviewStartIndex(steps, { finished: true, exam: false, probe: true })).toBe(-1);
 	});
 });

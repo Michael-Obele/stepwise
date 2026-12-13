@@ -150,6 +150,22 @@ export function reviewDueLessons<T extends LessonForProgress>(
 		.slice(0, limit);
 }
 
+/**
+ * Review start step (pure): a finished lesson reopened for review starts at
+ * the first recall step, else the first predict step, retrieval before
+ * re-reading. -1 means no override (keep the normal entry), for unfinished
+ * lessons, exams (gate/deadline must not be bypassed) and test-out probes.
+ */
+export function reviewStartIndex(
+	steps: readonly { type: string }[],
+	opts: { finished: boolean; exam: boolean; probe: boolean },
+): number {
+	if (!opts.finished || opts.exam || opts.probe) return -1;
+	const recall = steps.findIndex((s) => s.type === 'recall');
+	if (recall >= 0) return recall;
+	return steps.findIndex((s) => s.type === 'predict');
+}
+
 export function pickContinueLesson<T extends LessonForProgress>(
 	orderedLessons: T[],
 	finishedKeys: Set<string>,
