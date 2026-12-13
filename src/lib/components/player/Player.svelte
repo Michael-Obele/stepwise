@@ -30,7 +30,6 @@
 	import { normalizeRecallAnswer } from './feedback';
 	import { canShowAnswer, examResume, lastSubStageFor } from '../../progress/logic';
 	import ThemeToggle from '../ThemeToggle.svelte';
-	import { companionStatus, companionStatusDotClass, ensureCompanionStatusPolling } from '../../runner/companionStatus.svelte';
 
 	let {
 		lesson,
@@ -168,7 +167,6 @@
 	}
 
 	onMount(async () => {
-		ensureCompanionStatusPolling();
 		if (!recordProgress) {
 			hydrated = true;
 			if (examMode && examDeadlineEpochMs === null) {
@@ -930,26 +928,8 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-clip px-4 pb-6" style="--player-footer-h: {footerHeight}px">
-	<header class="sticky top-0 z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
+	<header class="sticky top-[3.5625rem] z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
 		<div class="flex items-center gap-3">
-			<a
-				href="/"
-				aria-label="Stepwise home"
-				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-1.5 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-			>
-				<svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0">
-					<rect x="1" y="1" width="6" height="6" rx="1.5" fill="#047857" />
-					<rect x="9" y="1" width="6" height="6" rx="1.5" fill="#10b981" />
-					<rect x="17" y="1" width="6" height="6" rx="1.5" fill="#065f46" />
-					<rect x="1" y="9" width="6" height="6" rx="1.5" fill="#34d399" />
-					<rect x="9" y="9" width="6" height="6" rx="1.5" fill="#047857" />
-					<rect x="17" y="9" width="6" height="6" rx="1.5" fill="#10b981" />
-					<rect x="1" y="17" width="6" height="6" rx="1.5" fill="#065f46" />
-					<rect x="9" y="17" width="6" height="6" rx="1.5" fill="#34d399" />
-					<rect x="17" y="17" width="6" height="6" rx="1.5" fill="#047857" />
-				</svg>
-				<span class="hidden sm:inline">Stepwise</span>
-			</a>
 			<a
 				href={moduleHref}
 				aria-label="Exit lesson"
@@ -970,14 +950,6 @@
 					<span aria-live="polite" class="sr-only">{examResult ? (examResult.passed ? 'Exam passed. Score ' + examResult.percent + ' percent.' : 'Exam not passed. Score ' + examResult.percent + ' percent.') : examMinuteAnnounced && remainingSeconds > 0 ? 'One minute remaining.' : ''}</span>
 				{/if}
 				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
-				<a
-					href="/dashboard#companion-settings"
-					aria-label={companionStatus.kind === 'ok' ? 'Companion connected. Open companion settings' : 'Companion not connected. Open companion settings'}
-					class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-neutral-300 px-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
-				>
-					<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
-					<span class="hidden lg:inline">Companion</span>
-				</a>
 				<ThemeToggle />
 			</div>
 		</div>
