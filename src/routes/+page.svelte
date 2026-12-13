@@ -7,7 +7,13 @@
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
-    import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
+    import { PixelImage } from "../lib/components/magic/pixel-image/index.js";
+    import PlayIcon from "@lucide/svelte/icons/play";
+    import BookOpenIcon from "@lucide/svelte/icons/book-open";
+    import TerminalIcon from "@lucide/svelte/icons/terminal";
+    import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
+    import SparklesIcon from "@lucide/svelte/icons/sparkles";
+    import FlagIcon from "@lucide/svelte/icons/flag";
     import { AnimatedList } from "../lib/components/magic/animated-list/index.js";
     import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
     import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
@@ -168,13 +174,59 @@
     const totalModules = $derived(
         data.tracks.reduce((sum, t) => sum + t.modules.length, 0),
     );
-    const chartRows = $derived(
-        data.tracks.map((t) => ({
-            track: t.title,
-            lessons: trackLessonCount(t.id),
-            modules: t.modules.length,
-        })),
-    );
+    // Showcase screenshots live in static/showcase. "available" mirrors
+    // whether the file exists on disk, so a missing file renders a
+    // text-only tile instead of a broken image.
+    const showcaseTiles = [
+        {
+            image: "/showcase/hero-demo.png",
+            available: true,
+            icon: PlayIcon,
+            title: "Predict, then run it",
+            sentence:
+                "Start with one predict step, like the demo above. No account, no setup.",
+        },
+        {
+            image: "/showcase/lesson-predict.png",
+            available: true,
+            icon: BookOpenIcon,
+            title: "Read, predict, check",
+            sentence:
+                "Lessons open with a short read. Predict is the first task in almost every lesson.",
+        },
+        {
+            image: "/showcase/lesson-run.png",
+            available: true,
+            icon: TerminalIcon,
+            title: "Run it on your machine",
+            sentence:
+                "Code runs through the companion or a local copy; a deployed copy alone cannot run code steps.",
+        },
+        {
+            image: "/showcase/lesson-edit-pass.png",
+            available: true,
+            icon: CircleCheckIcon,
+            title: "Write code, get it checked",
+            sentence:
+                "Fill in missing lines or write from scratch. Tests on your machine check your work.",
+        },
+        {
+            image: "/showcase/ask-ai.png",
+            available: true,
+            icon: SparklesIcon,
+            title: "Ask AI about your code",
+            sentence:
+                "Stuck on a step? Ask AI about it. You bring your own API key.",
+        },
+        {
+            image: "/showcase/finish.png",
+            available: true,
+            icon: FlagIcon,
+            title: "Finish and move on",
+            sentence:
+                "Finish a lesson and pick up the next concept in the track.",
+        },
+    ];
     function conceptTitle(trackId: string, conceptId: string): string {
         return (
             data.catalogConcepts.find(
@@ -455,6 +507,83 @@
     <LanguageMarquee items={marqueeItems} />
 
     <section
+        id="showcase"
+        aria-labelledby="showcase-heading"
+        class="w-full scroll-mt-24 pt-12 sm:pt-16"
+    >
+        <div class="mx-auto w-full max-w-6xl px-4">
+            <Reveal class="max-w-[42rem]">
+                <h2
+                    id="showcase-heading"
+                    class="text-3xl font-semibold tracking-tight sm:text-4xl"
+                >
+                    Answer, run, check. On your machine.
+                </h2>
+                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
+                    {totalLessons} lessons across {data.tracks.length} tracks, with
+                    15 step types. Code runs on your machine; AI needs your own key.
+                </p>
+            </Reveal>
+            <div class="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3">
+                {#each showcaseTiles as tile (tile.image)}
+                    {@const TileIcon = tile.icon}
+                    <article
+                        class="rounded-3xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900"
+                    >
+                        <div
+                            class="flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-neutral-50 dark:bg-pine-950"
+                        >
+                            {#if tile.available && motionReduced}
+                                <img
+                                    src={tile.image}
+                                    alt={tile.title}
+                                    loading="lazy"
+                                    class="h-full w-full object-cover"
+                                />
+                            {:else if tile.available}
+                                <div
+                                    aria-hidden="true"
+                                    class="w-full [&>div]:aspect-[16/10] [&>div]:h-auto! [&>div]:w-full! [&_img]:h-full! [&_img]:w-full! [&_img]:object-cover"
+                                >
+                                    <PixelImage
+                                        src={tile.image}
+                                        customGrid={{ rows: 4, cols: 6 }}
+                                        grayscaleAnimation
+                                        once
+                                    />
+                                </div>
+                            {:else}
+                                <span
+                                    class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-pine-800 dark:text-emerald-300"
+                                >
+                                    <TileIcon class="h-8 w-8" aria-hidden="true" />
+                                </span>
+                            {/if}
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold">{tile.title}</h3>
+                        <p
+                            class="mt-1 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        >
+                            {tile.sentence}
+                        </p>
+                    </article>
+                {/each}
+            </div>
+            <figure class="mt-8 sm:mt-10">
+                <div class="overflow-hidden rounded-3xl border border-neutral-200 bg-black shadow-sm dark:border-pine-800">
+                    <video class="aspect-video w-full" controls preload="metadata" poster="/showcase/hero-demo.png">
+                        <source src="/showcase/demo-lesson.webm" type="video/webm" />
+                        Your browser cannot play this video. The screenshots above show the same lesson.
+                    </video>
+                </div>
+                <figcaption class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+                    One lesson from start to finish: predict, run, write code, check. 58 seconds.
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section
         id="any-language"
         aria-labelledby="any-language-heading"
         class="w-full scroll-mt-24 pt-12 sm:pt-16"
@@ -501,10 +630,8 @@
                             <p
                                 class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
-                                Stepwise ships Dart, Go, and Rust complete today.
-                                Python is a starter pack, with its own runner
-                                profile. A generated pack adds the next language as
-                                its own track.
+                                Dart, Go, and Rust are complete. Python is a
+                                starter pack.
                             </p>
                         </div>
                     </div>
@@ -544,11 +671,7 @@
                                     class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                                 >
                                     guide
-                                </a>. Any AI chat or coding agent can use it. It
-                                asks a few questions first: language, scope, level,
-                                and count. Each question comes with a
-                                recommendation. Accept them all or change what you
-                                like. Then it returns one pack file.
+                                </a>. Any AI chat can use it; it returns one pack file.
                             </p>
                         </div>
                     </div>
@@ -580,23 +703,15 @@
                                     class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                                 >
                                     dashboard
-                                </a>. The companion writes it to your content folder
-                                when you launch it from this same copy root. Reload
-                                your local copy. The lessons appear.
+                                </a>. Reload your local copy; the lessons appear.
                             </p>
                             <p
                                 class="mt-2 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
-                                A deployed copy needs more. Whoever runs it must
-                                rebuild and redeploy it before custom packs appear
-                                there. Dashboard import checks the file shape only.
-                                Run the checker in a local clone for proof that the
-                                code compiles and passes its tests. Or import the
-                                pack in a clone with <code
-                                    class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-sm dark:bg-pine-900"
-                                >
-                                    content:import
-                                </code>.
+                                A deployed copy needs a rebuild before packs
+                                appear. Import checks shape only; run the checker
+                                in a local clone to prove code compiles and
+                                passes its tests.
                             </p>
                         </div>
                     </div>
@@ -606,10 +721,8 @@
                 <p
                     class="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
                 >
-                    One limit stays. Code steps need a runner profile for that
-                    toolchain. A maintainer adds it once in the app code. Until
-                    then, the pack imports and its reading steps work. Code steps
-                    wait. See the <a
+                    Code steps need a runner profile for that toolchain. Until
+                    a maintainer adds one, reading steps work. See the <a
                         href="/guide#import"
                         class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                     >
@@ -639,10 +752,8 @@
                     <p
                         class="mt-4 max-w-md leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        The usual shape is see, predict, then write. Lessons
-                        open with a short read, then predict is the first task
-                        in almost every lesson. Short steps. No long pages to
-                        skim.
+                        See, predict, then write. Predict is the first task
+                        in almost every lesson.
                     </p>
                 </Reveal>
             </div>
@@ -669,9 +780,8 @@
                             <p
                                 class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
-                                A short example runs first. The lines that
-                                matter are highlighted. You see the output
-                                before you read about it.
+                                A short example runs first, with the key
+                                lines highlighted.
                             </p>
                         </div>
                     </div>
@@ -699,10 +809,7 @@
                                 class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
                                 Pick what the code will print. The answer tells
-                                you why at once. Some steps are quick quizzes
-                                instead. Others show a diagram. You step through
-                                it stage by stage. The demo at the top works
-                                this way.
+                                you why at once.
                             </p>
                         </div>
                     </div>
@@ -729,10 +836,8 @@
                             <p
                                 class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                             >
-                                Fill in missing lines or write the code from
-                                scratch. Real tests on your machine check it.
-                                Wrong guesses here do not count against you. Exams grade
-                                your first try.
+                                Fill in lines or write from scratch. Tests on
+                                your machine check it. Exams grade your first try.
                             </p>
                         </div>
                     </div>
@@ -743,36 +848,8 @@
 
     <section
         id="curriculum"
-        aria-labelledby="curriculum-heading"
-        class="w-full scroll-mt-24 pt-12 sm:pt-16"
-    >
-        <div class="mx-auto w-full max-w-6xl px-4">
-            <Reveal class="max-w-[42rem]">
-                <h2
-                    id="curriculum-heading"
-                    class="text-3xl font-semibold tracking-tight sm:text-4xl"
-                >
-                    <ScrambleIn text="What is in the plan" />
-                </h2>
-                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    {totalLessons} lessons across {data.tracks.length} tracks. Go has
-                    the most lessons. Its testing and tooling lessons spread across a
-                    module of their own. The Go track ends with a project. Three lessons
-                    build a URL shortener file by file. You edit several files as you
-                    go. One Go lesson is a timed exam. The pass mark is 70 percent. Test-out
-                    probes let you pass to skip a concept you already know. Finished lessons
-                    return in a dashboard review queue after 7 days.
-                </p>
-            </Reveal>
-            <Reveal class="mx-auto mt-8 max-w-3xl">
-                <CurriculumChart rows={chartRows} />
-            </Reveal>
-        </div>
-    </section>
-
-    <section
         aria-labelledby="tracks-heading"
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 pt-12 sm:pt-16"
+        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16"
     >
         <div class="mx-auto w-full max-w-6xl px-4">
             <Reveal class="max-w-[42rem]">
@@ -1074,15 +1151,14 @@
                     <ScrambleIn text="Run code on your machine" />
                 </h2>
                 <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    With the companion, a small helper on your machine, or a
-                    local copy, your code runs on your machine, not ours. A
-                    deployed copy needs the companion to run code steps.
+                    Code runs on your machine, not ours. A deployed copy
+                    needs the companion.
                 </p>
             </Reveal>
             <div class="mt-6 max-w-3xl sm:mt-8">
                 <Reveal>
                     <h3 class="text-xl font-semibold sm:text-2xl">
-                        For a deployed copy: the companion
+                        The companion
                     </h3>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <code
@@ -1130,15 +1206,13 @@
                             role="alert"
                             class="mt-2 text-sm text-red-700 dark:text-red-300"
                         >
-                            Copy did not work in this browser. Select the command
-                            and copy it manually.
+                            Copy failed. Copy the command manually.
                         </p>{/if}
                     <p
                         class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Copy the token and port it prints on first run (default
-                        18923), paste them into Companion on any Run or edit
-                        step, save, and check the connection.
+                        Paste the token and port (default 18923) into
+                        Companion on a Run step, then save and check.
                     </p>
                     <p class="mt-6">
                         <a
@@ -1153,12 +1227,12 @@
             <p
                 class="mt-8 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400"
             >
-                Need a language tool first? See <a
+                Need a language tool? See <a
                     href="/guide#toolchains"
                     class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                 >
                     Toolchains
-                </a> in the guide.
+                </a>.
             </p>
         </div>
     </section>
