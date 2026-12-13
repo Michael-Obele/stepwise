@@ -323,19 +323,19 @@
 			<a
 				href="/dashboard#companion-settings"
 				aria-label={companionAriaLabel}
-				class="inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
+				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
 			>
 				<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
-				<span class="hidden sm:inline">Companion</span>
+				<span>Companion</span>
 			</a>
 			<span class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5">
 				<ThemeToggle />
 			</span>
 			<a
 				href="/learn/go/01-hello"
-				class="hidden min-h-11 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none md:inline-flex"
+				class="hidden min-h-11 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
 			>
-				Start lesson 1
+				Start: Hello, Go
 			</a>
 
 			<Sheet.Root bind:open={sheetOpen}>
@@ -448,7 +448,7 @@
 							onclick={() => (sheetOpen = false)}
 							class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 						>
-							Start lesson 1
+							Start: Hello, Go
 						</a>
 					</Sheet.Footer>
 				</Sheet.Content>

@@ -3,7 +3,6 @@
 	import DemoCard from '../../lib/components/landing/DemoCard.svelte';
 	import Reveal from '../../lib/components/landing/Reveal.svelte';
 	import TextHighlighter from '../../lib/components/landing/TextHighlighter.svelte';
-	import ScrambleIn from '../../lib/components/landing/ScrambleIn.svelte';
 	import ModuleChart from '../../lib/components/landing/ModuleChart.svelte';
 	import StepMixChart from '../../lib/components/landing/StepMixChart.svelte';
 	import TrackMinutesChart from '../../lib/components/landing/TrackMinutesChart.svelte';
@@ -37,6 +36,34 @@
 
 	const totalLessons = $derived(data.catalogLessons.length);
 	const trackNames = $derived(data.tracks.map((t) => t.title).join(', '));
+	// Complete tracks have at least 40 lessons; the rest are starter packs.
+	// Derived from the catalog counts already loaded for the charts, so the
+	// sentence stays correct as tracks are added or finish.
+	const curriculumStatus = $derived.by(() => {
+		const joinTitles = (titles: string[]): string => {
+			if (titles.length <= 1) return titles[0] ?? '';
+			if (titles.length === 2) return titles.join(' and ');
+			return titles.slice(0, -1).join(', ') + ', and ' + titles.at(-1);
+		};
+		const countFor = (trackId: string) =>
+			data.catalogLessons.filter((l) => l.trackId === trackId).length;
+		const completeTitles = data.tracks
+			.filter((t) => countFor(t.id) >= 40)
+			.map((t) => t.title);
+		const starterTitles = data.tracks
+			.filter((t) => countFor(t.id) < 40)
+			.map((t) => t.title);
+		const parts: string[] = [];
+		if (completeTitles.length === 1)
+			parts.push(completeTitles[0] + ' is complete');
+		else if (completeTitles.length > 1)
+			parts.push(joinTitles(completeTitles) + ' are complete');
+		if (starterTitles.length === 1)
+			parts.push(starterTitles[0] + ' is a starter pack with a runner profile in the app');
+		else if (starterTitles.length > 1)
+			parts.push(joinTitles(starterTitles) + ' are starter packs with runner profiles in the app');
+		return parts.join(', ');
+	});
 	// Lessons per module number, per track. catalogLessons moduleId plus the
 	// ordered track.modules ids give counts without new load data.
 	const moduleChartRows = $derived.by(() => {
@@ -178,7 +205,7 @@
 
 	<section aria-labelledby="how-made-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
-			<h2 id="how-made-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="How a lesson is made" /></h2>
+			<h2 id="how-made-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">How a lesson is made</h2>
 			<ul class="mt-6 max-w-3xl space-y-4 leading-relaxed text-neutral-600 dark:text-neutral-400">
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">AI drafts.</strong> One JSON file per lesson, with steps, code, choices, and tests as data.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Checker proves.</strong> Every shipped sample compiles and passes its tests, or it is fixed or dropped.</li>
@@ -189,7 +216,7 @@
 
 	<section aria-labelledby="curriculum-numbers-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
-			<h2 id="curriculum-numbers-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="The curriculum in numbers" /></h2>
+			<h2 id="curriculum-numbers-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">The curriculum in numbers</h2>
 			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">One chart at a time. Pick what you want to count:</p>
 		</Reveal>
 		<Reveal class="mt-8">
@@ -232,7 +259,7 @@
 
 	<section aria-labelledby="backend-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
-			<h2 id="backend-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="Your machine is the backend" /></h2>
+			<h2 id="backend-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">Your machine is the backend</h2>
 			<ul class="mt-6 max-w-3xl space-y-4 leading-relaxed text-neutral-600 dark:text-neutral-400">
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Companion first.</strong> With a token saved, Run steps try the companion on this machine; it can serve a deployed or a local copy, and a deployed copy without it cannot run code steps.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Local app server second.</strong> Serve Stepwise on your own machine and it runs your code with your toolchains, no pairing needed.</li>
@@ -244,9 +271,9 @@
 
 	<section id="any-language" aria-labelledby="about-any-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
-			<h2 id="about-any-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="Any language, honestly" /></h2>
+			<h2 id="about-any-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">Any language, honestly</h2>
 			<ul class="mt-6 max-w-3xl space-y-4 leading-relaxed text-neutral-600 dark:text-neutral-400">
-				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Today.</strong> {totalLessons} lessons across {trackNames}: Dart, Go, and Rust are complete, Python is a starter pack with a runner profile in the app, and Go ends in a three-lesson URL shortener project. That is the full list.</li>
+				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Today.</strong> {totalLessons} lessons across {trackNames}: {curriculumStatus}, and Go ends in a three-lesson URL shortener project. That is the full list.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">New language.</strong> Give any AI the <a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build curriculum skill</a>; it drafts a pack in the same JSON shape to import on your <a href="/dashboard#import-curriculum" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">dashboard</a>. Reading steps work on import.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Limits.</strong> Code steps need one runner profile for the toolchain, added once in the app code by a maintainer; import checks structure only, so run <code>content:check</code> in a local copy for compile proof. Details on the <a href="/#any-language" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">home page</a>.</li>
 			</ul>
@@ -265,7 +292,7 @@
 
 	<section aria-labelledby="faq-heading" class="scroll-mt-24 border-t border-neutral-200 pt-12 dark:border-pine-800 sm:pt-16">
 		<Reveal>
-			<h2 id="faq-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl"><ScrambleIn text="Common questions" /></h2>
+			<h2 id="faq-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">Common questions</h2>
 		</Reveal>
 		<Reveal class="mt-6 max-w-3xl">
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
