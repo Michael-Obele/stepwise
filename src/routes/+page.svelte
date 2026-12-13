@@ -8,6 +8,9 @@
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
     import CurriculumChart from "../lib/components/landing/CurriculumChart.svelte";
+    import { AnimatedList } from "../lib/components/magic/animated-list/index.js";
+    import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
+    import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
     import {
         activityByLesson,
         nextLessonInOrder,
@@ -94,6 +97,19 @@
     const recentFinished = $derived(
         recentFinishedLessons(finishedRecords, data.catalogLessons, 5),
     );
+    // AnimatedList prepends each next item, so feed it oldest-first; its
+    // final order is the reverse, matching recentFinished (newest-first).
+    const animatedRecentFinished = $derived(
+        [...recentFinished]
+            .reverse()
+            .map((lesson) => ({
+                ...lesson,
+                id: lesson.trackId + "/" + lesson.lessonId,
+            })),
+    );
+    // Effective reduced motion (dataset + OS media; plain while undecided)
+    // gates both ambient animations (WordRotate, AnimatedList).
+    const motionReduced = $derived(effectiveReducedMotion() !== false);
     const searchMatches = $derived.by(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return [];
@@ -116,6 +132,17 @@
     const searchResults = $derived(searchMatches.slice(0, 20));
 
     const totalLessons = $derived(data.catalogLessons.length);
+    const heroTrackWords = $derived(data.tracks.map((t) => t.title));
+    const heroTrackWordsLabel = $derived.by(() => {
+        if (heroTrackWords.length <= 1) return heroTrackWords[0] ?? "";
+        if (heroTrackWords.length === 2)
+            return heroTrackWords[0] + " or " + heroTrackWords[1];
+        return (
+            heroTrackWords.slice(0, -1).join(", ") +
+            ", or " +
+            heroTrackWords.at(-1)
+        );
+    });
     const marqueeItems = $derived([
         ...data.tracks.map((t) => t.title),
         "Any language",
@@ -329,15 +356,31 @@
                             click-through lessons
                         </TextHighlighter>.
                     </h1>
-                    <p
+                    <div
                         class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        {totalLessons} lessons across {data.tracks.length} tracks today:
-                        Dart, Go, and Rust complete, Python starter pack. Stepwise can
-                        learn any language next. With the companion (a helper app on your computer) or a local copy, your
+                        Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}{:else}<div
+                                data-word-rotate-track
+                                class="inline-flex align-baseline [&>div]:py-0"
+                                ><WordRotate
+                                    words={heroTrackWords}
+                                    duration={2500}
+                                    as="span"
+                                    class="inline-block"
+                                    motionProps={{
+                                        initial: { opacity: 0, y: -14 },
+                                        animate: { opacity: 1, y: 0 },
+                                        exit: { opacity: 0, y: 14 },
+                                        transition: { duration: 0.12, ease: "easeOut" },
+                                    }}
+                                /></div
+                            >{/if}. {totalLessons} lessons
+                        across {data.tracks.length} tracks today: Dart, Go, and Rust complete,
+                        Python starter pack. Stepwise can learn any language next. With the
+                        companion (a helper app on your computer) or a local copy, your
                         machine runs the code and it never reaches us. A deployed copy
                         without the companion cannot run code steps.
-                    </p>
+                    </div>
                     <div class="mt-6 flex flex-wrap gap-3">
                         {#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
                             <a
@@ -961,26 +1004,59 @@
                             >
                                 Recently finished
                             </p>
-                            <ul class="mt-2 flex flex-col gap-1">
-                                {#each recentFinished as lesson (lesson.trackId + "/" + lesson.lessonId)}
-                                    <li>
-                                        <a
-                                            href={lessonHref(
-                                                lesson.trackId,
-                                                lesson.lessonId,
-                                            )}
-                                            class="inline-flex min-h-11 items-center text-sm text-emerald-800 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                            {#if motionReduced}
+                                <ul class="mt-2 flex flex-col gap-1">
+                                    {#each recentFinished as lesson (lesson.trackId + "/" + lesson.lessonId)}
+                                        <li>
+                                            <a
+                                                href={lessonHref(
+                                                    lesson.trackId,
+                                                    lesson.lessonId,
+                                                )}
+                                                class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                                            >
+                                                {lesson.title}
+                                                <span
+                                                    class="text-neutral-500 dark:text-neutral-400"
+                                                >
+                                                    ({trackOf(lesson.trackId)})
+                                                </span>
+                                            </a>
+                                        </li>
+                                    {/each}
+                                </ul>
+                            {:else}
+                                <div role="list" class="mt-2">
+                                    {#key animatedRecentFinished
+                                        .map((item) => item.id)
+                                        .join(",")}
+                                        <AnimatedList
+                                            items={animatedRecentFinished}
+                                            delay={200}
+                                            class="items-stretch gap-1"
                                         >
-                                            {lesson.title}
+                                            {#snippet children(item)}
+                                                <span role="listitem" class="block">
+                                                    <a
+                                            href={lessonHref(
+                                                item.trackId,
+                                                item.lessonId,
+                                            )}
+                                            class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                                        >
+                                            {item.title}
                                             <span
                                                 class="text-neutral-500 dark:text-neutral-400"
                                             >
-                                                ({trackOf(lesson.trackId)})
+                                                ({trackOf(item.trackId)})
                                             </span>
                                         </a>
-                                    </li>
-                                {/each}
-                            </ul>
+                                                </span>
+                                            {/snippet}
+                                        </AnimatedList>
+                                    {/key}
+                                </div>
+                            {/if}
                         {:else}
                             <p
                                 class="text-sm text-neutral-500 dark:text-neutral-400"
