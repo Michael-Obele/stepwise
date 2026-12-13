@@ -74,6 +74,41 @@
       "say": "One check on the f-string idea before you complete a line yourself."
     },
     {
+      "type": "match",
+      "say": "Match each term to what it does in the greeting program. Use the example, the predict check, and the quiz check above.",
+      "question": "Match each term to its job in the greeting program.",
+      "pairs": [
+        {
+          "id": "print-job",
+          "left": "print",
+          "right": "Writes its argument plus a newline",
+          "why": "In the predict check, print added the ! and a newline after the greeting text. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))"
+        },
+        {
+          "id": "f-prefix-job",
+          "left": "f in front of a string",
+          "right": "Lets braces inside the string insert a value",
+          "why": "The quiz check named this job: an f-string evaluates braces and inserts their values. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))"
+        },
+        {
+          "id": "braces-job",
+          "left": "{name} inside an f-string",
+          "right": "Is replaced by the value stored in name",
+          "why": "The highlighted example replaced {name} with Stepwise before printing. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))"
+        }
+      ],
+      "options": [
+        "Is replaced by the value stored in name",
+        "Ends the string early",
+        "Writes its argument plus a newline",
+        "Lets braces inside the string insert a value"
+      ],
+      "distractors": [
+        "Ends the string early"
+      ],
+      "explanation": "Each term matches the job shown before it: print writes, the f prefix allows brace values, and {name} is replaced by the stored value. The extra option matches the quiz wrong choice about ending the string."
+    },
+    {
       "type": "fill",
       "say": "Complete the greeting yourself. Fill the string with the name Stepwise.",
       "code": "print(\"Hello, {{blank1}}\")",

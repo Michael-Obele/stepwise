@@ -50,6 +50,59 @@
       "say": "Follow `score` line by line. The second assignment reads the old value before it changes."
     },
     {
+      "type": "trace",
+      "lang": "python",
+      "code": "score = 2\nscore = score + 3\nscore = score + 1\nprint(score)",
+      "expectedOutput": "6",
+      "frames": [
+        {
+          "afterLine": 1,
+          "vars": [
+            {
+              "name": "score",
+              "value": "2"
+            }
+          ],
+          "note": "Line 1 stores 2 under score."
+        },
+        {
+          "afterLine": 2,
+          "vars": [
+            {
+              "name": "score",
+              "value": "5"
+            }
+          ],
+          "note": "Line 2 reads 2, adds 3, and stores 5."
+        },
+        {
+          "afterLine": 3,
+          "vars": [
+            {
+              "name": "score",
+              "value": "6"
+            }
+          ],
+          "note": "Line 3 reads 5, adds 1, and stores 6."
+        }
+      ],
+      "questionFrame": 2,
+      "questionVar": "score",
+      "question": "After line 3, what is score?",
+      "choices": [
+        "6",
+        "5",
+        "2"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "Line 3 reads the current value 5 and adds 1, so score holds 6 after line 3. ([Official docs](https://docs.python.org/3/tutorial/introduction.html))",
+      "whyOthers": [
+        "5 is the value after line 2, before line 3 adds 1.",
+        "2 is the value after line 1, before line 2 adds 3."
+      ],
+      "say": "Trace `score` line by line. Each assignment reads the current value, then stores the new total under score."
+    },
+    {
       "type": "predict",
       "lang": "python",
       "code": "name = \"Ada\"\nname = \"Grace\"\nprint(name)",
