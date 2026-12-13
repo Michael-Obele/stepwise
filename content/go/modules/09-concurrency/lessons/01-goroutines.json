@@ -128,7 +128,7 @@
       "whyChosen": "Both workers must finish before Wait returns, so main is third. ([Official docs](https://go.dev/tour/concurrency/1))",
       "whyOthers": [
         "Wait prevents main from printing first.",
-        "main cannot slip between the workers; it waits for both."
+        "main cannot slip between the workers; it waits for both. ([Official docs](https://go.dev/tour/concurrency/1))"
       ]
     },
     {

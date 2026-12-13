@@ -46,7 +46,7 @@
       "answerIndex": 0,
       "whyChosen": "%T prints the declared type, int. ([Official docs](https://pkg.go.dev/fmt))",
       "whyOthers": [
-        "age was declared int, so it cannot print float64.",
+        "age was declared int, so it cannot print float64. ([Official docs](https://pkg.go.dev/fmt))",
         "30 is a number here, and age's type is int, not string."
       ]
     },
@@ -80,7 +80,7 @@
             "bool"
           ],
           "answerIndex": 0,
-          "why": "count multiplies by 2, so it must be a number: int. A string or bool cannot multiply."
+          "why": "count multiplies by 2, so it needs a number type: int. A string or bool cannot multiply by 2 in this expression, and count * 2 prints 6 with int. ([Official docs](https://pkg.go.dev/fmt))"
         }
       ]
     },

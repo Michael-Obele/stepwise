@@ -54,7 +54,7 @@
       "whyChosen": "i holds an int, so i.(string) fails safely: ok is false and v is the zero string. ([Official docs](https://go.dev/tour/methods/10))",
       "whyOthers": [
         "ok reports that the assertion did not match.",
-        "Comma-ok never panics; that is its purpose."
+        "Comma-ok never panics; that is its purpose. ([Official docs](https://go.dev/tour/methods/10))"
       ]
     },
     {

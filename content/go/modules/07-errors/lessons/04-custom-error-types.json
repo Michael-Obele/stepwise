@@ -69,7 +69,7 @@
       "answerIndex": 0,
       "whyChosen": "As unwraps the chain to the concrete error type safely. ([Official docs](https://go.dev/tour/methods/15))",
       "whyOthers": [
-        "Single assertion panics if the chain holds another type.",
+        "Single assertion panics if the chain holds another type. ([Official docs](https://go.dev/tour/methods/15))",
         "err is the error interface; it has no Value field."
       ]
     },
@@ -87,7 +87,7 @@
             "Msg"
           ],
           "answerIndex": 0,
-          "why": "Error() string is the error interface method. String would make a Stringer, and Msg does not exist."
+          "why": "Error() string is the error interface method, so the value prints as too small: 1. String would make a Stringer instead of an error, and Msg does not exist on TooSmallError."
         }
       ]
     },

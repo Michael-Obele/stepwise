@@ -81,7 +81,7 @@
             "shop"
           ],
           "answerIndex": 1,
-          "why": "The blank sits inside the printed string, so the bare path completes it. The quoted version breaks the string, and shop alone is incomplete."
+          "why": "The blank sits inside the printed string, so the bare path completes it as module example.com/shop. The quoted choice \"example.com/shop\" would place quote marks inside the string and break the literal, and shop alone leaves the module path incomplete."
         }
       ]
     },
@@ -115,7 +115,7 @@
       "bullets": [
         "go mod init writes go.mod with module and go lines.",
         "go mod tidy syncs go.mod and go.sum.",
-        "Modules root every Go project's builds."
+        "A go.mod file roots the module's builds."
       ],
       "nextConcept": null
     }

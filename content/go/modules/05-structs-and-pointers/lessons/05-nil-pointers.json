@@ -87,7 +87,7 @@
             "!="
           ],
           "answerIndex": 0,
-          "why": "p == nil is true, so empty prints. = assigns and is not a comparison here."
+          "why": "p == nil is true, so empty prints. = assigns and is not a comparison here. p != nil is false for a nil p, so the branch stays untaken and empty does not print."
         }
       ]
     },

@@ -87,7 +87,7 @@
             "Print"
           ],
           "answerIndex": 0,
-          "why": "String() string satisfies fmt.Stringer. Lowercase string is a different method, and Print is not Stringer."
+          "why": "String() string satisfies fmt.Stringer, so Println uses the method and prints (5,6). Lowercase string names a different method that Stringer does not use, and Print is a fmt function name rather than the Stringer method."
         }
       ]
     },

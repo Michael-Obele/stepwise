@@ -88,7 +88,7 @@
             "-"
           ],
           "answerIndex": 0,
-          "why": "Plus adds the two parameters, so add(2, 3) returns 5. Star would give 6 and minus would give -1."
+          "why": "The + operator adds the two parameters, so add(2, 3) returns 5. The * operator would give 6 and - would give -1, so neither matches the printed 5."
         }
       ]
     },

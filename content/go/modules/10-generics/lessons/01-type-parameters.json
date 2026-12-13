@@ -87,7 +87,7 @@
             "A"
           ],
           "answerIndex": 0,
-          "why": "T is the name the signature uses. int would pin parameters to []int, and A is never used in the body."
+          "why": "T is the name the signature uses. int would pin parameters to []int, and A is never used in the body. ([Official docs](https://go.dev/tour/generics/1))"
         }
       ]
     },

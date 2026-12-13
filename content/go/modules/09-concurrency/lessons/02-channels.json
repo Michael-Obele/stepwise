@@ -120,7 +120,7 @@
       "whyChosen": "Unbuffered channels rendezvous: send and receive meet. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "There is no buffer to store into.",
-        "Closing while sending panics instead."
+        "Closing while sending panics instead. ([Official docs](https://go.dev/tour/concurrency/2))"
       ]
     },
     {
@@ -137,7 +137,7 @@
             "->"
           ],
           "answerIndex": 0,
-          "why": "<-ch receives the value. <<- is not an operator, and -> is not Go receive syntax."
+          "why": "<-ch receives the value 7 from the buffered channel, so v prints 7. <<- is not an operator in this program, and -> is not Go receive syntax for a channel."
         }
       ]
     },

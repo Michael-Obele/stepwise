@@ -54,7 +54,7 @@
       "whyChosen": "main prints its reminder text; BenchmarkLen is inert here. ([Official docs](https://pkg.go.dev/testing))",
       "whyOthers": [
         "len(s) is computed inside the benchmark, not printed by main.",
-        "ns/op appears only in go test -bench output."
+        "ns/op appears in go test -bench output."
       ]
     },
     {

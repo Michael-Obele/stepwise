@@ -81,7 +81,7 @@
             "string"
           ],
           "answerIndex": 0,
-          "why": "comparable allows ==. any forbids == on T, and string would not accept []int arguments."
+          "why": "comparable allows == on T, so contains can compare each element with target and prints true. any forbids == on T, and string would not accept []int arguments at the call in main."
         }
       ]
     },

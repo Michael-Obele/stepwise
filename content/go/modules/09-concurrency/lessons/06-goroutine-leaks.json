@@ -67,7 +67,7 @@
         "A channel with a buffer"
       ],
       "answerIndex": 0,
-      "whyChosen": "Blocked forever means resources are never released. ([Official docs](https://go.dev/tour/concurrency/2))",
+      "whyChosen": "Blocked forever means resources stay held. ([Official docs](https://go.dev/tour/concurrency/2))",
       "whyOthers": [
         "Finishing quickly frees the goroutine.",
         "Buffers do not by themselves leak goroutines."

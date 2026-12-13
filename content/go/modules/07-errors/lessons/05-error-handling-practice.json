@@ -80,7 +80,7 @@
             "%s"
           ],
           "answerIndex": 0,
-          "why": "%w keeps ErrEmpty reachable so Is is true. %v and %s flatten the message and Is fails."
+          "why": "%w keeps ErrEmpty reachable so Is is true. %v and %s flatten the message to text, so Is cannot find ErrEmpty in the chain and prints false. ([Official docs](https://pkg.go.dev/errors))"
         }
       ]
     },

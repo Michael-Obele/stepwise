@@ -150,7 +150,7 @@
             "Person"
           ],
           "answerIndex": 0,
-          "why": "Name is the promoted field holding Ada. Role holds dev, and Person alone is the embedded value."
+          "why": "Name is the promoted field holding Ada, so e.Name prints Ada. Role holds dev, and Person alone names the embedded value, which prints as a struct rather than the name Ada."
         }
       ]
     },

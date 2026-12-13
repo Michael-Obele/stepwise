@@ -80,7 +80,7 @@
             "if"
           ],
           "answerIndex": 0,
-          "why": "select waits on channel cases. switch and if do not receive from channels this way."
+          "why": "select waits on channel cases, so the v := <-ch case receives 5 and prints 5. switch tests case values for a match, and if tests a single condition; neither waits on a channel receive in this form."
         }
       ]
     },

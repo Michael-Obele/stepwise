@@ -46,7 +46,7 @@
       "answerIndex": 0,
       "whyChosen": "z is absent: ok is false and v is the zero int, 0. ([Official docs](https://go.dev/tour/moretypes/20))",
       "whyOthers": [
-        "ok is false because z was never inserted.",
+        "ok is false because z was never inserted. ([Official docs](https://go.dev/tour/moretypes/20))",
         "Comma-ok lookup does not panic."
       ]
     },
@@ -80,7 +80,7 @@
             "'x'"
           ],
           "answerIndex": 0,
-          "why": "The key must be the string x in quotes. Bare x is undeclared, and 'x' is a rune, not a string."
+          "why": "The key must be the string x in quotes. Bare x is undeclared, and 'x' is a rune, not a string. ([Official docs](https://go.dev/tour/moretypes/20))"
         }
       ]
     },

@@ -85,7 +85,7 @@
             "0"
           ],
           "answerIndex": 0,
-          "why": "1 + 2 is 3, so want 3 makes the row pass. 4 and 0 would fail."
+          "why": "1 + 2 is 3, so want 3 makes the row pass and prints true. 4 and 0 would each make the comparison false for this row."
         }
       ]
     },

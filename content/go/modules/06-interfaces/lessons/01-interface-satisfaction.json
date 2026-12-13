@@ -158,7 +158,7 @@
             "Side"
           ],
           "answerIndex": 0,
-          "why": "Area matches the interface method name exactly. area is a different name, and Side is the field."
+          "why": "Area matches the interface method name exactly, so Square satisfies Shape and sh.Area() prints 9. area is a different, lowercase name, and Side is the field inside the method body rather than a method name."
         }
       ]
     },

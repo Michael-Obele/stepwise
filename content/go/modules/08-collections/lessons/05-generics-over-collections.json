@@ -87,7 +87,7 @@
             "A"
           ],
           "answerIndex": 0,
-          "why": "T names the type parameter the body uses. int would fix the type, and A is never used in the body."
+          "why": "T names the type parameter the body uses. int would fix the type, and A is never used in the body. ([Official docs](https://go.dev/tour/generics/1))"
         }
       ]
     },

@@ -135,7 +135,7 @@
             "i"
           ],
           "answerIndex": 0,
-          "why": "With bound 2, i prints 0 then 1. Bound 0 never runs, and i is not a fixed bound here."
+          "why": "With bound 2, i prints 0 then 1. Bound 0 never runs, and i is not a fixed bound here. ([Official docs](https://go.dev/tour/flowcontrol/1))"
         }
       ]
     },

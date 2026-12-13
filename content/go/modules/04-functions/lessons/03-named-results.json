@@ -87,7 +87,7 @@
             "stop"
           ],
           "answerIndex": 0,
-          "why": "return sends h back to the caller. print and stop are not Go return statements."
+          "why": "return sends h back to the caller, so half(9) prints the named result h, which is 4. print and stop send nothing back to the caller from half, so main receives no value to print."
         }
       ]
     },

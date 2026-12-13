@@ -80,7 +80,7 @@
             "type"
           ],
           "answerIndex": 0,
-          "why": "v.(type) is the type-switch form. (int) asserts one type, and bare type is not an assertion."
+          "why": "v.(type) is the type-switch form, so kind(1) returns int from the int case. (int) asserts a single type in a different statement form, and bare type after the dot has no assertion form here."
         }
       ]
     },

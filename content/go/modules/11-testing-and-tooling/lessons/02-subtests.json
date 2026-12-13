@@ -78,7 +78,7 @@
             "Sub"
           ],
           "answerIndex": 0,
-          "why": "t.Run starts a named subtest. RunTest and Sub are not testing.T methods."
+          "why": "t.Run starts a named subtest called basic, so add(1, 2) is checked against 3 inside it. RunTest and Sub are not methods on testing.T, so t.RunTest or t.Sub fails to compile in this spot."
         }
       ]
     },

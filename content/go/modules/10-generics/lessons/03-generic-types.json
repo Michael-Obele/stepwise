@@ -94,7 +94,7 @@
             "T"
           ],
           "answerIndex": 0,
-          "why": "Box[string] matches the string Value. Box[int] would reject it, and T is undefined outside the type."
+          "why": "Box[string] matches the string Value in the literal, so b.Value prints x. Box[int] would reject the string value, and T is undefined outside the type declaration as an instantiation argument here."
         }
       ]
     },

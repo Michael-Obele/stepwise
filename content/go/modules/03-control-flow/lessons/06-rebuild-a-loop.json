@@ -55,7 +55,7 @@
       "answerIndex": 0,
       "whyChosen": "n prints 0 then 1, the increment makes the condition false at 2, and stopped prints after the loop. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
-        "The increment runs after each print, so 2 itself is never printed.",
+        "The increment runs after each print, so 2 itself is never printed. ([Official docs](https://go.dev/tour/flowcontrol/1))",
         "Printing starts at the initial value 0, not 1."
       ]
     },
@@ -152,7 +152,7 @@
       "whyChosen": "The condition gates every turn: false means the loop body does not run again. ([Official docs](https://go.dev/tour/flowcontrol/1))",
       "whyOthers": [
         "Testing once would make it a single if, not a loop.",
-        "The loop must test before it can decide to stop."
+        "The loop must test before it can decide to stop. ([Official docs](https://go.dev/tour/flowcontrol/1))"
       ]
     },
     {

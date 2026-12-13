@@ -80,7 +80,7 @@
             "gofmt"
           ],
           "answerIndex": 0,
-          "why": "The quoted string prints formatted. Bare formatted is undeclared, and gofmt without quotes is undefined."
+          "why": "The quoted string \"formatted\" prints the word formatted. Bare formatted is undeclared in main, and gofmt without quotes is undefined there as well."
         }
       ]
     },

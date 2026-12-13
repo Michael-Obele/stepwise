@@ -70,7 +70,7 @@
       "whyChosen": "Mutating methods need *Receiver so changes reach the caller. ([Official docs](https://go.dev/tour/methods/3))",
       "whyOthers": [
         "Read-only methods can use a value receiver fine.",
-        "Value receivers cannot mutate the caller's value."
+        "Value receivers cannot mutate the caller's value. ([Official docs](https://go.dev/tour/methods/3))"
       ]
     },
     {

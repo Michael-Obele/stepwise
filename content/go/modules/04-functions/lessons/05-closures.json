@@ -6,7 +6,7 @@
   "prerequisites": [
     "variadic-parameters"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/moretypes/14",
     "https://go.dev/tour/moretypes/13"
@@ -149,7 +149,7 @@
             "return 0"
           ],
           "answerIndex": 0,
-          "why": "return sum gives the running total 5 then 6. return x would print 5 then 1."
+          "why": "return sum gives the running total 5 then 6. return x would print 5 then 1, because x is each call argument in turn. return 0 would print 0 then 0, discarding the running total in sum."
         }
       ]
     },

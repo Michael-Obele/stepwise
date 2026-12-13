@@ -6,7 +6,7 @@
   "prerequisites": [
     "sync-basics"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/blog/race-detector",
     "https://pkg.go.dev/sync"
@@ -87,7 +87,7 @@
             "Done"
           ],
           "answerIndex": 0,
-          "why": "Lock takes the mutex before the increment. Wait and Done belong to WaitGroup, not Mutex."
+          "why": "Lock takes the mutex before the increment, so the shared counter update runs under the lock and n prints 1. Wait and Done belong to WaitGroup, not Mutex, so neither call takes this mutex."
         }
       ]
     },

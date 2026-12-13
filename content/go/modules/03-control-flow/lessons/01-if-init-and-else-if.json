@@ -68,7 +68,7 @@
       "answerIndex": 0,
       "whyChosen": "The init variable exists for the if, else-if, and else blocks of that chain. ([Official docs](https://go.dev/tour/flowcontrol/5))",
       "whyOthers": [
-        "After the chain ends, score is out of scope and cannot be used.",
+        "After the chain ends, score is out of scope and cannot be used. ([Official docs](https://go.dev/tour/flowcontrol/5))",
         "Package-level declarations use var or const, not an if init statement."
       ]
     },
@@ -86,7 +86,7 @@
             "="
           ],
           "answerIndex": 0,
-          "why": "20 > 30 is false, so the else branch prints mild. The other operator would make it true, and = is not a comparison."
+          "why": "20 > 30 is false, so the else branch prints mild. 20 <= 30 is true for <=, which prints hot instead, and = is not a comparison operator."
         }
       ]
     },

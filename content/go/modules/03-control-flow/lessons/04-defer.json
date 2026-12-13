@@ -53,8 +53,8 @@
       "answerIndex": 0,
       "whyChosen": "The deferred call waits for main to return, so last prints third. ([Official docs](https://go.dev/tour/flowcontrol/10))",
       "whyOthers": [
-        "The deferred call cannot print first; it runs at return.",
-        "It also cannot print in the middle; both normal prints come before return."
+        "The deferred call cannot print first; it runs at return. ([Official docs](https://go.dev/tour/flowcontrol/10))",
+        "It also cannot print in the middle; both normal prints come before return. ([Official docs](https://go.dev/tour/flowcontrol/10))"
       ]
     },
     {
@@ -87,7 +87,7 @@
             "wait"
           ],
           "answerIndex": 0,
-          "why": "defer schedules the print for return time. later and wait do not schedule anything here."
+          "why": "defer schedules the print for return time, so the line order open, work, closed comes out. later and wait are not declared names in this program, so either word in the blank fails to compile."
         }
       ]
     },

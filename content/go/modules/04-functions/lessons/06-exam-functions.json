@@ -91,7 +91,7 @@
             "return 0"
           ],
           "answerIndex": 0,
-          "why": "return sum prints the running total 10 then 13. return x would print 10 then 3."
+          "why": "return sum prints the running total 10 then 13. return x would print 10 then 3, because x is the argument from each call. return 0 would print 0 then 0 at both calls."
         }
       ]
     },

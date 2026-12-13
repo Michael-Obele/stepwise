@@ -87,7 +87,7 @@
             "string"
           ],
           "answerIndex": 0,
-          "why": "[]any mixes int and string. []int or []string would reject one of the values."
+          "why": "[]any mixes int and string values, so the slice holds both 1 and \"x\" and len prints 2. []int would reject \"x\", and []string would reject 1 at compile time."
         }
       ]
     },

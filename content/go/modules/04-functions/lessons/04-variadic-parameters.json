@@ -87,7 +87,7 @@
             "bool"
           ],
           "answerIndex": 0,
-          "why": "The elements add into an int total, so they must be int. Strings and bools cannot be added that way."
+          "why": "The elements add into an int total, so they must be int. Strings and bools cannot be added that way. ([Official docs](https://go.dev/tour/basics/5))"
         }
       ]
     },

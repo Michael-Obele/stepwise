@@ -87,7 +87,7 @@
             "Add"
           ],
           "answerIndex": 0,
-          "why": "Wait blocks until Done. Lock is a Mutex method, and Add needs a count argument."
+          "why": "Wait blocks until Done brings the counter to zero, so work prints before done. Lock is a Mutex method rather than a WaitGroup method, and Add needs a count argument in that call."
         }
       ]
     },

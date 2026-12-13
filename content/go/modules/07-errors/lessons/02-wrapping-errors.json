@@ -63,7 +63,7 @@
       "whyChosen": "%w links the new error to the original in a chain.%v only formats text. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
         "Both format; only %w keeps the chain.",
-        "%w never creates a nil error."
+        "%w never creates a nil error. ([Official docs](https://pkg.go.dev/errors))"
       ]
     },
     {

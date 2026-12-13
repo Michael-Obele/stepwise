@@ -88,7 +88,7 @@
             "ratio"
           ],
           "answerIndex": 0,
-          "why": "count is the int variable to convert. Converting count / 2 would already have dropped the fraction."
+          "why": "count is the int variable to convert, so float64(count) becomes 7.0 and 7.0 / 2 prints 3.5. Converting count / 2 would already have dropped the fraction through integer division, and ratio is not declared in main, so float64(ratio) fails to compile."
         }
       ]
     },

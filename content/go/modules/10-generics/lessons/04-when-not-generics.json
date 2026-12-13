@@ -80,7 +80,7 @@
             "intsOf"
           ],
           "answerIndex": 0,
-          "why": "main calls sumInts, so the declaration must match. sum and intsOf leave the call undefined."
+          "why": "main calls sumInts, so the declaration name matches the call and prints 3. sum and intsOf leave the call to sumInts undefined, so the program fails to compile with either name. ([Official docs](https://go.dev/tour/generics/1))"
         }
       ]
     },

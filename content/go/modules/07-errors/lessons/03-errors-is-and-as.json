@@ -46,8 +46,8 @@
       "answerIndex": 0,
       "whyChosen": "Is compares error identity, not message text, so a different error does not match. ([Official docs](https://pkg.go.dev/errors))",
       "whyOthers": [
-        "Same text is not enough; the sentinel value must match.",
-        "Is never panics on an ordinary comparison."
+        "Same text is not enough; the sentinel value must match. ([Official docs](https://pkg.go.dev/errors))",
+        "Is returns false for this comparison rather than panicking. ([Official docs](https://pkg.go.dev/errors))"
       ]
     },
     {
@@ -96,7 +96,7 @@
             "New"
           ],
           "answerIndex": 0,
-          "why": "errors.Is tests the chain for ErrNotFound. As needs a type pointer, and New creates errors."
+          "why": "errors.Is tests the chain for ErrNotFound, so it finds the wrapped sentinel and prints true. As extracts a typed error through a pointer target, and New creates a new error value rather than testing the chain."
         }
       ]
     },

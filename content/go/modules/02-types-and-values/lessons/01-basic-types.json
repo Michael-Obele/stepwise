@@ -54,7 +54,7 @@
       "whyChosen": "7 / 2 is integer division and gives 3. 7.0 / 2 is float division and gives 3.5. ([Official docs](https://go.dev/tour/basics/11))",
       "whyOthers": [
         "Both divisions would be float results if both operands were floats; here the first uses two integers.",
-        "Integer division here yields 3, not 3.5, so the second value cannot also be 3."
+        "Integer division here yields 3, not 3.5, so the second value cannot also be 3. ([Official docs](https://go.dev/tour/basics/11))"
       ]
     },
     {
@@ -135,7 +135,7 @@
             "string"
           ],
           "answerIndex": 0,
-          "why": "41 is a whole number, so int fits. bool holds true or false, and string holds text."
+          "why": "41 is a whole number, so int fits the declaration and total prints 41. bool holds true or false, and string holds text; neither holds the number 41 in this declaration."
         }
       ]
     },

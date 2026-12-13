@@ -64,7 +64,7 @@
       "whyChosen": "The handler writes NotFound, so the recorder code is 404. ([Official docs](https://pkg.go.dev/net/http#ServeMux))",
       "whyOthers": [
         "Nothing saves a code here, so there is no 200 success path.",
-        "302 is only for a found code that redirects."
+        "302 is the Found redirect code used for a saved code."
       ]
     },
     {

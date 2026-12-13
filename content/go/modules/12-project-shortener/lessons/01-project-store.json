@@ -117,7 +117,7 @@
       "say": "The store is the project foundation. Next it gets HTTP handlers on top.",
       "bullets": [
         "A map stores code to URL; comma-ok separates missing from empty.",
-        "Lock around every map access, in Set and in Get.",
+        "Lock around map access in Set and in Get.",
         "The stub main.go stays put until handlers arrive."
       ],
       "nextConcept": "shortener-handlers"
