@@ -3,6 +3,7 @@
 	import type { PageProps } from './$types';
 	import type { Lesson } from '../../../../lib/content/types';
 	import { buildFixPrompt } from '../../../../lib/content/fixprompt';
+	import { Button } from '../../../../lib/components/ui/button/index.js';
 	let { data }: PageProps = $props();
 	const renderableLesson = $derived.by(() => {
 		const candidate = data.lesson as Lesson | null;
@@ -62,7 +63,7 @@
 				{#each data.warnings as warning}<li>{warning}</li>{/each}
 			</ul>
 			<div class="mt-3">
-				<button type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-950 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-amber-700 dark:bg-pine-800 dark:text-neutral-100">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</button>
+				<Button type="button" variant="outline" onclick={() => void copyFixPrompt()} class="min-h-11 rounded-lg border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-950 hover:bg-white hover:text-amber-950 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-amber-700 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800 dark:hover:text-neutral-100">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</Button>
 				<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
 				{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm">Copy did not work here. Select the output text and copy it manually.</p>{/if}
 			</div>

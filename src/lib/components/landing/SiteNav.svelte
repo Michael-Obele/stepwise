@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import ThemeToggle from '../ThemeToggle.svelte';
+import { Button } from '../ui/button/index.js';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling } from '../../runner/companionStatus.svelte';
 	import * as NavigationMenu from '../ui/navigation-menu/index.js';
 	import { navigationMenuTriggerStyle } from '../ui/navigation-menu/navigation-menu-trigger.svelte';
@@ -219,13 +220,12 @@
 					<NavigationMenu.Content class="z-50 md:w-56">
 						<ul class="flex flex-col gap-0.5">
 							<li>
-								<button
+								<Button
+									variant="ghost"
 									type="button"
 									onclick={() => openStartPicker()}
 									class="flex min-h-11 w-full items-center rounded-md px-2 py-1.5 text-left text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-								>
-									Start a lesson
-								</button>
+								>Start a lesson</Button>
 							</li>
 							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
 							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Tracks</li>
@@ -296,13 +296,12 @@
 			<span class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5">
 				<ThemeToggle />
 			</span>
-			<button
+			<Button
+				variant="default"
 				type="button"
-			onclick={() => openStartPicker()}
-				class="hidden min-h-11 items-center rounded-full bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
-			>
-				Start learning
-			</button>
+				onclick={() => openStartPicker()}
+				class="hidden min-h-11 items-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
+			>Start learning</Button>
 
 			<Sheet.Root bind:open={sheetOpen}>
 				<Sheet.Trigger
@@ -334,16 +333,15 @@
 						</a>
 
 						<p class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Learn</p>
-						<button
+						<Button
+							variant="ghost"
 							type="button"
 							onclick={() => {
 								sheetOpen = false;
 								openStartPicker();
 							}}
-							class={`${sheetLinkClass(false)} w-full justify-start`}
-						>
-							Start a lesson
-						</button>
+							class={`${sheetLinkClass(false)} w-full justify-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none`}
+						>Start a lesson</Button>
 						{#each tracks as track (track.id)}
 							<a
 								href={'/' + track.id}
@@ -421,16 +419,15 @@
 						</div>
 					</nav>
 					<Sheet.Footer class="border-t border-neutral-200 px-4 py-3 dark:border-pine-800">
-						<button
+						<Button
+							variant="default"
 							type="button"
 							onclick={() => {
 								sheetOpen = false;
 								openStartPicker();
 							}}
-							class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-						>
-							Start learning
-						</button>
+							class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+						>Start learning</Button>
 					</Sheet.Footer>
 				</Sheet.Content>
 			</Sheet.Root>

@@ -6,6 +6,9 @@
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import * as CodeBlock from '#lib/components/ui/code-block/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	import { useHighlightedCode } from '#lib/components/hooks/use-highlighted-code.svelte.js';
 	import type { HighlightedLine } from '#lib/components/hooks/highlighter.js';
 	import type { PageProps } from './$types';
@@ -48,7 +51,7 @@
 		return () => window.removeEventListener('hashchange', onHash);
 	});
 
-	let promptBox = $state<HTMLTextAreaElement | undefined>(undefined);
+	let promptBox = $state<HTMLTextAreaElement | null>(null);
 	let promptCopied = $state(false);
 	// Shell commands shown in CodeBlock blocks. The text is exact, line by line.
 	const CMD_BUN_VERSION = 'bun --version';
@@ -545,28 +548,28 @@
 
 		<h3 class="mt-6 font-medium">Copyable prompt for any AI</h3>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Paste the prompt into any AI chat. Answer its questions there. The AI ends with a USER CHECKLIST: save each labelled block, run the checks on your machine, paste any FAIL or WARN lines back. If copy fails, the box is selected so you can copy it by hand.</p>
-		<label for="build-prompt" class="sr-only">Prompt for building a Stepwise curriculum pack</label>
-		<textarea
+		<Label for="build-prompt" class="sr-only">Prompt for building a Stepwise curriculum pack</Label>
+		<Textarea
 			id="build-prompt"
-			bind:this={promptBox}
+			bind:ref={promptBox}
 			readonly
 			rows={14}
 			value={buildPrompt}
 			placeholder={promptError ? '' : 'Loading the prompt...'}
-			class="mt-3 w-full rounded-xl border border-neutral-300 bg-white p-4 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
-		></textarea>
+			class="field-sizing-fixed mt-3 w-full rounded-xl border-neutral-300 bg-white p-4 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100 md:text-xs"
+		/>
 		{#if promptError}
 			<div class="mt-2 flex flex-wrap items-center gap-3">
 				<p role="alert" class="text-sm text-red-700 dark:text-red-300">The prompt could not be loaded from this site.</p>
-				<button type="button" onclick={() => void loadPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Retry</button>
+				<Button type="button" variant="outline" onclick={() => void loadPrompt()} class="min-h-11 rounded-lg border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Retry</Button>
 			</div>
 		{/if}
 		<div class="mt-2 flex flex-wrap items-center gap-3">
-			<button
+			<Button variant="default"
 				type="button"
 				onclick={() => void copyPrompt()}
-				class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
-			>Copy prompt</button>
+				class="min-h-11 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+			>Copy prompt</Button>
 			<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Download prompt</a>
 			{#if promptCopied}<p class="text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">Prompt copied. Paste it into any AI chat or coding agent.</p>{/if}
 		</div>

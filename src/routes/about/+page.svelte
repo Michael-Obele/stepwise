@@ -7,6 +7,7 @@
 	import StepMixChart from '../../lib/components/landing/StepMixChart.svelte';
 	import TrackMinutesChart from '../../lib/components/landing/TrackMinutesChart.svelte';
 	import * as Accordion from '../../lib/components/ui/accordion/index.js';
+	import { Button } from '../../lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -230,7 +231,8 @@
 			<!-- svelte-ignore a11y_interactive_supports_focus -- tablist pattern: roving tabindex tabs are focusable, the list itself is not -->
 			<div role="tablist" aria-label="Curriculum charts" class="flex flex-wrap gap-3" onkeydown={onChartTabKeydown}>
 				{#each chartTabs as tab (tab.id)}
-					<button
+					<Button
+						variant="outline"
 						id={'chart-tab-' + tab.id}
 						type="button"
 						role="tab"
@@ -238,10 +240,10 @@
 						aria-controls={'chart-panel-' + tab.id}
 						tabindex={activeTab === tab.id ? 0 : -1}
 						onclick={() => (activeTab = tab.id)}
-						class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab === tab.id ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200' : 'border-neutral-300 text-neutral-600 hover:border-emerald-600 dark:border-pine-800 dark:text-neutral-400 dark:hover:border-emerald-500'}"
+						class="min-h-11 rounded-md border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab === tab.id ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200' : 'border-neutral-300 text-neutral-600 hover:border-emerald-600 hover:bg-transparent hover:text-neutral-600 dark:border-pine-800 dark:text-neutral-400 dark:hover:border-emerald-500 dark:hover:bg-transparent dark:hover:text-neutral-400'}"
 					>
 						{tab.label}
-					</button>
+					</Button>
 				{/each}
 			</div>
 			{#if activeTab === 'modules'}

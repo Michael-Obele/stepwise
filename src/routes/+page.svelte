@@ -12,6 +12,8 @@
     import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
     import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
     import { openStartPicker } from "../lib/components/landing/startPicker.svelte.js";
+    import { Button } from "../lib/components/ui/button/index.js";
+    import { Input } from "../lib/components/ui/input/index.js";
     import {
         activityByLesson,
         nextLessonInOrder,
@@ -345,21 +347,21 @@
                             >
                                 Continue: {continueLesson.title}
                             </a>
-                            <button
+                            <Button variant="outline"
                                 type="button"
                                 onclick={() => openStartPicker()}
-                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="min-h-11 rounded-md border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out hover:bg-transparent hover:text-inherit motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500 dark:hover:bg-transparent dark:hover:text-inherit"
                             >
                                 Pick a language
-                            </button>
+                            </Button>
                         {:else}
-                            <button
+                            <Button variant="default"
                                 type="button"
                                 onclick={() => openStartPicker()}
                                 class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                             >
                                 Start learning
-                            </button>
+                            </Button>
                         {/if}
                         <a
                             href="#install"
@@ -812,7 +814,7 @@
 
             <section aria-label="Search lessons" class="mt-8 sm:mt-10">
                 <h3 class="text-xl font-semibold">Search lessons</h3>
-                <input
+                <Input
                     type="search"
                     value={searchQuery}
                     onfocus={() => void loadSearchIndex()}
@@ -833,7 +835,7 @@
                     onkeydown={handleSearchKeydown}
                     placeholder="Search by title, concept, or a word from a lesson…"
                     aria-label="Search lessons and concepts"
-                    class="mt-3 min-h-11 w-full max-w-[32rem] rounded-lg border border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
+                    class="mt-3 min-h-11 w-full max-w-[32rem] rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
                 />
                 {#if !searchQuery.trim() || (!searchLoading && !searchError)}
                     <p

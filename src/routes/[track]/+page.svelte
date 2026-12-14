@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../lib/progress/logic';
 	import { loadProgress } from '../../lib/progress/store';
+	import { Button } from '../../lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -132,11 +133,11 @@
 									{@const missingConcept = missingConceptPrerequisites(data.track.id, concept.prerequisites, finishedConcepts).map(conceptTitle)}
 									<li class="text-sm">
 										{#if missingConcept.length > 0}
-											<button
+											<Button variant="outline"
 												type="button"
 												disabled
-												class="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 dark:border-pine-800 dark:text-neutral-400"
-											>Test out: {concept.title}</button>
+												class="min-h-11 cursor-not-allowed rounded-lg border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 hover:bg-transparent hover:text-neutral-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
+											>Test out: {concept.title}</Button>
 											<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 										{:else}
 											<a
