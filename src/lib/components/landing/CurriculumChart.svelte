@@ -1,45 +1,49 @@
 <script lang="ts">
-	import { onMount, type Component } from 'svelte';
+    import { onMount, type Component } from "svelte";
 
-	// Wrapper for the layerchart bar chart. The chart build (layerchart and
-	// d3) loads dynamically only when this section nears the viewport, once.
-	// Server render and no-JS visitors get the placeholder text plus the
-	// visually hidden data table, which carries the same numbers.
-	let { rows }: { rows: Array<{ track: string; lessons: number; modules: number }> } = $props();
+    // Wrapper for the layerchart bar chart. The chart build (layerchart and
+    // d3) loads dynamically only when this section nears the viewport, once.
+    // Server render and no-JS visitors get the placeholder text plus the
+    // visually hidden data table, which carries the same numbers.
+    let {
+        rows,
+    }: { rows: Array<{ track: string; lessons: number; modules: number }> } =
+        $props();
 
-	type ChartProps = { rows: Array<{ track: string; lessons: number; modules: number }> };
-	let Inner = $state<Component<ChartProps> | null>(null);
-	let loadError = $state(false);
-	let node = $state<HTMLElement | null>(null);
+    type ChartProps = {
+        rows: Array<{ track: string; lessons: number; modules: number }>;
+    };
+    let Inner = $state<Component<ChartProps> | null>(null);
+    let loadError = $state(false);
+    let node = $state<HTMLElement | null>(null);
 
-	function loadInner(): void {
-		void import('./CurriculumChartInner.svelte')
-			.then((m) => {
-				Inner = m.default;
-			})
-			.catch(() => {
-				loadError = true;
-			});
-	}
+    function loadInner(): void {
+        void import("./CurriculumChartInner.svelte")
+            .then((m) => {
+                Inner = m.default;
+            })
+            .catch(() => {
+                loadError = true;
+            });
+    }
 
-	onMount(() => {
-		if (!node || typeof IntersectionObserver === 'undefined') {
-			loadInner();
-			return;
-		}
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((e) => e.isIntersecting)) {
-					observer.disconnect();
-					loadInner();
-				}
-			},
-			{ rootMargin: '200px' }
-		);
-		observer.observe(node);
-		return () => observer.disconnect();
-	});
-
+    onMount(() => {
+        if (!node || typeof IntersectionObserver === "undefined") {
+            loadInner();
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    observer.disconnect();
+                    loadInner();
+                }
+            },
+            { rootMargin: "200px" },
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+    });
 </script>
 
 <div bind:this={node} class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">

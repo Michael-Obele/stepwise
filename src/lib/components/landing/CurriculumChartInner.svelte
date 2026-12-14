@@ -1,23 +1,46 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { BarChart, Tooltip } from 'layerchart';
-	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
+    import { onMount } from "svelte";
+    import { BarChart, Tooltip } from "layerchart";
+    import {
+        ensureReducedMotion,
+        reducedMotion,
+    } from "./reducedMotion.svelte.js";
 
-	// Loaded dynamically by CurriculumChart.svelte only when the chart nears
-	// the viewport, so layerchart and d3 stay out of the initial home chunk.
-	let { rows }: { rows: Array<{ track: string; lessons: number; modules: number }> } = $props();
+    // Loaded dynamically by CurriculumChart.svelte only when the chart nears
+    // the viewport, so layerchart and d3 stay out of the initial home chunk.
+    let {
+        rows,
+    }: { rows: Array<{ track: string; lessons: number; modules: number }> } =
+        $props();
 
-	const motionReduce = $derived(reducedMotion() !== false);
-	const chartLabel = $derived(
-		rows.length > 0
-			? 'Bar chart: ' + rows.map((r) => r.track + ' has ' + r.lessons + ' lessons in ' + r.modules + ' modules').join(', ') + '.'
-			: 'Bar chart: no tracks.'
-	);
-	const yMax = $derived(Math.max(60, Math.ceil(Math.max(0, ...rows.map((r) => r.lessons)) * 1.1)));
+    const motionReduce = $derived(reducedMotion() !== false);
+    const chartLabel = $derived(
+        rows.length > 0
+            ? "Bar chart: " +
+                  rows
+                      .map(
+                          (r) =>
+                              r.track +
+                              " has " +
+                              r.lessons +
+                              " lessons in " +
+                              r.modules +
+                              " modules",
+                      )
+                      .join(", ") +
+                  "."
+            : "Bar chart: no tracks.",
+    );
+    const yMax = $derived(
+        Math.max(
+            60,
+            Math.ceil(Math.max(0, ...rows.map((r) => r.lessons)) * 1.1),
+        ),
+    );
 
-	onMount(() => {
-		ensureReducedMotion();
-	});
+    onMount(() => {
+        ensureReducedMotion();
+    });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

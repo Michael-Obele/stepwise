@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/inter";
@@ -12,46 +12,46 @@
 	--color-paper: #faf8f3;
 	/* AA (M8): default neutral-500 #737373 is 4.47:1 on paper / 4.35:1 on neutral-100
 	   for small muted text; #666666 measures 5.41:1 / 5.27:1 there. */
-	--color-neutral-500: #666666;
-	--font-sans: 'Inter Variable', sans-serif;
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
-	--color-chart-1: var(--chart-1);
-	--color-ring: var(--ring);
-	--color-input: var(--input);
-	--color-border: var(--border);
-	--color-destructive: var(--destructive);
-	--color-accent-foreground: var(--accent-foreground);
-	--color-accent: var(--accent);
-	--color-muted-foreground: var(--muted-foreground);
-	--color-muted: var(--muted);
-	--color-secondary-foreground: var(--secondary-foreground);
-	--color-secondary: var(--secondary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-primary: var(--primary);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-popover: var(--popover);
-	--color-card-foreground: var(--card-foreground);
-	--color-card: var(--card);
-	--color-foreground: var(--foreground);
-	--color-background: var(--background);
-	--radius-sm: calc(var(--radius) * 0.6);
-	--radius-md: calc(var(--radius) * 0.8);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) * 1.4);
-	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
-	--radius-4xl: calc(var(--radius) * 2.6);
+    --color-neutral-500: #666666;
+    --font-sans: "Inter Variable", sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
@@ -156,37 +156,37 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	html:not([data-motion='full']) * {
-		transition-duration: 0.01ms !important;
-		animation-duration: 0.01ms !important;
-	}
+    html:not([data-motion="full"]) * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }
 
-html[data-motion='reduce'] * {
-	transition-duration: 0.01ms !important;
-	animation-duration: 0.01ms !important;
+html[data-motion="reduce"] * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-	html:not([data-motion='reduce']) {
-		scroll-behavior: smooth;
-	}
+    html:not([data-motion="reduce"]) {
+        scroll-behavior: smooth;
+    }
 }
 
 /* TextHighlighter sweep colour: pale mint in light (dark ink text sits on it),
    deep emerald in dark (white heading text sits on it at high contrast). */
 :root {
-	--text-highlight: #a7f3d0;
+    --text-highlight: #a7f3d0;
 }
 .dark {
-	--text-highlight: #065f46;
+    --text-highlight: #065f46;
 }
 
 /* Syntax tokens (server-tokenized by Shiki, github-light/github-dark):
    each token span sets --sw-light and, when it differs, --sw-dark inline;
    the .dark class set before first paint switches color with no JS. */
 .sw-token {
-	color: var(--sw-light, inherit);
+    color: var(--sw-light, inherit);
 }
 .dark .sw-token {
-	color: var(--sw-dark, var(--sw-light, inherit));
+    color: var(--sw-dark, var(--sw-light, inherit));
 }
