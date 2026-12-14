@@ -203,8 +203,8 @@
 					Short, machine-checked lessons: predict what code does, run it on your machine, then write code that tests check. {totalLessons} lessons today. Progress stays in this browser; no account.
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
-					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
-					<a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the guide</a>
+					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
+					<a href="/guide" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the guide</a>
 				</div>
 			</div>
 		</Reveal>
@@ -238,7 +238,7 @@
 						aria-controls={'chart-panel-' + tab.id}
 						tabindex={activeTab === tab.id ? 0 : -1}
 						onclick={() => (activeTab = tab.id)}
-						class="inline-flex min-h-11 items-center rounded-full border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab === tab.id ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200' : 'border-neutral-300 text-neutral-600 hover:border-emerald-600 dark:border-pine-800 dark:text-neutral-400 dark:hover:border-emerald-500'}"
+						class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab === tab.id ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200' : 'border-neutral-300 text-neutral-600 hover:border-emerald-600 dark:border-pine-800 dark:text-neutral-400 dark:hover:border-emerald-500'}"
 					>
 						{tab.label}
 					</button>
@@ -272,7 +272,7 @@
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Local app server second.</strong> Serve Stepwise on your own machine and it runs your code with your toolchains, no pairing needed.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Manual folders third.</strong> Edit a starter file, run the check yourself, paste the result back; no server needed.</li>
 			</ul>
-			<p class="mt-6"><a href="/guide" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
+			<p class="mt-6"><a href="/guide" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
 		</Reveal>
 	</section>
 
@@ -324,7 +324,7 @@
 			<h2 id="about-cta-heading" class="text-3xl leading-tight font-semibold text-balance sm:text-4xl">Start with one lesson</h2>
 			<p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">Go lesson 1 takes a few minutes.</p>
 			<div class="mt-6 flex flex-wrap gap-3">
-				<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
+				<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
 			</div>
 		</Reveal>
 	</section>

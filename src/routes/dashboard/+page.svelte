@@ -747,7 +747,7 @@
 					Nothing finished yet. Pick a language and read one lesson; progress saves in this browser.
 				</p>
 				<div class="mt-4 flex flex-wrap gap-3">
-					<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
+					<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
 				</div>
 				<ul class="mt-5 divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-pine-800 dark:border-pine-800">
 					<li>
@@ -887,7 +887,7 @@
 	</section>
 
 	<details class="mt-12">
-		<summary class="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Advanced: add lessons and AI help</summary>
+		<summary class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Advanced: add lessons and AI help</summary>
 		<section id="import-curriculum" aria-labelledby="import-heading" class="mt-6 scroll-mt-24">
 			<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
 			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -994,7 +994,7 @@
 			{/if}
 
 			<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
-				<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+				<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 				<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 					This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
 				</p>

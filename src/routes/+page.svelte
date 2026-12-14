@@ -254,7 +254,6 @@
             }
         }
     }
-
 </script>
 
 <svelte:head>
@@ -342,14 +341,14 @@
                                     continueLesson.trackId,
                                     continueLesson.lessonId,
                                 )}
-                                class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                                class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                             >
                                 Continue: {continueLesson.title}
                             </a>
                             <button
                                 type="button"
                                 onclick={() => openStartPicker()}
-                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                             >
                                 Pick a language
                             </button>
@@ -357,14 +356,14 @@
                             <button
                                 type="button"
                                 onclick={() => openStartPicker()}
-                                class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                                class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                             >
                                 Start learning
                             </button>
                         {/if}
                         <a
                             href="#install"
-                            class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                         >
                             How code runs on your machine
                         </a>
@@ -436,7 +435,10 @@
             >
                 {#each pageSections as item (item.href)}
                     <li class="shrink-0">
-                        <a href={item.href} class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium whitespace-nowrap hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">
+                        <a
+                            href={item.href}
+                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium whitespace-nowrap hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                        >
                             {item.label}
                         </a>
                     </li>
@@ -548,9 +550,9 @@
                             >
                                 dashboard
                             </a>. Paste one lesson or module JSON the same way
-                            to update or add it. A new lesson updates its module file; a
-                            new module paste also updates track.json. On a deployed copy, new packs
-                            appear after a rebuild.
+                            to update or add it. A new lesson updates its module
+                            file; a new module paste also updates track.json. On
+                            a deployed copy, new packs appear after a rebuild.
                         </p>
                     </div>
                 </Reveal>
@@ -1121,8 +1123,8 @@
                         class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
                         Auto places it in the module that teaches its concept,
-                        or you can pick a module. A new lesson updates its module file; a new
-                        module paste also updates track.json.
+                        or you can pick a module. A new lesson updates its
+                        module file; a new module paste also updates track.json.
                     </p>
                 </Reveal>
                 <Reveal delay={80}>
@@ -1145,7 +1147,7 @@
                             <a
                                 href="/prompts/build-stepwise-pack.md"
                                 download
-                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                             >
                                 Download prompt
                             </a>
@@ -1166,7 +1168,7 @@
                             <a
                                 href="/build-curriculum-skill.md"
                                 download
-                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                             >
                                 Download skill file
                             </a>
@@ -1184,7 +1186,7 @@
                             </span>
                             <a
                                 href="/guide#build-with-ai"
-                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                             >
                                 Build lessons with AI
                             </a>
@@ -1198,7 +1200,7 @@
     <section
         id="install"
         aria-labelledby="install-heading"
-        class="w-full scroll-mt-24 pt-12 sm:pt-16"
+        class="w-full scroll-mt-24 py-12 sm:py-16"
     >
         <div class="mx-auto w-full max-w-6xl px-4">
             <Reveal class="max-w-[42rem]">
@@ -1211,20 +1213,20 @@
                 <p
                     class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
                 >
-                    The companion runs lesson code on your computer. One
-                    command installs it. Toolchains are separate.
+                    The companion runs lesson code on your computer. One command
+                    installs it. Toolchains are separate.
                 </p>
             </Reveal>
             <div class="mt-6 flex flex-wrap gap-3">
                 <a
                     href="/guide#setup-code"
-                    class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                    class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
                     Setup guide
                 </a>
                 <a
                     href="/guide#toolchains"
-                    class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                    class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                 >
                     Language toolchains
                 </a>

@@ -72,17 +72,17 @@
 					{#if locked}
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-full border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Open this lesson anyway</a
+							class="mt-3 inline-flex min-h-12 items-center rounded-md border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Open this lesson anyway</a
 						>
 					{:else if finished}
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-full border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Retake this lesson</a
+							class="mt-3 inline-flex min-h-12 items-center rounded-md border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Retake this lesson</a
 						>
 					{:else}
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-full bg-neutral-900 px-5 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start this lesson</a
+							class="mt-3 inline-flex min-h-12 items-center rounded-md bg-neutral-900 px-5 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start this lesson</a
 						>
 					{/if}
 					{#if finished}

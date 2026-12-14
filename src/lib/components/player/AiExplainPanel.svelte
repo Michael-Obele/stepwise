@@ -216,7 +216,7 @@
 </script>
 
 <details class="group rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Explain with AI <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Explain with AI <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 
 	{#if disabledReason}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{disabledReason}</p>

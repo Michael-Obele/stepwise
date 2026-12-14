@@ -66,7 +66,7 @@
 			<p class="text-xs font-bold tracking-wide text-emerald-800 dark:text-emerald-300">{finishedCount === 0 ? 'Start here' : 'Continue here'}</p>
 			<h2 id="next-lesson-heading" class="mt-1 text-xl font-semibold">{nextLesson.title}</h2>
 			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{nextModuleTitle} · {conceptTitle(nextLesson.conceptId)} · about {nextLesson.minutes} minutes · Lesson {nextLessonIndex + 1} of {data.lessons.length}</p>
-			<a href={'/learn/' + data.track.id + '/' + nextLesson.lessonId} class="mt-4 inline-flex min-h-12 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">{finishedCount === 0 ? 'Start this lesson' : 'Continue this lesson'}</a>
+			<a href={'/learn/' + data.track.id + '/' + nextLesson.lessonId} class="mt-4 inline-flex min-h-12 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">{finishedCount === 0 ? 'Start this lesson' : 'Continue this lesson'}</a>
 		</section>
 	{:else if mounted && storageOk && data.lessons.length > 0 && finishedCount > 0 && finishedCount === data.lessons.length}
 		<p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">All lessons in this track are finished.</p>

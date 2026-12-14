@@ -163,7 +163,7 @@
 		<div class="mt-3 flex flex-wrap items-center gap-1 text-sm">
 			<span class="font-medium text-neutral-800 dark:text-neutral-100">Read the compiler explanation:</span>
 			{#each errorCodes as code}
-				<a href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</a>
+				<a href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</a>
 			{/each}
 		</div>
 	{/if}

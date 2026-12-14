@@ -160,7 +160,7 @@
 		'troubleshooting'
 	];
 	const GUIDE_ACTIVE_PILL =
-		'rounded-full bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200';
+		'rounded-md bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200';
 	let activeGuideSection = $state<string | null>(null);
 
 	$effect(() => {
@@ -275,9 +275,9 @@
 	</p>
 	<div class="mt-4 flex flex-wrap items-center gap-2">
 		<span class="text-sm font-medium">Jump to:</span>
-		<a href="#start" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read a lesson</a>
-		<a href="#setup-code" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Run code</a>
-		<a href="#build-ai" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Build lessons</a>
+		<a href="#start" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read a lesson</a>
+		<a href="#setup-code" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Run code</a>
+		<a href="#build-ai" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Build lessons</a>
 	</div>
 
 	<section id="start" aria-labelledby="read-heading" class="mt-12 scroll-mt-32">
