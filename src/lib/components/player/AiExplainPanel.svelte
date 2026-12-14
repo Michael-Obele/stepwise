@@ -19,6 +19,9 @@
 	import MarkdownText from './MarkdownText.svelte';
 	import * as Accordion from '../ui/accordion/index.js';
 	import * as Trace from '../ui/trace/index.js';
+	import { Button } from '../ui/button/index.js';
+	import { Label } from '../ui/label/index.js';
+	import { Textarea } from '../ui/textarea/index.js';
 
 	const DEFAULT_QUESTION = 'Explain this step in plain words for a beginner.';
 
@@ -268,33 +271,35 @@
 			{/if}
 		{/if}
 		<div class="mt-2">
-			<label for="ai-explain-question" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{thread.length > 0 ? 'Ask a follow-up' : 'Your question (optional)'}</label>
-			<textarea
+			<Label for="ai-explain-question" class="text-sm font-medium text-neutral-700 dark:text-neutral-300">{thread.length > 0 ? 'Ask a follow-up' : 'Your question (optional)'}</Label>
+			<Textarea
 				id="ai-explain-question"
 				bind:value={question}
 				onkeydown={handleQuestionKeydown}
 				rows={2}
-				class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-			></textarea>
+				class="mt-1 field-sizing-fixed rounded-lg border-neutral-300 bg-white p-2 whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+			/>
 			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Ctrl+Enter to send.</p>
 		</div>
-		<button
+		<Button
 			type="button"
+			variant="default"
 			disabled={asking}
 			onclick={() => void ask()}
-			class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>{asking ? 'Asking your AI...' : 'Ask AI'}</button>
+			class="mt-3 min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		>{asking ? 'Asking your AI...' : 'Ask AI'}</Button>
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Sent to the AI address you saved. Your key never leaves this browser except to that address.</p>
 
 		{#if error}
 			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{error}</p>
 		{/if}
 		{#if thread.length > 0}
-			<button
+			<Button
 				type="button"
+				variant="ghost"
 				onclick={clearConversation}
-				class="mt-1 inline-flex min-h-11 items-center text-sm text-neutral-600 underline dark:text-neutral-400 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-			>Clear conversation</button>
+				class="mt-1 min-h-11 text-neutral-600 underline hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-400"
+			>Clear conversation</Button>
 		{/if}
 	{/if}
 </details>

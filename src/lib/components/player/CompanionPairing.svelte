@@ -4,6 +4,9 @@
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
 	import * as CodeBlock from '../ui/code-block/index.js';
+	import { Button } from '../ui/button/index.js';
+	import { Input } from '../ui/input/index.js';
+	import { Label } from '../ui/label/index.js';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
 	let draftHost = $state(
@@ -217,8 +220,8 @@
 	</p>
 	<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
 		<div class="w-full sm:w-auto sm:flex-[2]">
-			<label for="companion-token" class="mb-1 block text-xs font-medium">Pairing token</label>
-			<input
+			<Label for="companion-token" class="mb-1 block text-xs font-medium">Pairing token</Label>
+			<Input
 				id="companion-token"
 				type="password"
 				bind:value={draft}
@@ -229,12 +232,12 @@
 				autocapitalize="off"
 				autocorrect="off"
 				spellcheck="false"
-				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="w-full sm:w-auto sm:flex-[1.2]">
-			<label for="companion-address" class="mb-1 block text-xs font-medium">Computer address</label>
-			<input
+			<Label for="companion-address" class="mb-1 block text-xs font-medium">Computer address</Label>
+			<Input
 				id="companion-address"
 				type="text"
 				bind:value={draftHost}
@@ -248,12 +251,12 @@
 				autocapitalize="off"
 				autocomplete="off"
 				spellcheck="false"
-				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="w-full sm:w-24 sm:shrink-0">
-			<label for="companion-port" class="mb-1 block text-xs font-medium">Port</label>
-			<input
+			<Label for="companion-port" class="mb-1 block text-xs font-medium">Port</Label>
+			<Input
 				id="companion-port"
 				type="number"
 				min="1"
@@ -262,12 +265,12 @@
 				oninput={() => (draftAutosaveSuppressed = false)}
 				aria-label="Companion port"
 				inputmode="numeric"
-				class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
-			<button type="button" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</button>
-			<button type="button" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Check connection</button>
+			<Button type="button" variant="default" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-lg px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</Button>
+			<Button type="button" variant="outline" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Check connection</Button>
 		</div>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
@@ -312,7 +315,7 @@
 				</CodeBlock.Root>
 			</div>
 			<div class="mt-2 flex flex-wrap gap-2">
-				<button type="button" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{siteCopied ? 'Copied' : 'Copy site address'}</button>
+				<Button type="button" variant="outline" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-lg border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{siteCopied ? 'Copied' : 'Copy site address'}</Button>
 			</div>
 			<span aria-live="polite" class="sr-only">{siteCopied ? 'Copied.' : ''}</span>
 			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address above and copy it manually.</p>{/if}
