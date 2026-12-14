@@ -1,48 +1,58 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { cn } from '#lib/utils.js';
-	import { page } from '$app/state';
-	import MenuIcon from '@lucide/svelte/icons/menu';
-	import ThemeToggle from '../ThemeToggle.svelte';
-import { Button } from '../ui/button/index.js';
-	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling } from '../../runner/companionStatus.svelte';
-	import * as NavigationMenu from '../ui/navigation-menu/index.js';
-	import { navigationMenuTriggerStyle } from '../ui/navigation-menu/navigation-menu-trigger.svelte';
-	import * as Sheet from '../ui/sheet/index.js';
-	import StartPickerDialog from './StartPickerDialog.svelte';
-	import { openStartPicker } from './startPicker.svelte.js';
+	import { onMount } from "svelte";
+	import { cn } from "#lib/utils.js";
+	import { page } from "$app/state";
+	import MenuIcon from "@lucide/svelte/icons/menu";
+	import ThemeToggle from "../ThemeToggle.svelte";
+	import {
+		companionStatus,
+		companionStatusDotClass,
+		companionStatusPhrase,
+		ensureCompanionStatusPolling,
+	} from "../../runner/companionStatus.svelte";
+	import * as NavigationMenu from "../ui/navigation-menu/index.js";
+	import { navigationMenuTriggerStyle } from "../ui/navigation-menu/navigation-menu-trigger.svelte";
+	import * as Sheet from "../ui/sheet/index.js";
+	import StartPickerDialog from "./StartPickerDialog.svelte";
+	import { openStartPicker } from "./startPicker.svelte.js";
+	import { Button } from "../ui/button/index.js";
 
 	// CLI-installed shadcn-svelte primitives (verified via shadcn-svelte-get,
 	// packageManager bun):
 	// bun x shadcn-svelte@latest add navigation-menu sheet
 	// Docs: https://www.shadcn-svelte.com/docs/components/navigation-menu
 	// Docs: https://www.shadcn-svelte.com/docs/components/sheet
-	let { tracks = [] }: { tracks?: { id: string; title: string }[] } = $props();
+	let { tracks = [] }: { tracks?: { id: string; title: string }[] } =
+		$props();
 
 	// Rendered once from the root layout, so current-page state comes from
 	// the URL instead of a per-page prop.
 	const pathname = $derived(page.url.pathname);
-	const landing = $derived(pathname === '/');
-	const onSetup = $derived(pathname === '/setup' || pathname.startsWith('/setup/'));
-	const onDashboard = $derived(pathname === '/dashboard' || pathname.startsWith('/dashboard/'));
+	const landing = $derived(pathname === "/");
+	const onSetup = $derived(
+		pathname === "/setup" || pathname.startsWith("/setup/"),
+	);
+	const onDashboard = $derived(
+		pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
+	);
 	const companionAriaLabel = $derived(
-		companionStatus.kind === 'ok'
-			? 'Companion connected. Open setup'
-			: 'Companion not connected. Open setup'
+		companionStatus.kind === "ok"
+			? "Companion connected. Open setup"
+			: "Companion not connected. Open setup",
 	);
 
 	const onThisPageLinks = [
-		{ label: 'Any language', href: '/#any-language' },
-		{ label: 'How it works', href: '/#how' },
-		{ label: 'Curriculum', href: '/#curriculum' }
+		{ label: "Any language", href: "/#any-language" },
+		{ label: "How it works", href: "/#how" },
+		{ label: "Curriculum", href: "/#curriculum" },
 	];
 	const setupLinks = [
-		{ label: 'Start', href: '/setup#start' },
-		{ label: 'Run code', href: '/setup#setup-code' },
-		{ label: 'Toolchains', href: '/setup#toolchains' },
-		{ label: 'Build with AI', href: '/setup#build-with-ai' },
-		{ label: 'Progress', href: '/setup#progress' },
-		{ label: 'Troubleshooting', href: '/setup#troubleshooting' }
+		{ label: "Start", href: "/setup#start" },
+		{ label: "Run code", href: "/setup#setup-code" },
+		{ label: "Toolchains", href: "/setup#toolchains" },
+		{ label: "Build with AI", href: "/setup#build-with-ai" },
+		{ label: "Progress", href: "/setup#progress" },
+		{ label: "Troubleshooting", href: "/setup#troubleshooting" },
 	];
 
 	// Active-link pill (current page/section must be visible in every nav
@@ -50,15 +60,15 @@ import { Button } from '../ui/button/index.js';
 	// aria-current). Light: emerald-800 #065f46 on emerald-50 #ecfdf5 =
 	// 7.29:1. Dark: emerald-200 #a7f3d0 on pine-800 #1d3a2f = 9.64:1.
 	const ACTIVE_PILL =
-		'rounded-full bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200';
-	const LANDING_SECTION_IDS = ['any-language', 'how', 'curriculum'];
+		"rounded-md bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200";
+	const LANDING_SECTION_IDS = ["any-language", "how", "curriculum"];
 	const SETUP_SECTION_IDS = [
-		'start',
-		'setup-code',
-		'toolchains',
-		'build-with-ai',
-		'progress',
-		'troubleshooting'
+		"start",
+		"setup-code",
+		"toolchains",
+		"build-with-ai",
+		"progress",
+		"troubleshooting",
 	];
 
 	// Learn trigger counts as active on the landing page, a track page,
@@ -67,25 +77,27 @@ import { Button } from '../ui/button/index.js';
 	// carries aria-current.
 	const learnActive = $derived(
 		landing ||
-			pathname.startsWith('/learn/') ||
+			pathname.startsWith("/learn/") ||
 			tracks.some(
-				(track) => pathname === '/' + track.id || pathname.startsWith('/' + track.id + '/')
-			)
+				(track) =>
+					pathname === "/" + track.id ||
+					pathname.startsWith("/" + track.id + "/"),
+			),
 	);
 
 	// A track owns its track page, its module and lesson pages, and its
 	// concept pages, so the matching menu item carries aria-current there.
 	function trackPathActive(trackId: string): boolean {
 		return (
-			pathname === '/' + trackId ||
-			pathname.startsWith('/' + trackId + '/') ||
-			pathname.startsWith('/learn/' + trackId + '/') ||
-			pathname.startsWith('/concepts/' + trackId + '/')
+			pathname === "/" + trackId ||
+			pathname.startsWith("/" + trackId + "/") ||
+			pathname.startsWith("/learn/" + trackId + "/") ||
+			pathname.startsWith("/concepts/" + trackId + "/")
 		);
 	}
 
 	function sectionIdFromHref(href: string): string {
-		return href.split('#')[1] ?? '';
+		return href.split("#")[1] ?? "";
 	}
 
 	let activeAnchor = $state<string | null>(null);
@@ -96,14 +108,14 @@ import { Button } from '../ui/button/index.js';
 	}
 	function sheetLinkClass(active: boolean): string {
 		return cn(
-			'inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200',
-			active && ACTIVE_PILL
+			"inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200",
+			active && ACTIVE_PILL,
 		);
 	}
 	function observeSections(
 		ids: string[],
 		lineY: number,
-		setActive: (id: string) => void
+		setActive: (id: string) => void,
 	): () => void {
 		const onEntries: IntersectionObserverCallback = (entries) => {
 			// 1px activation line just under the sticky bars: only a
@@ -112,13 +124,17 @@ import { Button } from '../ui/button/index.js';
 			// highlighted across gaps between sections. If several
 			// intersect in one callback, the one with the greatest
 			// top at or above the line wins, else the first.
-			const intersecting = entries.filter((entry) => entry.isIntersecting);
+			const intersecting = entries.filter(
+				(entry) => entry.isIntersecting,
+			);
 			if (intersecting.length === 0) return;
 			const byTopDesc = [...intersecting].sort(
-				(a, b) => b.boundingClientRect.top - a.boundingClientRect.top
+				(a, b) => b.boundingClientRect.top - a.boundingClientRect.top,
 			);
 			const winner =
-				byTopDesc.find((entry) => entry.boundingClientRect.top <= lineY) ?? intersecting[0];
+				byTopDesc.find(
+					(entry) => entry.boundingClientRect.top <= lineY,
+				) ?? intersecting[0];
 			if (winner) setActive(winner.target.id);
 		};
 		// CSS calc inside rootMargin is not reliably accepted, so build
@@ -128,16 +144,19 @@ import { Button } from '../ui/button/index.js';
 		const start = () => {
 			observer?.disconnect();
 			const margin = `-${lineY}px 0px ${-(window.innerHeight - lineY - 1)}px 0px`;
-			observer = new IntersectionObserver(onEntries, { rootMargin: margin, threshold: 0 });
+			observer = new IntersectionObserver(onEntries, {
+				rootMargin: margin,
+				threshold: 0,
+			});
 			for (const id of ids) {
 				const el = document.getElementById(id);
 				if (el) observer.observe(el);
 			}
 		};
 		start();
-		window.addEventListener('resize', start);
+		window.addEventListener("resize", start);
 		return () => {
-			window.removeEventListener('resize', start);
+			window.removeEventListener("resize", start);
 			observer?.disconnect();
 		};
 	}
@@ -151,9 +170,13 @@ import { Button } from '../ui/button/index.js';
 			activeAnchor = null;
 			return;
 		}
-		const initial = window.location.hash.replace(/^#/, '');
+		const initial = window.location.hash.replace(/^#/, "");
 		activeAnchor = LANDING_SECTION_IDS.includes(initial) ? initial : null;
-		return observeSections(LANDING_SECTION_IDS, 120, (id) => (activeAnchor = id));
+		return observeSections(
+			LANDING_SECTION_IDS,
+			120,
+			(id) => (activeAnchor = id),
+		);
 	});
 
 	// Setup page scroll-spy for the mobile sheet rows (pathname
@@ -165,9 +188,15 @@ import { Button } from '../ui/button/index.js';
 			activeSetupSection = null;
 			return;
 		}
-		const initial = window.location.hash.replace(/^#/, '');
-		activeSetupSection = SETUP_SECTION_IDS.includes(initial) ? initial : null;
-		return observeSections(SETUP_SECTION_IDS, 120, (id) => (activeSetupSection = id));
+		const initial = window.location.hash.replace(/^#/, "");
+		activeSetupSection = SETUP_SECTION_IDS.includes(initial)
+			? initial
+			: null;
+		return observeSections(
+			SETUP_SECTION_IDS,
+			120,
+			(id) => (activeSetupSection = id),
+		);
 	});
 
 	let scrolled = $state(false);
@@ -179,8 +208,8 @@ import { Button } from '../ui/button/index.js';
 			scrolled = window.scrollY > 8;
 		};
 		onScroll();
-		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => window.removeEventListener('scroll', onScroll);
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
 	});
 </script>
 
@@ -192,19 +221,82 @@ import { Button } from '../ui/button/index.js';
 	<div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
 		<a
 			href="/"
-			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? 'rounded-full bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200' : 'rounded-lg px-1.5'}`}
-			aria-current={landing ? 'page' : undefined}
+			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-lg px-1.5"}`}
+			aria-current={landing ? "page" : undefined}
 		>
 			<svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0">
-				<rect x="1" y="1" width="6" height="6" rx="1.5" fill="#047857" />
-				<rect x="9" y="1" width="6" height="6" rx="1.5" fill="#10b981" />
-				<rect x="17" y="1" width="6" height="6" rx="1.5" fill="#065f46" />
-				<rect x="1" y="9" width="6" height="6" rx="1.5" fill="#34d399" />
-				<rect x="9" y="9" width="6" height="6" rx="1.5" fill="#047857" />
-				<rect x="17" y="9" width="6" height="6" rx="1.5" fill="#10b981" />
-				<rect x="1" y="17" width="6" height="6" rx="1.5" fill="#065f46" />
-				<rect x="9" y="17" width="6" height="6" rx="1.5" fill="#34d399" />
-				<rect x="17" y="17" width="6" height="6" rx="1.5" fill="#047857" />
+				<rect
+					x="1"
+					y="1"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#047857"
+				/>
+				<rect
+					x="9"
+					y="1"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#10b981"
+				/>
+				<rect
+					x="17"
+					y="1"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#065f46"
+				/>
+				<rect
+					x="1"
+					y="9"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#34d399"
+				/>
+				<rect
+					x="9"
+					y="9"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#047857"
+				/>
+				<rect
+					x="17"
+					y="9"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#10b981"
+				/>
+				<rect
+					x="1"
+					y="17"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#065f46"
+				/>
+				<rect
+					x="9"
+					y="17"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#34d399"
+				/>
+				<rect
+					x="17"
+					y="17"
+					width="6"
+					height="6"
+					rx="1.5"
+					fill="#047857"
+				/>
 			</svg>
 			Stepwise
 		</a>
@@ -216,43 +308,45 @@ import { Button } from '../ui/button/index.js';
 		>
 			<NavigationMenu.List class="gap-1">
 				<NavigationMenu.Item>
-					<NavigationMenu.Trigger class={cn('min-h-11 px-2', learnActive && ACTIVE_PILL)}>Learn</NavigationMenu.Trigger>
+					<NavigationMenu.Trigger
+						class={cn("min-h-11 px-2", learnActive && ACTIVE_PILL)}
+					>
+						Learn
+					</NavigationMenu.Trigger>
 					<NavigationMenu.Content class="z-50 md:w-56">
 						<ul class="flex flex-col gap-0.5">
 							<li>
 								<Button
-									variant="ghost"
 									type="button"
 									onclick={() => openStartPicker()}
-									class="flex min-h-11 w-full items-center rounded-md px-2 py-1.5 text-left text-sm font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-								>Start a lesson</Button>
+									class="flex min-h-11 w-full items-center rounded-md px-2 py-1.5 text-left text-sm font-medium  focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+								>
+									Start a lesson
+								</Button>
 							</li>
-							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
-							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Tracks</li>
+							<li
+								aria-hidden="true"
+								class="my-1 border-t border-neutral-200 dark:border-pine-800"
+							></li>
+							<li
+								class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+							>
+								Tracks
+							</li>
 							{#each tracks as track (track.id)}
 								<li>
 									<NavigationMenu.Link
-										href={'/' + track.id}
-										aria-current={trackPathActive(track.id) ? 'page' : undefined}
-										class={cn('w-full px-2 py-1.5', trackPathActive(track.id) && ACTIVE_PILL)}
+										href={"/" + track.id}
+										aria-current={trackPathActive(track.id)
+											? "page"
+											: undefined}
+										class={cn(
+											"w-full px-2 py-1.5",
+											trackPathActive(track.id) &&
+												ACTIVE_PILL,
+										)}
 									>
 										{track.title}
-									</NavigationMenu.Link>
-								</li>
-							{/each}
-							<li aria-hidden="true" class="my-1 border-t border-neutral-200 dark:border-pine-800"></li>
-							<li class="px-2 pt-1 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">On this page</li>
-							{#each onThisPageLinks as link (link.href)}
-								<li>
-									<NavigationMenu.Link
-										href={link.href}
-										aria-current={isAnchorActive(link.href) ? 'true' : undefined}
-										onclick={() => {
-											activeAnchor = sectionIdFromHref(link.href);
-										}}
-										class={cn('w-full px-2 py-1.5', isAnchorActive(link.href) && ACTIVE_PILL)}
-									>
-										{link.label}
 									</NavigationMenu.Link>
 								</li>
 							{/each}
@@ -262,9 +356,9 @@ import { Button } from '../ui/button/index.js';
 				<NavigationMenu.Item>
 					<NavigationMenu.Link
 						href="/setup"
-						aria-current={onSetup ? 'page' : undefined}
+						aria-current={onSetup ? "page" : undefined}
 						class={navigationMenuTriggerStyle({
-							class: cn('min-h-11 px-2', onSetup && ACTIVE_PILL)
+							class: cn("min-h-11 px-2", onSetup && ACTIVE_PILL),
 						})}
 					>
 						Setup
@@ -273,9 +367,12 @@ import { Button } from '../ui/button/index.js';
 				<NavigationMenu.Item>
 					<NavigationMenu.Link
 						href="/dashboard"
-						aria-current={onDashboard ? 'page' : undefined}
+						aria-current={onDashboard ? "page" : undefined}
 						class={navigationMenuTriggerStyle({
-							class: cn('min-h-11 px-2', onDashboard && ACTIVE_PILL)
+							class: cn(
+								"min-h-11 px-2",
+								onDashboard && ACTIVE_PILL,
+							),
 						})}
 					>
 						Dashboard
@@ -288,12 +385,17 @@ import { Button } from '../ui/button/index.js';
 			<a
 				href="/setup#setup-code"
 				aria-label={companionAriaLabel}
-				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
+				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
 			>
-				<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
+				<span
+					aria-hidden="true"
+					class={`size-2.5 shrink-0 rounded-md ${companionStatusDotClass(companionStatus.kind)}`}
+				></span>
 				<span>Companion</span>
 			</a>
-			<span class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5">
+			<span
+				class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5"
+			>
 				<ThemeToggle />
 			</span>
 			<Button
@@ -311,12 +413,17 @@ import { Button } from '../ui/button/index.js';
 					<MenuIcon class="size-5" aria-hidden="true" />
 					<span class="sr-only">Open menu</span>
 				</Sheet.Trigger>
-				<Sheet.Content side="right" class="w-[85vw] max-w-72 gap-0 overscroll-contain p-0">
+				<Sheet.Content
+					side="right"
+					class="w-[85vw] max-w-72 gap-0 overscroll-contain p-0"
+				>
 					<Sheet.Header
 						class="border-b border-neutral-200 px-4 py-3 text-left dark:border-pine-800"
 					>
 						<Sheet.Title>Menu</Sheet.Title>
-						<Sheet.Description class="sr-only">Site navigation links and theme.</Sheet.Description>
+						<Sheet.Description class="sr-only">
+							Site navigation links and theme.
+						</Sheet.Description>
 					</Sheet.Header>
 					<nav
 						aria-label="Site mobile"
@@ -328,11 +435,22 @@ import { Button } from '../ui/button/index.js';
 							onclick={() => (sheetOpen = false)}
 							class={`${sheetLinkClass(false)} gap-2`}
 						>
-							<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
-							<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
+							<span
+								aria-hidden="true"
+								class={`size-2.5 shrink-0 rounded-md ${companionStatusDotClass(companionStatus.kind)}`}
+							></span>
+							<span>
+								Companion: {companionStatusPhrase(
+									companionStatus.kind,
+								)}
+							</span>
 						</a>
 
-						<p class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Learn</p>
+						<p
+							class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+						>
+							Learn
+						</p>
 						<Button
 							variant="ghost"
 							type="button"
@@ -344,33 +462,49 @@ import { Button } from '../ui/button/index.js';
 						>Start a lesson</Button>
 						{#each tracks as track (track.id)}
 							<a
-								href={'/' + track.id}
-								aria-current={trackPathActive(track.id) ? 'page' : undefined}
+								href={"/" + track.id}
+								aria-current={trackPathActive(track.id)
+									? "page"
+									: undefined}
 								onclick={() => (sheetOpen = false)}
-								class={sheetLinkClass(trackPathActive(track.id))}
+								class={sheetLinkClass(
+									trackPathActive(track.id),
+								)}
 							>
 								{track.title}
 							</a>
 						{/each}
-						<p class="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">On this page</p>
+						<p
+							class="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+						>
+							On this page
+						</p>
 						{#each onThisPageLinks as link (link.href)}
 							<a
 								href={link.href}
-								aria-current={isAnchorActive(link.href) ? 'true' : undefined}
+								aria-current={isAnchorActive(link.href)
+									? "true"
+									: undefined}
 								onclick={() => {
 									sheetOpen = false;
 									activeAnchor = sectionIdFromHref(link.href);
 								}}
-								class={sheetLinkClass(isAnchorActive(link.href))}
+								class={sheetLinkClass(
+									isAnchorActive(link.href),
+								)}
 							>
 								{link.label}
 							</a>
 						{/each}
 
-						<p class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Setup</p>
+						<p
+							class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+						>
+							Setup
+						</p>
 						<a
 							href="/setup"
-							aria-current={onSetup ? 'page' : undefined}
+							aria-current={onSetup ? "page" : undefined}
 							onclick={() => (sheetOpen = false)}
 							class={sheetLinkClass(onSetup)}
 						>
@@ -380,32 +514,48 @@ import { Button } from '../ui/button/index.js';
 							{#each setupLinks as link (link.href)}
 								<a
 									href={link.href}
-									aria-current={activeSetupSection === sectionIdFromHref(link.href) ? 'true' : undefined}
+									aria-current={activeSetupSection ===
+									sectionIdFromHref(link.href)
+										? "true"
+										: undefined}
 									onclick={() => {
 										sheetOpen = false;
-										activeSetupSection = sectionIdFromHref(link.href);
+										activeSetupSection = sectionIdFromHref(
+											link.href,
+										);
 									}}
-									class={sheetLinkClass(activeSetupSection === sectionIdFromHref(link.href))}
+									class={sheetLinkClass(
+										activeSetupSection ===
+											sectionIdFromHref(link.href),
+									)}
 								>
 									{link.label}
 								</a>
 							{/each}
 						{/if}
 
-						<p class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Dashboard</p>
+						<p
+							class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
+						>
+							Dashboard
+						</p>
 						<a
 							href="/dashboard"
-							aria-current={onDashboard ? 'page' : undefined}
+							aria-current={onDashboard ? "page" : undefined}
 							onclick={() => (sheetOpen = false)}
 							class={sheetLinkClass(onDashboard)}
 						>
 							Dashboard
 						</a>
 
-						<div class="mt-4 border-t border-neutral-200 pt-3 dark:border-pine-800">
+						<div
+							class="mt-4 border-t border-neutral-200 pt-3 dark:border-pine-800"
+						>
 							<a
 								href="/about"
-								aria-current={pathname === '/about' ? 'page' : undefined}
+								aria-current={pathname === "/about"
+									? "page"
+									: undefined}
 								onclick={() => (sheetOpen = false)}
 								class="inline-flex min-h-11 items-center px-3 text-sm text-neutral-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400"
 							>
@@ -413,12 +563,20 @@ import { Button } from '../ui/button/index.js';
 							</a>
 						</div>
 
-						<div class="mt-2 flex items-center justify-between gap-3 px-3 pb-1">
-							<span class="text-sm text-neutral-500 dark:text-neutral-400">Theme</span>
+						<div
+							class="mt-2 flex items-center justify-between gap-3 px-3 pb-1"
+						>
+							<span
+								class="text-sm text-neutral-500 dark:text-neutral-400"
+							>
+								Theme
+							</span>
 							<ThemeToggle />
 						</div>
 					</nav>
-					<Sheet.Footer class="border-t border-neutral-200 px-4 py-3 dark:border-pine-800">
+					<Sheet.Footer
+						class="border-t border-neutral-200 px-4 py-3 dark:border-pine-800"
+					>
 						<Button
 							variant="default"
 							type="button"
