@@ -20,6 +20,46 @@
 
 	let mounted = $state(false);
 	let tokenSaved = $state(false);
+	let companionChecking = $state(false);
+
+	// Retry check re-runs the same health and token check the status dot uses;
+	// the toast tells the user it finished and what the result was.
+	async function retryCompanionCheck() {
+		if (companionChecking) return;
+		companionChecking = true;
+		const loadingId = toast.loading('Checking companion...');
+		try {
+			const status = await refreshCompanionStatus();
+			toast.dismiss(loadingId);
+			switch (status.kind) {
+				case 'ok':
+					toast.success('Companion connected.');
+					break;
+				case 'no-token':
+					toast.error('No companion token saved yet. Pair below first.');
+					break;
+				case 'unreachable':
+					toast.error('Companion not reachable. Is it running on this computer?');
+					break;
+				case 'origin-not-allowed':
+					toast.error('Companion refused this page origin. Add it in companion.json and restart.');
+					break;
+				case 'token-rejected':
+					toast.error('Companion rejected the saved token. Paste the token from its terminal again.');
+					break;
+				case 'outdated':
+					toast.warning('Companion is an older build. Reinstall it with the guide command.');
+					break;
+				default:
+					toast.message('Companion status is still unknown.');
+			}
+		} catch {
+			toast.dismiss(loadingId);
+			toast.error('Companion check failed. Try again.');
+		} finally {
+			companionChecking = false;
+		}
+	}
 	let finishedRecords = $state<FinishedRecord[]>([]);
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state('');
@@ -702,15 +742,31 @@
 	{#if mounted && finishedRecords.length === 0 && answerRecords.length === 0}
 		<section aria-labelledby="first-run-heading" class="mt-8 rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-				<h2 id="first-run-heading" class="text-xl font-semibold">Nothing finished yet, and that is fine</h2>
+				<h2 id="first-run-heading" class="text-xl font-semibold">Start with one lesson</h2>
 				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					Start with lesson 1. It takes a few minutes. Wrong guesses here do not count against you. Exams grade your first try, and your progress saves in this browser as you go.
+					Nothing finished yet. Pick a language and read one lesson; progress saves in this browser.
 				</p>
 				<div class="mt-4 flex flex-wrap gap-3">
-					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
-					<a href="/guide#toolchains" class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-neutral-700 dark:hover:border-emerald-500">Install a toolchain first</a>
+					<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
 				</div>
-				<p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400">You need Dart, Go, Rust, or Python installed for code steps; reading steps work with none. The <a href="/guide#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide toolchains section</a> links each official installer.</p>
+				<ul class="mt-5 divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-pine-800 dark:border-pine-800">
+					<li>
+						<a href="/guide#setup-code" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">Run code on your machine</span>
+							<span class="text-neutral-500 dark:text-neutral-400">Optional. Reading works without it.</span>
+						</a>
+					</li>
+					<li>
+						<a href="/#build-ai" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">Build a lesson with AI</span>
+						</a>
+					</li>
+					<li>
+						<a href="/guide#start" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">See how the site works</span>
+						</a>
+					</li>
+				</ul>
 			</div>
 		</section>
 	{:else if mounted && continueLesson}
@@ -816,10 +872,11 @@
 			<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
 			<button
 				type="button"
-				onclick={() => void refreshCompanionStatus()}
-				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				onclick={() => void retryCompanionCheck()}
+				disabled={companionChecking}
+				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 disabled:cursor-not-allowed disabled:opacity-40 bg-white px-3 py-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 			>
-				Retry check
+				{companionChecking ? 'Checking…' : 'Retry check'}
 			</button>
 		</p>
 		<CompanionPairing

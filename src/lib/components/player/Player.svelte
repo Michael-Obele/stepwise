@@ -33,6 +33,11 @@
 	import { canShowAnswer, examResume, lastSubStageFor, reviewStartIndex } from '../../progress/logic';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import { extractStepContext } from '../../ai/explain';
+	import { runnerStatus } from '../../remote/index';
+	import { getCompanionToken } from '../../runner/clientRun';
+	import { companionStatus } from '../../runner/companionStatus.svelte';
+	import { runnerReadyForLanguage } from '../../runner/setupHint';
+	import SetupHint from './SetupHint.svelte';
 
 	let {
 		lesson,
@@ -674,6 +679,20 @@
 		}, 1000);
 		return () => clearInterval(id);
 	});
+	// Code-setup hint readiness: a verified companion counts as ready, then
+	// the app-server runner status for the current step's language. While
+	// the check is still running this stays null and the hint stays hidden;
+	// a failed status check means the app server cannot run code here, so
+	// it counts as not ready rather than unknown forever.
+	const runner = runnerStatus();
+	const setupRunnerReady = $derived.by((): boolean | null => {
+		if (companionStatus.kind === 'ok') return true;
+		const current = lesson.steps[index];
+		if (!current || (current.type !== 'run' && current.type !== 'edit')) return null;
+		if (runner.current) return runnerReadyForLanguage(runner.current, current.lang);
+		if (runner.error) return false;
+		return null;
+	});
 	const step = $derived(lesson.steps[index]);
 	const total = $derived(lesson.steps.length);
 	const aiContext = $derived(step ? extractStepContext(step) : '');
@@ -1056,6 +1075,13 @@
 			{#if previouslyFinished && !finished}
 				<p class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Previously finished. You can retake this lesson; finishing again updates your finish date.</p>
 			{/if}
+			<SetupHint
+				stepType={step.type}
+				examMode={examMode}
+				probe={lesson.probe ?? false}
+				companionToken={getCompanionToken()}
+				runnerReady={setupRunnerReady}
+			/>
 			{#key index}
 				{#if step.type === 'say'}
 					<SayStep {step} />
