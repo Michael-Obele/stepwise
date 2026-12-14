@@ -7,13 +7,6 @@
     import Reveal from "../lib/components/landing/Reveal.svelte";
     import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
-    import * as Carousel from "../lib/components/ui/carousel/index.js";
-    import type { CarouselAPI } from "../lib/components/ui/carousel/context.js";
-    import BookOpenIcon from "@lucide/svelte/icons/book-open";
-    import TerminalIcon from "@lucide/svelte/icons/terminal";
-    import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
-    import SparklesIcon from "@lucide/svelte/icons/sparkles";
-    import FlagIcon from "@lucide/svelte/icons/flag";
     import { AnimatedList } from "../lib/components/magic/animated-list/index.js";
     import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
     import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
@@ -27,13 +20,8 @@
     import {
         type AnswerRecord,
         type FinishedRecord,
-        type ReducedMotion,
     } from "../lib/progress/exportImport";
-    import {
-        loadProgress,
-        putReducedMotion,
-    } from "../lib/progress/store";
-    import SavingStatus from "../lib/components/SavingStatus.svelte";
+    import { loadProgress } from "../lib/progress/store";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
@@ -55,12 +43,6 @@
     let finishedRecords = $state<FinishedRecord[]>([]);
     let answerRecords = $state<AnswerRecord[]>([]);
     let storageError = $state("");
-    let reducedMotion = $state<ReducedMotion>("system");
-    const motionOptions: Array<{ value: ReducedMotion; label: string }> = [
-        { value: "system", label: "System" },
-        { value: "reduce", label: "Reduce" },
-        { value: "full", label: "Full" },
-    ];
 
     let searchQuery = $state("");
     let searchIndex = $state<SearchEntry[]>([]);
@@ -97,12 +79,10 @@
     // AnimatedList prepends each next item, so feed it oldest-first; its
     // final order is the reverse, matching recentFinished (newest-first).
     const animatedRecentFinished = $derived(
-        [...recentFinished]
-            .reverse()
-            .map((lesson) => ({
-                ...lesson,
-                id: lesson.trackId + "/" + lesson.lessonId,
-            })),
+        [...recentFinished].reverse().map((lesson) => ({
+            ...lesson,
+            id: lesson.trackId + "/" + lesson.lessonId,
+        })),
     );
     // Effective reduced motion (dataset + OS media; plain while undecided)
     // gates both ambient animations (WordRotate, AnimatedList).
@@ -176,65 +156,6 @@
     const totalModules = $derived(
         data.tracks.reduce((sum, t) => sum + t.modules.length, 0),
     );
-    // Showcase screenshots live in static/showcase. "available" mirrors
-    // whether the file exists on disk, so a missing file renders a
-    // text-only tile instead of a broken image.
-    const showcaseTiles = [
-        {
-            image: "/showcase/crop-predict.png",
-            available: true,
-            icon: BookOpenIcon,
-            title: "Read, predict, check",
-            sentence:
-                "Lessons open with a short read. Predict is the first task in almost every lesson.",
-        },
-        {
-            image: "/showcase/crop-run.png",
-            available: true,
-            icon: TerminalIcon,
-            title: "Run it on your machine",
-            sentence:
-                "Code runs through the companion or a local copy; a deployed copy alone cannot run code steps.",
-        },
-        {
-            image: "/showcase/crop-edit.png",
-            available: true,
-            icon: CircleCheckIcon,
-            title: "Write code, get it checked",
-            sentence:
-                "Fill in missing lines or write from scratch. Tests on your machine check your work.",
-        },
-        {
-            image: "/showcase/crop-ai.png",
-            available: true,
-            icon: SparklesIcon,
-            title: "Ask AI about your code",
-            sentence:
-                "Stuck on a step? Ask AI about it. You bring your own API key.",
-        },
-        {
-            image: "/showcase/crop-finish.png",
-            available: true,
-            icon: FlagIcon,
-            title: "Finish and move on",
-            sentence:
-                "Finish a lesson and pick up the next concept in the track.",
-        },
-    ];
-    let carouselApi = $state<CarouselAPI | undefined>(undefined);
-    let carouselIndex = $state(0);
-    $effect(() => {
-        const api = carouselApi;
-        if (!api) return;
-        const updateIndex = () => {
-            carouselIndex = api.selectedScrollSnap();
-        };
-        updateIndex();
-        api.on("select", updateIndex);
-        return () => {
-            api.off("select", updateIndex);
-        };
-    });
     function conceptTitle(trackId: string, conceptId: string): string {
         return (
             data.catalogConcepts.find(
@@ -263,18 +184,6 @@
         const progress = await loadProgress();
         finishedRecords = progress.finished;
         answerRecords = progress.answers;
-        const motion = progress.settings.find(
-            (s) => s.id === "reducedMotion",
-        )?.reducedMotion;
-        if (motion) {
-            reducedMotion = motion;
-            document.documentElement.dataset.motion = motion;
-        } else {
-            // Import without a motion setting (or none saved yet): fall back to
-            // the system default in this session too, matching the import copy.
-            reducedMotion = "system";
-            document.documentElement.dataset.motion = "system";
-        }
     }
 
     onMount(async () => {
@@ -339,12 +248,6 @@
         }
     }
 
-    function applyMotion(value: ReducedMotion): void {
-        reducedMotion = value;
-        document.documentElement.dataset.motion = value;
-        void putReducedMotion(value).catch(() => {});
-    }
-
     async function copyInstallCommand(id: string, text: string): Promise<void> {
         try {
             await navigator.clipboard.writeText(text);
@@ -355,7 +258,6 @@
             installCopyFailed = true;
         }
     }
-
 </script>
 
 <svelte:head>
@@ -403,29 +305,38 @@
                     <div
                         class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        <span class="block">Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}.{:else}<div
-                                data-word-rotate-track
-                                class="inline-flex align-baseline [&>div]:py-0"
-                                ><WordRotate
-                                    words={heroTrackWordsDotted}
-                                    duration={2500}
-                                    as="span"
-                                    class="inline-block"
-                                    motionProps={{
-                                        initial: { opacity: 0, y: -14 },
-                                        animate: { opacity: 1, y: 0 },
-                                        exit: { opacity: 0, y: 14 },
-                                        transition: { duration: 0.12, ease: "easeOut" },
-                                    }}
-                                /></div
-                            >{/if}</span> {totalLessons} lessons
-                        across {data.tracks.length} tracks today:
-                        {trackStatusLabel}. Stepwise can learn any language next.
-                        <span class="hidden sm:inline"
-                            >With the companion (a helper app on your computer) or a local
-                            copy, your machine runs the code and it never reaches us. A
-                            deployed copy without the companion cannot run code steps.</span
-                        >
+                        <span class="block">
+                            Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}.{:else}<div
+                                    data-word-rotate-track
+                                    class="inline-flex align-baseline [&>div]:py-0"
+                                >
+                                    <WordRotate
+                                        words={heroTrackWordsDotted}
+                                        duration={2500}
+                                        as="span"
+                                        class="inline-block"
+                                        motionProps={{
+                                            initial: { opacity: 0, y: -14 },
+                                            animate: { opacity: 1, y: 0 },
+                                            exit: { opacity: 0, y: 14 },
+                                            transition: {
+                                                duration: 0.12,
+                                                ease: "easeOut",
+                                            },
+                                        }}
+                                    />
+                                </div>{/if}
+                        </span>
+                        {totalLessons} lessons across {data.tracks.length} tracks
+                        today:
+                        {trackStatusLabel}. Stepwise can learn any language
+                        next.
+                        <span class="hidden sm:inline">
+                            With the companion (a helper app on your computer)
+                            or a local copy, your machine runs the code and it
+                            never reaches us. A deployed copy without the
+                            companion cannot run code steps.
+                        </span>
                     </div>
                     <div class="mt-6 flex flex-wrap gap-3">
                         {#if mounted && continueLesson && (finishedKeys.size > 0 || answerRecords.length > 0)}
@@ -459,7 +370,8 @@
                 >
                     <div class="rounded-3xl">
                         <DemoCard
-                            highlightedCode={data.demoHighlightedCode ?? undefined}
+                            highlightedCode={data.demoHighlightedCode ??
+                                undefined}
                         />
                     </div>
                 </Reveal>
@@ -527,76 +439,15 @@
                 >
                     Answer, run, check. On your machine.
                 </h2>
-                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    {totalLessons} lessons across {data.tracks.length} tracks, with
-                    15 step types. Code runs on your machine; AI needs your own key.
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
+                >
+                    Code runs on your machine in {totalLessons} lessons across
+                    {data.tracks.length} tracks, and the AI explainer saves its conversation
+                    in this browser with your own key.
                 </p>
             </Reveal>
-            <Carousel.Root
-                opts={{ align: "start", loop: false }}
-                setApi={(api) => (carouselApi = api)}
-                aria-label="Stepwise lesson screenshots"
-                class="mt-6 sm:mt-8"
-            >
-                <Carousel.Content class="-ms-6">
-                    {#each showcaseTiles as tile (tile.image)}
-                        {@const TileIcon = tile.icon}
-                        <Carousel.Item
-                            class="basis-full ps-6 sm:basis-1/2 lg:basis-1/3"
-                        >
-                            <article
-                                class="h-full rounded-3xl border border-neutral-200 bg-white p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900"
-                            >
-                                <div
-                                    class="flex items-center justify-center overflow-hidden rounded-2xl bg-neutral-50 dark:bg-pine-950 {tile.image ===
-                                    '/showcase/crop-ai.png'
-                                        ? 'aspect-[4/3]'
-                                        : 'aspect-[16/10]'}"
-                                >
-                                    {#if tile.available}
-                                        <img
-                                            src={tile.image}
-                                            alt={tile.title}
-                                            loading="lazy"
-                                            class="h-full w-full object-cover {tile.image ===
-                                            '/showcase/crop-ai.png'
-                                                ? 'aspect-[4/3]'
-                                                : 'aspect-[16/10]'}"
-                                        />
-                                    {:else}
-                                        <span
-                                            class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-pine-800 dark:text-emerald-300"
-                                        >
-                                            <TileIcon class="h-8 w-8" aria-hidden="true" />
-                                        </span>
-                                    {/if}
-                                </div>
-                                <h3 class="mt-4 text-xl font-semibold">{tile.title}</h3>
-                                <p
-                                    class="mt-1 leading-relaxed text-neutral-600 dark:text-neutral-400"
-                                >
-                                    {tile.sentence}
-                                </p>
-                            </article>
-                        </Carousel.Item>
-                    {/each}
-                </Carousel.Content>
-                <div class="mt-4 flex items-center gap-3">
-                    <Carousel.Previous
-                        class="static inset-y-auto start-auto my-0 inline-flex min-h-11 min-w-11"
-                    />
-                    <p
-                        aria-live="polite"
-                        class="text-sm text-neutral-600 tabular-nums dark:text-neutral-400"
-                    >
-                        {carouselIndex + 1} / {showcaseTiles.length}
-                    </p>
-                    <Carousel.Next
-                        class="static inset-y-auto end-auto my-0 inline-flex min-h-11 min-w-11"
-                    />
-                </div>
-            </Carousel.Root>
-            <figure class="mt-8 sm:mt-10">
+            <figure class="mt-6 sm:mt-8">
                 <HeroVideoDialog
                     videoSrc="/showcase/demo-lesson.webm"
                     thumbnailSrc="/showcase/crop-predict.png"
@@ -605,7 +456,8 @@
                     class="overflow-hidden rounded-3xl border border-neutral-200 shadow-sm dark:border-pine-800 [&>button]:block [&>button]:w-full [&_img]:block"
                 />
                 <p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
-                    One lesson from start to finish: predict, run, write code, check. 58 seconds.
+                    One lesson from start to finish: predict, run, write code,
+                    check. 58 seconds.
                 </p>
             </figure>
         </div>
@@ -627,9 +479,11 @@
                     id="any-language-heading"
                     class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
-                    Any language, not only these tracks
+                    Any language
                 </h2>
-                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
+                >
                     The next language comes as a pack you make.
                 </p>
             </Reveal>
@@ -638,126 +492,68 @@
             >
                 <Reveal>
                     <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                        class="border-t border-neutral-200 py-5 dark:border-pine-800"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
+                        <h3 class="text-lg font-semibold sm:text-xl">
+                            Built-in tracks
+                        </h3>
+                        <p
+                            class="mt-1 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                         >
-                            01
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
-                            >
-                                Step 1
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                Pick a language
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                Dart, Go, and Rust are complete. Python is a
-                                3-lesson sample pack.
-                            </p>
-                        </div>
+                            {trackStatusLabel}.
+                        </p>
                     </div>
                 </Reveal>
                 <Reveal delay={80}>
                     <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                        class="border-t border-neutral-200 py-5 dark:border-pine-800"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
+                        <h3 class="text-lg font-semibold sm:text-xl">
+                            New languages arrive as packs
+                        </h3>
+                        <p
+                            class="mt-1 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                         >
-                            02
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
+                            Make one with any AI. Use the prompt or <a
+                                href="/build-curriculum-skill.md"
+                                download
+                                class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
-                                Step 2
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                Tell an AI what to teach
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                                download the skill file
+                            </a>, get one JSON file back, and paste it in the
+                            <a
+                                href="/dashboard#import-curriculum"
+                                class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
-                                Copy the prompt or <a
-                                    href="/build-curriculum-skill.md"
-                                    download
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    download the skill file
-                                </a>
-                                from the
-                                <a
-                                    href="/guide#build-with-ai"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    guide
-                                </a>. Any AI chat can use it; it returns one pack file.
-                            </p>
-                        </div>
+                                dashboard
+                            </a>. Paste one lesson or module JSON the same way
+                            to update or add it. A new lesson updates its module file; a
+                            new module paste also updates track.json. On a deployed copy, new packs
+                            appear after a rebuild.
+                        </p>
                     </div>
                 </Reveal>
                 <Reveal delay={160}>
                     <div
-                        class="grid grid-cols-[3.5rem_1fr] gap-x-4 border-t border-neutral-200 py-8 sm:grid-cols-[5rem_1fr] sm:gap-x-8 sm:py-10 dark:border-pine-800"
+                        class="border-t border-neutral-200 py-5 dark:border-pine-800"
                     >
-                        <span
-                            aria-hidden="true"
-                            class="text-4xl leading-none font-semibold tracking-tight text-transparent tabular-nums select-none bg-gradient-to-br from-emerald-400 to-teal-600 bg-clip-text sm:text-6xl dark:from-emerald-500 dark:to-teal-700"
+                        <h3 class="text-lg font-semibold sm:text-xl">
+                            Reading steps work first
+                        </h3>
+                        <p
+                            class="mt-1 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                         >
-                            03
-                        </span>
-                        <div>
-                            <p
-                                class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
+                            Code steps need a runner profile for that toolchain.
+                            Reading steps work until then. See the <a
+                                href="/guide#import"
+                                class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
-                                Step 3
-                            </p>
-                            <h3 class="mt-2 text-xl font-semibold sm:text-2xl">
-                                Import the file and learn
-                            </h3>
-                            <p
-                                class="mt-3 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                Upload the pack on your <a
-                                    href="/dashboard#import-curriculum"
-                                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                >
-                                    dashboard
-                                </a>. Reload your local copy; the lessons appear.
-                            </p>
-                            <p
-                                class="mt-2 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                            >
-                                A deployed copy needs a rebuild before packs
-                                appear. Import checks shape only; run the checker
-                                in a local clone to prove code compiles and
-                                passes its tests.
-                            </p>
-                        </div>
+                                guide
+                            </a>.
+                        </p>
                     </div>
                 </Reveal>
             </div>
-            <Reveal>
-                <p
-                    class="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
-                >
-                    Code steps need a runner profile for that toolchain. Until
-                    a maintainer adds one, reading steps work. See the <a
-                        href="/guide#import"
-                        class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                    >
-                        guide
-                    </a>.
-                </p>
-            </Reveal>
         </div>
     </section>
 
@@ -793,13 +589,10 @@
                     >
                         1
                     </span>
-                    <span
-                        aria-hidden="true"
-                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
-                    >
-                        →
-                    </span>
-                    <h3 class="text-lg font-semibold sm:text-xl">See it work</h3>
+
+                    <h3 class="text-lg font-semibold sm:text-xl">
+                        See it work
+                    </h3>
                     <p
                         class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
@@ -816,20 +609,15 @@
                     >
                         2
                     </span>
-                    <span
-                        aria-hidden="true"
-                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
-                    >
-                        →
-                    </span>
+
                     <h3 class="text-lg font-semibold sm:text-xl">
                         Predict what happens
                     </h3>
                     <p
                         class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Pick what the code will print. The answer tells you
-                        why at once.
+                        Pick what the code will print. The answer tells you why
+                        at once.
                     </p>
                 </li>
                 <li
@@ -841,12 +629,7 @@
                     >
                         3
                     </span>
-                    <span
-                        aria-hidden="true"
-                        class="absolute top-6 -right-6 hidden w-6 text-center text-neutral-400 lg:block dark:text-neutral-500"
-                    >
-                        →
-                    </span>
+
                     <h3 class="text-lg font-semibold sm:text-xl">
                         Write code yourself
                     </h3>
@@ -872,18 +655,12 @@
                     <p
                         class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Pass the check, and the lesson is done. The next
-                        concept is one tap away.
+                        Pass the check, and the lesson is done. The next concept
+                        is one tap away.
                     </p>
                 </li>
             </ol>
             <div class="mt-10 flex items-center gap-3">
-                <span
-                    aria-hidden="true"
-                    class="text-emerald-800 dark:text-emerald-300"
-                >
-                    ←
-                </span>
                 <span
                     aria-hidden="true"
                     class="h-px flex-1 bg-neutral-300 dark:bg-pine-700"
@@ -908,7 +685,9 @@
                 >
                     Pick a track
                 </h2>
-                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
+                >
                     Start with one language. You can switch tracks at any time.
                     Progress saves per lesson in this browser.
                 </p>
@@ -939,21 +718,43 @@
                                     · {trackLessonCount(track.id)} lessons{#if mounted}
                                         · <span
                                             class="font-medium text-emerald-800 dark:text-emerald-300"
-                                            >{trackFinishedCount(track.id)} finished</span
-                                        >{/if}
+                                        >
+                                            {trackFinishedCount(track.id)} finished
+                                        </span>{/if}
                                 </span>
                                 {#if mounted}
-                                    {@const trackNext = nextByTrack.get(track.id)}
-                                    {@const trackFinished = trackFinishedCount(track.id)}
-                                    {@const trackTotal = trackLessonCount(track.id)}
+                                    {@const trackNext = nextByTrack.get(
+                                        track.id,
+                                    )}
+                                    {@const trackFinished = trackFinishedCount(
+                                        track.id,
+                                    )}
+                                    {@const trackTotal = trackLessonCount(
+                                        track.id,
+                                    )}
                                     {#if trackNext}
-                                        <span class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300">{trackFinished === 0 ? `Start with ${trackNext.title}` : `Next: ${trackNext.title}`}</span>
+                                        <span
+                                            class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                                        >
+                                            {trackFinished === 0
+                                                ? `Start with ${trackNext.title}`
+                                                : `Next: ${trackNext.title}`}
+                                        </span>
                                     {:else if trackTotal > 0 && trackFinished === trackTotal}
-                                        <span class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300">All finished</span>
+                                        <span
+                                            class="mt-1 block text-sm font-medium text-emerald-800 dark:text-emerald-300"
+                                        >
+                                            All finished
+                                        </span>
                                     {/if}
                                 {/if}
                             </span>
-                            <span aria-hidden="true" class="self-center text-2xl text-neutral-400 dark:text-neutral-500">›</span>
+                            <span
+                                aria-hidden="true"
+                                class="self-center text-2xl text-neutral-400 dark:text-neutral-500"
+                            >
+                                ›
+                            </span>
                         </a>
                     {/each}
                 </div>
@@ -994,10 +795,14 @@
                     onfocus={() => void loadSearchIndex()}
                     oninput={(e) => {
                         void loadSearchIndex();
-                        searchQuery = (e.currentTarget as HTMLInputElement).value;
+                        searchQuery = (e.currentTarget as HTMLInputElement)
+                            .value;
                         activeResult = 0;
                         try {
-                            sessionStorage.setItem("stepwise:landing-search", searchQuery);
+                            sessionStorage.setItem(
+                                "stepwise:landing-search",
+                                searchQuery,
+                            );
                         } catch {
                             // Storage unavailable: search simply does not persist.
                         }
@@ -1015,10 +820,15 @@
                         {#if !searchQuery.trim()}
                             {totalLessons} lessons. Type to narrow.
                         {:else if searchMatches.length > searchResults.length}
-                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length === 1 ? 'matches' : 'match'},
-                            showing first {searchResults.length}.
+                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length ===
+                            1
+                                ? "matches"
+                                : "match"}, showing first {searchResults.length}.
                         {:else}
-                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length === 1 ? 'matches' : 'match'}.
+                            {searchMatches.length} of {totalLessons} lessons {searchMatches.length ===
+                            1
+                                ? "matches"
+                                : "match"}.
                         {/if}
                     </p>
                 {/if}
@@ -1151,21 +961,26 @@
                                             class="items-stretch gap-1"
                                         >
                                             {#snippet children(item)}
-                                                <span role="listitem" class="block">
+                                                <span
+                                                    role="listitem"
+                                                    class="block"
+                                                >
                                                     <a
-                                            href={lessonHref(
-                                                item.trackId,
-                                                item.lessonId,
-                                            )}
-                                            class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                                        >
-                                            {item.title}
-                                            <span
-                                                class="text-neutral-500 dark:text-neutral-400"
-                                            >
-                                                ({trackOf(item.trackId)})
-                                            </span>
-                                        </a>
+                                                        href={lessonHref(
+                                                            item.trackId,
+                                                            item.lessonId,
+                                                        )}
+                                                        class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                                                    >
+                                                        {item.title}
+                                                        <span
+                                                            class="text-neutral-500 dark:text-neutral-400"
+                                                        >
+                                                            ({trackOf(
+                                                                item.trackId,
+                                                            )})
+                                                        </span>
+                                                    </a>
                                                 </span>
                                             {/snippet}
                                         </AnimatedList>
@@ -1176,13 +991,186 @@
                             <p
                                 class="text-sm text-neutral-500 dark:text-neutral-400"
                             >
-                                Finished lessons will appear here once you complete
-                                one.
+                                Finished lessons will appear here once you
+                                complete one.
                             </p>
                         {/if}
                     </div>
                 {/if}
             </section>
+        </div>
+    </section>
+
+    <section
+        id="progress"
+        aria-labelledby="progress-heading"
+        class="w-full scroll-mt-24 pt-12 sm:pt-16"
+    >
+        <div class="mx-auto w-full max-w-6xl px-4">
+            <Reveal class="max-w-[42rem]">
+                <h2
+                    id="progress-heading"
+                    class="text-3xl font-semibold tracking-tight sm:text-4xl"
+                >
+                    Your progress stays yours
+                </h2>
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
+                >
+                    Finished work stays in this browser and can move with you.
+                </p>
+            </Reveal>
+            <Reveal>
+                <div class="mt-6 grid gap-x-8 gap-y-6 sm:mt-8 md:grid-cols-3">
+                    <div
+                        class="border-t border-neutral-200 pt-4 dark:border-pine-800"
+                    >
+                        <h3 class="text-lg font-semibold">Review due</h3>
+                        <p
+                            class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        >
+                            Lessons finished more than 7 days ago come back in
+                            the
+                            <a
+                                href="/dashboard#review-heading"
+                                class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                            >
+                                dashboard review queue
+                            </a>, starting with a predict or recall question.
+                        </p>
+                    </div>
+                    <div
+                        class="border-t border-neutral-200 pt-4 dark:border-pine-800"
+                    >
+                        <h3 class="text-lg font-semibold">
+                            Test out and exams
+                        </h3>
+                        <p
+                            class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        >
+                            Skip ahead with a test-out probe, or take a timed
+                            exam graded on your first try with a pass mark.
+                        </p>
+                    </div>
+                    <div
+                        class="border-t border-neutral-200 pt-4 dark:border-pine-800"
+                    >
+                        <h3 class="text-lg font-semibold">Export and import</h3>
+                        <p
+                            class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        >
+                            Progress lives in this browser with no account; <a
+                                href="/dashboard#your-data"
+                                class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                            >
+                                export it
+                            </a> to one JSON file and import it on another device.
+                        </p>
+                    </div>
+                </div>
+            </Reveal>
+        </div>
+    </section>
+
+    <section
+        id="build-ai"
+        aria-labelledby="build-ai-heading"
+        class="w-full scroll-mt-24 pt-12 sm:pt-16"
+    >
+        <div class="mx-auto w-full max-w-6xl px-4">
+            <div class="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                <Reveal class="max-w-[42rem]">
+                    <h2
+                        id="build-ai-heading"
+                        class="text-3xl font-semibold tracking-tight sm:text-4xl"
+                    >
+                        Build a lesson with any AI
+                    </h2>
+                    <p
+                        class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        Ask any AI for one lesson JSON, then paste it in the <a
+                            href="/dashboard#import-curriculum"
+                            class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+                        >
+                            dashboard paste box
+                        </a>.
+                    </p>
+                    <p
+                        class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        Auto places it in the module that teaches its concept,
+                        or you can pick a module. A new lesson updates its module file; a new
+                        module paste also updates track.json.
+                    </p>
+                </Reveal>
+                <Reveal delay={80}>
+                    <div
+                        class="border-b border-neutral-200 dark:border-pine-800"
+                    >
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 py-4 dark:border-pine-800"
+                        >
+                            <span>
+                                <span class="block font-medium">
+                                    Build prompt
+                                </span>
+                                <span
+                                    class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400"
+                                >
+                                    For any AI chat.
+                                </span>
+                            </span>
+                            <a
+                                href="/prompts/build-stepwise-pack.md"
+                                download
+                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            >
+                                Download prompt
+                            </a>
+                        </div>
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 py-4 dark:border-pine-800"
+                        >
+                            <span>
+                                <span class="block font-medium">
+                                    Skill file
+                                </span>
+                                <span
+                                    class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400"
+                                >
+                                    For a coding agent.
+                                </span>
+                            </span>
+                            <a
+                                href="/build-curriculum-skill.md"
+                                download
+                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            >
+                                Download skill file
+                            </a>
+                        </div>
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 py-4 dark:border-pine-800"
+                        >
+                            <span>
+                                <span class="block font-medium">Guide</span>
+                                <span
+                                    class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400"
+                                >
+                                    Steps and checks for building with AI.
+                                </span>
+                            </span>
+                            <a
+                                href="/guide#build-with-ai"
+                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            >
+                                Build lessons with AI
+                            </a>
+                        </div>
+                    </div>
+                </Reveal>
+            </div>
         </div>
     </section>
 
@@ -1199,9 +1187,11 @@
                 >
                     <ScrambleIn text="Run code on your machine" />
                 </h2>
-                <p class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400">
-                    Code runs on your machine, not ours. A deployed copy
-                    needs the companion.
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
+                >
+                    Code runs on your machine, not ours. A deployed copy needs
+                    the companion.
                 </p>
             </Reveal>
             <div class="mt-6 max-w-3xl sm:mt-8">
@@ -1260,8 +1250,15 @@
                     <p
                         class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Paste the token and port (default 18923) into
-                        Companion on a Run step, then save and check.
+                        Paste the token and port (default 18923) into Companion
+                        on a Run step, then save and check.
+                    </p>
+                    <p
+                        class="mt-2 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    >
+                        On your home network, the same companion can run lessons
+                        on your phone. Keep the token to yourself there, as
+                        anyone with it can run code on your computer.
                     </p>
                     <p class="mt-6">
                         <a
@@ -1283,69 +1280,6 @@
                     Toolchains
                 </a>.
             </p>
-        </div>
-    </section>
-
-    <section
-        id="settings"
-        aria-label="Settings"
-        class="w-full bg-emerald-50/70 dark:bg-pine-900 scroll-mt-24 pt-12 sm:pt-16 pb-12 sm:pb-16"
-    >
-        <div class="mx-auto w-full max-w-6xl px-4">
-            <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
-            <SavingStatus />
-            <p
-                class="mt-1 max-w-[42rem] text-sm text-neutral-600 dark:text-neutral-400"
-            >
-                Theme follows your system setting. The toggle at the top of this
-                page can force light or dark.
-            </p>
-            <p
-                class="mt-1 max-w-[42rem] text-sm text-neutral-600 dark:text-neutral-400"
-            >
-                You can work through lessons by keyboard. Screen readers hear step
-                results. The motion choice below applies.
-            </p>
-            <p
-                class="mt-1 max-w-[42rem] text-sm text-neutral-600 dark:text-neutral-400"
-            >
-                Import a new curriculum pack on your <a
-                    href="/dashboard#import-curriculum"
-                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                >
-                    dashboard
-                </a>.
-            </p>
-
-            <div
-                class="mt-6 border-t border-neutral-200 pt-8 sm:mt-8 dark:border-pine-800"
-            >
-                <h3 class="font-medium">Motion</h3>
-                <div
-                    role="group"
-                    aria-label="Reduced motion"
-                    class="mt-2 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800"
-                >
-                    {#each motionOptions as option (option.value)}
-                        <button
-                            type="button"
-                            aria-pressed={reducedMotion === option.value}
-                            onclick={() => applyMotion(option.value)}
-                            class="inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion ===
-                            option.value
-                                ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                                : 'hover:text-emerald-700'}"
-                        >
-                            {option.label}
-                        </button>
-                    {/each}
-                </div>
-                <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    System uses your operating system setting. Reduce makes motion
-                    almost instant. Full allows motion even if your system asks for
-                    less.
-                </p>
-            </div>
         </div>
     </section>
 </main>

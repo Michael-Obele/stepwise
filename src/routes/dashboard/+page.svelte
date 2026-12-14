@@ -4,9 +4,9 @@
 	import SavingStatus from '../../lib/components/SavingStatus.svelte';
 	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
-	import { clearProgress, loadProgress, replaceProgress } from '../../lib/progress/store';
+	import { clearProgress, loadProgress, putReducedMotion, replaceProgress } from '../../lib/progress/store';
 	import { downloadProgressExport, parseProgress, progressCounts } from '../../lib/progress/exportImport';
-	import type { AnswerRecord, FinishedRecord, ProgressExport } from '../../lib/progress/exportImport';
+	import type { AnswerRecord, FinishedRecord, ProgressExport, ReducedMotion } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste, type PasteCatalog, type PasteSelectedModule } from '../../lib/content/pack';
 	import { createZipBlob } from '../../lib/content/zip';
@@ -29,6 +29,12 @@
 	let progressImportError = $state('');
 	let progressImportMessage = $state('');
 	let progressResetConfirm = $state(false);
+	let reducedMotion = $state<ReducedMotion>('system');
+	const motionOptions: Array<{ value: ReducedMotion; label: string }> = [
+		{ value: 'system', label: 'System' },
+		{ value: 'reduce', label: 'Reduce' },
+		{ value: 'full', label: 'Full' }
+	];
 	let aiBaseUrl = $state('https://api.openai.com/v1');
 	let aiModel = $state('');
 	let aiKey = $state('');
@@ -124,6 +130,14 @@
 			const progress = await loadProgress();
 			finishedRecords = progress.finished;
 			answerRecords = progress.answers;
+			const motion = progress.settings.find((s) => s.id === 'reducedMotion')?.reducedMotion;
+			if (motion) {
+				reducedMotion = motion;
+				document.documentElement.dataset.motion = motion;
+			} else {
+				reducedMotion = 'system';
+				document.documentElement.dataset.motion = 'system';
+			}
 		} catch {
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
@@ -541,14 +555,22 @@
 		}
 	}
 
+	function applyMotion(value: ReducedMotion): void {
+		reducedMotion = value;
+		document.documentElement.dataset.motion = value;
+		void putReducedMotion(value).catch(() => {});
+	}
+
 	async function refreshProgressAfterImport(): Promise<void> {
 		const progress = await loadProgress();
 		finishedRecords = progress.finished;
 		answerRecords = progress.answers;
 		const motion = progress.settings.find((s) => s.id === 'reducedMotion')?.reducedMotion;
 		if (motion) {
+			reducedMotion = motion;
 			document.documentElement.dataset.motion = motion;
 		} else {
+			reducedMotion = 'system';
 			// Import without a motion setting (or none saved yet): fall back to
 			// the system default in this session too, matching the import copy.
 			document.documentElement.dataset.motion = 'system';
@@ -960,6 +982,16 @@
 			</p>
 			{#if aiError}<p class="mt-3 max-w-2xl rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
 			{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
+		</section>
+
+		<section aria-labelledby="motion-heading" class="mt-12">
+			<h2 id="motion-heading" class="text-2xl font-semibold">Motion</h2>
+			<div role="group" aria-label="Reduced motion" class="mt-2 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800">
+				{#each motionOptions as option (option.value)}
+					<button type="button" aria-pressed={reducedMotion === option.value} onclick={() => applyMotion(option.value)} class="inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion === option.value ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900' : 'hover:text-emerald-700'}">{option.label}</button>
+				{/each}
+			</div>
+			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">System uses your operating system setting. Reduce makes motion almost instant. Full allows motion even if your system asks for less.</p>
 		</section>
 
 	</details>
