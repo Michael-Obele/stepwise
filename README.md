@@ -50,7 +50,7 @@ bun run dev --port 5200 --host 127.0.0.1
 
 Open `http://127.0.0.1:5200`. If that port is busy, pick another free port at 5199 or above and open that address instead. Do not kill a process to free a port. Keep the terminal running while you learn.
 
-Script name `dev` is in `package.json`. The guide page uses the same port form in `src/routes/guide/+page.svelte`.
+Script name `dev` is in `package.json`. The setup page uses the same port form in `src/routes/setup/+page.svelte`.
 
 ### Production build
 
@@ -220,19 +220,19 @@ content/
 
 ## Commands used in this handbook
 
-Check method: every `bun run <script>` name in this file was checked against the `scripts` keys in `package.json` on 12 Dec 2026. Keys present are `dev`, `build`, `preview`, `prepare`, `check`, `check:watch`, `content:check`, and `companion`. `bun install` and `bun stepwise-companion.mjs` are not script names. `bun install` is the Bun install command used by the guide page. `bun stepwise-companion.mjs` runs the downloaded companion file named in the guide page. Content check rules and the edit and ship steps are from `content/AUTHORING.md`.
+Check method: every `bun run <script>` name in this file was checked against the `scripts` keys in `package.json` on 12 Dec 2026. Keys present are `dev`, `build`, `preview`, `prepare`, `check`, `check:watch`, `content:check`, and `companion`. `bun install` and `bun stepwise-companion.mjs` are not script names. `bun install` is the Bun install command used by the setup page. `bun stepwise-companion.mjs` runs the downloaded companion file named in the setup page. Content check rules and the edit and ship steps are from `content/AUTHORING.md`.
 
 | Command | Script or file it runs | Verified in |
 | --- | --- | --- |
-| `bun install` | Installs dependencies from `package.json` | Guide page, Run it section of the old README |
+| `bun install` | Installs dependencies from `package.json` | Setup page, Run it section of the old README |
 | `bun run check` | `check` in `package.json` | `package.json`, `content/AUTHORING.md` section 8 |
-| `bun run dev --port 5200 --host 127.0.0.1` | `dev` in `package.json` | `package.json`, guide page |
+| `bun run dev --port 5200 --host 127.0.0.1` | `dev` in `package.json` | `package.json`, setup page |
 | `bun run build` | `build` in `package.json` | `package.json` |
 | `bun run preview --port 5200 --host 127.0.0.1` | `preview` in `package.json` | `package.json` |
 | `bun run content:check` | `content:check` in `package.json`, runs `bun scripts/content-check.ts` | `package.json`, `content/AUTHORING.md`, verified by running it on a Python snapshot in this slice |
 | `bun run content:check -- /tmp/stepwise-scoped` | Same script, with the snapshot root as its first argument | `scripts/content-check.ts` line 8, verified by running it in this slice |
-| `bun run companion` | `companion` in `package.json`, runs `bun companion/index.ts` | `package.json`, guide page |
-| `bun stepwise-companion.mjs` | Runs `static/downloads/stepwise-companion.mjs` after download | Guide page, `static/downloads/` in repo |
+| `bun run companion` | `companion` in `package.json`, runs `bun companion/index.ts` | `package.json`, setup page |
+| `bun stepwise-companion.mjs` | Runs `static/downloads/stepwise-companion.mjs` after download | Setup page, `static/downloads/` in repo |
 
 ## Licences
 

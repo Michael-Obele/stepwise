@@ -8,7 +8,7 @@
 {#if runner.loading && !runner.current}
 	<p role="status" class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Checking runners…</p>
 {:else if runner.error}
-	<p role="alert" class="mt-1 text-sm text-red-800 dark:text-red-300">Runner status unavailable: {runner.error.message} <a href="/guide#companion" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Companion setup in the guide</a></p>
+	<p role="alert" class="mt-1 text-sm text-red-800 dark:text-red-300">Runner status unavailable: {runner.error.message} <a href="/setup#companion" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Companion setup</a></p>
 {:else if runner.current}
 	<ul class="mt-2 flex flex-col gap-2">
 		{#each runner.current as status (status.language)}

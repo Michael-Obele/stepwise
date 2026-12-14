@@ -22,12 +22,12 @@
 	// the URL instead of a per-page prop.
 	const pathname = $derived(page.url.pathname);
 	const landing = $derived(pathname === '/');
-	const onSetup = $derived(pathname === '/guide' || pathname.startsWith('/guide/'));
+	const onSetup = $derived(pathname === '/setup' || pathname.startsWith('/setup/'));
 	const onDashboard = $derived(pathname === '/dashboard' || pathname.startsWith('/dashboard/'));
 	const companionAriaLabel = $derived(
 		companionStatus.kind === 'ok'
-			? 'Companion connected. Open setup guide'
-			: 'Companion not connected. Open setup guide'
+			? 'Companion connected. Open setup'
+			: 'Companion not connected. Open setup'
 	);
 
 	const onThisPageLinks = [
@@ -36,12 +36,12 @@
 		{ label: 'Curriculum', href: '/#curriculum' }
 	];
 	const setupLinks = [
-		{ label: 'Start', href: '/guide#start' },
-		{ label: 'Run code', href: '/guide#setup-code' },
-		{ label: 'Toolchains', href: '/guide#toolchains' },
-		{ label: 'Build with AI', href: '/guide#build-with-ai' },
-		{ label: 'Progress', href: '/guide#progress' },
-		{ label: 'Troubleshooting', href: '/guide#troubleshooting' }
+		{ label: 'Start', href: '/setup#start' },
+		{ label: 'Run code', href: '/setup#setup-code' },
+		{ label: 'Toolchains', href: '/setup#toolchains' },
+		{ label: 'Build with AI', href: '/setup#build-with-ai' },
+		{ label: 'Progress', href: '/setup#progress' },
+		{ label: 'Troubleshooting', href: '/setup#troubleshooting' }
 	];
 
 	// Active-link pill (current page/section must be visible in every nav
@@ -156,7 +156,7 @@
 	});
 
 	// Setup page scroll-spy for the mobile sheet rows (pathname
-	// '/guide'): 56px SiteNav plus the sticky setup subnav row is about
+	// '/setup'): 56px SiteNav plus the sticky setup subnav row is about
 	// 120px, so the 1px activation line sits at 120-121px, just under
 	// both bars.
 	$effect(() => {
@@ -261,7 +261,7 @@
 				</NavigationMenu.Item>
 				<NavigationMenu.Item>
 					<NavigationMenu.Link
-						href="/guide"
+						href="/setup"
 						aria-current={onSetup ? 'page' : undefined}
 						class={navigationMenuTriggerStyle({
 							class: cn('min-h-11 px-2', onSetup && ACTIVE_PILL)
@@ -286,7 +286,7 @@
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
 			<a
-				href="/guide#setup-code"
+				href="/setup#setup-code"
 				aria-label={companionAriaLabel}
 				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
 			>
@@ -324,7 +324,7 @@
 						class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-3"
 					>
 						<a
-							href="/guide#setup-code"
+							href="/setup#setup-code"
 							aria-label={companionAriaLabel}
 							onclick={() => (sheetOpen = false)}
 							class={`${sheetLinkClass(false)} gap-2`}
@@ -371,7 +371,7 @@
 
 						<p class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Setup</p>
 						<a
-							href="/guide"
+							href="/setup"
 							aria-current={onSetup ? 'page' : undefined}
 							onclick={() => (sheetOpen = false)}
 							class={sheetLinkClass(onSetup)}

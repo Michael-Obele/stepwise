@@ -204,7 +204,7 @@
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/learn/go/01-hello" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start lesson 1</a>
-					<a href="/guide" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the guide</a>
+					<a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Read the setup page</a>
 				</div>
 			</div>
 		</Reveal>
@@ -272,7 +272,7 @@
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Local app server second.</strong> Serve Stepwise on your own machine and it runs your code with your toolchains, no pairing needed.</li>
 				<li><strong class="font-semibold text-neutral-900 dark:text-neutral-100">Manual folders third.</strong> Edit a starter file, run the check yourself, paste the result back; no server needed.</li>
 			</ul>
-			<p class="mt-6"><a href="/guide" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup in the guide</a></p>
+			<p class="mt-6"><a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">Full setup page</a></p>
 		</Reveal>
 	</section>
 

@@ -278,7 +278,7 @@
 	{#if outdatedProblem}
 		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
 			<p>Companion is running, but it is too old for token verification. Download the latest companion file or re-run the curl installer, then restart it.</p>
-			<p class="mt-2"><a href="/guide#downloads" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide downloads</a></p>
+			<p class="mt-2"><a href="/setup#downloads" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup downloads</a></p>
 		</div>
 	{/if}
 	{#if tokenProblem}
@@ -316,7 +316,7 @@
 			</div>
 			<span aria-live="polite" class="sr-only">{siteCopied ? 'Copied.' : ''}</span>
 			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address above and copy it manually.</p>{/if}
-			<p class="mt-2"><a href="/guide#troubleshooting" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide troubleshooting</a></p>
+			<p class="mt-2"><a href="/setup#troubleshooting" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup troubleshooting</a></p>
 		</div>
 	{/if}
 </details>

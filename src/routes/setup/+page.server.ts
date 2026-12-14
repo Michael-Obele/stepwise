@@ -15,6 +15,8 @@ type PackTree = {
 	trackId: string;
 	trackFile: PackTreeFile | null;
 	modules: PackTreeModule[];
+	moduleTotal: number;
+	lessonTotal: number | null;
 	elements: TreeViewElement[];
 	expandedIds: string[];
 };
@@ -39,10 +41,10 @@ export const load = async () => {
 		packTracks.push({ id: track.id, title: track.title, modules });
 	}
 
-	// Real content tree for the guide file tree: built from the filesystem at
-	// load, not invented. First catalog track only, every module folder of
-	// that track (capped at 12), and lessons only under the first module
-	// (capped at 8). Every name/id below comes from a readdir entry.
+	// Real content tree for the setup page file tree: built from the
+	// filesystem at load, not invented. First catalog track only, first 4
+	// module folders of that track, and first 4 lessons under the first
+	// module. Every name/id below comes from a readdir entry.
 	let packTree: PackTree | null = null;
 	const trackId = packTracks[0]?.id;
 	if (trackId) {
@@ -54,11 +56,13 @@ export const load = async () => {
 				? { name: 'track.json', id: `content/${trackId}/track.json` }
 				: null;
 			const modulesPath = join(trackPath, 'modules');
-			const moduleFolders = (await readdir(modulesPath, { withFileTypes: true }))
+			const allModuleFolders = (await readdir(modulesPath, { withFileTypes: true }))
 				.filter((e) => e.isDirectory())
 				.map((e) => e.name)
-				.sort()
-				.slice(0, 12);
+				.sort();
+			const moduleTotal = allModuleFolders.length;
+			const moduleFolders = allModuleFolders.slice(0, 4);
+			let lessonTotal: number | null = null;
 			const modules: PackTreeModule[] = [];
 			for (let i = 0; i < moduleFolders.length; i++) {
 				const folder = moduleFolders[i];
@@ -71,11 +75,12 @@ export const load = async () => {
 				let lessons: PackTreeFile[] = [];
 				if (i === 0 && entries.some((e) => e.isDirectory() && e.name === 'lessons')) {
 					lessonsFolder = { name: 'lessons', id: `${moduleId}/lessons` };
-					const lessonNames = (await readdir(join(modulesPath, folder, 'lessons'), { withFileTypes: true }))
+					const allLessonNames = (await readdir(join(modulesPath, folder, 'lessons'), { withFileTypes: true }))
 						.filter((e) => e.isFile())
 						.map((e) => e.name)
-						.sort()
-						.slice(0, 8);
+						.sort();
+					lessonTotal = allLessonNames.length;
+					const lessonNames = allLessonNames.slice(0, 4);
 					lessons = lessonNames.map((name) => ({ name, id: `${moduleId}/lessons/${name}` }));
 				}
 				modules.push({ folder, id: moduleId, moduleFile, lessonsFolder, lessons });
@@ -110,14 +115,9 @@ export const load = async () => {
 				},
 			];
 			const expandedIds = ['content', `content/${trackId}`, `content/${trackId}/modules`];
-			const first = modules[0];
-			if (first) {
-				expandedIds.push(first.id);
-				if (first.lessonsFolder) expandedIds.push(first.lessonsFolder.id);
-			}
-			packTree = { trackId, trackFile, modules, elements, expandedIds };
+			packTree = { trackId, trackFile, modules, moduleTotal, lessonTotal, elements, expandedIds };
 		} catch {
-			// Content folder unreadable; the guide renders without the tree.
+			// Content folder unreadable; the setup page renders without the tree.
 			packTree = null;
 		}
 	}

@@ -75,7 +75,7 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 				<h2 class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Resources</h2>
 				<ul class="mt-3 flex flex-col gap-1">
 					<li>
-						<a href="/guide" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Guide</a>
+						<a href="/setup" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Setup</a>
 					</li>
 					<li>
 						<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Dashboard</a>

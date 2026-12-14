@@ -568,10 +568,10 @@
                         >
                             Code steps need a runner profile for that toolchain.
                             Reading steps work until then. See the <a
-                                href="/guide#import"
+                                href="/setup#import"
                                 class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
-                                guide
+                                setup
                             </a>.
                         </p>
                     </div>
@@ -1177,7 +1177,7 @@
                             class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 py-4 dark:border-pine-800"
                         >
                             <span>
-                                <span class="block font-medium">Guide</span>
+                                <span class="block font-medium">Setup</span>
                                 <span
                                     class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400"
                                 >
@@ -1185,7 +1185,7 @@
                                 </span>
                             </span>
                             <a
-                                href="/guide#build-with-ai"
+                                href="/setup#build-with-ai"
                                 class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                             >
                                 Build lessons with AI
@@ -1219,13 +1219,13 @@
             </Reveal>
             <div class="mt-6 flex flex-wrap gap-3">
                 <a
-                    href="/guide#setup-code"
+                    href="/setup#setup-code"
                     class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
-                    Setup guide
+                    Setup page
                 </a>
                 <a
-                    href="/guide#toolchains"
+                    href="/setup#toolchains"
                     class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                 >
                     Language toolchains

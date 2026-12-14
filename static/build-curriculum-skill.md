@@ -12,7 +12,7 @@ Nothing is uploaded to a Stepwise server: the pack imports into the local app on
 
 ## Where the contract lives
 
-Read these first, in this order. If you can browse or clone, use the repo. If not, the prompt in the guide carries the same contract in full.
+Read these first, in this order. If you can browse or clone, use the repo. If not, the prompt on the setup page carries the same contract in full.
 
 1. Authoring guide: `content/AUTHORING.md` in the repo, or https://github.com/Michael-Obele/stepwise/blob/main/content/AUTHORING.md
 2. Schema (source of truth for every field): `src/lib/content/schema.ts`, or https://github.com/Michael-Obele/stepwise/blob/main/src/lib/content/schema.ts
@@ -46,7 +46,7 @@ Then propose the concrete plan before generating: track, module(s), concepts wit
 7. `bun run check` must also stay at 0 errors. Authoring needs no app code changes; if you believe one is required, stop and report instead of editing app code.
 8. Hand the user the finished pack file (see Export checklist and Single-file pack format below). The user imports that single file on the Stepwise dashboard, or expands it in a clone with `bun run content:import <pack.json>`; the expanded files land in their local `./content` folder and the local app serves them. Writing the content files directly into a clone is still fine when you have repo access.
 
-If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the guide prompt yourself, run code where the chat allows it, and return one pack file with full JSON contents (`FILE: stepwise-pack.json`). The user expands it with the dashboard import or `bun run content:import`, then runs `bun run content:check`.
+If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the setup page prompt yourself, run code where the chat allows it, and return one pack file with full JSON contents (`FILE: stepwise-pack.json`). The user expands it with the dashboard import or `bun run content:import`, then runs `bun run content:check`.
 
 ## Mode B: continue an existing track with new modules
 

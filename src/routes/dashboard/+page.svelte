@@ -48,7 +48,7 @@
 					toast.error('Companion rejected the saved token. Paste the token from its terminal again.');
 					break;
 				case 'outdated':
-					toast.warning('Companion is an older build. Reinstall it with the guide command.');
+					toast.warning('Companion is an older build. Reinstall it with the setup command.');
 					break;
 				default:
 					toast.message('Companion status is still unknown.');
@@ -465,7 +465,7 @@
 		if (!token) {
 			companionDown = true;
 			importError =
-				'No companion token is saved in this browser yet. Pair the companion first in any lesson Companion section (see the guide companion section), or copy the files by hand using the steps below.';
+				'No companion token is saved in this browser yet. Pair the companion first in any lesson Companion section (see the setup companion section), or copy the files by hand using the steps below.';
 			return;
 		}
 		const files: Record<string, string> = {};
@@ -751,7 +751,7 @@
 				</div>
 				<ul class="mt-5 divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-pine-800 dark:border-pine-800">
 					<li>
-						<a href="/guide#setup-code" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+						<a href="/setup#setup-code" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
 							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">Run code on your machine</span>
 							<span class="text-neutral-500 dark:text-neutral-400">Optional. Reading works without it.</span>
 						</a>
@@ -762,7 +762,7 @@
 						</a>
 					</li>
 					<li>
-						<a href="/guide#start" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
+						<a href="/setup#start" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
 							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">See how the site works</span>
 						</a>
 					</li>
@@ -864,7 +864,7 @@
 		<h3 id="companion-settings" class="scroll-mt-24 text-base font-medium">Companion settings</h3>
 		{#if mounted && !tokenSaved}
 			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/guide#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide companion section</a> for the full steps.
+				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/setup#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup companion section</a> for the full steps.
 			</p>
 		{/if}
 		<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
@@ -891,7 +891,7 @@
 		<section id="import-curriculum" aria-labelledby="import-heading" class="mt-6 scroll-mt-24">
 			<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
 			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Build lessons with any AI (see the <a href="/guide#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
+				Build lessons with any AI (see the <a href="/setup#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
 			</p>
 			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 				Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.
@@ -996,7 +996,7 @@
 			<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
 				<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 				<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/guide#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">guide clone section</a>), then reload that local copy.
+					This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
 				</p>
 				<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 					<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
@@ -1056,8 +1056,8 @@
 	<section aria-labelledby="quick-links-heading" class="mt-12">
 		<h2 id="quick-links-heading" class="text-2xl font-semibold">Quick links</h2>
 		<ul class="mt-4 flex flex-col gap-1">
-			<li><a href="/guide" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Read the setup guide</a></li>
-			<li><a href="/guide#build-with-ai" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a></li>
+			<li><a href="/setup" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Read the setup page</a></li>
+			<li><a href="/setup#build-with-ai" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a></li>
 			<li><a href="#your-data" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Manage progress in Your data above</a></li>
 		</ul>
 	</section>
@@ -1066,7 +1066,7 @@
 		<p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-600 dark:text-neutral-400">
 			<span class="font-semibold text-neutral-900 dark:text-neutral-100">Stepwise</span>
 			<a href="/" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Home</a>
-			<a href="/guide" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide</a>
+			<a href="/setup" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup</a>
 		</p>
 		<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Progress stays in your browser. No accounts.</p>
 	</footer>
