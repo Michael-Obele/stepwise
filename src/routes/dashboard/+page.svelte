@@ -1,7 +1,15 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
 	import SavingStatus from '../../lib/components/SavingStatus.svelte';
+	import * as Collapsible from '../../lib/components/ui/collapsible/index.js';
+	import * as Table from '../../lib/components/ui/table/index.js';
+	import * as Tabs from '../../lib/components/ui/tabs/index.js';
+	import * as Select from '../../lib/components/ui/select/index.js';
+	import { Button } from '../../lib/components/ui/button/index.js';
+	import { Input } from '../../lib/components/ui/input/index.js';
+	import { Textarea } from '../../lib/components/ui/textarea/index.js';
+	import { Label } from '../../lib/components/ui/label/index.js';
 	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
 	import { clearProgress, loadProgress, putReducedMotion, replaceProgress } from '../../lib/progress/store';
@@ -21,6 +29,63 @@
 	let mounted = $state(false);
 	let tokenSaved = $state(false);
 	let companionChecking = $state(false);
+	let setupOpen = $state(false);
+	let openTracks = $state<Record<string, boolean>>({});
+	const SETUP_HASHES = ['your-data', 'companion-settings', 'runner-heading', 'import-curriculum', 'ai-settings', 'motion-heading'];
+	let hashCancelled = false;
+	let hashTimeouts: ReturnType<typeof setTimeout>[] = [];
+	let hashRafs: number[] = [];
+	function scheduleHashTimeout(fn: () => void, ms: number): void {
+		hashTimeouts.push(setTimeout(fn, ms));
+	}
+	function scheduleHashRaf(fn: () => void): void {
+		hashRafs.push(requestAnimationFrame(fn));
+	}
+	async function applyDashboardHash(): Promise<void> {
+		const hash = window.location.hash.replace(/^#/, '');
+		if (!hash) return;
+		const isCurrent = () => !hashCancelled && window.location.hash.replace(/^#/, '') === hash;
+		if (SETUP_HASHES.includes(hash)) setupOpen = true;
+		await tick();
+		if (!isCurrent()) return;
+		const scroll = () =>
+			document.getElementById(hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+		let tries = 0;
+		const tryScroll = () => {
+			if (!isCurrent()) return;
+			if (document.getElementById(hash)) {
+				scroll();
+				return;
+			}
+			tries += 1;
+			if (tries < 15) scheduleHashTimeout(tryScroll, 100);
+		};
+		scheduleHashRaf(() => scheduleHashRaf(tryScroll));
+		for (const delay of [350, 800]) {
+			scheduleHashTimeout(() => {
+				if (isCurrent()) scroll();
+			}, delay);
+		}
+		if (document.fonts) {
+			void document.fonts.ready.then(() => {
+				if (isCurrent()) scroll();
+			});
+		}
+	}
+	onMount(() => {
+		hashCancelled = false;
+		void applyDashboardHash();
+		const onHash = () => void applyDashboardHash();
+		window.addEventListener('hashchange', onHash);
+		return () => {
+			hashCancelled = true;
+			window.removeEventListener('hashchange', onHash);
+			for (const id of hashTimeouts) clearTimeout(id);
+			for (const id of hashRafs) cancelAnimationFrame(id);
+			hashTimeouts = [];
+			hashRafs = [];
+		};
+	});
 
 	// Retry check re-runs the same health and token check the status dot uses;
 	// the toast tells the user it finished and what the result was.
@@ -233,6 +298,35 @@
 	let pasteError = $state('');
 	let pasteTrackId = $state('');
 	let pasteModuleId = $state('');
+	let importTab = $state<'paste' | 'files'>('paste');
+	const pasteTrackItems = $derived([
+		{ value: '', label: 'Auto (only track)' },
+		...data.tracks.map((track) => ({ value: track.id, label: track.title }))
+	]);
+	const pasteModuleItems = $derived.by(() => {
+		const autoItem = { value: '', label: 'Auto (from concept or existing id)' };
+		const newItem = { value: '__new__', label: 'Add new module…' };
+		if (pasteTrackId) {
+			return [
+				autoItem,
+				...(data.modulesByTrack[pasteTrackId] ?? []).map((mod) => ({
+					value: `${pasteTrackId}/${mod.id}`,
+					label: mod.title
+				})),
+				newItem
+			];
+		}
+		return [
+			autoItem,
+			...data.tracks.flatMap((track) =>
+				(data.modulesByTrack[track.id] ?? []).map((mod) => ({
+					value: `${track.id}/${mod.id}`,
+					label: mod.title
+				}))
+			),
+			newItem
+		];
+	});
 
 	function normalizePath(raw: string): string {
 		return raw
@@ -668,131 +762,60 @@
 </script>
 
 <svelte:head>
-	<title>Your dashboard: Stepwise progress and curriculum import</title>
+	<title>Your progress: Stepwise</title>
 	<meta
 		name="description"
-		content="Your Stepwise progress on this machine: continue where you left off, track progress per language, check runners, and import a generated curriculum pack locally."
+		content="Your Stepwise progress in this browser. Continue a lesson, review past lessons, and manage local setup and data."
 	/>
 </svelte:head>
 
 <main class="mx-auto w-full max-w-6xl px-4 py-10">
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Your dashboard</p>
-	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your progress, on this machine</h1>
-	<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Everything here runs locally. Progress stays in this browser, and lesson code runs only through the companion or the local app server on this machine; nothing is sent to a Stepwise server.
-	</p>
+	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Your progress</h1>
+	<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">Progress stays in this browser. Lesson code runs only on this machine.</p>
 	<SavingStatus />
-	<section id="your-data" aria-labelledby="your-data-heading" class="mt-8 scroll-mt-24">
-		<h2 id="your-data-heading" class="text-2xl font-semibold">Your data</h2>
-		<div class="mt-4">
-			<button type="button" onclick={() => void downloadProgressExport()} class="inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Export progress</button>
-			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
-		</div>
-
-		<div class="mt-6 border-t border-neutral-200 pt-8 dark:border-pine-800">
-			<h3 class="font-medium">Progress file</h3>
-			<div class="mt-2 flex flex-wrap gap-2">
-				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-pine-800">
-					Import progress
-					<input type="file" accept=".json,application/json" class="sr-only" onchange={(e) => void handleImportFile(e)} />
-				</label>
-			</div>
-			{#if progressImportError}
-				<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressImportError} Your current progress is untouched.</p>
-			{/if}
-			{#if progressImportMessage}
-				<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{progressImportMessage}</p>
-			{/if}
-			<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
-			{#if progressImportPending}
-				{@const counts = progressCounts(progressImportPending)}
-				<div class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-					<p class="text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers from the file? This replaces your current progress.</p>
-					<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Import also resets your demo pick and lesson positions. They are not part of the progress file.</p>
-					<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Your theme choice and companion token and port survive import. The motion setting in the file replaces your current motion setting, or it resets to the system default when the file has none.</p>
-					<div class="mt-2 flex flex-wrap gap-2">
-						<button type="button" onclick={() => void confirmImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Confirm import</button>
-						<button type="button" onclick={() => (progressImportPending = null)} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Cancel</button>
-					</div>
-				</div>
-			{/if}
-		</div>
-
-		<div class="mt-10 border-t border-neutral-200 pt-8 dark:border-pine-800">
-			<h3 class="font-medium">Reset</h3>
-			{#if progressResetConfirm}
-				<div class="mt-2 rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
-					<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete all finished lessons, answers, and settings saved in this browser, including your motion setting, demo pick, and lesson positions?</p>
-					<p class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Your theme choice and companion token and port, saved outside progress storage, survive reset.</p>
-					<div class="mt-2 flex flex-wrap gap-2">
-						<button type="button" onclick={() => void confirmReset()} class="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-3 py-1.5 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none">Yes, reset progress</button>
-						<button type="button" onclick={() => (progressResetConfirm = false)} class="inline-flex min-h-11 items-center rounded-lg border border-red-300 px-3 py-1.5 text-sm focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800">Cancel</button>
-					</div>
-				</div>
-			{:else}
-				<button type="button" onclick={() => (progressResetConfirm = true)} class="mt-2 inline-flex min-h-11 items-center rounded-lg border border-red-700 px-4 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300">Reset progress</button>
-			{/if}
-		</div>
-	</section>
-
-	{#if storageError}
-		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
-	{/if}
 
 	{#if mounted && finishedRecords.length === 0 && answerRecords.length === 0}
-		<section aria-labelledby="first-run-heading" class="mt-8 rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-				<h2 id="first-run-heading" class="text-xl font-semibold">Start with one lesson</h2>
-				<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					Nothing finished yet. Pick a language and read one lesson; progress saves in this browser.
-				</p>
-				<div class="mt-4 flex flex-wrap gap-3">
-					<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
-				</div>
-				<ul class="mt-5 divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-pine-800 dark:border-pine-800">
-					<li>
-						<a href="/setup#setup-code" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">Run code on your machine</span>
-							<span class="text-neutral-500 dark:text-neutral-400">Optional. Reading works without it.</span>
-						</a>
-					</li>
-					<li>
-						<a href="/#build-ai" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">Build a lesson with AI</span>
-						</a>
-					</li>
-					<li>
-						<a href="/setup#start" class="flex min-h-11 flex-wrap items-center gap-x-2 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-							<span class="font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-300">See how the site works</span>
-						</a>
-					</li>
-				</ul>
+		<section aria-labelledby="first-run-heading" class="mt-8 rounded-md border border-neutral-200 bg-white p-5 dark:border-pine-800 dark:bg-pine-900">
+			<h2 id="first-run-heading" class="text-xl font-semibold">Start with one lesson</h2>
+			<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Pick a language and read one. Nothing to install to read.</p>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
+			</div>
+			<div class="mt-3 flex flex-wrap gap-2">
+				<a href="/setup#setup-code" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Run code on your machine</a>
+				<a href="/#build-ai" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Build with AI</a>
+				<a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Setup page</a>
 			</div>
 		</section>
 	{:else if mounted && continueLesson}
-		<section aria-labelledby="continue-heading" class="mt-8">
-			<h2 id="continue-heading" class="sr-only">Continue</h2>
-			<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="block rounded-3xl border-2 border-emerald-700 bg-emerald-50 p-2 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950">
-				<span class="block rounded-2xl p-4">
-					<span class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Continue</span>
-					<span class="mt-1 block text-xl font-semibold">{continueLesson.title}</span>
-					<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">{trackOf(continueLesson.trackId)} · {conceptTitle(continueLesson.trackId, continueLesson.conceptId)} · about {continueLesson.minutes} minutes</span>
-				</span>
-			</a>
-		</section>
+	<section aria-labelledby="continue-heading" class="mt-8">
+		<h2 id="continue-heading" class="sr-only">Continue</h2>
+		<a href={lessonHref(continueLesson.trackId, continueLesson.lessonId)} class="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-emerald-700/60 bg-emerald-50 px-4 py-3 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950">
+			<span class="min-w-0">
+				<span class="block text-xs leading-none font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Continue</span>
+				<span class="mt-0.5 block text-lg leading-6 font-semibold">{continueLesson.title}</span>
+				<span class="block text-sm leading-5 text-neutral-600 dark:text-neutral-400">{trackOf(continueLesson.trackId)} · {conceptTitle(continueLesson.trackId, continueLesson.conceptId)} · about {continueLesson.minutes} minutes</span>
+			</span>
+			<span aria-hidden="true" class="hidden shrink-0 text-sm font-medium text-emerald-800 sm:inline dark:text-emerald-300">Resume →</span>
+		</a>
+	</section>
+	{/if}
+	{#if storageError}
+		<p class="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
 	{/if}
 
 	{#if mounted}
-		<section aria-labelledby="review-heading" class="mt-12">
-			<h2 id="review-heading" class="text-2xl font-semibold">Review due</h2>
-			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Lessons finished over 7 days ago, oldest first, up to 10.</p>
+		<section aria-labelledby="review-heading" class="mt-8 scroll-mt-24">
+			<h2 id="review-heading" class="text-xl font-semibold">Review due</h2>
 			{#if reviewDue.length === 0}
-				<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Nothing due for review today. Lessons finished over 7 days ago appear here, oldest first, up to 10.</p>
+				<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Nothing due yet. Lessons come back here more than 7 days after you finish them.</p>
 			{:else}
-				<ul class="mt-4 flex flex-col gap-1">
-					{#each reviewDue as lesson (lesson.trackId + '/' + lesson.lessonId)}
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Oldest first, up to 10.</p>
+				<ul class="mt-3 flex flex-col gap-1">
+					{#each reviewDue as lesson (lesson.trackId + "/" + lesson.lessonId)}
 						<li>
-							<a href={lessonHref(lesson.trackId, lesson.lessonId) + '?review=1'} class="inline-flex min-h-11 flex-wrap items-center gap-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+							<a href={lessonHref(lesson.trackId, lesson.lessonId) + "?review=1"} class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
 								<span class="font-medium">{lesson.title}</span>
 								<span class="text-neutral-500 dark:text-neutral-400">({conceptTitle(lesson.trackId, lesson.conceptId)} · {trackOf(lesson.trackId)})</span>
 							</a>
@@ -803,47 +826,74 @@
 		</section>
 	{/if}
 
-	<section aria-labelledby="tracks-progress-heading" class="mt-12">
-		<h2 id="tracks-progress-heading" class="text-2xl font-semibold">Progress by track</h2>
-		<div class="mt-6 flex flex-col gap-6">
-			{#each data.tracks as track (track.id)}
-				{@const total = trackLessons(track.id).length}
-				{@const done = mounted ? trackFinishedCount(track.id) : 0}
-				{@const pct = total > 0 ? Math.round((done / total) * 100) : 0}
-				<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-					<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-						<div class="flex flex-wrap items-baseline justify-between gap-2">
-							<h3 class="text-lg font-semibold"><a href={'/' + track.id} class="inline-flex min-h-11 items-center rounded-lg underline decoration-emerald-700/40 underline-offset-4 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none hover:underline">{track.title}</a></h3>
-							<p class="text-sm text-neutral-600 dark:text-neutral-400">{#if mounted}{done} of {total} lessons finished · {pct}%{:else}Loading progress…{/if}</p>
-						</div>
-						<div class="mt-3 h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-pine-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={track.title + ' progress, ' + pct + ' percent'}>
-							<div class="h-full rounded-full bg-emerald-600" style="width: {pct}%"></div>
-						</div>
-						<p class="mt-4 text-sm font-medium text-neutral-700 dark:text-neutral-300">Modules</p>
-						<ul class="mt-2 flex flex-col gap-1">
-							{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}
-								<li>
-									<a href={'/' + track.id + '/' + mod.id} class="inline-flex min-h-11 flex-wrap items-center gap-2 rounded-lg px-1 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
-										<span class="font-medium">{mod.title}</span>
-										<span class="text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) + ' of ' + mod.lessons.length + ' finished' : 'Loading progress…'}</span>
-									</a>
-								</li>
-							{/each}
-						</ul>
-					</div>
-				</div>
-			{/each}
+	<section aria-labelledby="tracks-progress-heading" class="mt-8">
+		<h2 id="tracks-progress-heading" class="text-xl font-semibold">Progress by track</h2>
+		<div class="mt-3 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-pine-800 dark:bg-pine-900">
+			<Table.Root>
+				<Table.Header>
+					<Table.Row class="hover:bg-transparent">
+						<Table.Head class="h-auto px-3 py-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Track</Table.Head>
+						<Table.Head class="h-auto px-3 py-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Progress</Table.Head>
+						<Table.Head class="h-auto px-3 py-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400">Modules</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
+					{#each data.tracks as track (track.id)}
+						{@const total = trackLessons(track.id).length}
+						{@const done = mounted ? trackFinishedCount(track.id) : 0}
+						{@const pct = total > 0 ? Math.round((done / total) * 100) : 0}
+						{@const modCount = (data.modulesByTrack[track.id] ?? []).length}
+						{@const tracksOpen = openTracks[track.id] ?? false}
+						<Table.Row>
+							<Table.Cell class="px-3 py-1 whitespace-normal">
+								<a href={"/" + track.id} class="inline-flex min-h-11 max-w-full items-center font-medium underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{track.title}</a>
+							</Table.Cell>
+							<Table.Cell class="px-3 py-1 whitespace-normal">
+								<div class="flex items-center gap-2">
+									<div class="h-2 min-w-16 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-pine-800 sm:min-w-24" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={track.title + " progress, " + pct + " percent"}>
+										<div class="h-full rounded-full bg-emerald-600" style="width: {pct}%"></div>
+									</div>
+									<span class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400">{#if mounted}{done} of {total}{:else}Loading progress…{/if}</span>
+								</div>
+							</Table.Cell>
+							<Table.Cell class="px-3 py-1 whitespace-normal">
+								<Button type="button" variant="outline" size="sm" aria-expanded={tracksOpen} onclick={() => { openTracks[track.id] = !tracksOpen; }} class="min-h-11 px-3 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:hover:bg-transparent">Modules ({modCount})</Button>
+							</Table.Cell>
+						</Table.Row>
+						{#if tracksOpen}
+							<Table.Row class="hover:bg-transparent">
+								<Table.Cell colspan={3} class="px-3 py-2 whitespace-normal">
+									<Collapsible.Root open={true}>
+										<Collapsible.Content>
+											<ul class="grid gap-1 sm:grid-cols-2">
+												{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}
+													<li>
+														<a href={"/" + track.id + "/" + mod.id} aria-label={mounted ? mod.title + ": " + moduleFinishedCount(track.id, mod.id, mod.lessons) + " of " + mod.lessons.length + " finished" : mod.title} class="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+															<span class="font-medium">{mod.title}</span>
+															<span aria-hidden="true" class="shrink-0 text-neutral-500 dark:text-neutral-400">{mounted ? moduleFinishedCount(track.id, mod.id, mod.lessons) + "/" + mod.lessons.length : ""}</span>
+														</a>
+													</li>
+												{/each}
+											</ul>
+										</Collapsible.Content>
+									</Collapsible.Root>
+								</Table.Cell>
+							</Table.Row>
+						{/if}
+					{/each}
+				</Table.Body>
+			</Table.Root>
 		</div>
 	</section>
 
 	{#if mounted && recentFinished.length > 0}
-		<section aria-labelledby="recent-heading" class="mt-12">
-			<h2 id="recent-heading" class="text-2xl font-semibold">Recently finished</h2>
-			<ul class="mt-4 flex flex-col gap-1">
-				{#each recentFinished as lesson (lesson.trackId + '/' + lesson.lessonId)}
+		<section aria-labelledby="recent-heading" class="mt-8">
+			<h2 id="recent-heading" class="text-xl font-semibold">Recently finished</h2>
+			<ul class="mt-3 flex flex-col gap-1">
+				{#each recentFinished as lesson (lesson.trackId + "/" + lesson.lessonId)}
 					<li>
-						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
-							{lesson.title} <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)}{#if finishedDate(lesson.trackId, lesson.lessonId)} · {finishedDate(lesson.trackId, lesson.lessonId)}{/if})</span>
+						<a href={lessonHref(lesson.trackId, lesson.lessonId)} class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">
+							<span class="font-medium">{lesson.title}</span> <span class="text-neutral-500 dark:text-neutral-400">({trackOf(lesson.trackId)}{#if finishedDate(lesson.trackId, lesson.lessonId)} · {finishedDate(lesson.trackId, lesson.lessonId)}{/if})</span>
 						</a>
 					</li>
 				{/each}
@@ -851,215 +901,267 @@
 		</section>
 	{/if}
 
-	<section aria-labelledby="runner-heading" class="mt-12">
-		<h2 id="runner-heading" class="text-2xl font-semibold">Runner status</h2>
-		<div class="mt-4 rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-			<div class="rounded-2xl bg-neutral-50 p-5 dark:bg-pine-950">
-				<RunnerStatus />
-			</div>
-		</div>
-	</section>
+	<section aria-labelledby="setup-data-heading" class="mt-8">
+		<Collapsible.Root bind:open={setupOpen}>
+			<h2 id="setup-data-heading" class="sr-only">Setup and data</h2>
+			<Collapsible.Trigger class="inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">
+				<span>Setup and data</span>
+				<span class="text-sm font-normal text-neutral-600 dark:text-neutral-400">{setupOpen ? "Hide" : "Show"}</span>
+			</Collapsible.Trigger>
+			<Collapsible.Content class="mt-4">
+				<p class="max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Companion, code runners, your data, import, AI help, and motion.</p>
 
-	<section aria-labelledby="companion-settings" class="mt-12 scroll-mt-24">
-		<h3 id="companion-settings" class="scroll-mt-24 text-base font-medium">Companion settings</h3>
-		{#if mounted && !tokenSaved}
-			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				No companion token is saved in this browser yet. Pairing happens in any lesson's Companion section: open any lesson that runs code, expand Companion, paste the token, and save. You can also pair here with the Companion box below. See the <a href="/setup#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup companion section</a> for the full steps.
-			</p>
-		{/if}
-		<p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-			<span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}></span>
-			<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
-			<button
-				type="button"
-				onclick={() => void retryCompanionCheck()}
-				disabled={companionChecking}
-				class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 disabled:cursor-not-allowed disabled:opacity-40 bg-white px-3 py-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
-			>
-				{companionChecking ? 'Checking…' : 'Retry check'}
-			</button>
-		</p>
-		<CompanionPairing
-			onTokenSaved={() => {
-				tokenSaved = !!getCompanionToken();
-			}}
-		/>
-	</section>
-
-	<details class="mt-12">
-		<summary class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Advanced: add lessons and AI help</summary>
-		<section id="import-curriculum" aria-labelledby="import-heading" class="mt-6 scroll-mt-24">
-			<h2 id="import-heading" class="text-2xl font-semibold">Import a curriculum pack</h2>
-			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Build lessons with any AI (see the <a href="/setup#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup</a>), then import the JSON files here. Or pick one pack.json (a pack is one JSON file with lessons you generated) exported by the build prompt; it expands to the files above. They are checked in your browser first, then written by the loopback companion into the local <code class="font-mono">./content</code> folder. Nothing is sent to a Stepwise server. Importing the same path again overwrites that file. A pack that adds one new lesson to an existing track works too: include the lesson file and the updated module file (module.json) so the lesson registers in its module. Exam lessons import the same way.
-			</p>
-			<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Launch the companion from the folder that holds your served copy's content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that content folder. Otherwise imports land where the app does not read. Up to 1000 files, 1 MB each.
-			</p>
-
-			<div class="mt-4">
-				<div class="mt-2">
-					<label for="paste-track" class="text-sm font-medium">Track for single lesson or module paste</label>
-					<select id="paste-track" bind:value={pasteTrackId} onchange={() => { pasteModuleId = ''; }} class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-						<option value="">Auto (only track)</option>
-						{#each data.tracks as track (track.id)}<option value={track.id}>{track.title}</option>{/each}
-					</select>
-				</div>
-				<div class="mt-2">
-					<label for="paste-module" class="text-sm font-medium">Module for single lesson or module paste</label>
-					<select id="paste-module" bind:value={pasteModuleId} class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-						<option value="">Auto (from concept or existing id)</option>
-						{#if pasteTrackId}
-							{#each data.modulesByTrack[pasteTrackId] ?? [] as mod (mod.id)}<option value={`${pasteTrackId}/${mod.id}`}>{mod.title}</option>{/each}
-						{:else}
-							{#each data.tracks as track (track.id)}<optgroup label={track.title}>{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}<option value={`${track.id}/${mod.id}`}>{mod.title}</option>{/each}</optgroup>{/each}
-						{/if}
-						<option value="__new__">Add new module…</option>
-					</select>
-				</div>
-				<label for="paste-pack" class="mt-2 block text-sm font-medium">Paste a pack file</label>
-				<textarea id="paste-pack" bind:value={pasteText} rows={6} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
-				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Paste a full pack, one lesson JSON to add or update it, or one module.json. Pick a module to pin a new lesson to it; Add new module with a module paste carrying full lesson objects creates the module and updates the track for you.</p>
-				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Draft saves in this browser automatically.</p>
-				<button type="button" onclick={parsePastedPack} class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Parse pasted pack</button>
-				{#if pasteError}<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
-			</div>
-
-			<div class="mt-4 flex flex-wrap gap-2">
-				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
-					Choose lesson files
-					<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
-				</label>
-				<label class="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-visible:ring-emerald-700 dark:border-neutral-700">
-					Choose a folder
-					<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
-				</label>
-				{#if staged.length > 0}
-					<button type="button" onclick={() => { staged = []; importResult = null; importError = ''; }} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear list</button>
-				{/if}
-			</div>
-			<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium based browsers. In other browsers, choose the JSON files directly; keep their paths like go/modules/01-basics/lessons/01-hello.json.</p>
-			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Staged files are not kept after reload. Import or remove them before leaving this page.</p>
-
-			<p class="sr-only" aria-live="polite">{staged.length > 0 ? okCount + ' of ' + staged.length + ' files ready to import.' : ''}</p>
-			{#if staged.length > 0}
-				<ul aria-label="Files ready to import" class="mt-4 flex flex-col gap-2">
-					{#each staged as file (file.rawPath + '|' + file.path)}
-						<li class="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
-							{#if file.ok}
-								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
-							{:else}
-								<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
-							{/if}
-							<span class="font-mono text-xs break-all">{file.path}</span>
-							{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
-						</li>
-					{/each}
-				</ul>
-				<div class="mt-3 flex flex-wrap items-center gap-3">
-					<button type="button" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</button>
-					<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
-				</div>
-				<div class="mt-3">
-					<button type="button" onclick={downloadStagedZip} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">Download expanded files (.zip)</button>
-					<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
-				</div>
-			{/if}
-
-			{#if importError}
-				<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
-			{/if}
-
-			{#if importResult}
-				<div class="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
-					{#if importResult.targetDir}
-						<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
+				<div class="mt-8">
+					<h3 id="companion-settings" class="scroll-mt-24 text-lg font-semibold">Companion</h3>
+					{#if mounted && !tokenSaved}
+						<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">No companion token saved yet. Pair in any lesson under Companion, or use the box below. See the <a href="/setup#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup steps</a>.</p>
 					{/if}
-					{#if importResult.written.length > 0}
-						<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
-						<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">
-							{#each importResult.written as path (path)}<li>{path}</li>{/each}
-						</ul>
-					{:else}
-						<p class="text-sm text-emerald-950 dark:text-emerald-100">No files were written.</p>
-					{/if}
-					{#if importResult.rejected.length > 0}
-						<p class="mt-3 text-sm font-medium text-red-900 dark:text-red-100">Rejected by the companion:</p>
-						<ul class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100">
-							{#each importResult.rejected as item (item.path)}<li><span class="font-mono">{item.path}</span>: {item.reason}</li>{/each}
-						</ul>
-					{/if}
-					<p class="mt-3 text-sm text-emerald-950 dark:text-emerald-100">Reload the app to see new lessons served locally; if you built the site statically, rebuild it.</p>
-				</div>
-			{/if}
-
-			<details class="group mt-4 rounded-lg border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
-				<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
-				<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
-				</p>
-				<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-					<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
-					<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>
-					<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
-				</ol>
-			</details>
-		</section>
-
-		<section id="ai-settings" aria-labelledby="ai-settings-heading" class="mt-12 scroll-mt-24">
-			<h2 id="ai-settings-heading" class="text-2xl font-semibold">AI help (your own key)</h2>
-			<div class="mt-4 flex max-w-2xl flex-col gap-4">
-				<div>
-					<label for="ai-base-url" class="text-sm font-medium">Base URL</label>
-					<input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
-				</div>
-				<div>
-					<label for="ai-model" class="text-sm font-medium">Model</label>
-					<input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
-				</div>
-				<div>
-					<label for="ai-key" class="text-sm font-medium">API key</label>
-					<div class="mt-1 flex gap-2">
-						<input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" />
-						<button type="button" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiKeyVisible ? 'Hide' : 'Show'}</button>
+					<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+						<span aria-hidden="true" class="size-2.5 shrink-0 rounded-full {companionStatusDotClass(companionStatus.kind)}"></span>
+						<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
+						<Button type="button" variant="outline" onclick={() => void retryCompanionCheck()} disabled={companionChecking} class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-white hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{companionChecking ? "Checking…" : "Retry check"}</Button>
+					</p>
+					<CompanionPairing onTokenSaved={() => { tokenSaved = !!getCompanionToken(); }} />
+					<h3 id="runner-heading" class="mt-8 scroll-mt-24 text-lg font-semibold">Code runners</h3>
+					<div class="mt-3 rounded-md border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900">
+						<RunnerStatus />
 					</div>
 				</div>
-				<div>
-					<label for="ai-instructions" class="text-sm font-medium">Your instructions (optional)</label>
-					<textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"></textarea>
-				</div>
-			</div>
-			<div class="mt-4 flex flex-wrap gap-2">
-				<button type="button" onclick={saveAiSettings} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</button>
-				<button type="button" disabled={aiTesting} onclick={() => void testAiConnection()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{aiTesting ? 'Testing connection...' : 'Test connection'}</button>
-				<button type="button" onclick={clearAiSettings} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700">Clear saved key</button>
-			</div>
-			<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Your key stays in this browser on this device. It is never sent to Stepwise and is not included in progress export. Questions go directly to the address above.
-			</p>
-			{#if aiError}<p class="mt-3 max-w-2xl rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
-			{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
-		</section>
+				<section id="your-data" aria-labelledby="your-data-heading" class="mt-8 scroll-mt-24">
+					<h3 id="your-data-heading" class="text-lg font-semibold">Your data</h3>
+					<div class="mt-4">
+						<Button type="button" variant="default" onclick={() => void downloadProgressExport()} class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Export progress</Button>
+						<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Clearing browser data deletes progress on this device.</p>
+					</div>
 
-		<section aria-labelledby="motion-heading" class="mt-12">
-			<h2 id="motion-heading" class="text-2xl font-semibold">Motion</h2>
-			<div role="group" aria-label="Reduced motion" class="mt-2 inline-flex rounded-lg border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800">
-				{#each motionOptions as option (option.value)}
-					<button type="button" aria-pressed={reducedMotion === option.value} onclick={() => applyMotion(option.value)} class="inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion === option.value ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900' : 'hover:text-emerald-700'}">{option.label}</button>
-				{/each}
-			</div>
-			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">System uses your operating system setting. Reduce makes motion almost instant. Full allows motion even if your system asks for less.</p>
-		</section>
+					<div class="mt-6 border-t border-neutral-200 pt-6 dark:border-pine-800">
+						<h4 class="font-medium">Progress file</h4>
+						<div class="mt-2 flex flex-wrap gap-2">
+							<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-pine-800">
+								Import progress
+								<input type="file" accept=".json,application/json" class="sr-only" onchange={(e) => void handleImportFile(e)} />
+							</label>
+						</div>
+						{#if progressImportError}
+							<p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressImportError} Your current progress is untouched.</p>
+						{/if}
+						{#if progressImportMessage}
+							<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{progressImportMessage}</p>
+						{/if}
+						<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
+						{#if progressImportPending}
+							{@const counts = progressCounts(progressImportPending)}
+							<div class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+								<p class="text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers? This replaces your current progress.</p>
+								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Demo pick and lesson positions also reset. They are not in the file.</p>
+								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Theme choice, companion token, and port stay. Motion comes from the file, or resets to system if the file has none.</p>
+								<div class="mt-2 flex flex-wrap gap-2">
+									<Button type="button" variant="default" onclick={() => void confirmImport()} class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Confirm import</Button>
+									<Button type="button" variant="outline" onclick={() => (progressImportPending = null)} class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent">Cancel</Button>
+								</div>
+							</div>
+						{/if}
+					</div>
 
-	</details>
+					<div class="mt-6 border-t border-neutral-200 pt-6 dark:border-pine-800">
+						<h4 class="font-medium">Reset</h4>
+						{#if progressResetConfirm}
+							<div class="mt-2 rounded-md border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
+								<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete finished lessons, answers, and settings saved in this browser? This includes motion, demo pick, and lesson positions.</p>
+								<p class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Theme choice, companion token, and port stay. They are saved outside progress storage.</p>
+								<div class="mt-2 flex flex-wrap gap-2">
+									<Button type="button" variant="destructive" onclick={() => void confirmReset()} class="min-h-11 bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:bg-red-700 dark:text-white dark:hover:bg-red-700">Yes, reset progress</Button>
+									<Button type="button" variant="outline" onclick={() => (progressResetConfirm = false)} class="min-h-11 border-red-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800 dark:bg-transparent dark:hover:bg-transparent">Cancel</Button>
+								</div>
+							</div>
+						{:else}
+							<Button type="button" variant="outline" onclick={() => (progressResetConfirm = true)} class="mt-2 min-h-11 border-red-700 px-4 py-2 text-red-800 hover:bg-transparent hover:text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300 dark:hover:bg-transparent dark:hover:text-red-300">Reset progress</Button>
+						{/if}
+					</div>
+				</section>
+				<section id="import-curriculum" aria-labelledby="import-heading" class="mt-8 scroll-mt-24">
+					<Collapsible.Root class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+						<h3 id="import-heading" class="text-lg font-semibold">Import a curriculum pack</h3>
+						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">How import works</Collapsible.Trigger>
+						<Collapsible.Content class="basis-full w-full">
+							<div class="mt-1 max-w-2xl space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+								<p>Pick a pack file, lesson files, or a folder. Files are checked in this browser first. The companion then writes them to <code class="font-mono">./content</code> on this computer. Nothing goes to a Stepwise server. Importing the same path again replaces that file. A new lesson file needs its updated module file too.</p>
+								<p>Run the companion from the folder with your content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder. Limit: 1000 files, 1 MB each. New to this? Read <a href="/setup#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build lessons with AI</a> on the setup page.</p>
+								<p>You can also pick a module for a new lesson, or choose Add new module when pasting a module with lessons.</p>
+							</div>
+						</Collapsible.Content>
+					</Collapsible.Root>
+					<Tabs.Root bind:value={importTab} class="mt-3">
+						<Tabs.List class="h-auto w-full group-data-horizontal/tabs:h-auto">
+							<Tabs.Trigger value="paste" class="h-auto min-h-11 flex-1">Paste JSON</Tabs.Trigger>
+							<Tabs.Trigger value="files" class="h-auto min-h-11 flex-1">Files or folder</Tabs.Trigger>
+						</Tabs.List>
+						<Tabs.Content value="paste" class="mt-3">
+							<div class="grid gap-3 sm:grid-cols-2">
+								<div>
+									<Label for="paste-track" class="leading-5 font-medium">Track for single lesson or module paste</Label>
+									<Select.Root type="single" bind:value={pasteTrackId} items={pasteTrackItems} onValueChange={() => { pasteModuleId = ''; }}>
+										<Select.Trigger id="paste-track" aria-label="Track for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">
+											<Select.Value placeholder="Auto (only track)" />
+										</Select.Trigger>
+										<Select.Content>
+											<Select.Item value="" label="Auto (only track)">Auto (only track)</Select.Item>
+											{#each data.tracks as track (track.id)}<Select.Item value={track.id} label={track.title}>{track.title}</Select.Item>{/each}
+										</Select.Content>
+									</Select.Root>
+								</div>
+								<div>
+									<Label for="paste-module" class="leading-5 font-medium">Module for single lesson or module paste</Label>
+									<Select.Root type="single" bind:value={pasteModuleId} items={pasteModuleItems}>
+										<Select.Trigger id="paste-module" aria-label="Module for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">
+											<Select.Value placeholder="Auto (from concept or existing id)" />
+										</Select.Trigger>
+										<Select.Content>
+											<Select.Item value="" label="Auto (from concept or existing id)">Auto (from concept or existing id)</Select.Item>
+											{#if pasteTrackId}
+												{#each data.modulesByTrack[pasteTrackId] ?? [] as mod (mod.id)}<Select.Item value={`${pasteTrackId}/${mod.id}`} label={mod.title}>{mod.title}</Select.Item>{/each}
+											{:else}
+												{#each data.tracks as track (track.id)}<Select.Group><Select.GroupHeading>{track.title}</Select.GroupHeading>{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}<Select.Item value={`${track.id}/${mod.id}`} label={mod.title}>{mod.title}</Select.Item>{/each}</Select.Group>{/each}
+											{/if}
+											<Select.Item value="__new__" label="Add new module…">Add new module…</Select.Item>
+										</Select.Content>
+									</Select.Root>
+								</div>
+							</div>
+							<Label for="paste-pack" class="mt-3 leading-5 font-medium">Paste a pack file</Label>
+							<Textarea id="paste-pack" bind:value={pasteText} rows={4} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 md:text-xs" />
+							<div class="mt-2 flex flex-wrap items-center gap-3">
+								<p class="min-w-0 flex-1 text-xs text-neutral-500 dark:text-neutral-400">Paste a full pack, one lesson, or one module. Draft saves in this browser automatically.</p>
+								<Button type="button" variant="default" onclick={parsePastedPack} class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Parse pasted pack</Button>
+							</div>
+							{#if pasteError}<p class="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
+						</Tabs.Content>
+						<Tabs.Content value="files" class="mt-3">
+							<div class="flex flex-wrap gap-2">
+								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+									Choose lesson files
+									<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+								</label>
+								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+									Choose a folder
+									<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
+								</label>
+								{#if staged.length > 0}
+									<Button type="button" variant="outline" onclick={() => { staged = []; importResult = null; importError = ''; }} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700 dark:bg-transparent dark:hover:bg-transparent">Clear list</Button>
+								{/if}
+							</div>
+							<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium browsers. Elsewhere, pick the JSON files and keep paths like go/modules/01-basics/lessons/01-hello.json.</p>
+						</Tabs.Content>
+					</Tabs.Root>
+					<p class="sr-only" aria-live="polite">{staged.length > 0 ? okCount + ' of ' + staged.length + ' files ready to import.' : ''}</p>
+					{#if staged.length > 0}
+						<p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">Staged files are not kept after reload. Import or remove them before leaving this page.</p>
+						<ul aria-label="Files ready to import" class="mt-3 flex flex-col gap-2">
+							{#each staged as file (file.rawPath + '|' + file.path)}
+								<li class="flex flex-wrap items-center gap-2 rounded-md border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
+									{#if file.ok}
+										<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
+									{:else}
+										<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
+									{/if}
+									<span class="font-mono text-xs break-all">{file.path}</span>
+									{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
+								</li>
+							{/each}
+						</ul>
+						<div class="mt-3 flex flex-wrap items-center gap-3">
+							<Button type="button" variant="default" disabled={okCount === 0 || importing} onclick={() => void doImport()} class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Importing…' : 'Import ' + okCount + ' files'}</Button>
+							<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
+						</div>
+						<div class="mt-3">
+							<Button type="button" variant="outline" onclick={downloadStagedZip} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Download expanded files (.zip)</Button>
+							<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
+						</div>
+					{/if}
+						{#if importError}
+							<p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
+						{/if}
 
-	<section aria-labelledby="quick-links-heading" class="mt-12">
-		<h2 id="quick-links-heading" class="text-2xl font-semibold">Quick links</h2>
-		<ul class="mt-4 flex flex-col gap-1">
-			<li><a href="/setup" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Read the setup page</a></li>
-			<li><a href="/setup#build-with-ai" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a></li>
-			<li><a href="#your-data" class="inline-flex min-h-11 items-center text-sm text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Manage progress in Your data above</a></li>
-		</ul>
+						{#if importResult}
+							<div class="mt-3 rounded-md border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
+								{#if importResult.targetDir}
+									<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
+								{/if}
+								{#if importResult.written.length > 0}
+									<p class="text-sm font-medium text-emerald-950 dark:text-emerald-100">Written locally:</p>
+									<ul class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100">
+										{#each importResult.written as path (path)}<li>{path}</li>{/each}
+									</ul>
+								{:else}
+									<p class="text-sm text-emerald-950 dark:text-emerald-100">No files were written.</p>
+								{/if}
+								{#if importResult.rejected.length > 0}
+									<p class="mt-3 text-sm font-medium text-red-900 dark:text-red-100">Rejected by the companion:</p>
+									<ul class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100">
+										{#each importResult.rejected as item (item.path)}<li><span class="font-mono">{item.path}</span>: {item.reason}</li>{/each}
+									</ul>
+								{/if}
+								<p class="mt-3 text-sm text-emerald-950 dark:text-emerald-100">Reload the app to see new lessons served locally; if you built the site statically, rebuild it.</p>
+							</div>
+						{/if}
+
+						<details class="group mt-4 rounded-md border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
+							<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+								This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
+							</p>
+							<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+								<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>
+								<li>Run <code class="font-mono">bun run content:check</code> in the repo folder and fix anything it reports.</li>
+								<li>Restart the dev server (<code class="font-mono">bun run dev</code>), then reload this page.</li>
+							</ol>
+						</details>
+					</section>
+				<section id="ai-settings" aria-labelledby="ai-settings-heading" class="mt-8 scroll-mt-24">
+						<h3 id="ai-settings-heading" class="text-lg font-semibold">AI help (your own key)</h3>
+						<div class="mt-4 flex max-w-2xl flex-col gap-4">
+							<div>
+								<Label for="ai-base-url" class="leading-5 font-medium">Base URL</Label>
+								<Input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+							</div>
+							<div>
+								<Label for="ai-model" class="leading-5 font-medium">Model</Label>
+								<Input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+							</div>
+							<div>
+								<Label for="ai-key" class="leading-5 font-medium">API key</Label>
+								<div class="mt-1 flex gap-2">
+									<Input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 w-auto min-w-0 flex-1 border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+									<Button type="button" variant="outline" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="min-h-11 min-w-11 shrink-0 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiKeyVisible ? 'Hide' : 'Show'}</Button>
+								</div>
+							</div>
+							<div>
+								<Label for="ai-instructions" class="leading-5 font-medium">Your instructions (optional)</Label>
+								<Textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+							</div>
+						</div>
+						<div class="mt-4 flex flex-wrap gap-2">
+							<Button type="button" variant="default" onclick={saveAiSettings} class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</Button>
+							<Button type="button" variant="outline" disabled={aiTesting} onclick={() => void testAiConnection()} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiTesting ? 'Testing connection...' : 'Test connection'}</Button>
+							<Button type="button" variant="outline" onclick={clearAiSettings} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700 dark:bg-transparent dark:hover:bg-transparent">Clear saved key</Button>
+						</div>
+						<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
+							Your key stays only in this browser. It is never sent to Stepwise. It is not included in progress export. Requests go directly to the base URL you set above. Lesson context uses a fixed allowlist. Hidden lesson data is not sent. That includes solutions, tests, answers, and why fields. Your question goes to your provider. Your current code or picks for this step go to your provider. The conversation goes to your provider too.
+						</p>
+						{#if aiError}<p class="mt-3 max-w-2xl rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
+						{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
+					</section>
+				<section aria-labelledby="motion-heading" class="mt-8">
+						<h3 id="motion-heading" class="scroll-mt-24 text-lg font-semibold">Motion</h3>
+						<div role="group" aria-label="Reduced motion" class="mt-2 inline-flex rounded-md border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800">
+							{#each motionOptions as option (option.value)}
+								<Button type="button" variant="ghost" aria-pressed={reducedMotion === option.value} onclick={() => applyMotion(option.value)} class="min-h-11 rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion === option.value ? 'bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100' : 'hover:bg-transparent hover:text-emerald-700'}">{option.label}</Button>
+							{/each}
+						</div>
+						<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">System follows your OS. Reduce makes motion almost instant.</p>
+					</section>
+			</Collapsible.Content>
+		</Collapsible.Root>
 	</section>
 
 	<footer class="mt-16 border-t border-neutral-200 pt-6 dark:border-pine-800">
