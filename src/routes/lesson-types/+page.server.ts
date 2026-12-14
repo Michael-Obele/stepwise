@@ -1,6 +1,6 @@
 import { lessonTypeEntries } from '../../lib/content/lessonTypes';
 import { highlightLessonSteps } from '../../lib/content/highlight.server';
-import type { Lesson } from '../../lib/content/types';
+import type { Lesson, Step } from '../../lib/content/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -14,7 +14,10 @@ export const load: PageServerLoad = async () => {
 				prerequisites: [],
 				minutes: 1,
 				sources: [],
-				steps: [structuredClone(entry.step)]
+				steps: [
+				structuredClone(entry.step),
+				{ type: 'say', say: 'That is the ' + entry.label + ' example. Pick another type above.' } as Step
+			]
 			};
 			await highlightLessonSteps(lesson, 'python');
 			return {
@@ -23,6 +26,7 @@ export const load: PageServerLoad = async () => {
 				group: entry.group,
 				blurb: entry.blurb,
 				askHint: entry.askHint,
+				trackId: entry.trackId,
 				lesson
 			};
 		})

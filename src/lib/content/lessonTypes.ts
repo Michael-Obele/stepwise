@@ -7,7 +7,7 @@ export type LessonTypeEntry = {
 	blurb: string;
 	askHint: string;
 	step: Step;
-	stepNote?: string;
+	trackId: string;
 };
 
 // Ordered showcase entries, one minimal valid step per type. The id is the
@@ -15,6 +15,7 @@ export type LessonTypeEntry = {
 export const lessonTypeEntries: LessonTypeEntry[] = [
 	{
 		id: 'say',
+		trackId: 'python',
 		label: 'Say',
 		group: 'Read',
 		blurb: 'Plain teaching text with no task. It introduces an idea before the learner does anything with it.',
@@ -26,6 +27,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'showCode',
+		trackId: 'python',
 		label: 'Show code',
 		group: 'Read',
 		blurb: 'A short program to read, with key lines highlighted. It is the worked example other steps build on.',
@@ -41,6 +43,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'diagram',
+		trackId: 'python',
 		label: 'Diagram',
 		group: 'Read',
 		blurb: 'Boxes and arrows for structure or flow that words carry badly. The learner steps through the highlights.',
@@ -58,8 +61,8 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 					{ id: 'print', label: 'Print result', sub: 'value shown' }
 				],
 				edges: [
-					{ from: 'read', to: 'store', label: 'stores' },
-					{ from: 'store', to: 'print', label: 'reads' }
+					{ from: 'read', to: 'store', label: 'value stored' },
+					{ from: 'store', to: 'print', label: 'value read' }
 				],
 				start: ['read'],
 				highlights: [['read'], ['store'], ['print']]
@@ -68,6 +71,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'predict',
+		trackId: 'python',
 		label: 'Predict',
 		group: 'Answer',
 		blurb: 'Show code and ask what it prints. The learner commits to an answer before running anything.',
@@ -86,6 +90,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'quiz',
+		trackId: 'python',
 		label: 'Quiz',
 		group: 'Answer',
 		blurb: 'A question with no code attached. It checks one taught fact or rule.',
@@ -102,6 +107,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'fill',
+		trackId: 'python',
 		label: 'Fill',
 		group: 'Write',
 		blurb: 'Code with blanks to pick from choices. It is a small writing task with the shape already given.',
@@ -123,6 +129,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'edit',
+		trackId: 'go',
 		label: 'Edit',
 		group: 'Write',
 		blurb: 'A starter program to fix in the editor, checked by tests. The learner writes the missing or wrong part.',
@@ -147,6 +154,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'run',
+		trackId: 'python',
 		label: 'Run',
 		group: 'Write',
 		blurb: 'Code to run as it is. It executes on your machine and shows the output next to the expected output.',
@@ -162,6 +170,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'parsons',
+		trackId: 'python',
 		label: 'Parsons',
 		group: 'Arrange and match',
 		blurb: 'Lines of code in a tray to drag or move into order, with one line that does not belong. It bridges showing code and writing it.',
@@ -179,12 +188,13 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 			],
 			solutionOrder: ['names-decl', 'loop-open', 'print-name'],
 			expectedOutput: 'Ada\nGrace',
-			distractors: [{ id: 'extra-print', why: 'Placing it adds an extra line to the output before the two names.' }],
+			distractors: [{ id: 'extra-print', why: 'Placing it adds an extra line to the output, so the output no longer matches the expected output.' }],
 			explanation: 'The list is declared first, then the loop visits each name in order and prints it. The extra print stays in the tray.'
 		}
 	},
 	{
 		id: 'order',
+		trackId: 'python',
 		label: 'Order',
 		group: 'Arrange and match',
 		blurb: 'Items to put in sequence. It fits process steps and the order events happen in.',
@@ -204,6 +214,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'match',
+		trackId: 'python',
 		label: 'Match',
 		group: 'Arrange and match',
 		blurb: 'Pair each item on the left with its match on the right. It fits terms, symbols, and what they mean.',
@@ -224,9 +235,10 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'trace',
+		trackId: 'python',
 		label: 'Trace',
 		group: 'Trace and debug',
-		blurb: 'Step through a program line by line and watch variable values change. It fits stateful code before writing it.',
+		blurb: 'Step through a program in frames, from one key line to the next, and watch a variable value change. It fits stateful code before writing it yourself.',
 		askHint: 'Add a trace step so I can follow the value change line by line.',
 		step: {
 			type: 'trace',
@@ -249,6 +261,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'spotbug',
+		trackId: 'python',
 		label: 'Spot the bug',
 		group: 'Trace and debug',
 		blurb: 'Find the one wrong line in a program, then see the fix. It works best after the learner understands the code.',
@@ -268,6 +281,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'recall',
+		trackId: 'python',
 		label: 'Recall',
 		group: 'Remember',
 		blurb: 'Fill the missing words in a summary from memory, at the end of a lesson. This demo uses choice mode; text mode asks the learner to type the words.',
@@ -286,6 +300,7 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 	},
 	{
 		id: 'recap',
+		trackId: 'python',
 		label: 'Recap',
 		group: 'Remember',
 		blurb: 'A short closing list of what the lesson taught. It restates only facts the lesson already showed.',

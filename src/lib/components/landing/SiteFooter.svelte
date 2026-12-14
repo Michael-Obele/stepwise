@@ -78,6 +78,9 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 						<a href="/setup" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Setup</a>
 					</li>
 					<li>
+						<a href="/lesson-types" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Lesson types</a>
+					</li>
+					<li>
 						<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Dashboard</a>
 					</li>
 					<li>

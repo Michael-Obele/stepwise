@@ -109,6 +109,8 @@ Sources and docs for stuck learners: agents with repo access write the `sources`
 
 Step fields per type are fixed by the schema. The fifteen types: `say`, `showCode`, `predict`, `run`, `fill`, `quiz`, `edit`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. Every step carries `say`. Unknown fields are stripped silently, so a field the checker never reads proves nothing. Per-type required fields and rules are in AUTHORING.md section 4.
 
+Lesson type vocabulary: say, showCode, predict, quiz, fill, edit, run, diagram, parsons, order, match, trace, spotbug, recall, recap. When the learner asks for more of a type (for example "use parsons more often" or "add a diagram"), increase that type, keep the sequence rules, and note that the reference page with live examples is /lesson-types on a locally served copy. Sensible defaults: every lesson uses at least a say step plus a worked example (showCode, or diagram where structure carries the idea), and predict comes before writing (fill, edit, or run). Place a parsons step before an edit step when the learner will write the same or a similar function. Use trace before writing for stateful concepts. Use spotbug only after comprehension, with the explanation naming why the line is wrong. Put recall before recap for the core rule in most lessons. Use diagrams for structure and flow concepts, and match or order for terminology and process steps.
+
 ## Single-file pack format
 
 One pack file carries a whole import. Agents with repo access may still write the content files directly (see File layout below); emitting a pack is the other path, and both land the same files. Share it with a user who has no clone through the dashboard; expand it in a clone with the CLI.

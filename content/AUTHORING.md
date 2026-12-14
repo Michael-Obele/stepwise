@@ -63,6 +63,8 @@ The checker emits these as WARN lines (non-failing in this slice; shipped lesson
 
 Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
 
+Showcase: the `/lesson-types` route renders one live example of each of the fifteen types. Authors and AI tools should use these fifteen names as the vocabulary when they brief or build lessons, and link learners to that page when a name needs a demonstration.
+
 **Thin types, preview-grade (verified 2026-12-13):** `trace`, `parsons`, `recall`, `order`, `spotbug`, and `match` are supported but preview-grade; at time of writing `content/` holds 1 to 2 authored instances each for trace (2), recall (1), order (1), spotbug (1), and match (1), and 4 for parsons.
 Prefer established types (`say`, `showCode`, `predict`, `quiz`, `fill`, `run`, `edit`, `recap`, `diagram`) for new packs unless the lesson pedagogy specifically fits a thin type.
 When using a thin type, a scoped checker PASS on that lesson is required proof.

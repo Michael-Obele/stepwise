@@ -694,6 +694,9 @@
                     Then a new concept, and the same loop again.
                 </p>
             </div>
+            <p class="mt-6">
+                <a href="/lesson-types" class="inline-flex min-h-11 items-center rounded-md px-1 font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">See all 15 lesson types with live examples</a>
+            </p>
         </div>
     </section>
 

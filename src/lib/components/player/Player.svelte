@@ -48,7 +48,8 @@
 		nextLesson = null,
 		nextConcept = null,
 		moduleHref = '/',
-		moduleTitle = ''
+		moduleTitle = '',
+		embedded = false
 	}: {
 		lesson: Lesson;
 		trackId: string;
@@ -58,6 +59,7 @@
 		nextConcept?: { slug: string; title: string; href: string } | null;
 		moduleHref?: string;
 		moduleTitle?: string;
+		embedded?: boolean;
 	} = $props();
 
 	// Position setting (item 6): legacy writers stored a bare step number;
@@ -1016,6 +1018,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-clip px-4 pb-6" style="--player-footer-h: {footerHeight}px">
+	{#if !embedded}
 	<header class="sticky top-[3.5625rem] z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
 		<div class="flex items-center gap-3">
 			<a
@@ -1054,6 +1057,7 @@
 			<p aria-live="polite" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{reviewStartText}</p>
 		{/if}
 	</header>
+	{/if}
 
 	{#if storageFailed}
 		<p role="alert" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Progress is not saving in this browser. Your answers this visit will be lost when the page reloads.</p>
@@ -1371,17 +1375,18 @@
 			<Button type="button" variant="outline" onclick={() => void downloadProgressExport()} class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Export a backup of your progress</Button>
 			<p class="w-full text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
 		{/if}
-		<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
-		<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
+		{#if !embedded}<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>{/if}
+		{#if !embedded}<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>{/if}
 	</footer>
 	{:else if examResult && !examResult.passed}
 		<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
 			<Button type="button" variant="default" onclick={retryExam} class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry exam</Button>
-			<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>
-			<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>
+			{#if !embedded}<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>{/if}
+			{#if !embedded}<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>{/if}
 		</footer>
 {:else}
-		<footer bind:clientHeight={footerHeight} class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
+		<footer bind:clientHeight={footerHeight} class="{embedded ? 'mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3' : 'sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent'}">
+			{#if !embedded}
 			<Button
 				type="button"
 				variant="outline"
@@ -1389,6 +1394,7 @@
 				disabled={index === 0 && focusIndex === 0 && diagramStage === 0 && traceStage === 0}
 				onclick={back}
 			>Back</Button>
+			{/if}
 			{#if examMode && !examStarted}
 				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Press Start when you are ready.</p>
 			{:else if step?.type === 'fill' && !canNext}
