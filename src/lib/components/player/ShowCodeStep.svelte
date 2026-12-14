@@ -6,7 +6,7 @@
 	import { hasEntrypoint } from '../../runner/entrypoint';
 	import type { RunResult } from '../../runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
-	import EditorHighlight from './EditorHighlight.svelte';
+	import CodeEditor from './CodeEditor.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
@@ -139,11 +139,11 @@
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 {#if trying}
-	<EditorHighlight
+	<CodeEditor
 		bind:value={tryText}
 		lang={step.lang}
 		ariaLabel="Try-it code editor"
-		rows={lineCount}
+		minRows={lineCount}
 		disabled={busy}
 		class="w-full overflow-hidden rounded-lg border border-neutral-300 bg-white dark:border-pine-800 dark:bg-pine-800"
 	/>

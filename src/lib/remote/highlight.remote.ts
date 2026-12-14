@@ -7,7 +7,7 @@ import type { HighlightToken } from '../content/types';
 // Same server tokenizer CodeBlock data uses, so token shape and the
 // .sw-token light/dark color variables match static blocks exactly.
 // Never throws past the caller: any tokenizer/validation failure is caught
-// client-side and the editor renders plain text (see EditorHighlight).
+// client-side and the editor renders plain text (see CodeEditor).
 
 const inputSchema = v.object({
 	lang: v.picklist(['go', 'dart', 'rust', 'python']),

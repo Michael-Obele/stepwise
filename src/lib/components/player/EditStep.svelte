@@ -13,7 +13,8 @@
 	import type { ProfileName, RunResult } from '../../runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
 	import DocsLine from './DocsLine.svelte';
-	import EditorHighlight from './EditorHighlight.svelte';
+	import CodeEditor from './CodeEditor.svelte';
+	import type { EditorView } from '@codemirror/view';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
@@ -61,21 +62,15 @@
 		onCheckAttempt?: (passed: boolean) => void;
 	} = $props();
 
-	let textarea = $state<HTMLTextAreaElement | undefined>(undefined);
+	let editorView = $state<EditorView | undefined>(undefined);
 	// Files mode (project-scale lessons): file-tab editor state per path. The
-	// legacy single-textarea path below stays byte-identical for starter steps.
+	// legacy single-editor path below stays byte-identical for starter steps.
 	const filesMode = $derived(isFilesEdit(step));
 	const filePaths = $derived(isFilesEdit(step) ? Object.keys(step.starterFiles) : []);
 	let activePath = $state<string | undefined>(
 		untrack(() => (isFilesEdit(step) ? Object.keys(step.starterFiles)[0] : undefined)),
 	);
 	const activeText = $derived(filesMode && activePath ? (valueFiles?.[activePath] ?? '') : '');
-	const lineCount = $derived((filesMode ? activeText : value).split('\n').length);
-	const gutterLines = $derived.by(() => {
-		const out: number[] = [];
-		for (let i = 1; i <= Math.max(lineCount, 6); i++) out.push(i);
-		return out;
-	});
 	const runProfileName = $derived(runProfileForLang(step.lang));
 	const testProfileName = $derived(testProfileFor(runProfileName));
 	const mergedTests = $derived.by(() => {
@@ -264,54 +259,15 @@
 		onSkip();
 	}
 
-	async function replaceSelection(insert: string, ta: HTMLTextAreaElement, path?: string) {
-		const start = ta.selectionStart ?? ta.value.length;
-		const end = ta.selectionEnd ?? start;
-		const next = ta.value.slice(0, start) + insert + ta.value.slice(end);
-		if (filesMode && path && onFilesText) onFilesText(path, next);
-		else onText(next);
-		await tick();
-		if (textarea) {
-			const pos = start + insert.length;
-			textarea.focus();
-			textarea.setSelectionRange(pos, pos);
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent, path?: string) {
-		const ta = event.currentTarget as HTMLTextAreaElement;
-		textarea = ta;
-		// Plain Tab inserts spaces; Shift+Tab keeps native backward focus (Escape also exits).
-		if (event.key === 'Tab' && !event.shiftKey) {
-			event.preventDefault();
-			void replaceSelection('    ', ta, path);
-		} else if (event.key === 'Enter') {
-			event.preventDefault();
-			const start = ta.selectionStart ?? 0;
-			const before = ta.value.slice(0, start);
-			const lineStart = before.lastIndexOf('\n') + 1;
-			const currentLine = before.slice(lineStart);
-			const match = currentLine.match(/^[ \t]*/);
-			const indent = match ? match[0] : '';
-			const trimmed = currentLine.trimEnd();
-			const extra = trimmed.endsWith('{') || trimmed.endsWith(':') ? '    ' : '';
-			void replaceSelection('\n' + indent + extra, ta, path);
-		} else if (event.key === 'Escape') {
-			event.preventDefault();
-			ta.blur();
-		}
-	}
-
-	function handleInput(event: Event, path?: string) {
-		const text = (event.currentTarget as HTMLTextAreaElement).value;
-		if (filesMode && path && onFilesText) onFilesText(path, text);
+	function handleChange(text: string) {
+		if (filesMode && activePath && onFilesText) onFilesText(activePath, text);
 		else onText(text);
 	}
 
 	async function selectFile(path: string) {
 		activePath = path;
 		await tick();
-		textarea?.focus();
+		editorView?.focus();
 	}
 
 	async function resetStarter() {
@@ -321,7 +277,7 @@
 			onText(step.starter);
 		}
 		await tick();
-		textarea?.focus();
+		editorView?.focus();
 	}
 </script>
 
@@ -350,39 +306,29 @@
 		{/each}
 	</div>
 	<div id="edit-file-panel" role="tabpanel" aria-labelledby={activePath ? 'edit-tab-' + activePath : undefined} class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
-		<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
-			{#each gutterLines as n}<div>{n}</div>{/each}
-		</div>
-		<EditorHighlight
-			bind:textareaEl={textarea}
+		<CodeEditor
+			bind:viewEl={editorView}
 			value={activeText}
 			lang={step.lang}
 			ariaLabel={'Code editor: ' + (activePath ?? '')}
-			rows={lineCount}
 			minRows={6}
 			disabled={busy}
 			resizable
-			oninput={(event) => handleInput(event, activePath)}
-			onkeydown={(event) => handleKeydown(event, activePath)}
+			onchange={handleChange}
 			class="min-w-0 sm:min-w-[26rem] flex-1"
 		/>
 	</div>
 {:else}
 <div class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
-	<div aria-hidden="true" class="sticky left-0 z-10 shrink-0 bg-neutral-100 dark:bg-pine-900 px-3 py-3 text-right font-mono text-sm leading-6 text-neutral-500 dark:text-neutral-400 select-none">
-		{#each gutterLines as n}<div>{n}</div>{/each}
-	</div>
-	<EditorHighlight
-		bind:textareaEl={textarea}
+	<CodeEditor
+		bind:viewEl={editorView}
 		{value}
 		lang={step.lang}
 		ariaLabel="Code editor"
-		rows={lineCount}
 		minRows={6}
 		disabled={busy}
 		resizable
-		oninput={handleInput}
-		onkeydown={handleKeydown}
+		onchange={handleChange}
 		class="min-w-0 sm:min-w-[26rem] flex-1"
 	/>
 </div>

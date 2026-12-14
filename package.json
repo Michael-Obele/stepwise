@@ -53,12 +53,18 @@
 	},
 	"dependencies": {
 		"@ai-sdk/openai-compatible": "^3.0.105",
+		"@codemirror/lang-go": "^6.0.1",
+		"@codemirror/lang-python": "^6.2.1",
+		"@codemirror/lang-rust": "^6.0.2",
+		"@codemirror/legacy-modes": "^6.5.5",
 		"ai": "^7.1.5",
+		"codemirror": "^6.0.2",
 		"layerchart": "^2.16.0",
 		"motion-sv": "^0.2.2",
 		"runed": "^0.38.0",
 		"shiki": "^4.6.1",
 		"sv-agentation": "^0.4.0",
+		"svelte-dnd-action": "^0.9.82",
 		"svelte-idb": "^0.1.6",
 		"valibot": "^1.6.0"
 	}
