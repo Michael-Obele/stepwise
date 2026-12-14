@@ -3,6 +3,7 @@
 	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
+	import * as CodeBlock from '../ui/code-block/index.js';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
 	let draftHost = $state(
@@ -16,7 +17,6 @@
 	let outdatedProblem = $state(false);
 	let currentOrigin = $state('');
 	let siteCopied = $state(false);
-	let snippetCopied = $state(false);
 	let copyFailed = $state(false);
 	// Unsaved pairing drafts survive navigation in localStorage (same
 	// posture as the saved token). Precedence per field on load: saved
@@ -48,15 +48,13 @@
 		return () => clearTimeout(timer);
 	});
 	const allowedOriginsSnippet = $derived('"allowedOrigins": ["' + (currentOrigin || originProblem?.origin || '') + '"]');
-	async function copyText(text: string, which: 'site' | 'snippet'): Promise<void> {
+	async function copyText(text: string): Promise<void> {
 		try {
 			await navigator.clipboard.writeText(text);
 			copyFailed = false;
-			if (which === 'site') siteCopied = true;
-			else snippetCopied = true;
+			siteCopied = true;
 		} catch {
 			siteCopied = false;
-			snippetCopied = false;
 			copyFailed = true;
 		}
 	}
@@ -126,7 +124,6 @@
 	}
 	async function checkConnection(announce = false) {
 		siteCopied = false;
-		snippetCopied = false;
 		copyFailed = false;
 		const loadingId = announce ? toast.loading('Checking companion...') : undefined;
 		let connected = false;
@@ -301,13 +298,24 @@
 				<li>Restart the companion.</li>
 			</ol>
 			<p class="mt-2">Add your deployed site address when the app is not on localhost.</p>
-			<pre class="mt-2 overflow-x-auto rounded-lg bg-paper px-3 py-2 font-mono text-xs text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"><code>{allowedOriginsSnippet}</code></pre>
-			<div class="mt-2 flex flex-wrap gap-2">
-				<button type="button" onclick={() => void copyText(window.location.origin, 'site')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{siteCopied ? 'Copied' : 'Copy site address'}</button>
-				<button type="button" onclick={() => void copyText(allowedOriginsSnippet, 'snippet')} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{snippetCopied ? 'Copied' : 'Copy snippet'}</button>
+			<div class="mt-2 bg-paper dark:bg-pine-950">
+				<CodeBlock.Root>
+					<CodeBlock.Header>
+						<CodeBlock.Title>allowedOrigins in companion.json</CodeBlock.Title>
+						<CodeBlock.Actions>
+							<CodeBlock.CopyButton value={allowedOriginsSnippet} aria-label="Copy allowedOrigins snippet" class="min-h-11 min-w-11" />
+						</CodeBlock.Actions>
+					</CodeBlock.Header>
+					<CodeBlock.Content>
+						<CodeBlock.Line code={allowedOriginsSnippet} />
+					</CodeBlock.Content>
+				</CodeBlock.Root>
 			</div>
-			<span aria-live="polite" class="sr-only">{siteCopied || snippetCopied ? 'Copied.' : ''}</span>
-			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address or snippet above and copy it manually.</p>{/if}
+			<div class="mt-2 flex flex-wrap gap-2">
+				<button type="button" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">{siteCopied ? 'Copied' : 'Copy site address'}</button>
+			</div>
+			<span aria-live="polite" class="sr-only">{siteCopied ? 'Copied.' : ''}</span>
+			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address above and copy it manually.</p>{/if}
 			<p class="mt-2"><a href="/guide#troubleshooting" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Guide troubleshooting</a></p>
 		</div>
 	{/if}
