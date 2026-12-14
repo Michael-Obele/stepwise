@@ -649,131 +649,150 @@ function tokenRejected(req) {
   }
   return null;
 }
-var server = Bun.serve({
-  hostname: boundHost,
-  port,
-  async fetch(req) {
-    const url = new URL(req.url);
-    const origin = req.headers.get("origin");
-    if (req.method === "OPTIONS") {
-      if (!originAllowed(origin)) {
-        return jsonResponse(originRejectedBody(), 403, null);
-      }
-      const headers = {
-        "access-control-allow-methods": "GET, POST, OPTIONS",
-        "access-control-allow-headers": "content-type, x-stepwise-token",
-        "access-control-allow-private-network": "true",
-        vary: "Origin"
-      };
-      if (origin && originAllowed(origin))
-        headers["access-control-allow-origin"] = origin;
-      return new Response(null, { status: 204, headers });
-    }
-    if (url.pathname === "/health" && req.method === "GET") {
-      const rejected = originRejected(req);
-      if (rejected)
-        return rejected;
-      return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
-    }
-    if (url.pathname === "/pair-verify" && req.method === "POST") {
-      const rejected = originRejected(req);
-      if (rejected)
-        return rejected;
-      const tokenProblem = tokenRejected(req);
-      if (tokenProblem)
-        return tokenProblem;
-      return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
-    }
-    if (url.pathname === "/run" && req.method === "POST") {
-      const originProblem = originRejected(req);
-      if (originProblem)
-        return originProblem;
-      const tokenProblem = tokenRejected(req);
-      if (tokenProblem)
-        return tokenProblem;
-      let body;
-      try {
-        body = await req.json();
-      } catch {
-        return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
-      }
-      const profile = body.profile;
-      const code = body.code;
-      if (typeof profile === "string" && profile.length > 0 && !PROFILES.includes(profile)) {
-        return jsonResponse({ error: "unknown-profile", message: "No runner profile named " + profile + " in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts." }, 400, origin);
-      }
-      if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin) || !isValidDemoMain(body.demoMain)) {
-        return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), stdin (at most 10 KB), and optional demoMain (at most 16000 characters, cannot combine with testFiles)." }, 400, origin);
-      }
-      const result = await runProfile(profile, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin, demoMain: body.demoMain });
-      return jsonResponse(result, 200, origin);
-    }
-    if (url.pathname === "/import-curriculum" && req.method === "POST") {
-      const originProblem = originRejected(req);
-      if (originProblem)
-        return originProblem;
-      const tokenProblem = tokenRejected(req);
-      if (tokenProblem)
-        return tokenProblem;
-      let body;
-      try {
-        body = await req.json();
-      } catch {
-        return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
-      }
-      if (typeof body.files !== "object" || body.files === null || Array.isArray(body.files)) {
-        return jsonResponse({ error: "invalid-request", message: "Body needs {files: Record<string,string>}." }, 400, origin);
-      }
-      const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
-      const written = [];
-      const rejected = [];
-      let count = 0;
-      for (const [rawPath, value] of Object.entries(body.files)) {
-        count++;
-        if (count > 1000) {
-          rejected.push({ path: rawPath, reason: "Batch limit is 1000 files; this file was not sent." });
-          continue;
+var server;
+try {
+  server = Bun.serve({
+    hostname: boundHost,
+    port,
+    async fetch(req) {
+      const url = new URL(req.url);
+      const origin = req.headers.get("origin");
+      if (req.method === "OPTIONS") {
+        if (!originAllowed(origin)) {
+          return jsonResponse(originRejectedBody(), 403, null);
         }
-        if (typeof value !== "string") {
-          rejected.push({ path: rawPath, reason: "File content must be text." });
-          continue;
-        }
-        if (value.length > 1024 * 1024) {
-          rejected.push({ path: rawPath, reason: "File is over 1 MB." });
-          continue;
-        }
-        if (!isSafeProjectFilePath(rawPath)) {
-          rejected.push({ path: rawPath, reason: "Path must be relative, non-empty, and contain no parent-directory segment on either separator." });
-          continue;
-        }
-        const normalized = rawPath.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^content\//, "");
-        if (!pathPattern.test(normalized)) {
-          rejected.push({ path: rawPath, reason: "Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app." });
-          continue;
-        }
-        const target = resolve2(contentRoot, normalized);
-        if (!target.startsWith(contentRoot + "/")) {
-          rejected.push({ path: rawPath, reason: "Path escapes the content folder." });
-          continue;
-        }
+        const headers = {
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "content-type, x-stepwise-token",
+          "access-control-allow-private-network": "true",
+          vary: "Origin"
+        };
+        if (origin && originAllowed(origin))
+          headers["access-control-allow-origin"] = origin;
+        return new Response(null, { status: 204, headers });
+      }
+      if (url.pathname === "/health" && req.method === "GET") {
+        const rejected = originRejected(req);
+        if (rejected)
+          return rejected;
+        return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
+      }
+      if (url.pathname === "/pair-verify" && req.method === "POST") {
+        const rejected = originRejected(req);
+        if (rejected)
+          return rejected;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
+      }
+      if (url.pathname === "/run" && req.method === "POST") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        let body;
         try {
-          await mkdir2(dirname3(target), { recursive: true });
-          const rootReal = await realpath2(contentRoot);
-          if (await writeTargetEscapesRoot(rootReal, target)) {
-            rejected.push({ path: rawPath, reason: "Path escapes the content folder through a symlink." });
+          body = await req.json();
+        } catch {
+          return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
+        }
+        const profile = body.profile;
+        const code = body.code;
+        if (typeof profile === "string" && profile.length > 0 && !PROFILES.includes(profile)) {
+          return jsonResponse({ error: "unknown-profile", message: "No runner profile named " + profile + " in this companion/app yet. The track imports fine; code steps need a runner profile added in src/lib/runner/profiles.ts." }, 400, origin);
+        }
+        if (typeof profile !== "string" || !PROFILES.includes(profile) || typeof code !== "string" || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin) || !isValidDemoMain(body.demoMain)) {
+          return jsonResponse({ error: "invalid-request", message: "Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), stdin (at most 10 KB), and optional demoMain (at most 16000 characters, cannot combine with testFiles)." }, 400, origin);
+        }
+        const result = await runProfile(profile, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin, demoMain: body.demoMain });
+        return jsonResponse(result, 200, origin);
+      }
+      if (url.pathname === "/import-curriculum" && req.method === "POST") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        let body;
+        try {
+          body = await req.json();
+        } catch {
+          return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
+        }
+        if (typeof body.files !== "object" || body.files === null || Array.isArray(body.files)) {
+          return jsonResponse({ error: "invalid-request", message: "Body needs {files: Record<string,string>}." }, 400, origin);
+        }
+        const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
+        const written = [];
+        const rejected = [];
+        let count = 0;
+        for (const [rawPath, value] of Object.entries(body.files)) {
+          count++;
+          if (count > 1000) {
+            rejected.push({ path: rawPath, reason: "Batch limit is 1000 files; this file was not sent." });
             continue;
           }
-          await writeFile2(target, value, "utf8");
-          written.push(normalized);
-        } catch (err) {
-          rejected.push({ path: rawPath, reason: "Write failed: " + (err instanceof Error ? err.message : String(err)) });
+          if (typeof value !== "string") {
+            rejected.push({ path: rawPath, reason: "File content must be text." });
+            continue;
+          }
+          if (value.length > 1024 * 1024) {
+            rejected.push({ path: rawPath, reason: "File is over 1 MB." });
+            continue;
+          }
+          if (!isSafeProjectFilePath(rawPath)) {
+            rejected.push({ path: rawPath, reason: "Path must be relative, non-empty, and contain no parent-directory segment on either separator." });
+            continue;
+          }
+          const normalized = rawPath.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^content\//, "");
+          if (!pathPattern.test(normalized)) {
+            rejected.push({ path: rawPath, reason: "Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app." });
+            continue;
+          }
+          const target = resolve2(contentRoot, normalized);
+          if (!target.startsWith(contentRoot + "/")) {
+            rejected.push({ path: rawPath, reason: "Path escapes the content folder." });
+            continue;
+          }
+          try {
+            await mkdir2(dirname3(target), { recursive: true });
+            const rootReal = await realpath2(contentRoot);
+            if (await writeTargetEscapesRoot(rootReal, target)) {
+              rejected.push({ path: rawPath, reason: "Path escapes the content folder through a symlink." });
+              continue;
+            }
+            await writeFile2(target, value, "utf8");
+            written.push(normalized);
+          } catch (err) {
+            rejected.push({ path: rawPath, reason: "Write failed: " + (err instanceof Error ? err.message : String(err)) });
+          }
         }
+        return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
       }
-      return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
+      return jsonResponse({ error: "not-found", message: "Unknown route: " + req.method + " " + url.pathname }, 404, origin);
     }
-    return jsonResponse({ error: "not-found", message: "Unknown route: " + req.method + " " + url.pathname }, 404, origin);
+  });
+} catch (err) {
+  const code = err instanceof Error ? err.code : undefined;
+  if (code === "EADDRINUSE") {
+    console.error("Port " + port + " is already in use. Another Stepwise companion is probably already running on this machine, and you can just use it: open the dashboard and pair.");
+    console.error("");
+    console.error("To stop the old one instead:");
+    console.error("  Linux/macOS:  lsof -ti :" + port + " | xargs kill");
+    console.error("  Windows:      netstat -ano | findstr :" + port + "   then   taskkill /PID <pid> /F");
+    console.error("");
+    console.error("Or run this one on another port:");
+    console.error("  Linux/macOS:  STEPWISE_COMPANION_PORT=<port> bun stepwise-companion.mjs");
+    console.error("  Windows:      set STEPWISE_COMPANION_PORT=<port> && bun stepwise-companion.mjs");
+  } else {
+    console.error("The companion could not start: " + (err instanceof Error ? err.message : String(err)));
   }
-});
+  process.exit(1);
+}
 console.log("Stepwise companion listening on http://" + boundHost + ":" + server.port);
 if (!isLoopbackHost(boundHost)) {
   console.log("Warning: companion is bound to " + boundHost + ", not loopback only. Anyone on this network with the token can run code here. Use only on a trusted network, and stop the companion (Ctrl+C) when done.");
