@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+import { Button } from '../ui/button/index.js';
 	import type { TraceStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
@@ -148,13 +149,13 @@
 				<input {...runCode.fields.stdin.as('text', '')} />
 			</form>
 			<div class="mt-4 flex flex-col items-start gap-1">
-				<button
+				<Button variant="default"
 					type="button"
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'trace-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-				>{busy ? 'Running…' : 'Run'}</button>
+					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="trace-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>
 			<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

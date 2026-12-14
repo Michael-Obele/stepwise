@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+import { Button } from '../ui/button/index.js';
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import { CODE_SETUP_HINT_DISMISSED_KEY, shouldShowSetupHint } from '../../runner/setupHint';
 
@@ -58,16 +59,17 @@
 			You can keep reading. To run code, pick one setup path; it takes a few minutes.
 		</p>
 		<div class="mt-3 flex flex-wrap gap-2">
-			<a
+			<Button
 				href="/setup#setup-code"
-				class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
-			>Set up code running</a
+				variant="default"
+				class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-5 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+			>Set up code running</Button>
 			>
-			<button
+			<Button variant="outline"
 				type="button"
 				onclick={dismiss}
 				class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-5 py-2 font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
-			>Not now</button
+			>Not now</Button>
 			>
 		</div>
 	</div>

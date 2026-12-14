@@ -1,5 +1,8 @@
 <script lang="ts">
 	import type { MatchStep } from '../../content/types';
+import { Button } from '../ui/button/index.js';
+import { Label } from '../ui/label/index.js';
+import * as Select from '../ui/select/index.js';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
@@ -57,11 +60,9 @@
 		const tokens = hc.lines[0] ?? [];
 		return tokens.map((t) => t.text).join('') === pair.left ? tokens : null;
 	}
-	function handleSelect(pairId: string, event: Event) {
-		const value = (event.currentTarget as HTMLSelectElement).value;
+	function handleSelect(pairId: string, value: string) {
 		if (value !== '') onSelect(pairId, value);
-	}
-	function reveal() {
+	}	function reveal() {
 		onSelectionsChange(Object.fromEntries(step.pairs.map((pr) => [pr.id, pr.right])));
 		onReveal();
 	}
@@ -74,17 +75,24 @@
 	{#each step.pairs as pair}
 		{@const leftToks = leftTokens(pair)}
 		<div class="flex flex-wrap items-center gap-3">
-			<label class="min-w-40 flex-1 font-medium" for={'match-' + pair.id}>{#if leftToks}{#each leftToks as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if leftToks.length === 0}{' '}{/if}{:else}{pair.left}{/if}</label>
-			<select
+			<Label class="min-w-40 flex-1 font-medium text-base leading-normal" for={'match-' + pair.id}>{#if leftToks}{#each leftToks as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if leftToks.length === 0}{' '}{/if}{:else}{pair.left}{/if}</Label>
+			<Select.Root
+			type="single"
+			value={selections[pair.id] ?? ''}
+			disabled={locked}
+			onValueChange={(v) => handleSelect(pair.id, v)}
+			items={step.options.map((option) => ({ value: option, label: option }))}
+		>
+			<Select.Trigger
 				id={'match-' + pair.id}
-				value={selections[pair.id] ?? ''}
-				disabled={locked}
-				onchange={(e) => handleSelect(pair.id, e)}
 				class="min-h-11 min-w-52 flex-1 rounded-lg border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-pine-800 px-3 py-2 text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>
-				<option value="" disabled>choose</option>
-				{#each step.options as option}<option value={option}>{option}</option>{/each}
-			</select>
+				<Select.Value placeholder="choose" />
+			</Select.Trigger>
+			<Select.Content>
+				{#each step.options as option}<Select.Item value={option} label={option}>{option}</Select.Item>{/each}
+			</Select.Content>
+		</Select.Root>
 		</div>
 	{/each}
 </div>
@@ -113,14 +121,14 @@
 
 <div class="mt-4 flex flex-wrap gap-2">
 	{#if !locked && !doneCorrect}
-		<button
+		<Button variant="default"
 			type="button"
 			data-primary-action="check"
 			disabled={!allChosen}
 			aria-describedby={!allChosen ? 'match-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>Check</button>
+			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+		>Check</Button>
 		{#if !allChosen}<p id="match-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Choose a pair for every item first.</p>{/if}
 	{/if}
 </div>

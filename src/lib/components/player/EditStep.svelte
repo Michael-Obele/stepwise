@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+import { Button } from '../ui/button/index.js';
+import { Input } from '../ui/input/index.js';
+import { Label } from '../ui/label/index.js';
+import { Textarea } from '../ui/textarea/index.js';
 	import SayText from './SayText.svelte';
 	import type { EditStep, Lesson } from '../../content/types';
 	import { isFilesEdit } from '../../content/types';
@@ -293,7 +297,7 @@
 {#if filesMode}
 	<div role="tablist" aria-label="Files" class="mb-2 flex flex-wrap gap-2">
 		{#each filePaths as path}
-			<button
+			<Button variant={path === activePath ? 'default' : 'outline'}
 				type="button"
 				role="tab"
 				id={'edit-tab-' + path}
@@ -301,8 +305,8 @@
 				aria-controls="edit-file-panel"
 				disabled={busy}
 				onclick={() => void selectFile(path)}
-				class="inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white' : 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100'}"
-			>{path}</button>
+				class="inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white hover:bg-emerald-700' : 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100'}"
+			>{path}</Button>
 		{/each}
 	</div>
 	<div id="edit-file-panel" role="tabpanel" aria-labelledby={activePath ? 'edit-tab-' + activePath : undefined} class="flex max-h-[30rem] min-w-0 overflow-auto rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100">
@@ -362,17 +366,17 @@
 	<div class="mt-3 flex flex-col gap-2">
 		{#each demoInputs as demoInput (demoInput.id)}
 			<div class="flex flex-col gap-1 sm:flex-row sm:items-center">
-				<label for={'demo-input-' + stepIndex + '-' + demoInput.id} class="text-sm font-medium text-neutral-700 dark:text-neutral-300 sm:w-40">{demoInput.label}</label>
-				<input
-					id={'demo-input-' + stepIndex + '-' + demoInput.id}
-					type="text"
-					autocapitalize="off"
-					autocorrect="off"
-					autocomplete="off"
-					value={demoValues[demoInput.id] ?? ''}
-					oninput={(event) => handleDemoInput(demoInput.id, event)}
-					class="min-h-11 flex-1 rounded-lg border border-neutral-300 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-				/>
+				<Label for={'demo-input-' + stepIndex + '-' + demoInput.id} class="text-sm font-medium leading-normal text-neutral-700 dark:text-neutral-300 sm:w-40">{demoInput.label}</Label>
+				<Input
+				id={'demo-input-' + stepIndex + '-' + demoInput.id}
+				type="text"
+				autocapitalize="off"
+				autocorrect="off"
+				autocomplete="off"
+				value={demoValues[demoInput.id] ?? ''}
+				oninput={(event) => handleDemoInput(demoInput.id, event)}
+				class="min-h-11 flex-1 rounded-lg border border-neutral-300 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			/>
 			</div>
 		{/each}
 	</div>
@@ -397,39 +401,39 @@
 {/if}
 
 <div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
-	<button
+	<Button variant="outline"
 		type="button"
 		onclick={resetStarter}
 		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-	>Reset starter</button>
+	>Reset starter</Button>
 	{#if !noRunner}<div class="flex flex-col items-start gap-1">
-		<button
+		<Button variant="default"
 			type="button"
 			disabled={busy || !runnable}
 			aria-describedby={!runnable || step.demo ? 'edit-run-hint' : undefined}
 			onclick={() => void execute(runProfileName)}
-			class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>{busy ? 'Running…' : 'Run'}</button>
+			class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+		>{busy ? 'Running…' : 'Run'}</Button>
 		{#if !runnable || step.demo}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">{step.demo ? 'Run uses your test values above.' : 'No main function to run in this lesson. Check runs the tests for this code.'}</p>{/if}
 	</div>
-	<button
+	<Button variant="default"
 		type="button"
 		data-primary-action="check"
 		disabled={busy}
 		onclick={() => void doCheck()}
-		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>{busy ? 'Checking…' : 'Check'}</button>{/if}
-	<button
+		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+	>{busy ? 'Checking…' : 'Check'}</Button>{/if}
+	<Button variant="outline"
 		type="button"
 		onclick={downloadFolder}
 		class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-	>Download exercise folder</button>
+	>Download exercise folder</Button>
 	{#if !skipped && !examMode}
-		<button
+		<Button variant="outline"
 			type="button"
 			onclick={onSkip}
 			class="rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Skip task</button>
+		>Skip task</Button>
 	{/if}
 </div>
 
@@ -440,22 +444,22 @@
 		{#if attested}<span class="ml-2 rounded-full bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span>{/if}
 		<span class="mt-1 block text-xs font-normal text-neutral-600 dark:text-neutral-400">Download the exercise folder, run its check locally, then paste the result here.</span>
 	</summary>
-	<textarea
+	<Textarea
 		disabled={busy}
 		id="manual-paste"
 		bind:value={paste}
 		rows={4}
 		aria-label="Paste your local test output or final code"
 		placeholder="Paste your local test output or final code"
-		class="mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 text-sm whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-	></textarea>
-	<button
+		class="field-sizing-fixed mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 text-sm whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+	></Textarea>
+	<Button variant="outline"
 		type="button"
 		disabled={paste.trim().length === 0}
 		aria-describedby={paste.trim().length === 0 ? 'edit-attested-hint' : undefined}
 		onclick={submitAttested}
 		class="mt-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 min-h-11 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>Submit as learner-attested</button>
+	>Submit as learner-attested</Button>
 	{#if paste.trim().length === 0}<p id="edit-attested-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Paste your local test output or final code first.</p>{/if}
 </details>
 {/if}

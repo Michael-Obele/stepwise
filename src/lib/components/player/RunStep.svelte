@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+import { Button } from '../ui/button/index.js';
+import { Input } from '../ui/input/index.js';
+import { Label } from '../ui/label/index.js';
+import { Textarea } from '../ui/textarea/index.js';
 	import SayText from './SayText.svelte';
 	import type { RunStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
@@ -180,44 +184,45 @@
 </form>
 {#if hasRunInputs}
 	<div class="mb-3 grid gap-2">
-		<label class="grid gap-1 text-sm font-medium">Arguments
+		<Label class="grid gap-1 text-sm font-medium leading-normal">Arguments
 			<span class="text-xs font-normal text-neutral-600 dark:text-neutral-400">Space-separated words, or a JSON array of strings (for example ["--flag", "a b"]).</span>
-			<input
-				bind:value={argvText}
-				oninput={handleArgvInput}
-				disabled={busy}
+			<Input
+			id="run-arguments"
+			bind:value={argvText}
+			oninput={handleArgvInput}
+			disabled={busy}
 			type="text"
 			autocapitalize="off"
 			autocorrect="off"
 			autocomplete="off"
 			placeholder="space-separated words, or a JSON array"
 			aria-label="Program arguments"
-			class="min-h-11 rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-			/>
-		</label>
-		<label class="grid gap-1 text-sm font-medium">Standard input
-			<textarea
-				bind:value={stdinText}
-				oninput={handleStdinInput}
-				disabled={busy}
+			class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		/>
+		</Label>
+		<Label class="grid gap-1 text-sm font-medium leading-normal">Standard input
+			<Textarea
+			bind:value={stdinText}
+			oninput={handleStdinInput}
+			disabled={busy}
 			rows={3}
 			autocapitalize="off"
 			autocorrect="off"
 			autocomplete="off"
 			aria-label="Standard input"
-			class="rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-			></textarea>
-		</label>
+			class="field-sizing-fixed rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+		></Textarea>
+		</Label>
 	</div>
 {/if}
 <div class="mb-3">
-	<button
+	<Button variant="default"
 		type="button"
 		data-primary-action="run"
 		disabled={busy}
 		onclick={() => void execute()}
-		class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>{busy ? 'Running…' : 'Run'}</button>
+		class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+	>{busy ? 'Running…' : 'Run'}</Button>
 </div>
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

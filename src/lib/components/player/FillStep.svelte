@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+import { Button } from '../ui/button/index.js';
+import { Label } from '../ui/label/index.js';
+import * as Select from '../ui/select/index.js';
 	import type { FillStep, HighlightToken } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
@@ -139,11 +142,9 @@
 		const longest = Math.max(...blank.choices.map((c) => c.length), 6);
 		return longest + 4;
 	}
-	function handleSelect(blankId: string, event: Event) {
-		const target = event.currentTarget as HTMLSelectElement;
-		if (target.value !== '') onAnswer(blankId, Number(target.value));
-	}
-	type HlSeg = { kind: 'text'; text: string; token: HighlightToken } | { kind: 'select'; blankId: string };
+	function handleSelect(blankId: string, value: string) {
+		if (value !== '') onAnswer(blankId, Number(value));
+	}	type HlSeg = { kind: 'text'; text: string; token: HighlightToken } | { kind: 'select'; blankId: string };
 	// Server tokenized fill code with each {{id}} replaced by the word 'blank'.
 	// Split tokens at the placeholder spans computed from the original {{id}}
 	// offsets (never a naive split on the substring "blank", which would cut
@@ -193,19 +194,26 @@
 
 {#snippet blankSelect(blankId: string)}
 	{@const blank = blankFor(blankId)}
-	<label class="sr-only" for="fill-{blankId}">Choose blank {blankId}</label>
-	<select
-		id="fill-{blankId}"
-		value={answers[blankId] ?? ''}
-		onchange={(e) => blank && handleSelect(blankId, e)}
-		style="width: {blank ? selectWidth(blankId) : 12}ch"
-		class="mx-1 inline-block min-h-11 max-w-none rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+	<Label class="sr-only" for="fill-{blankId}">Choose blank {blankId}</Label>
+	<Select.Root
+		type="single"
+		value={answers[blankId] !== undefined ? String(answers[blankId]) : ''}
+		onValueChange={(v) => blank && handleSelect(blankId, v)}
+		items={blank ? blank.choices.map((choice, ci) => ({ value: String(ci), label: choice })) : []}
 	>
-		<option value="" disabled>choose</option>
-		{#if blank}
-			{#each blank.choices as choice, ci}<option value={ci}>{choice}</option>{/each}
-		{/if}
-	</select>
+		<Select.Trigger
+			id="fill-{blankId}"
+			style="width: {blank ? selectWidth(blankId) + 5 : 17}ch"
+			class="mx-1 inline-flex min-h-11 max-w-none items-center rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline font-mono text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+		>
+			<Select.Value placeholder="choose" />
+		</Select.Trigger>
+		<Select.Content>
+			{#if blank}
+				{#each blank.choices as choice, ci}<Select.Item value={String(ci)} label={choice}>{choice}</Select.Item>{/each}
+			{/if}
+		</Select.Content>
+	</Select.Root>
 {/snippet}
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
@@ -257,13 +265,13 @@
 </div>
 
 <div class="mt-4 flex flex-wrap gap-2">
-	<button
+	<Button variant="default"
 		type="button"
 		disabled={!allAnswered}
 		aria-describedby={!allAnswered ? 'fill-check-hint' : undefined}
 		onclick={onCheck}
-		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>Check</button>
+		class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+	>Check</Button>
 	{#if !allAnswered}<p id="fill-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick an answer for every blank first.</p>{/if}
 </div>
 
@@ -282,13 +290,13 @@
 			<input {...runCode.fields.stdin.as('text', '')} />
 		</form>
 		<div class="mt-3 flex flex-col items-start gap-1">
-			<button
+			<Button variant="default"
 				type="button"
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'fill-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-			>{busy ? 'Running…' : 'Run'}</button>
+				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="fill-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>
 		<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

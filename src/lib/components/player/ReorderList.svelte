@@ -1,12 +1,14 @@
 <script lang="ts">
 	// Shared reorder surface for parsons (two-region: tray + program) and order (single list).
-	// Keyboard-first by contract (design 3.1/3.6): every action is a native button.
+	// Keyboard-first by contract (design 3.1/3.6): every action is a shadcn-svelte Button.
 	// Pointer drag between regions (svelte-dnd-action) is an enhancement only; no action depends on it.
 	import { tick } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { dndzone, type DndEvent } from 'svelte-dnd-action';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import { Switch } from '../ui/switch/index.js';
+import { Button } from '../ui/button/index.js';
+import { Label } from '../ui/label/index.js';
 	import { getSettingValue, putSettingValue } from '../../progress/store';
 	import SayText from './SayText.svelte';
 	import { runCode } from '../../remote/index';
@@ -257,11 +259,11 @@
 
 <p aria-live="polite" aria-atomic="true" class="sr-only">{announcement}</p>
 
-<label for="reorder-mode" class="mb-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+<Label for="reorder-mode" class="mb-3 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 text-sm leading-normal">
 	<span class={dragOn ? 'text-neutral-500 dark:text-neutral-400' : 'font-medium text-neutral-700 dark:text-neutral-300'}>Buttons</span>
 	<Switch id="reorder-mode" bind:checked={dragOn} onCheckedChange={saveControls} aria-label="Use drag and drop instead of buttons" />
 	<span class={dragOn ? 'font-medium text-neutral-700 dark:text-neutral-300' : 'text-neutral-500 dark:text-neutral-400'}>Drag and drop</span>
-</label>
+</Label>
 
 {#if mode === 'parsons'}
 	<h3 class="mb-2 font-medium">Lines to place</h3>
@@ -279,7 +281,7 @@
 			>
 				{#if dragOn && !locked}<GripVertical class="size-4 shrink-0 cursor-grab text-neutral-400 dark:text-neutral-500" aria-hidden="true" />{/if}
 				{#if !dragOn}
-					<button type="button" class={btn} disabled={locked} aria-label={'Place: ' + item.label} onclick={() => place(item.id)}>Place</button>
+					<Button variant="outline" type="button" class={btn} disabled={locked} aria-label={'Place: ' + item.label} onclick={() => place(item.id)}>Place</Button>
 				{/if}
 				<span class={rowText}>{@render codeTokens(item.label, item.highlightedCode)}</span>
 			</li>
@@ -313,10 +315,10 @@
 			<span class="w-7 shrink-0 text-right font-mono text-xs text-neutral-600 dark:text-neutral-300" aria-hidden="true">{i + 1}.</span>
 			<span class="min-w-0 flex-1 {rowText}">{@render codeTokens(labelOf(item.id), item.highlightedCode)}</span>
 			{#if !dragOn}
-				<button type="button" class={btn} disabled={locked || i === 0} aria-label={'Move "' + labelOf(item.id) + '" up'} onclick={() => move(item.id, -1)}>Move up</button>
-				<button type="button" class={btn} disabled={locked || i === placedItems.length - 1} aria-label={'Move "' + labelOf(item.id) + '" down'} onclick={() => move(item.id, 1)}>Move down</button>
+				<Button variant="outline" type="button" class={btn} disabled={locked || i === 0} aria-label={'Move "' + labelOf(item.id) + '" up'} onclick={() => move(item.id, -1)}>Move up</Button>
+				<Button variant="outline" type="button" class={btn} disabled={locked || i === placedItems.length - 1} aria-label={'Move "' + labelOf(item.id) + '" down'} onclick={() => move(item.id, 1)}>Move down</Button>
 				{#if mode === 'parsons'}
-					<button type="button" class={btn} disabled={locked} aria-label={'Remove to tray: ' + labelOf(item.id)} onclick={() => removeToTray(item.id)}>Remove to tray</button>
+					<Button variant="outline" type="button" class={btn} disabled={locked} aria-label={'Remove to tray: ' + labelOf(item.id)} onclick={() => removeToTray(item.id)}>Remove to tray</Button>
 				{/if}
 			{/if}
 		</li>
@@ -383,14 +385,14 @@
 
 <div class="mt-4 flex flex-wrap gap-2">
 	{#if !locked && !doneCorrect}
-		<button
+		<Button variant="default"
 			type="button"
 			data-primary-action="check"
 			disabled={mode === 'parsons' && placed.length === 0}
 			aria-describedby={mode === 'parsons' && unplacedSolution.length > 0 ? 'reorder-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 cursor-pointer font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>Check</button>
+			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 cursor-pointer font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+		>Check</Button>
 	{#if mode === 'parsons' && unplacedSolution.length > 0}<p id="reorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place every solution line first.</p>{/if}
 	{/if}
 </div>
@@ -410,13 +412,13 @@
 			<input {...runCode.fields.stdin.as('text', '')} />
 		</form>
 		<div class="mt-3 flex flex-col items-start gap-1">
-			<button
+			<Button variant="default"
 				type="button"
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'reorder-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 cursor-pointer font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-			>{busy ? 'Running…' : 'Run'}</button>
+				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 cursor-pointer font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="reorder-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>
 		<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>

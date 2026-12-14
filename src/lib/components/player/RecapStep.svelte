@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RecapStep } from '../../content/types';
+import { Button } from '../ui/button/index.js';
 	import SayText from './SayText.svelte';
 	import DocsLine from './DocsLine.svelte';
 	let {
@@ -28,10 +29,10 @@
 	{:else if finished}
 		<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 	{:else}
-		<button
+		<Button variant="default"
 			type="button"
 			onclick={onFinish}
-			class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>{examMode ? 'Submit exam' : 'Finish lesson'}</button>
+			class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover:bg-emerald-700"
+		>{examMode ? 'Submit exam' : 'Finish lesson'}</Button>
 	{/if}
 </div>

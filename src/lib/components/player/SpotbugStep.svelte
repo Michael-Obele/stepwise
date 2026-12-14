@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { SpotbugStep } from '../../content/types';
+import { Button } from '../ui/button/index.js';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {
@@ -106,14 +107,14 @@
 
 <div class="mt-4 flex flex-wrap gap-2">
 	{#if !locked && !doneCorrect}
-		<button
+		<Button variant="default"
 			type="button"
 			data-primary-action="check"
 			disabled={pickedLine === undefined}
 			aria-describedby={pickedLine === undefined ? 'spotbug-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>Check</button>
+			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+		>Check</Button>
 		{#if pickedLine === undefined}<p id="spotbug-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick a line first.</p>{/if}
 	{/if}
 </div>

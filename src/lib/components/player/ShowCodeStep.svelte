@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+import { Button } from '../ui/button/index.js';
 	import type { ShowCodeStep } from '../../content/types';
 	import { runCode } from '../../remote/index';
 	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '../../runner/clientRun';
@@ -160,23 +161,23 @@
 	<div class="mt-3 flex flex-wrap items-start gap-2">
 		{#if !noRunner}
 			<div class="flex flex-col items-start gap-1">
-				<button
+				<Button variant="default"
 					type="button"
 					data-primary-action="run"
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'showcode-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-				>{busy ? 'Running…' : 'Run'}</button>
+					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="showcode-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>
 		{/if}
-		<button
+		<Button variant="outline"
 			type="button"
 			disabled={busy}
 			onclick={() => { trying = false; }}
 			class="rounded-lg border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-		>Back to reading</button>
+		>Back to reading</Button>
 	</div>
 	<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 	{#if noRunner}
@@ -200,11 +201,11 @@
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Press Next to highlight the next part.</p>
 	{/if}
 	<div class="mt-3">
-		<button
+		<Button variant="outline"
 			type="button"
 			onclick={() => { trying = true; }}
 			class="rounded-lg border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Try it</button>
+		>Try it</Button>
 	</div>
 {/if}
 {#if !examMode}

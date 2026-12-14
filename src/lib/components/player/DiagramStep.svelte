@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+import { Button } from '../ui/button/index.js';
+import { Label } from '../ui/label/index.js';
 	import type { DiagramStep } from '../../content/types';
 	import SayText from './SayText.svelte';
 	let {
@@ -245,15 +247,15 @@
 </div>
 
 <div class="mt-3 flex flex-wrap items-center gap-3">
-	<button
+	<Button variant="outline"
 		type="button"
 		disabled={!motionOk || maxStage < 1}
 		aria-describedby={!motionOk ? 'diagram-motion-hint' : maxStage < 1 ? 'diagram-play-hint' : undefined}
 		data-primary-action={!playing ? 'play' : undefined}
 		onclick={togglePlay}
 		class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-	>{playing ? 'Pause' : 'Play'}</button>
-	<label class="sr-only" for="diagram-stage">Diagram stage</label>
+	>{playing ? 'Pause' : 'Play'}</Button>
+	<Label class="sr-only" for="diagram-stage">Diagram stage</Label>
 	<input
 		id="diagram-stage"
 		type="range"

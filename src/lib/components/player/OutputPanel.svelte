@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { RunResult } from '../../runner/profiles';
+import { Button } from '../ui/button/index.js';
 	import { extractRustErrorCodes } from '../../runner/errorcodes';
 	let {
 		title = 'Output',
@@ -113,7 +114,7 @@
 
 {#snippet retryButton()}
 	{#if onRetry}
-		<button type="button" onclick={onRetry} class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry</button>
+		<Button variant="default" type="button" onclick={onRetry} class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover:bg-neutral-900 dark:hover:bg-neutral-100">Retry</Button>
 	{/if}
 {/snippet}
 
@@ -163,13 +164,13 @@
 		<div class="mt-3 flex flex-wrap items-center gap-1 text-sm">
 			<span class="font-medium text-neutral-800 dark:text-neutral-100">Read the compiler explanation:</span>
 			{#each errorCodes as code}
-				<a href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</a>
+				<Button href={'https://doc.rust-lang.org/error-codes/' + code + '.html'} target="_blank" rel="noreferrer" variant="outline" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{code}</Button>
 			{/each}
 		</div>
 	{/if}
 	{#if showFixPrompt}
 		<div class="mt-3">
-			<button type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</button>
+			<Button variant="outline" type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</Button>
 			<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
 			{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm text-red-800 dark:text-red-300">Copy did not work here. Select the output text and copy it manually.</p>{/if}
 		</div>
