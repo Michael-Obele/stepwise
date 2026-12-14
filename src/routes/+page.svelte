@@ -11,6 +11,7 @@
     import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
     import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
     import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
+    import { openStartPicker } from "../lib/components/landing/startPicker.svelte.js";
     import {
         activityByLesson,
         nextLessonInOrder,
@@ -50,9 +51,6 @@
     let searchLoading = $state(true);
     let searchStarted = $state(false);
     let activeResult = $state(0);
-
-    let installCopiedId = $state("");
-    let installCopyFailed = $state(false);
 
     const finishedKeys = $derived(new Set(finishedRecords.map((f) => f.id)));
     const activity = $derived(activityByLesson(finishedRecords, answerRecords));
@@ -153,6 +151,15 @@
         ...data.tracks.map((t) => t.title),
         "Any language",
     ]);
+    const pageSections = [
+        { label: "Showcase", href: "#showcase" },
+        { label: "Progress", href: "#progress" },
+        { label: "Build with AI", href: "#build-ai" },
+        { label: "Any language", href: "#any-language" },
+        { label: "How it works", href: "#how" },
+        { label: "Tracks", href: "#curriculum" },
+        { label: "Install", href: "#install" },
+    ];
     const totalModules = $derived(
         data.tracks.reduce((sum, t) => sum + t.modules.length, 0),
     );
@@ -248,16 +255,6 @@
         }
     }
 
-    async function copyInstallCommand(id: string, text: string): Promise<void> {
-        try {
-            await navigator.clipboard.writeText(text);
-            installCopiedId = id;
-            installCopyFailed = false;
-        } catch {
-            installCopiedId = "";
-            installCopyFailed = true;
-        }
-    }
 </script>
 
 <svelte:head>
@@ -349,16 +346,24 @@
                             >
                                 Continue: {continueLesson.title}
                             </a>
+                            <button
+                                type="button"
+                                onclick={() => openStartPicker()}
+                                class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            >
+                                Pick a language
+                            </button>
                         {:else}
-                            <a
-                                href="/learn/go/01-hello"
+                            <button
+                                type="button"
+                                onclick={() => openStartPicker()}
                                 class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                             >
-                                Start lesson 1
-                            </a>
+                                Start learning
+                            </button>
                         {/if}
                         <a
-                            href="/guide#install"
+                            href="#install"
                             class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
                         >
                             How code runs on your machine
@@ -423,6 +428,22 @@
             </dl>
         </div>
     </section>
+
+    <nav aria-label="On this page" class="w-full">
+        <div class="mx-auto w-full max-w-6xl px-4">
+            <ul
+                class="flex gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+                {#each pageSections as item (item.href)}
+                    <li class="shrink-0">
+                        <a href={item.href} class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-3 text-sm font-medium whitespace-nowrap hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500">
+                            {item.label}
+                        </a>
+                    </li>
+                {/each}
+            </ul>
+        </div>
+    </nav>
 
     <LanguageMarquee items={marqueeItems} />
 
@@ -1185,101 +1206,29 @@
                     id="install-heading"
                     class="text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
-                    <ScrambleIn text="Run code on your machine" />
+                    Run code on your machine
                 </h2>
                 <p
                     class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
                 >
-                    Code runs on your machine, not ours. A deployed copy needs
-                    the companion.
+                    The companion runs lesson code on your computer. One
+                    command installs it. Toolchains are separate.
                 </p>
             </Reveal>
-            <div class="mt-6 max-w-3xl sm:mt-8">
-                <Reveal>
-                    <h3 class="text-xl font-semibold sm:text-2xl">
-                        The companion
-                    </h3>
-                    <div class="mt-4 flex flex-wrap items-center gap-2">
-                        <code
-                            class="min-w-0 flex-1 break-all rounded-lg bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"
-                        >
-                            curl -fsSL
-                            https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh
-                            | sh
-                        </code><button
-                            type="button"
-                            aria-label="Copy macOS and Linux install command"
-                            onclick={() =>
-                                void copyInstallCommand(
-                                    "unix",
-                                    "curl -fsSL https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.sh | sh",
-                                )}
-                            class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800"
-                        >
-                            {installCopiedId === "unix" ? "Copied" : "Copy"}
-                        </button>
-                    </div>
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <code
-                            class="min-w-0 flex-1 break-all rounded-lg bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-neutral-900 dark:bg-pine-950 dark:text-neutral-100"
-                        >
-                            irm
-                            https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1
-                            | iex
-                        </code><button
-                            type="button"
-                            aria-label="Copy Windows install command"
-                            onclick={() =>
-                                void copyInstallCommand(
-                                    "windows",
-                                    "irm https://raw.githubusercontent.com/Michael-Obele/stepwise/main/static/install-companion.ps1 | iex",
-                                )}
-                            class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800"
-                        >
-                            {installCopiedId === "windows" ? "Copied" : "Copy"}
-                        </button>
-                    </div>
-                    <span aria-live="polite" class="sr-only">
-                        {installCopiedId ? "Install command copied." : ""}
-                    </span>{#if installCopyFailed}<p
-                            role="alert"
-                            class="mt-2 text-sm text-red-700 dark:text-red-300"
-                        >
-                            Copy failed. Copy the command manually.
-                        </p>{/if}
-                    <p
-                        class="mt-4 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                    >
-                        Paste the token and port (default 18923) into Companion
-                        on a Run step, then save and check.
-                    </p>
-                    <p
-                        class="mt-2 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
-                    >
-                        On your home network, the same companion can run lessons
-                        on your phone. Keep the token to yourself there, as
-                        anyone with it can run code on your computer.
-                    </p>
-                    <p class="mt-6">
-                        <a
-                            href="/guide"
-                            class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
-                        >
-                            Full setup guide
-                        </a>
-                    </p>
-                </Reveal>
-            </div>
-            <p
-                class="mt-8 max-w-3xl text-sm text-neutral-600 dark:text-neutral-400"
-            >
-                Need a language tool? See <a
-                    href="/guide#toolchains"
-                    class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a
+                    href="/guide#setup-code"
+                    class="inline-flex min-h-11 items-center rounded-full bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover:bg-neutral-800 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
-                    Toolchains
-                </a>.
-            </p>
+                    Setup guide
+                </a>
+                <a
+                    href="/guide#toolchains"
+                    class="inline-flex min-h-11 items-center rounded-full border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                >
+                    Language toolchains
+                </a>
+            </div>
         </div>
     </section>
 </main>
