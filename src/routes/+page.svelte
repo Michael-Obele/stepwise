@@ -1,7 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import DemoCard from "../lib/components/landing/DemoCard.svelte";
-    import SiteFooter from "../lib/components/landing/SiteFooter.svelte";
     import TextHighlighter from "../lib/components/landing/TextHighlighter.svelte";
     import ScrambleIn from "../lib/components/landing/ScrambleIn.svelte";
     import Reveal from "../lib/components/landing/Reveal.svelte";
@@ -1239,5 +1238,3 @@
         </div>
     </section>
 </main>
-
-<SiteFooter tracks={data.tracks} />

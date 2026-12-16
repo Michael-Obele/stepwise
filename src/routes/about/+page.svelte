@@ -1,5 +1,4 @@
 <script lang="ts">
-	import SiteFooter from "../../lib/components/landing/SiteFooter.svelte";
 	import DemoCard from "../../lib/components/landing/DemoCard.svelte";
 	import Reveal from "../../lib/components/landing/Reveal.svelte";
 	import TextHighlighter from "../../lib/components/landing/TextHighlighter.svelte";
@@ -589,5 +588,3 @@
 		</Reveal>
 	</section>
 </main>
-
-<SiteFooter tracks={data.tracks} />

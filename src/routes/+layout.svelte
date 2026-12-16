@@ -3,6 +3,7 @@
     import { onMount } from "svelte";
     import favicon from "../lib/assets/favicon.svg";
     import SiteNav from "../lib/components/landing/SiteNav.svelte";
+    import SiteFooter from "../lib/components/landing/SiteFooter.svelte";
     import { Toaster } from "../lib/components/ui/sonner/index.js";
     import { getReducedMotion } from "../lib/progress/store";
     import type { LayoutProps } from "./$types";
@@ -84,5 +85,6 @@
 <div id="main-content" tabindex="-1" class="focus:outline-none">
     {@render children()}
 </div>
+<SiteFooter tracks={data.navTracks} />
 <Toaster theme={toastTheme} position="bottom-right" closeButton />
 {#if browser && dev}<Agentation {...playgroundAnnotationProps} />{/if}
