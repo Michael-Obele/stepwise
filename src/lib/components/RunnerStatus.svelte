@@ -19,7 +19,7 @@
     <p role="alert" class="mt-1 text-sm text-red-800 dark:text-red-300">
         Runner status unavailable: {runner.error.message}
         <a
-            href="/setup#companion"
+            href="/setup/run#companion"
             class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
         >
             Companion setup

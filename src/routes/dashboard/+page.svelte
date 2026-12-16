@@ -783,7 +783,7 @@
 				<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
 			</div>
 			<div class="mt-3 flex flex-wrap gap-2">
-				<a href="/setup#setup-code" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Run code on your machine</a>
+				<a href="/setup/run" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Run code on your machine</a>
 				<a href="/#build-ai" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Build with AI</a>
 				<a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Setup page</a>
 			</div>
@@ -914,7 +914,7 @@
 				<div class="mt-8">
 					<h3 id="companion-settings" class="scroll-mt-24 text-lg font-semibold">Companion</h3>
 					{#if mounted && !tokenSaved}
-						<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">No companion token saved yet. Pair in any lesson under Companion, or use the box below. See the <a href="/setup#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup steps</a>.</p>
+						<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">No companion token saved yet. Pair in any lesson under Companion, or use the box below. See the <a href="/setup/run#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup steps</a>.</p>
 					{/if}
 					<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
 						<span aria-hidden="true" class="size-2.5 shrink-0 rounded-full {companionStatusDotClass(companionStatus.kind)}"></span>
@@ -986,7 +986,7 @@
 						<Collapsible.Content class="basis-full w-full">
 							<div class="mt-1 max-w-2xl space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 								<p>Pick a pack file, lesson files, or a folder. Files are checked in this browser first. The companion then writes them to <code class="font-mono">./content</code> on this computer. Nothing goes to a Stepwise server. Importing the same path again replaces that file. A new lesson file needs its updated module file too.</p>
-								<p>Run the companion from the folder with your content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder. Limit: 1000 files, 1 MB each. New to this? Read <a href="/setup#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build lessons with AI</a> on the setup page.</p>
+								<p>Run the companion from the folder with your content folder, or set <code class="font-mono">STEPWISE_CONTENT_ROOT</code> to that folder. Limit: 1000 files, 1 MB each. New to this? Read <a href="/setup/build#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build lessons with AI</a> on the setup page.</p>
 								<p>You can also pick a module for a new lesson, or choose Add new module when pasting a module with lessons.</p>
 							</div>
 						</Collapsible.Content>
@@ -1108,7 +1108,7 @@
 						<details class="group mt-4 rounded-md border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
 							<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-								This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
+								This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup/run#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
 							</p>
 							<ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 								<li>Copy each JSON file into the matching path under <code class="font-mono">./content</code> in the repo folder (for example <code class="font-mono">content/go/modules/01-basics/lessons/01-hello.json</code>).</li>

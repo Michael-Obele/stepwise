@@ -48,11 +48,11 @@
 	];
 	const setupLinks = [
 		{ label: "Start", href: "/setup#start" },
-		{ label: "Run code", href: "/setup#setup-code" },
-		{ label: "Toolchains", href: "/setup#toolchains" },
-		{ label: "Build with AI", href: "/setup#build-with-ai" },
-		{ label: "Progress", href: "/setup#progress" },
-		{ label: "Troubleshooting", href: "/setup#troubleshooting" },
+		{ label: "Run code", href: "/setup/run#setup-code" },
+		{ label: "Toolchains", href: "/setup/run#toolchains" },
+		{ label: "Build with AI", href: "/setup/build#build-with-ai" },
+		{ label: "Progress", href: "/setup/help#progress" },
+		{ label: "Troubleshooting", href: "/setup/help#troubleshooting" },
 	];
 
 	// Active-link pill (current page/section must be visible in every nav
@@ -67,6 +67,8 @@
 		"setup-code",
 		"toolchains",
 		"build-with-ai",
+		"import",
+		"downloads",
 		"progress",
 		"troubleshooting",
 	];
@@ -179,19 +181,36 @@
 		);
 	});
 
-	// Setup page scroll-spy for the mobile sheet rows (pathname
-	// '/setup'): 56px SiteNav plus the sticky setup subnav row is about
-	// 120px, so the 1px activation line sits at 120-121px, just under
-	// both bars.
+	// Keep the setup sheet rows in step with the URL: deep links and
+	// hash-only changes never remount the page.
+	function syncSetupHash(): void {
+		const hash = window.location.hash.replace(/^#/, "");
+		if (SETUP_SECTION_IDS.includes(hash)) activeSetupSection = hash;
+	}
+
+	// Setup pages scroll-spy for the mobile sheet rows. pathname is read
+	// here directly because onSetup stays true across /setup,
+	// /setup/run, /setup/build and /setup/help: without it the observer
+	// would keep watching nodes from the page we just left. The effect
+	// returns the observer cleanup, so each route change disconnects the
+	// old observer and its resize listener before the next one starts.
+	// 56px SiteNav plus the sticky setup subnav row is about 120px, so
+	// the 1px activation line sits at 120-121px, just under both bars.
 	$effect(() => {
-		if (!onSetup) {
+		const currentPath = pathname;
+		if (!(currentPath === "/setup" || currentPath.startsWith("/setup/"))) {
 			activeSetupSection = null;
 			return;
 		}
+		// Never read activeSetupSection here: an effect that reads the
+		// state it writes would retrigger itself until Svelte's update
+		// depth guard fires. Compute the initial value from the URL and
+		// the DOM instead.
 		const initial = window.location.hash.replace(/^#/, "");
-		activeSetupSection = SETUP_SECTION_IDS.includes(initial)
-			? initial
-			: null;
+		const firstOnPage = SETUP_SECTION_IDS.find((id) => document.getElementById(id)) ?? null;
+		// No hash: mark the page's first real section so the sheet row for
+		// this page is never dead after a route change.
+		activeSetupSection = SETUP_SECTION_IDS.includes(initial) ? initial : firstOnPage;
 		return observeSections(
 			SETUP_SECTION_IDS,
 			120,
@@ -204,12 +223,17 @@
 
 	onMount(() => {
 		ensureCompanionStatusPolling();
+		syncSetupHash();
+		window.addEventListener("hashchange", syncSetupHash);
 		const onScroll = () => {
 			scrolled = window.scrollY > 8;
 		};
 		onScroll();
 		window.addEventListener("scroll", onScroll, { passive: true });
-		return () => window.removeEventListener("scroll", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("hashchange", syncSetupHash);
+		};
 	});
 </script>
 
@@ -383,7 +407,7 @@
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
 			<a
-				href="/setup#setup-code"
+				href="/setup/run#setup-code"
 				aria-label={companionAriaLabel}
 				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
 			>
@@ -430,7 +454,7 @@
 						class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-3"
 					>
 						<a
-							href="/setup#setup-code"
+							href="/setup/run#setup-code"
 							aria-label={companionAriaLabel}
 							onclick={() => (sheetOpen = false)}
 							class={`${sheetLinkClass(false)} gap-2`}
