@@ -84,7 +84,7 @@
 								<span class="font-medium">{track.title}</span>
 								{#if track.id === 'go'}
 									<span
-										class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-pine-800 dark:text-emerald-200"
+										class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-pine-800 dark:text-emerald-200"
 									>
 										Start here
 									</span>
@@ -96,7 +96,7 @@
 								</span>
 							{/if}
 						</span>
-						<span aria-hidden="true" class="text-neutral-400 dark:text-neutral-500">›</span>
+						<span aria-hidden="true" class="text-neutral-500 dark:text-neutral-400">›</span>
 					</a>
 				</li>
 			{/each}

@@ -110,7 +110,7 @@
 	}
 	function sheetLinkClass(active: boolean): string {
 		return cn(
-			"inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200",
+			"inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200",
 			active && ACTIVE_PILL,
 		);
 	}
@@ -245,7 +245,7 @@
 	<div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
 		<a
 			href="/"
-			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-lg px-1.5"}`}
+			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-md px-1.5"}`}
 			aria-current={landing ? "page" : undefined}
 		>
 			<svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0">
@@ -409,11 +409,11 @@
 			<a
 				href="/setup/run#setup-code"
 				aria-label={companionAriaLabel}
-				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-200"
+				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:text-neutral-200"
 			>
 				<span
 					aria-hidden="true"
-					class={`size-2.5 shrink-0 rounded-md ${companionStatusDotClass(companionStatus.kind)}`}
+					class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}
 				></span>
 				<span>Companion</span>
 			</a>
@@ -432,7 +432,7 @@
 			<Sheet.Root bind:open={sheetOpen}>
 				<Sheet.Trigger
 					aria-label="Open menu"
-					class="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] md:hidden dark:border-pine-800"
+					class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] md:hidden dark:border-input"
 				>
 					<MenuIcon class="size-5" aria-hidden="true" />
 					<span class="sr-only">Open menu</span>
@@ -461,7 +461,7 @@
 						>
 							<span
 								aria-hidden="true"
-								class={`size-2.5 shrink-0 rounded-md ${companionStatusDotClass(companionStatus.kind)}`}
+								class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}
 							></span>
 							<span>
 								Companion: {companionStatusPhrase(

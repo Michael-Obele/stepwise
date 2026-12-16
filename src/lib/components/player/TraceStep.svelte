@@ -107,7 +107,7 @@ import { Button } from '../ui/button/index.js';
 					<tr class={isQuestionFrame && v.name === step.questionVar ? 'font-semibold' : ''}>
 						<th scope="row" class="border border-neutral-300 dark:border-pine-800 px-3 py-2 text-left font-mono">
 							{v.name}{#if isQuestionFrame && v.name === step.questionVar}
-								<span class="ml-2 rounded bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">predict this one</span>
+								<span class="ml-2 rounded-md bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">predict this one</span>
 							{/if}
 						</th>
 						<td class="border border-neutral-300 dark:border-pine-800 px-3 py-2 font-mono">
@@ -154,7 +154,7 @@ import { Button } from '../ui/button/index.js';
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'trace-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
 				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="trace-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>

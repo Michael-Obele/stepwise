@@ -211,8 +211,8 @@
 	}
 </script>
 
-<details open={forceOpen || undefined} class="group mt-4 rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+<details open={forceOpen || undefined} class="group mt-4 rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
 		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
 		The port defaults to 18923; change it only if your companion config uses another port.
@@ -232,7 +232,7 @@
 				autocapitalize="off"
 				autocorrect="off"
 				spellcheck="false"
-				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="w-full sm:w-auto sm:flex-[1.2]">
@@ -251,7 +251,7 @@
 				autocapitalize="off"
 				autocomplete="off"
 				spellcheck="false"
-				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="w-full sm:w-24 sm:shrink-0">
@@ -265,12 +265,12 @@
 				oninput={() => (draftAutosaveSuppressed = false)}
 				aria-label="Companion port"
 				inputmode="numeric"
-				class="min-h-11 w-full rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
-			<Button type="button" variant="default" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-lg px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</Button>
-			<Button type="button" variant="outline" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-lg border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Check connection</Button>
+			<Button type="button" variant="default" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</Button>
+			<Button type="button" variant="outline" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-md border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Check connection</Button>
 		</div>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
@@ -279,18 +279,18 @@
 	{/if}
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" aria-live="polite">{status}</p>
 	{#if outdatedProblem}
-		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
+		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
 			<p>Companion is running, but it is too old for token verification. Download the latest companion file or re-run the curl installer, then restart it.</p>
 			<p class="mt-2"><a href="/setup/build#downloads" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup downloads</a></p>
 		</div>
 	{/if}
 	{#if tokenProblem}
-		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
+		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
 			<p>Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.</p>
 		</div>
 	{/if}
 	{#if originProblem}
-		<div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
+		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
 			<p>This page origin was refused: <span class="font-mono break-all">{originProblem.origin || '(unknown origin)'}</span></p>
 			{#if originProblem.configPath}
 				<p class="mt-1">Config file: <span class="font-mono break-all">{originProblem.configPath}</span></p>
@@ -301,8 +301,8 @@
 				<li>Restart the companion.</li>
 			</ol>
 			<p class="mt-2">Add your deployed site address when the app is not on localhost.</p>
-			<div class="mt-2 bg-paper dark:bg-pine-950">
-				<CodeBlock.Root>
+			<div class="mt-2 bg-paper dark:bg-surface-panel">
+				<CodeBlock.Root class="rounded-xl">
 					<CodeBlock.Header>
 						<CodeBlock.Title>allowedOrigins in companion.json</CodeBlock.Title>
 						<CodeBlock.Actions>
@@ -315,7 +315,7 @@
 				</CodeBlock.Root>
 			</div>
 			<div class="mt-2 flex flex-wrap gap-2">
-				<Button type="button" variant="outline" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-lg border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{siteCopied ? 'Copied' : 'Copy site address'}</Button>
+				<Button type="button" variant="outline" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-md border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{siteCopied ? 'Copied' : 'Copy site address'}</Button>
 			</div>
 			<span aria-live="polite" class="sr-only">{siteCopied ? 'Copied.' : ''}</span>
 			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address above and copy it manually.</p>{/if}

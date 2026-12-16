@@ -32,7 +32,7 @@
                 <span class="font-medium">{status.language}</span>
                 {#if status.present}
                     <span
-                        class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white"
+                        class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white"
                     >
                         Ready
                     </span>
@@ -41,7 +41,7 @@
                     </span>
                 {:else}
                     <span
-                        class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white"
+                        class="rounded-md bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white"
                     >
                         Not found
                     </span>

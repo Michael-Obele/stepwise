@@ -30,7 +30,7 @@
 						<span class="mx-3 sm:mx-4">{item}</span>
 						<span
 							aria-hidden="true"
-							class="text-emerald-600 dark:text-emerald-400">·</span
+							class="text-emerald-700 dark:text-emerald-400">·</span
 						>
 					</span>
 				{/each}
@@ -45,7 +45,7 @@
 						<span class="mx-3 sm:mx-4">{item}</span>
 						<span
 							aria-hidden="true"
-							class="text-emerald-600 dark:text-emerald-400">·</span
+							class="text-emerald-700 dark:text-emerald-400">·</span
 						>
 					</span>
 				{/each}

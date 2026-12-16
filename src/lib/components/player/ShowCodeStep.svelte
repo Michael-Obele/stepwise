@@ -146,7 +146,7 @@ import { Button } from '../ui/button/index.js';
 		ariaLabel="Try-it code editor"
 		minRows={lineCount}
 		disabled={busy}
-		class="w-full overflow-hidden rounded-lg border border-neutral-300 bg-white dark:border-pine-800 dark:bg-pine-800"
+		class="w-full overflow-hidden rounded-xl border border-neutral-300 bg-white dark:border-pine-800 dark:bg-pine-800"
 	/>
 	{#if !noRunner}
 		<form {...runCode} class="hidden" aria-hidden="true">
@@ -167,7 +167,7 @@ import { Button } from '../ui/button/index.js';
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'showcode-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
 				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="showcode-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>
@@ -176,7 +176,7 @@ import { Button } from '../ui/button/index.js';
 			type="button"
 			disabled={busy}
 			onclick={() => { trying = false; }}
-			class="rounded-lg border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			class="rounded-md border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Back to reading</Button>
 	</div>
 	<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
@@ -204,7 +204,7 @@ import { Button } from '../ui/button/index.js';
 		<Button variant="outline"
 			type="button"
 			onclick={() => { trying = true; }}
-			class="rounded-lg border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="rounded-md border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Try it</Button>
 	</div>
 {/if}

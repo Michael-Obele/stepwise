@@ -196,7 +196,7 @@ import { Label } from '../ui/label/index.js';
 
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
-<div class="min-w-0 overflow-x-auto rounded-lg border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
+<div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
 	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class={isTimeline ? 'h-auto w-full min-w-[560px]' : 'h-auto max-w-none'}>
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -253,7 +253,7 @@ import { Label } from '../ui/label/index.js';
 		aria-describedby={!motionOk ? 'diagram-motion-hint' : maxStage < 1 ? 'diagram-play-hint' : undefined}
 		data-primary-action={!playing ? 'play' : undefined}
 		onclick={togglePlay}
-		class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{playing ? 'Pause' : 'Play'}</Button>
 	<Label class="sr-only" for="diagram-stage">Diagram stage</Label>
 	<input

@@ -46,8 +46,8 @@
     });
 </script>
 
-<div bind:this={node} class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-	<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+<div bind:this={node} class="rounded-xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+	<div class="rounded-xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 		{#if Inner}
 			<Inner {rows} />
 		{:else}

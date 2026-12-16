@@ -5,6 +5,7 @@ import {
 	type ThemedToken,
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { DARK_TOKEN_REMAP, LIGHT_TOKEN_REMAP } from "#lib/content/tokenRemap.js";
 
 // Add the languages you need. Each one loads the first time it is used.
 const languages = {
@@ -76,7 +77,16 @@ function toHighlightedLine(tokens: ThemedToken[]): HighlightedToken[] {
 	return tokens.map((token) => ({
 		content: token.content,
 		style: Object.entries(token.htmlStyle ?? {})
-			.map(([property, value]) => `${property}:${value}`)
+			.map(([property, value]) => {
+				const remap =
+					property === "--shiki-light"
+						? LIGHT_TOKEN_REMAP
+						: property === "--shiki-dark"
+							? DARK_TOKEN_REMAP
+							: undefined;
+
+				return `${property}:${remap?.[value.toUpperCase()] ?? value}`;
+			})
 			.join(";"),
 		class: "text-(--shiki-light) dark:text-(--shiki-dark)",
 	}));

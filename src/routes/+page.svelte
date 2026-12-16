@@ -269,7 +269,7 @@
     <div class="mx-auto w-full max-w-6xl px-4">
         {#if storageError}
             <p
-                class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+                class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
                 role="alert"
             >
                 {storageError}
@@ -349,7 +349,7 @@
                             <Button variant="outline"
                                 type="button"
                                 onclick={() => openStartPicker()}
-                                class="min-h-11 rounded-md border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out hover:bg-transparent hover:text-inherit motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500 dark:hover:bg-transparent dark:hover:text-inherit"
+                                class="min-h-11 rounded-md border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out hover:bg-transparent hover:text-inherit motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500 dark:hover:bg-transparent dark:hover:text-inherit"
                             >
                                 Pick a language
                             </Button>
@@ -364,7 +364,7 @@
                         {/if}
                         <a
                             href="#install"
-                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                         >
                             How code runs on your machine
                         </a>
@@ -373,7 +373,7 @@
                 <Reveal
                     class="relative lg:col-start-2 lg:row-start-1 lg:self-start"
                 >
-                    <div class="rounded-3xl">
+                    <div class="rounded-xl">
                         <DemoCard
                             highlightedCode={data.demoHighlightedCode ??
                                 undefined}
@@ -438,7 +438,7 @@
                     <li class="shrink-0">
                         <a
                             href={item.href}
-                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium whitespace-nowrap hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium whitespace-nowrap hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                         >
                             {item.label}
                         </a>
@@ -498,7 +498,7 @@
                     thumbnailSrc="/showcase/crop-predict.png"
                     thumbnailAlt="Watch a full lesson being answered on a phone"
                     animationStyle="fade"
-                    class="overflow-hidden rounded-3xl border border-neutral-200 shadow-sm dark:border-pine-800 [&>button]:block [&>button]:w-full [&_img]:block"
+                    class="overflow-hidden rounded-xl border border-neutral-200 shadow-sm dark:border-pine-800 [&>button]:block [&>button]:w-full [&_img]:block"
                 />
                 <p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
                     One lesson from start to finish: predict, run, write code,
@@ -799,7 +799,7 @@
                             </span>
                             <span
                                 aria-hidden="true"
-                                class="self-center text-2xl text-neutral-400 dark:text-neutral-500"
+                                class="self-center text-2xl text-neutral-500 dark:text-neutral-400"
                             >
                                 ›
                             </span>
@@ -858,7 +858,7 @@
                     onkeydown={handleSearchKeydown}
                     placeholder="Search by title, concept, or a word from a lesson…"
                     aria-label="Search lessons and concepts"
-                    class="mt-3 min-h-11 w-full max-w-[32rem] rounded-lg border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100"
+                    class="mt-3 min-h-11 w-full max-w-[32rem] rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900 dark:text-neutral-100"
                 />
                 {#if !searchQuery.trim() || (!searchLoading && !searchError)}
                     <p
@@ -926,7 +926,7 @@
                                             : ''}"
                                     >
                                         <span
-                                            class="rounded-full bg-neutral-900 px-2 py-0.5 text-xs font-bold text-white dark:bg-neutral-100 dark:text-neutral-900"
+                                            class="rounded-md bg-neutral-900 px-2 py-0.5 text-xs font-bold text-white dark:bg-neutral-100 dark:text-neutral-900"
                                         >
                                             {result.trackTitle}
                                         </span>
@@ -1172,7 +1172,7 @@
                             <a
                                 href="/prompts/build-stepwise-pack.md"
                                 download
-                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                             >
                                 Download prompt
                             </a>
@@ -1193,7 +1193,7 @@
                             <a
                                 href="/build-curriculum-skill.md"
                                 download
-                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                             >
                                 Download skill file
                             </a>
@@ -1211,7 +1211,7 @@
                             </span>
                             <a
                                 href="/setup/build#build-with-ai"
-                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                                class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                             >
                                 Build lessons with AI
                             </a>
@@ -1259,7 +1259,7 @@
                 </a>
                 <a
                     href="/setup/run#toolchains"
-                    class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:hover:border-emerald-500"
+                    class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
                 >
                     Language toolchains
                 </a>

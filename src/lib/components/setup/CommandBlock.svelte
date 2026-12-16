@@ -10,7 +10,7 @@
 	}: { title: string; code: string; lines: HighlightedLine[]; wrap?: boolean } = $props();
 </script>
 
-<CodeBlock.Root class="mt-3 bg-paper dark:bg-pine-950">
+<CodeBlock.Root class="mt-3 rounded-xl bg-paper dark:bg-surface-card">
 	<CodeBlock.Header>
 		<CodeBlock.Title>{title}</CodeBlock.Title>
 		<CodeBlock.Actions>
@@ -21,7 +21,7 @@
 			/>
 		</CodeBlock.Actions>
 	</CodeBlock.Header>
-	<CodeBlock.Content {wrap}>
+	<CodeBlock.Content {wrap} class="dark:bg-surface-panel">
 		{#each lines as line, index (index)}
 			<CodeBlock.Line code={line} />
 		{/each}

@@ -86,7 +86,7 @@
 	<section id="troubleshooting" aria-labelledby="troubleshooting-heading" class="mt-12 scroll-mt-32">
 		<h2 id="troubleshooting-heading" class="text-2xl font-semibold">Troubleshooting</h2>
 
-		<Accordion.Root type="multiple" bind:value={troubleOpen} class="mt-3 rounded-2xl border border-neutral-200 dark:border-pine-800">
+		<Accordion.Root type="multiple" bind:value={troubleOpen} class="mt-3 rounded-xl border border-neutral-200 dark:border-pine-800">
 			<Accordion.Item value="trouble-the-dev-port-is-busy" id="trouble-the-dev-port-is-busy" class="scroll-mt-32">
 				<Accordion.Trigger class="min-h-11 px-4 text-base">The dev port is busy</Accordion.Trigger>
 				<Accordion.Content class="px-4">

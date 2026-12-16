@@ -46,11 +46,11 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href={'/' + data.track.id} class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
+	<a href={'/' + data.track.id} class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>
 	{#if storageError}
-		<p class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
+		<p class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
 	{/if}
 	{#if data.lessonMetas.length === 0}
 	<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons in this module yet.</p>
@@ -68,9 +68,9 @@
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							<a
 								href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-neutral-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-neutral-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 							>
-							<span class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
+							<span class="rounded-md bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
 						</span>
 						<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
 							{conceptTitle(lesson.conceptId)} · about {lesson.minutes} minutes
@@ -84,10 +84,10 @@
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							{lesson.title}
 							{#if upNextId === lesson.lessonId}
-								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
+								<span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
 							{/if}
 							{#if mounted && storageOk && isFinished(lesson.lessonId)}
-								<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span>
+								<span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span>
 							{/if}
 						</span>
 						<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
@@ -112,13 +112,13 @@
 								<Button variant="outline"
 									type="button"
 									disabled
-									class="min-h-11 cursor-not-allowed rounded-lg border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 disabled:opacity-100 hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
+									class="min-h-11 cursor-not-allowed rounded-md border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 disabled:opacity-100 hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
 								>Test out: {concept.title}</Button>
 								<span class="text-neutral-600 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
-									class="inline-flex min-h-11 items-center rounded-lg border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
+									class="inline-flex min-h-11 items-center rounded-md border border-emerald-700 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-emerald-300 dark:hover:bg-emerald-950"
 								>Test out: {concept.title}</a>
 							{/if}
 						</li>

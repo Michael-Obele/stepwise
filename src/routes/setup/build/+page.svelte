@@ -133,7 +133,7 @@
 		<h3 class="mt-6 text-lg font-semibold">Your current pack files</h3>
 		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The chat AI may ask for your current track.json and latest module.json (existing-track modes). Download them here and paste the contents into the chat.</p>
 		<Collapsible.Root class="mt-3">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Track and module downloads</Collapsible.Trigger>
+			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Track and module downloads</Collapsible.Trigger>
 			<Collapsible.Content class="mt-2">
 				{#each data.packTracks as packTrack (packTrack.id)}
 					<p class="mt-4 font-medium">{packTrack.title}</p>
@@ -147,7 +147,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-4">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Modes and shipped tracks</Collapsible.Trigger>
+			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Modes and shipped tracks</Collapsible.Trigger>
 			<Collapsible.Content class="mt-3">
 				<ul class="list-disc space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 					<li>Stepwise ships complete Dart, Go, and Rust tracks today. The home page counts lessons from the content files.</li>
@@ -174,21 +174,21 @@
 			rows={14}
 			value={buildPrompt}
 			placeholder={promptError ? '' : 'Loading the prompt...'}
-			class="field-sizing-fixed mt-3 w-full rounded-xl border-neutral-300 bg-white p-4 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100 md:text-xs"
+			class="field-sizing-fixed mt-3 w-full rounded-md border-neutral-300 bg-white p-4 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900 dark:text-neutral-100 md:text-xs"
 		/>
 		{#if promptError}
 			<div class="mt-2 flex flex-wrap items-center gap-3">
 				<p role="alert" class="text-sm text-red-700 dark:text-red-300">The prompt could not be loaded from this site.</p>
-				<Button type="button" variant="outline" onclick={() => void loadPrompt()} class="min-h-11 rounded-lg border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Retry</Button>
+				<Button type="button" variant="outline" onclick={() => void loadPrompt()} class="min-h-11 rounded-md border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Retry</Button>
 			</div>
 		{/if}
 		<div class="mt-2 flex flex-wrap items-center gap-3">
 			<Button variant="default"
 				type="button"
 				onclick={() => void copyPrompt()}
-				class="min-h-11 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+				class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
 			>Copy prompt</Button>
-			<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Download prompt</a>
+			<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Download prompt</a>
 			{#if promptCopied}<p class="text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">Prompt copied. Paste it into any AI chat or coding agent.</p>{/if}
 		</div>
 	</section>
@@ -205,7 +205,7 @@
 		</ol>
 		{#if data.packTree}
 			<Collapsible.Root class="mt-4">
-				<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Example files from a track</Collapsible.Trigger>
+				<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Example files from a track</Collapsible.Trigger>
 				<Collapsible.Content class="mt-3">
 					<p class="leading-relaxed text-neutral-600 dark:text-neutral-400">Real files in this repo: content/{data.packTree.trackId}.</p>
 					{#if data.packTree.moduleTotal > data.packTree.modules.length}<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Showing first {data.packTree.modules.length} of {data.packTree.moduleTotal} modules.</p>{/if}
@@ -241,8 +241,8 @@
 		<h2 id="downloads-heading" class="text-2xl font-semibold">Downloads</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">The companion and the skill are single files. The rest go to official installers.</p>
 		<div class="mt-6 flex flex-col gap-4">
-			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+			<div class="rounded-xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="text-lg font-semibold">Stepwise companion (single file)</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Runs lesson code on your machine for a deployed copy of this site. Needs Bun. Run it. Copy the token it prints. Paste it into a lesson Companion section.</p>
 					<h4 class="mt-4 font-medium">One-command install</h4>
@@ -252,7 +252,7 @@
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
 					<CommandBlock title="Windows PowerShell install" code={CMD_INSTALL_PS} lines={installPsLines.current} wrap />
 					<Collapsible.Root bind:open={downloadsOpen} class="mt-4">
-						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Installer notes and uninstall</Collapsible.Trigger>
+						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Installer notes and uninstall</Collapsible.Trigger>
 						<Collapsible.Content class="mt-2">
 							<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 							<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
@@ -265,22 +265,22 @@
 					<CommandBlock title="Run the companion" code={CMD_COMPANION_FILE} lines={companionFileLines.current} />
 				</div>
 			</div>
-			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+			<div class="rounded-xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="text-lg font-semibold">Build-curriculum skill</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Teaches any coding agent to build a new Stepwise track or lessons. Give it to your agent. Or use the copyable prompt in <a href="#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a> above.</p>
 					<p class="mt-2 text-sm"><a href="/build-curriculum-skill.md" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download build-curriculum-skill.md</a></p>
 				</div>
 			</div>
-			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+			<div class="rounded-xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="text-lg font-semibold">Bun</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Runs the companion file. Install it from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>. Verify with the command below.</p>
 					<CommandBlock title="Check Bun" code={CMD_BUN_VERSION} lines={bunVersionLines.current} />
 				</div>
 			</div>
-			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+			<div class="rounded-xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
+				<div class="rounded-xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
 					<h3 class="text-lg font-semibold">Dart, Go, Rust, and Python toolchains</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Install the language you want to learn from its official page: <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Dart</a>, <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Go</a>, or <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Rust</a>, or <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Python</a>. Then run its verify command.</p>
 					<CommandBlock title="Check toolchains" code={CMD_VERIFY_ALL} lines={verifyAllLines.current} />

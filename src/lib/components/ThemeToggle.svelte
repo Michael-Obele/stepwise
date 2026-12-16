@@ -67,7 +67,7 @@
 <div
     role="group"
     aria-label="Theme"
-    class="relative inline-grid shrink-0 grid-cols-3 rounded-lg border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800"
+    class="relative inline-grid shrink-0 grid-cols-3 rounded-xl border border-neutral-300 bg-white p-0.5 dark:border-input dark:bg-pine-800"
 >
     <!-- Matches the outline Button variant so the active highlight slides between options. -->
     <span

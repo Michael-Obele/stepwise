@@ -218,8 +218,8 @@
 	}
 </script>
 
-<details class="group rounded-lg border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Explain with AI <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+<details class="group rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Explain with AI <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 
 	{#if disabledReason}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{disabledReason}</p>
@@ -233,7 +233,7 @@
 		{/if}
 		<a
 			href="/dashboard#ai-settings"
-			class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="mt-3 inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>Go to dashboard AI settings</a>
 	{:else}
 		{#if thread.length > 0}
@@ -248,7 +248,7 @@
 				</Accordion.Root>
 			{/if}
 			{#if latestExchange}
-				<div aria-live="polite" class="mt-3 rounded-lg bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100">
+				<div aria-live="polite" class="mt-3 rounded-xl bg-neutral-50 p-3 text-sm leading-relaxed dark:bg-pine-950 dark:text-neutral-100">
 					{#if latestExchange.user}
 						<p class="mb-2 text-xs font-medium break-words text-neutral-600 dark:text-neutral-400">{latestExchange.user.content || DEFAULT_QUESTION}</p>
 					{/if}
@@ -277,7 +277,7 @@
 				bind:value={question}
 				onkeydown={handleQuestionKeydown}
 				rows={2}
-				class="mt-1 field-sizing-fixed rounded-lg border-neutral-300 bg-white p-2 whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				class="mt-1 field-sizing-fixed rounded-md border-neutral-300 bg-white p-2 whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
 			<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Ctrl+Enter to send.</p>
 		</div>
@@ -286,12 +286,12 @@
 			variant="default"
 			disabled={asking}
 			onclick={() => void ask()}
-			class="mt-3 min-h-11 rounded-lg bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			class="mt-3 min-h-11 rounded-md bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>{asking ? 'Asking your AI...' : 'Ask AI'}</Button>
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Sent to the AI address you saved. Your key never leaves this browser except to that address.</p>
 
 		{#if error}
-			<p class="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{error}</p>
+			<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{error}</p>
 		{/if}
 		{#if thread.length > 0}
 			<Button

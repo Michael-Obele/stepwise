@@ -43,15 +43,15 @@ import { Button } from '../ui/button/index.js';
 	const wrongLine = $derived(checked && !correct && pickedLine !== undefined);
 	const verdictBoxClass = $derived(
 		doneCorrect
-			? 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+			? 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
 			: wrongLine
-				? 'rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
-				: 'rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+				? 'rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+				: 'rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
 	);
 	const explanationBoxClass = $derived(
 		doneCorrect
-			? 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
-			: 'rounded-lg bg-neutral-100 p-3 text-sm font-medium text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			? 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+			: 'rounded-xl bg-neutral-100 p-3 text-sm font-medium text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
 	);
 	const verdict = $derived(
 		revealed
@@ -76,9 +76,9 @@ import { Button } from '../ui/button/index.js';
 		{@const lineNo = li + 1}
 		<label
 			aria-label={'Line ' + lineNo + ': ' + line}
-			class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 font-mono text-sm focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {pickedLine === lineNo
+			class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 font-mono text-sm focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 focus-within:outline-none {pickedLine === lineNo
 				? 'border-emerald-700 bg-emerald-50 font-semibold ring-2 ring-emerald-700 dark:bg-emerald-950'
-				: 'border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
+				: 'border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 hover:border-neutral-400 dark:hover:border-neutral-500'}"
 		>
 			<input
 				type="radio"
@@ -92,7 +92,7 @@ import { Button } from '../ui/button/index.js';
 			<span aria-hidden="true" class="w-8 shrink-0 text-right text-neutral-500 dark:text-neutral-400 select-none">{lineNo}</span>
 			<span class="min-w-0 whitespace-pre-wrap break-all">{#if highlightedLines}{#each highlightedLines[li] ?? [] as token}{#if token.light}<span class="sw-token" style="--sw-light:{token.light}{token.dark ? ';--sw-dark:' + token.dark : ''}">{token.text}</span>{:else}{token.text}{/if}{/each}{#if (highlightedLines[li] ?? []).length === 0}{' '}{/if}{:else}{line || ' '}{/if}</span>
 			{#if showBugMark && lineNo === step.bugLine}
-				<span class="ml-auto shrink-0 rounded bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">bug</span>
+				<span class="ml-auto shrink-0 rounded-md bg-amber-200 dark:bg-amber-900 px-2 py-0.5 text-xs font-semibold text-amber-950 dark:text-amber-100">bug</span>
 			{/if}
 		</label>
 	{/each}
@@ -113,7 +113,7 @@ import { Button } from '../ui/button/index.js';
 			disabled={pickedLine === undefined}
 			aria-describedby={pickedLine === undefined ? 'spotbug-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
 		>Check</Button>
 		{#if pickedLine === undefined}<p id="spotbug-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick a line first.</p>{/if}
 	{/if}

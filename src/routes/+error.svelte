@@ -63,9 +63,9 @@
 	{/if}
 	<p class="mt-6 flex flex-wrap items-center gap-3">
 		{#if trackId}
-			<Button href={'/' + trackId} variant="default" class="min-h-11 rounded-lg bg-neutral-900 px-5 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Browse {trackTitle} lessons</Button>
+			<Button href={'/' + trackId} variant="default" class="min-h-11 rounded-md bg-neutral-900 px-5 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Browse {trackTitle} lessons</Button>
 		{/if}
-		<Button href="/#curriculum" variant="outline" class="min-h-11 rounded-lg border-neutral-300 px-5 py-2 font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">All tracks</Button>
-		<Button href="/setup" variant="outline" class="min-h-11 rounded-lg border-neutral-300 px-5 py-2 font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Setup</Button>
+		<Button href="/#curriculum" variant="outline" class="min-h-11 rounded-md border-neutral-300 px-5 py-2 font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">All tracks</Button>
+		<Button href="/setup" variant="outline" class="min-h-11 rounded-md border-neutral-300 px-5 py-2 font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Setup</Button>
 	</p>
 </main>

@@ -49,7 +49,7 @@
 <main class="preview-page">
 	<div class="mx-auto w-full max-w-3xl px-4 pt-4">
 	<div class="flex flex-wrap items-center gap-2">
-		<span class="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold tracking-wide text-amber-950 uppercase">Draft</span>
+		<span class="rounded-md bg-amber-300 px-3 py-1 text-xs font-bold tracking-wide text-amber-950 uppercase">Draft</span>
 		<span class="text-sm text-neutral-600 dark:text-neutral-400">Preview · {data.trackId} / {data.lessonId}</span>
 	</div>
 	<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Preview for authors. Learners: <a href={'/learn/' + data.trackId + '/' + data.lessonId} class="font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">open the published lesson</a> instead.</p>
@@ -57,14 +57,14 @@
 	{#if data.warnings.length === 0}
 		<p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">No warnings.</p>
 	{:else}
-		<section aria-label="Draft warnings" class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+		<section aria-label="Draft warnings" class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
 			<p class="font-semibold">Validation warnings ({data.warnings.length})</p>
 			<p class="mt-1 text-sm">These preview checks cover lesson structure, step sequence, and references (concepts, prerequisites, and next concepts). They do not compile or run the code; compile proof comes from <span class="font-mono">bun run content:check</span> in a local copy.</p>
 			<ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
 				{#each data.warnings as warning}<li>{warning}</li>{/each}
 			</ul>
 			<div class="mt-3">
-				<Button type="button" variant="outline" onclick={() => void copyFixPrompt()} class="min-h-11 rounded-lg border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-950 hover:bg-white hover:text-amber-950 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-amber-700 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800 dark:hover:text-neutral-100">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</Button>
+				<Button type="button" variant="outline" onclick={() => void copyFixPrompt()} class="min-h-11 rounded-md border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-950 hover:bg-white hover:text-amber-950 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-amber-700 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800 dark:hover:text-neutral-100">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</Button>
 				<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
 				{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm">Copy did not work here. Select the output text and copy it manually.</p>{/if}
 			</div>

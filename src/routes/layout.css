@@ -10,6 +10,10 @@
 	--color-pine-900: #0c231c;
 	--color-pine-800: #1d3a2f;
 	--color-paper: #faf8f3;
+	/* Dark surface ladder (see .dark below): page < card < raised panel. */
+	--color-surface-page: #071613;
+	--color-surface-card: #0c231c;
+	--color-surface-panel: #1d3a2f;
 	/* AA (M8): default neutral-500 #737373 is 4.47:1 on paper / 4.35:1 on neutral-100
 	   for small muted text; #666666 measures 5.41:1 / 5.27:1 there. */
     --color-neutral-500: #666666;
@@ -48,7 +52,9 @@
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
+    /* Radius is two-tier: controls use --radius-md (8px, same as the shadcn
+       Button), surfaces use --radius-xl (12px). Nothing else. */
+    --radius-xl: 0.75rem;
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
@@ -105,24 +111,31 @@
 		--diagram-node-text: #f5f5f5;
 		--diagram-edge: #a3a3a3;
 		--diagram-highlight-bg: #451a03;
-		--background: oklch(0.145 0 0);
+		/* Explicit dark surface ladder, measured against each other:
+		   page #071613 -> card #0c231c -> raised panel #1d3a2f. Cards and
+		   code/panel shells must not sit at the page level. */
+		--background: var(--color-surface-page);
 		--foreground: oklch(0.985 0 0);
-		--card: oklch(0.205 0 0);
+		--card: var(--color-surface-card);
 		--card-foreground: oklch(0.985 0 0);
-		--popover: oklch(0.205 0 0);
+		--popover: var(--color-surface-card);
 		--popover-foreground: oklch(0.985 0 0);
 		--primary: oklch(0.922 0 0);
 		--primary-foreground: oklch(0.205 0 0);
-		--secondary: oklch(0.269 0 0);
+		--secondary: var(--color-surface-panel);
 		--secondary-foreground: oklch(0.985 0 0);
-		--muted: oklch(0.269 0 0);
+		--muted: var(--color-surface-panel);
 		--muted-foreground: oklch(0.708 0 0);
-		--accent: oklch(0.269 0 0);
+		--accent: var(--color-surface-panel);
 		--accent-foreground: oklch(0.985 0 0);
 		--destructive: oklch(0.704 0.191 22.216);
+		/* Decorative dividers stay subtle on purpose (white/10). Interactive
+		   boundaries use --input: #8fb5a3 is 7.3:1 on card #0c231c and 5.5:1 on
+		   raised #1d3a2f; even over its own 30% fill (outline buttons) it stays
+		   above 3:1 on every surface. */
 		--border: oklch(1 0 0 / 10%);
-		--input: oklch(1 0 0 / 15%);
-		--ring: oklch(0.556 0 0);
+		--input: #8fb5a3;
+		--ring: #5f8a77;
 		--chart-1: oklch(0.87 0 0);
 		--chart-2: oklch(0.556 0 0);
 		--chart-3: oklch(0.439 0 0);
@@ -190,3 +203,13 @@ html[data-motion="reduce"] * {
 .dark .sw-token {
     color: var(--sw-dark, var(--sw-light, inherit));
 }
+
+/* Upstream switch fills its unchecked dark track with --input/80. After the
+   control-border token was raised that reads as a light toggle, so pin the
+   unchecked track to a mid sage: the light thumb keeps about 3.77:1 against it,
+   and the track itself stays >= 3.17:1 on page, card and raised panel. */
+.dark [data-slot="switch"][data-state="unchecked"],
+.dark [data-slot="switch"][data-unchecked] {
+	background-color: #5f8a77;
+}
+

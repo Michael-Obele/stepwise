@@ -197,7 +197,7 @@ import { Textarea } from '../ui/textarea/index.js';
 			autocomplete="off"
 			placeholder="space-separated words, or a JSON array"
 			aria-label="Program arguments"
-			class="min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			class="min-h-11 w-full rounded-md border border-neutral-300 bg-white p-2 font-mono text-sm dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		/>
 		</Label>
 		<Label class="grid gap-1 text-sm font-medium leading-normal">Standard input
@@ -210,7 +210,7 @@ import { Textarea } from '../ui/textarea/index.js';
 			autocorrect="off"
 			autocomplete="off"
 			aria-label="Standard input"
-			class="field-sizing-fixed rounded-lg border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+			class="field-sizing-fixed rounded-md border border-neutral-300 bg-white p-2 font-mono text-sm whitespace-pre-wrap dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 		></Textarea>
 		</Label>
 	</div>
@@ -221,7 +221,7 @@ import { Textarea } from '../ui/textarea/index.js';
 		data-primary-action="run"
 		disabled={busy}
 		onclick={() => void execute()}
-		class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+		class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
 	>{busy ? 'Running…' : 'Run'}</Button>
 </div>
 {/if}

@@ -38,10 +38,10 @@ import * as Select from '../ui/select/index.js';
 	const locked = $derived(revealed || skipped);
 	const checkedBoxClass = $derived(
 		revealed
-			? 'space-y-1 rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			? 'space-y-1 rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
 			: allCorrect
-				? 'space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
-				: 'space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+				? 'space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+				: 'space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
 	);
 	const doneCorrect = $derived(!examMode && checked && allCorrect);
 	const verdict = $derived(
@@ -85,7 +85,7 @@ import * as Select from '../ui/select/index.js';
 		>
 			<Select.Trigger
 				id={'match-' + pair.id}
-				class="min-h-11 min-w-52 flex-1 rounded-lg border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-pine-800 px-3 py-2 text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+				class="min-h-11 min-w-52 flex-1 rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 px-3 py-2 text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>
 				<Select.Value placeholder="choose" />
 			</Select.Trigger>
@@ -115,7 +115,7 @@ import * as Select from '../ui/select/index.js';
 			{/if}
 		</ul>
 	{:else if skipped && !examMode}
-		<div class="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">Task skipped. <SayText text={step.explanation} allowLinks /></div>
+		<div class="rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">Task skipped. <SayText text={step.explanation} allowLinks /></div>
 	{/if}
 </div>
 
@@ -127,7 +127,7 @@ import * as Select from '../ui/select/index.js';
 			disabled={!allChosen}
 			aria-describedby={!allChosen ? 'match-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
 		>Check</Button>
 		{#if !allChosen}<p id="match-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Choose a pair for every item first.</p>{/if}
 	{/if}

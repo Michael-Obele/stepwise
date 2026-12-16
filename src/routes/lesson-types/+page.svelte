@@ -126,7 +126,7 @@
 									onclick={() => selectType(entry.id, { scroll: true, focus: true })}
 									class="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {selectedId === entry.id
 										? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-800 dark:border-emerald-500 dark:bg-pine-800 dark:text-emerald-200'
-										: 'border-neutral-300 bg-white text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-300 dark:hover:border-emerald-500 dark:hover:text-emerald-200'}"
+										: 'border-neutral-300 bg-white text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-input dark:bg-pine-900 dark:text-neutral-300 dark:hover:border-emerald-500 dark:hover:text-emerald-200'}"
 								>
 									<span>{entry.label}</span>
 									<span class="font-mono text-xs">{entry.id}</span>
@@ -148,7 +148,7 @@
 				<p class="sr-only" aria-live="polite" aria-atomic="true">Selected type: {selected.label} ({selected.id}).</p>
 				<p class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">{selected.blurb}</p>
 
-				<div class="mt-4 flex max-w-3xl flex-wrap items-center gap-3 rounded-md border border-neutral-200 bg-white p-3 dark:border-pine-800 dark:bg-pine-900">
+				<div class="mt-4 flex max-w-3xl flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white p-3 dark:border-pine-800 dark:bg-pine-900">
 					<p class="min-w-0 flex-1 text-sm leading-relaxed">
 						<span class="font-medium">Ask the AI:</span>
 						<span>&ldquo;{selected.askHint}&rdquo;</span>
@@ -157,7 +157,7 @@
 						type="button"
 						variant="outline"
 						onclick={() => void copyAskHint()}
-						class="min-h-11 rounded-md border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+						class="min-h-11 rounded-md border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
 					>
 						{copied ? 'Copied' : 'Copy prompt line'}
 					</Button>
@@ -167,7 +167,7 @@
 					{/if}
 				</div>
 
-				<div class="mt-4 min-w-0 max-w-3xl overflow-hidden rounded-md border border-neutral-200 dark:border-pine-800">
+				<div class="mt-4 min-w-0 max-w-3xl overflow-hidden rounded-xl border border-neutral-200 dark:border-pine-800">
 					{#key selected.id}
 						<Player lesson={selected.lesson} trackId={selected.trackId} trackTitle="Lesson types" recordProgress={false} embedded />
 					{/key}
@@ -181,7 +181,7 @@
 		<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 			The full list in one place, for reading and for copying into a prompt. Choose a name to read it, or Try it to open its live example above.
 		</p>
-		<div class="mt-4 hidden min-w-0 overflow-x-auto rounded-md border border-neutral-200 lg:block dark:border-pine-800">
+		<div class="mt-4 hidden min-w-0 overflow-x-auto rounded-xl border border-neutral-200 lg:block dark:border-pine-800">
 			<table class="w-full text-left text-sm">
 				<thead class="bg-neutral-50 dark:bg-pine-900">
 					<tr>
@@ -213,7 +213,7 @@
 			</table>
 		</div>
 
-		<div class="mt-4 rounded-md border border-neutral-200 lg:hidden dark:border-pine-800">
+		<div class="mt-4 rounded-xl border border-neutral-200 lg:hidden dark:border-pine-800">
 			<Accordion.Root type="multiple">
 				{#each entries as entry (entry.id)}
 					<Accordion.Item value={entry.id}>
@@ -241,7 +241,7 @@
 								size="sm"
 								aria-label={`Try it: ${entry.label} (${entry.id})`}
 								onclick={() => selectType(entry.id, { scroll: true, focus: true })}
-								class="mt-3 min-h-11 rounded-md border-neutral-300 bg-white px-3 shadow-none hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100 dark:hover:bg-pine-900"
+								class="mt-3 min-h-11 rounded-md border-neutral-300 bg-white px-3 shadow-none hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900 dark:text-neutral-100 dark:hover:bg-pine-900"
 							>
 								Try it
 							</Button>

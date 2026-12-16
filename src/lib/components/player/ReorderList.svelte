@@ -251,7 +251,7 @@ import { Label } from '../ui/label/index.js';
 	}
 
 	const btn =
-		'inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
+		'inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40';
 	const rowText = $derived(mode === 'parsons' ? 'font-mono text-sm whitespace-pre' : 'text-sm');
 </script>
 
@@ -268,7 +268,7 @@ import { Label } from '../ui/label/index.js';
 {#if mode === 'parsons'}
 	<h3 class="mb-2 font-medium">Lines to place</h3>
 	<ul
-		class="space-y-2 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 p-3"
+		class="space-y-2 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-600 p-3"
 		aria-label="Lines to place"
 		use:dndzone={{ items: trayItems, flipDurationMs: flipMs, dragDisabled: locked || !dragOn }}
 		onconsider={considerTray}
@@ -277,7 +277,7 @@ import { Label } from '../ui/label/index.js';
 		{#each trayItems as item (item.id)}
 			<li
 				animate:flip={{ duration: flipMs }}
-				class="flex cursor-default! flex-wrap items-center gap-2 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 px-3 py-2"
+				class="flex cursor-default! flex-wrap items-center gap-2 rounded-xl border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 px-3 py-2"
 			>
 				{#if dragOn && !locked}<GripVertical class="size-4 shrink-0 cursor-grab text-neutral-400 dark:text-neutral-500" aria-hidden="true" />{/if}
 				{#if !dragOn}
@@ -309,7 +309,7 @@ import { Label } from '../ui/label/index.js';
 	{#each placedItems as item, i (item.id)}
 		<li
 			animate:flip={{ duration: flipMs }}
-			class="flex cursor-default! flex-wrap items-center gap-2 rounded-lg border border-emerald-700/40 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 px-3 py-2"
+			class="flex cursor-default! flex-wrap items-center gap-2 rounded-xl border border-emerald-700/40 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 px-3 py-2"
 		>
 			{#if dragOn && !locked}<GripVertical class="size-4 shrink-0 cursor-grab text-neutral-400 dark:text-neutral-500" aria-hidden="true" />{/if}
 			<span class="w-7 shrink-0 text-right font-mono text-xs text-neutral-600 dark:text-neutral-300" aria-hidden="true">{i + 1}.</span>
@@ -325,14 +325,14 @@ import { Label } from '../ui/label/index.js';
 	{/each}
 </ol>
 {#if placedItems.length === 0}
-	<p class="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-600 p-3 text-sm text-neutral-600 dark:text-neutral-400">
+	<p class="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-600 p-3 text-sm text-neutral-600 dark:text-neutral-400">
 		Place lines from the tray to build your program.
 	</p>
 {/if}
 
 <div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
 	{#if !examMode && revealed}
-		<div class="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">
+		<div class="rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">
 			<p class="font-medium">Revealed.</p>
 			<SayText text={explanation} allowLinks />
 			{#if mode === 'order'}
@@ -343,19 +343,19 @@ import { Label } from '../ui/label/index.js';
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
 	{:else if skipped && !examMode}
-		<div class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
+		<div class="rounded-xl bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">
 			<p class="font-medium">Task skipped.</p>
 			<SayText text={explanation} allowLinks />
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
 	{:else if doneCorrect}
-		<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+		<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
 			<p class="font-medium"><span class="text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> Correct.</p>
 			<SayText text={explanation} allowLinks />
 			{#if expectedOutput !== undefined}<p class="mt-2">Expected output: {expectedOutput}</p>{/if}
 		</div>
 	{:else if checked && !examMode}
-		<ul class="space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
+		<ul class="space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
 			{#if unplacedSolution.length > 0}<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> {unplacedSolution.length} of {solutionOrder.length} lines are not placed yet: {unplacedSolution.map(labelOf).join(', ')}.</li>{/if}
 			{#if mode === 'order'}
 				<li>
@@ -391,7 +391,7 @@ import { Label } from '../ui/label/index.js';
 			disabled={mode === 'parsons' && placed.length === 0}
 			aria-describedby={mode === 'parsons' && unplacedSolution.length > 0 ? 'reorder-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 cursor-pointer font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 cursor-pointer font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
 		>Check</Button>
 	{#if mode === 'parsons' && unplacedSolution.length > 0}<p id="reorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place every solution line first.</p>{/if}
 	{/if}
@@ -417,7 +417,7 @@ import { Label } from '../ui/label/index.js';
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'reorder-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-lg bg-neutral-900 px-4 py-2 min-h-11 cursor-pointer font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 cursor-pointer font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
 			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="reorder-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>

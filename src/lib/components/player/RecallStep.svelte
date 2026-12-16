@@ -71,10 +71,10 @@ import * as Select from '../ui/select/index.js';
 	const allCorrect = $derived(step.blanks.every((b) => isBlankCorrect(b.id)));
 	const checkedBoxClass = $derived(
 		revealed
-			? 'space-y-1 rounded-lg bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			? 'space-y-1 rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
 			: allCorrect
-				? 'space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
-				: 'space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+				? 'space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+				: 'space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
 	);
 	const allAnswered = $derived(
 		step.mode === 'choice'
@@ -140,7 +140,7 @@ import * as Select from '../ui/select/index.js';
 				<Select.Trigger
 					id={'recall-choice-' + blankId}
 					style="width: {selectWidth(blankId) + 5}ch"
-					class="mx-1 inline-flex min-h-11 max-w-none items-center rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="mx-1 inline-flex min-h-11 max-w-none items-center rounded-md border border-neutral-400 dark:border-input bg-white dark:bg-pine-800 px-1 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					<Select.Value placeholder="choose" />
 				</Select.Trigger>
@@ -160,7 +160,7 @@ import * as Select from '../ui/select/index.js';
 				disabled={locked}
 				oninput={(e) => handleText(blankId, e)}
 				aria-describedby={tblank && tblank.hint && !examMode ? 'recall-hint-' + blankId : undefined}
-				class="mx-1 inline-block min-h-11 w-40 max-w-full rounded border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-pine-800 px-2 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+				class="mx-1 inline-block min-h-11 w-40 max-w-full rounded-md border border-neutral-400 dark:border-input bg-white dark:bg-pine-800 px-2 py-0.5 align-baseline text-sm text-neutral-900 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			/>
 					{#if tblank && tblank.hint && !examMode}<span id={'recall-hint-' + blankId} class="text-sm text-neutral-600 dark:text-neutral-400">{tblank.hint}</span>{/if}
 				{/if}
@@ -183,7 +183,7 @@ import * as Select from '../ui/select/index.js';
 				{#if allCorrect}<li class="font-medium">All blanks correct.</li>{/if}
 			</ul>
 		{:else if skipped && !examMode}
-			<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue.</p>
+			<p class="rounded-xl bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Task skipped. You can continue.</p>
 		{/if}
 	</div>
 
@@ -194,7 +194,7 @@ import * as Select from '../ui/select/index.js';
 				data-primary-action="check"
 				disabled={!allAnswered}
 				aria-describedby={!allAnswered ? 'recall-check-hint' : undefined}
-				class="rounded-lg bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+				class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
 			>Check</Button>
 			{#if !allAnswered}<p id="recall-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">{step.mode === 'choice' ? 'Pick an answer for every blank first.' : 'Fill in every blank first.'}</p>{/if}
 		</div>
@@ -204,21 +204,21 @@ import * as Select from '../ui/select/index.js';
 
 {#if closing}
 	{#if step.nextConcept}
-		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
+		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
 	{/if}
 	<DocsLine {sources} />
 	<div aria-live="polite" aria-atomic="true" class="mt-5 min-h-6">
 		{#if submitted}
-			<p class="rounded-lg bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Exam submitted.</p>
+			<p class="rounded-xl bg-neutral-100 dark:bg-pine-800 p-3 text-sm text-neutral-800 dark:text-neutral-200">Exam submitted.</p>
 		{:else if finished}
-			<p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
+			<p class="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">{probe ? 'Concept tested out.' : 'Lesson finished.'}</p>
 		{:else}
 			<Button variant="default"
 				type="button"
 				disabled={!done}
 				aria-describedby={!done ? 'recall-finish-hint' : undefined}
 				onclick={onFinish}
-				class="rounded-lg bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+				class="rounded-md bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
 			>{examMode ? 'Submit exam' : 'Finish lesson'}</Button>
 			{#if !done}<p id="recall-finish-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall; after two tries you can show the answer to finish.'}</p>{/if}
 		{/if}

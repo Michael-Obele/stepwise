@@ -56,7 +56,7 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 						<li>
 							<a
 								href={'/' + track.id}
-								class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300"
+								class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300"
 							>Learn {track.title}</a
 							>
 						</li>
@@ -64,7 +64,7 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 					<li>
 						<a
 							href="/#any-language"
-							class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300"
+							class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300"
 						>Any language pack</a
 						>
 					</li>
@@ -75,19 +75,19 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 				<h2 class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Resources</h2>
 				<ul class="mt-3 flex flex-col gap-1">
 					<li>
-						<a href="/setup" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Setup</a>
+						<a href="/setup" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Setup</a>
 					</li>
 					<li>
-						<a href="/lesson-types" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Lesson types</a>
+						<a href="/lesson-types" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Lesson types</a>
 					</li>
 					<li>
-						<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Dashboard</a>
+						<a href="/dashboard" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Dashboard</a>
 					</li>
 					<li>
-						<a href="/about" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">About</a>
+						<a href="/about" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">About</a>
 					</li>
 					<li>
-						<a href="https://github.com/Michael-Obele/stepwise" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">GitHub repo</a>
+						<a href="https://github.com/Michael-Obele/stepwise" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">GitHub repo</a>
 					</li>
 				</ul>
 			</nav>
@@ -96,13 +96,13 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 				<h2 class="text-xs font-bold tracking-widest text-emerald-800 uppercase dark:text-emerald-300">Downloads</h2>
 				<ul class="mt-3 flex flex-col gap-1">
 					<li>
-						<a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Companion file</a>
+						<a href="/downloads/stepwise-companion.mjs" download class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Companion file</a>
 					</li>
 					<li>
-						<a href="/build-curriculum-skill.md" download class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Build curriculum skill</a>
+						<a href="/build-curriculum-skill.md" download class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Build curriculum skill</a>
 					</li>
 					<li>
-						<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Build a pack prompt</a>
+						<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300 dark:hover:text-emerald-300">Build a pack prompt</a>
 					</li>
 				</ul>
 			</nav>

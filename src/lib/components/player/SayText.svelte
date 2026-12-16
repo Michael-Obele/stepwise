@@ -108,7 +108,7 @@
 
 {#snippet inline(segs: Seg[])}
 	{#each segs as seg}
-		{#if seg.kind === 'code'}<code class="rounded bg-neutral-200 px-1 py-0.5 font-mono text-[0.9em] dark:bg-neutral-800">{seg.text}</code>{:else if seg.kind === 'strong'}<strong>{@render inline(seg.children ?? [])}</strong>{:else if seg.kind === 'link'}<a href={seg.href} target="_blank" rel="noreferrer" class="rounded-sm text-emerald-800 underline dark:text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{@render inline(seg.children ?? [])}</a>{:else}{seg.text}{/if}
+		{#if seg.kind === 'code'}<code class="rounded-md bg-neutral-200 px-1 py-0.5 font-mono text-[0.9em] dark:bg-neutral-800">{seg.text}</code>{:else if seg.kind === 'strong'}<strong>{@render inline(seg.children ?? [])}</strong>{:else if seg.kind === 'link'}<a href={seg.href} target="_blank" rel="noreferrer" class="rounded-md text-emerald-800 underline dark:text-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{@render inline(seg.children ?? [])}</a>{:else}{seg.text}{/if}
 	{/each}
 {/snippet}
 

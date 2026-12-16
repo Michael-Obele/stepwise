@@ -776,16 +776,16 @@
 	<SavingStatus />
 
 	{#if mounted && finishedRecords.length === 0 && answerRecords.length === 0}
-		<section aria-labelledby="first-run-heading" class="mt-8 rounded-md border border-neutral-200 bg-white p-5 dark:border-pine-800 dark:bg-pine-900">
+		<section aria-labelledby="first-run-heading" class="mt-8 rounded-xl border border-neutral-200 bg-white p-5 dark:border-pine-800 dark:bg-pine-900">
 			<h2 id="first-run-heading" class="text-xl font-semibold">Start with one lesson</h2>
 			<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Pick a language and read one. Nothing to install to read.</p>
 			<div class="mt-4 flex flex-wrap gap-2">
 				<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Pick a language</a>
 			</div>
 			<div class="mt-3 flex flex-wrap gap-2">
-				<a href="/setup/run" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Run code on your machine</a>
-				<a href="/#build-ai" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Build with AI</a>
-				<a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Setup page</a>
+				<a href="/setup/run" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Run code on your machine</a>
+				<a href="/#build-ai" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Build with AI</a>
+				<a href="/setup" class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Setup page</a>
 			</div>
 		</section>
 	{:else if mounted && continueLesson}
@@ -802,7 +802,7 @@
 	</section>
 	{/if}
 	{#if storageError}
-		<p class="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
+		<p class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
 	{/if}
 
 	{#if mounted}
@@ -828,7 +828,7 @@
 
 	<section aria-labelledby="tracks-progress-heading" class="mt-8">
 		<h2 id="tracks-progress-heading" class="text-xl font-semibold">Progress by track</h2>
-		<div class="mt-3 overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-pine-800 dark:bg-pine-900">
+		<div class="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-pine-800 dark:bg-pine-900">
 			<Table.Root>
 				<Table.Header>
 					<Table.Row class="hover:bg-transparent">
@@ -904,7 +904,7 @@
 	<section aria-labelledby="setup-data-heading" class="mt-8">
 		<Collapsible.Root bind:open={setupOpen}>
 			<h2 id="setup-data-heading" class="sr-only">Setup and data</h2>
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">
+			<Collapsible.Trigger class="inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">
 				<span>Setup and data</span>
 				<span class="text-sm font-normal text-neutral-600 dark:text-neutral-400">{setupOpen ? "Hide" : "Show"}</span>
 			</Collapsible.Trigger>
@@ -919,11 +919,11 @@
 					<p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
 						<span aria-hidden="true" class="size-2.5 shrink-0 rounded-full {companionStatusDotClass(companionStatus.kind)}"></span>
 						<span>Companion: {companionStatusPhrase(companionStatus.kind)}</span>
-						<Button type="button" variant="outline" onclick={() => void retryCompanionCheck()} disabled={companionChecking} class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-white hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{companionChecking ? "Checking…" : "Retry check"}</Button>
+						<Button type="button" variant="outline" onclick={() => void retryCompanionCheck()} disabled={companionChecking} class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-white hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{companionChecking ? "Checking…" : "Retry check"}</Button>
 					</p>
 					<CompanionPairing onTokenSaved={() => { tokenSaved = !!getCompanionToken(); }} />
 					<h3 id="runner-heading" class="mt-8 scroll-mt-24 text-lg font-semibold">Code runners</h3>
-					<div class="mt-3 rounded-md border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900">
+					<div class="mt-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900">
 						<RunnerStatus />
 					</div>
 				</div>
@@ -937,13 +937,13 @@
 					<div class="mt-6 border-t border-neutral-200 pt-6 dark:border-pine-800">
 						<h4 class="font-medium">Progress file</h4>
 						<div class="mt-2 flex flex-wrap gap-2">
-							<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-pine-800">
+							<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-input">
 								Import progress
 								<input type="file" accept=".json,application/json" class="sr-only" onchange={(e) => void handleImportFile(e)} />
 							</label>
 						</div>
 						{#if progressImportError}
-							<p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressImportError} Your current progress is untouched.</p>
+							<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressImportError} Your current progress is untouched.</p>
 						{/if}
 						{#if progressImportMessage}
 							<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{progressImportMessage}</p>
@@ -951,13 +951,13 @@
 						<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
 						{#if progressImportPending}
 							{@const counts = progressCounts(progressImportPending)}
-							<div class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+							<div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
 								<p class="text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers? This replaces your current progress.</p>
 								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Demo pick and lesson positions also reset. They are not in the file.</p>
 								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Theme choice, companion token, and port stay. Motion comes from the file, or resets to system if the file has none.</p>
 								<div class="mt-2 flex flex-wrap gap-2">
 									<Button type="button" variant="default" onclick={() => void confirmImport()} class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Confirm import</Button>
-									<Button type="button" variant="outline" onclick={() => (progressImportPending = null)} class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-transparent dark:hover:bg-transparent">Cancel</Button>
+									<Button type="button" variant="outline" onclick={() => (progressImportPending = null)} class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent">Cancel</Button>
 								</div>
 							</div>
 						{/if}
@@ -966,7 +966,7 @@
 					<div class="mt-6 border-t border-neutral-200 pt-6 dark:border-pine-800">
 						<h4 class="font-medium">Reset</h4>
 						{#if progressResetConfirm}
-							<div class="mt-2 rounded-md border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
+							<div class="mt-2 rounded-xl border border-red-300 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950">
 								<p class="text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Delete finished lessons, answers, and settings saved in this browser? This includes motion, demo pick, and lesson positions.</p>
 								<p class="mt-1 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">Theme choice, companion token, and port stay. They are saved outside progress storage.</p>
 								<div class="mt-2 flex flex-wrap gap-2">
@@ -982,7 +982,7 @@
 				<section id="import-curriculum" aria-labelledby="import-heading" class="mt-8 scroll-mt-24">
 					<Collapsible.Root class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
 						<h3 id="import-heading" class="text-lg font-semibold">Import a curriculum pack</h3>
-						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">How import works</Collapsible.Trigger>
+						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">How import works</Collapsible.Trigger>
 						<Collapsible.Content class="basis-full w-full">
 							<div class="mt-1 max-w-2xl space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 								<p>Pick a pack file, lesson files, or a folder. Files are checked in this browser first. The companion then writes them to <code class="font-mono">./content</code> on this computer. Nothing goes to a Stepwise server. Importing the same path again replaces that file. A new lesson file needs its updated module file too.</p>
@@ -1001,7 +1001,7 @@
 								<div>
 									<Label for="paste-track" class="leading-5 font-medium">Track for single lesson or module paste</Label>
 									<Select.Root type="single" bind:value={pasteTrackId} items={pasteTrackItems} onValueChange={() => { pasteModuleId = ''; }}>
-										<Select.Trigger id="paste-track" aria-label="Track for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">
+										<Select.Trigger id="paste-track" aria-label="Track for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100">
 											<Select.Value placeholder="Auto (only track)" />
 										</Select.Trigger>
 										<Select.Content>
@@ -1013,7 +1013,7 @@
 								<div>
 									<Label for="paste-module" class="leading-5 font-medium">Module for single lesson or module paste</Label>
 									<Select.Root type="single" bind:value={pasteModuleId} items={pasteModuleItems}>
-										<Select.Trigger id="paste-module" aria-label="Module for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100">
+										<Select.Trigger id="paste-module" aria-label="Module for single lesson or module paste" class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100">
 											<Select.Value placeholder="Auto (from concept or existing id)" />
 										</Select.Trigger>
 										<Select.Content>
@@ -1029,25 +1029,25 @@
 								</div>
 							</div>
 							<Label for="paste-pack" class="mt-3 leading-5 font-medium">Paste a pack file</Label>
-							<Textarea id="paste-pack" bind:value={pasteText} rows={4} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 md:text-xs" />
+							<Textarea id="paste-pack" bind:value={pasteText} rows={4} aria-label="Paste a pack file" placeholder="Paste stepwise-pack JSON here" class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 md:text-xs" />
 							<div class="mt-2 flex flex-wrap items-center gap-3">
 								<p class="min-w-0 flex-1 text-xs text-neutral-500 dark:text-neutral-400">Paste a full pack, one lesson, or one module. Draft saves in this browser automatically.</p>
 								<Button type="button" variant="default" onclick={parsePastedPack} class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Parse pasted pack</Button>
 							</div>
-							{#if pasteError}<p class="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
+							{#if pasteError}<p class="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{pasteError}</p>{/if}
 						</Tabs.Content>
 						<Tabs.Content value="files" class="mt-3">
 							<div class="flex flex-wrap gap-2">
-								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-input">
 									Choose lesson files
 									<input type="file" accept=".json,.md" multiple class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
 								</label>
-								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-neutral-700">
+								<label class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-input">
 									Choose a folder
 									<input type="file" accept=".json,.md" multiple use:folderAttr class="sr-only" onchange={(e) => void stageFiles((e.currentTarget as HTMLInputElement).files)} />
 								</label>
 								{#if staged.length > 0}
-									<Button type="button" variant="outline" onclick={() => { staged = []; importResult = null; importError = ''; }} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700 dark:bg-transparent dark:hover:bg-transparent">Clear list</Button>
+									<Button type="button" variant="outline" onclick={() => { staged = []; importResult = null; importError = ''; }} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent">Clear list</Button>
 								{/if}
 							</div>
 							<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Folder choice works in Chromium browsers. Elsewhere, pick the JSON files and keep paths like go/modules/01-basics/lessons/01-hello.json.</p>
@@ -1058,11 +1058,11 @@
 						<p class="mt-3 text-xs text-neutral-500 dark:text-neutral-400">Staged files are not kept after reload. Import or remove them before leaving this page.</p>
 						<ul aria-label="Files ready to import" class="mt-3 flex flex-col gap-2">
 							{#each staged as file (file.rawPath + '|' + file.path)}
-								<li class="flex flex-wrap items-center gap-2 rounded-md border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
+								<li class="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900">
 									{#if file.ok}
-										<span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
+										<span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Ready</span>
 									{:else}
-										<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
+										<span class="rounded-md bg-red-700 px-2 py-0.5 text-xs font-bold text-white">Rejected</span>
 									{/if}
 									<span class="font-mono text-xs break-all">{file.path}</span>
 									{#if !file.ok}<span class="w-full text-xs text-red-800 dark:text-red-300">{file.reason}</span>{/if}
@@ -1074,16 +1074,16 @@
 							<p class="text-sm text-neutral-600 dark:text-neutral-400">Files above marked Ready are checked in this browser. The companion checks paths again before writing.</p>
 						</div>
 						<div class="mt-3">
-							<Button type="button" variant="outline" onclick={downloadStagedZip} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Download expanded files (.zip)</Button>
+							<Button type="button" variant="outline" onclick={downloadStagedZip} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Download expanded files (.zip)</Button>
 							<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Unzip into your Stepwise copy's content folder, then run <code class="font-mono">bun run content:check</code>.</p>
 						</div>
 					{/if}
 						{#if importError}
-							<p class="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
+							<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{importError}</p>
 						{/if}
 
 						{#if importResult}
-							<div class="mt-3 rounded-md border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
+							<div class="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950" aria-live="polite">
 								{#if importResult.targetDir}
 									<p class="text-sm text-emerald-950 dark:text-emerald-100">Wrote {importResult.written.length} files to <span class="font-mono break-all">{importResult.targetDir}</span></p>
 								{/if}
@@ -1105,8 +1105,8 @@
 							</div>
 						{/if}
 
-						<details class="group mt-4 rounded-md border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
-							<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+						<details class="group mt-4 rounded-xl border border-neutral-200 p-4 dark:border-pine-800" open={companionDown || undefined}>
+							<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">No companion? Import by hand <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
 							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 								This path needs a Stepwise clone served locally. Copy the files into that clone's <code class="font-mono">./content</code> folder (see the <a href="/setup/run#clone" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">setup clone section</a>), then reload that local copy.
 							</p>
@@ -1122,38 +1122,38 @@
 						<div class="mt-4 flex max-w-2xl flex-col gap-4">
 							<div>
 								<Label for="ai-base-url" class="leading-5 font-medium">Base URL</Label>
-								<Input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+								<Input id="ai-base-url" type="text" bind:value={aiBaseUrl} oninput={() => markAiDirty('baseUrl')} placeholder="https://api.openai.com/v1" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100" />
 							</div>
 							<div>
 								<Label for="ai-model" class="leading-5 font-medium">Model</Label>
-								<Input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+								<Input id="ai-model" type="text" bind:value={aiModel} oninput={() => markAiDirty('model')} placeholder="For example gpt-4o-mini" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100" />
 							</div>
 							<div>
 								<Label for="ai-key" class="leading-5 font-medium">API key</Label>
 								<div class="mt-1 flex gap-2">
-									<Input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 w-auto min-w-0 flex-1 border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
-									<Button type="button" variant="outline" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="min-h-11 min-w-11 shrink-0 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiKeyVisible ? 'Hide' : 'Show'}</Button>
+									<Input id="ai-key" type={aiKeyVisible ? 'text' : 'password'} autocomplete="off" bind:value={aiKey} oninput={() => markAiDirty('key')} class="min-h-11 w-auto min-w-0 flex-1 border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100" />
+									<Button type="button" variant="outline" onclick={() => (aiKeyVisible = !aiKeyVisible)} aria-pressed={aiKeyVisible} aria-label={aiKeyVisible ? 'Hide API key' : 'Show API key'} class="min-h-11 min-w-11 shrink-0 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiKeyVisible ? 'Hide' : 'Show'}</Button>
 								</div>
 							</div>
 							<div>
 								<Label for="ai-instructions" class="leading-5 font-medium">Your instructions (optional)</Label>
-								<Textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100" />
+								<Textarea id="ai-instructions" bind:value={aiInstructions} oninput={() => markAiDirty('instructions')} rows={2} class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100" />
 							</div>
 						</div>
 						<div class="mt-4 flex flex-wrap gap-2">
 							<Button type="button" variant="default" onclick={saveAiSettings} class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Save</Button>
-							<Button type="button" variant="outline" disabled={aiTesting} onclick={() => void testAiConnection()} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiTesting ? 'Testing connection...' : 'Test connection'}</Button>
-							<Button type="button" variant="outline" onclick={clearAiSettings} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-neutral-700 dark:bg-transparent dark:hover:bg-transparent">Clear saved key</Button>
+							<Button type="button" variant="outline" disabled={aiTesting} onclick={() => void testAiConnection()} class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{aiTesting ? 'Testing connection...' : 'Test connection'}</Button>
+							<Button type="button" variant="outline" onclick={clearAiSettings} class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent">Clear saved key</Button>
 						</div>
 						<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
 							Your key stays only in this browser. It is never sent to Stepwise. It is not included in progress export. Requests go directly to the base URL you set above. Lesson context uses a fixed allowlist. Hidden lesson data is not sent. That includes solutions, tests, answers, and why fields. Your question goes to your provider. Your current code or picks for this step go to your provider. The conversation goes to your provider too.
 						</p>
-						{#if aiError}<p class="mt-3 max-w-2xl rounded-md bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
+						{#if aiError}<p class="mt-3 max-w-2xl rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{aiError}</p>{/if}
 						{#if aiStatus}<p class="mt-3 text-sm text-emerald-900 dark:text-emerald-100" role="status">{aiStatus}</p>{/if}
 					</section>
 				<section aria-labelledby="motion-heading" class="mt-8">
 						<h3 id="motion-heading" class="scroll-mt-24 text-lg font-semibold">Motion</h3>
-						<div role="group" aria-label="Reduced motion" class="mt-2 inline-flex rounded-md border border-neutral-300 bg-white p-0.5 dark:border-pine-800 dark:bg-pine-800">
+						<div role="group" aria-label="Reduced motion" class="mt-2 inline-flex rounded-xl border border-neutral-300 bg-white p-0.5 dark:border-input dark:bg-pine-800">
 							{#each motionOptions as option (option.value)}
 								<Button type="button" variant="ghost" aria-pressed={reducedMotion === option.value} onclick={() => applyMotion(option.value)} class="min-h-11 rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion === option.value ? 'bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100' : 'hover:bg-transparent hover:text-emerald-700'}">{option.label}</Button>
 							{/each}

@@ -52,7 +52,7 @@ import { Button } from '../ui/button/index.js';
 {#if visible}
 	<div
 		role="status"
-		class="mb-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-pine-800 dark:bg-pine-950"
+		class="mb-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-pine-800 dark:bg-pine-950"
 	>
 		<p class="text-sm"><strong>This step runs code on your machine.</strong></p>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
@@ -68,7 +68,7 @@ import { Button } from '../ui/button/index.js';
 			<Button variant="outline"
 				type="button"
 				onclick={dismiss}
-				class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-5 py-2 font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-5 py-2 font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			>Not now</Button>
 			>
 		</div>
