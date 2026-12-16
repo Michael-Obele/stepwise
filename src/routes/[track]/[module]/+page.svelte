@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, missingPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../../lib/progress/logic';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../../lib/progress/logic';
 	import { loadProgress } from '../../../lib/progress/store';
 	import { Button } from '../../../lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
@@ -26,12 +26,6 @@
 	}
 	function missingConceptTitles(prerequisites: string[]): string[] {
 		return missingConceptPrerequisites(data.track.id, prerequisites, finishedConcepts).map(conceptTitle);
-	}
-	function missingFor(lessonId: string, prerequisites: string[]): string[] {
-		return missingPrerequisites(
-			{ trackId: data.track.id, lessonId, conceptId: '', prerequisites },
-			finishedConcepts
-		).map(conceptTitle);
 	}
 	// One definition everywhere: the track-wide next lesson in catalog order.
 	const nextLesson = $derived(mounted && storageOk ? nextLessonInOrder(data.allLessons, finishedKeys) : undefined);
@@ -60,24 +54,24 @@
 	{/if}
 	{#if data.lessonMetas.length === 0}
 	<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons in this module yet.</p>
+	{:else}
+	<p class="mt-8 text-sm text-neutral-600 dark:text-neutral-400">Locked lessons are marked. Finish the earlier lesson to unlock, or open it anyway.</p>
 	{/if}
-	<ol class="mt-8 flex flex-col gap-3">
+	<ol class="mt-3 flex flex-col gap-3">
 		{#each data.lessonMetas as lesson}
-			{@const missing = missingFor(lesson.lessonId, lesson.prerequisites)}
 			{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 			<li>
 				{#if locked}
 					<div
-						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 text-neutral-500 dark:text-neutral-400 shadow-sm"
+						class="block rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 text-neutral-600 dark:text-neutral-400 shadow-sm"
 					>
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							<a
 								href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-								class="inline-flex min-h-11 items-center font-medium text-neutral-500 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-neutral-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-neutral-400 rounded-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 							>
 							<span class="rounded-full bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
 						</span>
-						<span class="mt-1 block text-sm">Locked: finish {missing.join(', ')} first. You can still open it.</span>
 						<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
 							{conceptTitle(lesson.conceptId)} · about {lesson.minutes} minutes
 						</span>
@@ -118,9 +112,9 @@
 								<Button variant="outline"
 									type="button"
 									disabled
-									class="min-h-11 cursor-not-allowed rounded-lg border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-500 opacity-60 hover:bg-transparent hover:text-neutral-500 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
+									class="min-h-11 cursor-not-allowed rounded-lg border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 disabled:opacity-100 hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
 								>Test out: {concept.title}</Button>
-								<span class="text-neutral-500 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
+								<span class="text-neutral-600 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 							{:else}
 								<a
 									href={'/learn/' + data.track.id + '/' + concept.probeLessonId}
