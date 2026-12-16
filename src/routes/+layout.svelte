@@ -80,11 +80,13 @@
 >
     Skip to main content
 </a>
-<SiteNav tracks={data.navTracks} />
+<div class="flex min-h-screen flex-col">
+    <SiteNav tracks={data.navTracks} />
 
-<div id="main-content" tabindex="-1" class="focus:outline-none">
-    {@render children()}
+    <div id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+        {@render children()}
+    </div>
+    <SiteFooter tracks={data.navTracks} />
 </div>
-<SiteFooter tracks={data.navTracks} />
 <Toaster theme={toastTheme} position="bottom-right" closeButton />
 {#if browser && dev}<Agentation {...playgroundAnnotationProps} />{/if}
