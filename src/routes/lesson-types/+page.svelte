@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import Player from '../../lib/components/player/Player.svelte';
 	import { Button } from '../../lib/components/ui/button/index.js';
+	import * as Accordion from '../../lib/components/ui/accordion/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -178,9 +179,9 @@
 	<section aria-labelledby="glance-heading" class="mt-12 min-w-0">
 		<h2 id="glance-heading" class="text-2xl font-semibold">All step types at a glance</h2>
 		<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-			The full list in one place, for reading and for copying into a prompt. Choose a name to open its live example above.
+			The full list in one place, for reading and for copying into a prompt. Choose a name to read it, or Try it to open its live example above.
 		</p>
-		<div class="mt-4 min-w-0 overflow-x-auto rounded-md border border-neutral-200 dark:border-pine-800">
+		<div class="mt-4 hidden min-w-0 overflow-x-auto rounded-md border border-neutral-200 lg:block dark:border-pine-800">
 			<table class="w-full text-left text-sm">
 				<thead class="bg-neutral-50 dark:bg-pine-900">
 					<tr>
@@ -210,6 +211,44 @@
 					{/each}
 				</tbody>
 			</table>
+		</div>
+
+		<div class="mt-4 rounded-md border border-neutral-200 lg:hidden dark:border-pine-800">
+			<Accordion.Root type="multiple">
+				{#each entries as entry (entry.id)}
+					<Accordion.Item value={entry.id}>
+						<Accordion.Trigger
+							class="min-h-11 items-center gap-3 px-3 py-2 hover:no-underline focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-emerald-700"
+						>
+							<span class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+								<span class="font-medium">{entry.label}</span>
+								<span class="font-mono text-xs font-normal text-neutral-600 dark:text-neutral-400">{entry.id}</span>
+								<span class="text-xs font-normal text-neutral-600 dark:text-neutral-400">{entry.group}</span>
+							</span>
+						</Accordion.Trigger>
+						<Accordion.Content class="px-3">
+							<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+								<span class="font-medium text-neutral-900 dark:text-neutral-100">What it does:</span>
+								{entry.blurb}
+							</p>
+							<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+								<span class="font-medium text-neutral-900 dark:text-neutral-100">Say to the AI:</span>
+								&ldquo;{entry.askHint}&rdquo;
+							</p>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								aria-label={`Try it: ${entry.label} (${entry.id})`}
+								onclick={() => selectType(entry.id, { scroll: true, focus: true })}
+								class="mt-3 min-h-11 rounded-md border-neutral-300 bg-white px-3 shadow-none hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-900 dark:text-neutral-100 dark:hover:bg-pine-900"
+							>
+								Try it
+							</Button>
+						</Accordion.Content>
+					</Accordion.Item>
+				{/each}
+			</Accordion.Root>
 		</div>
 	</section>
 </main>
