@@ -279,28 +279,28 @@
 
     <section
         aria-labelledby="hero-heading"
-        class="w-full relative overflow-clip pt-8 sm:pt-10 lg:pt-6 pb-10 sm:pb-12 bg-[radial-gradient(ellipse_65%_55%_at_78%_18%,rgba(167,243,208,0.40),transparent_70%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_78%_18%,rgba(16,185,129,0.12),transparent_70%)]"
+        class="w-full relative overflow-clip pt-6 sm:pt-10 lg:pt-6 pb-8 sm:pb-12 bg-[radial-gradient(ellipse_65%_55%_at_78%_18%,rgba(167,243,208,0.40),transparent_70%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_78%_18%,rgba(16,185,129,0.12),transparent_70%)]"
     >
         <div class="mx-auto w-full max-w-6xl px-4">
             <div
-                class="relative grid gap-x-8 gap-y-8 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12"
+                class="relative grid gap-x-8 gap-y-4 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12"
             >
                 <Reveal class="relative lg:col-start-1 lg:self-start">
                     <p
-                        class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
+                        class="hidden text-xs font-semibold tracking-widest text-emerald-800 uppercase sm:block dark:text-emerald-300"
                     >
                         {heroEyebrow}
                     </p>
                     <h1
                         id="hero-heading"
-                        class="mt-3 text-4xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-5xl"
+                        class="mt-0 text-4xl leading-[1.02] font-semibold tracking-tight text-balance sm:mt-3 sm:text-5xl"
                     >
                         We distilled coding from AI models into <TextHighlighter>
                             click-through lessons
                         </TextHighlighter>.
                     </h1>
                     <div
-                        class="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"
+                        class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:mt-5 sm:text-lg dark:text-neutral-400"
                     >
                         <span class="block">
                             Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}.{:else}<div
@@ -324,11 +324,11 @@
                                     />
                                 </div>{/if}
                         </span>
-                        {totalLessons} lessons across {data.tracks.length} tracks
-                        today:
-                        {trackStatusLabel}. Stepwise can learn any language
-                        next.
                         <span class="hidden sm:inline">
+                            {totalLessons} lessons across {data.tracks.length} tracks
+                            today:
+                            {trackStatusLabel}. Stepwise can learn any language
+                            next.
                             With the companion (a helper app on your computer)
                             or a local copy, your machine runs the code and it
                             never reaches us. A deployed copy without the
@@ -382,7 +382,7 @@
                 </Reveal>
             </div>
             <dl
-                class="relative mt-10 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid-cols-4 dark:border-pine-800"
+                class="relative mt-10 hidden grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid sm:grid-cols-4 dark:border-pine-800"
                 aria-label="Stepwise in numbers"
             >
                 <div class="flex items-baseline gap-x-2">
@@ -471,6 +471,27 @@
                     in this browser with your own key.
                 </p>
             </Reveal>
+            <dl
+                class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-neutral-200 pt-4 text-sm sm:hidden dark:border-pine-800"
+                aria-label="Stepwise in numbers"
+            >
+                <div class="flex items-baseline gap-x-1.5">
+                    <dt class="text-neutral-500 dark:text-neutral-400">Lessons</dt>
+                    <dd class="font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={totalLessons} /></dd>
+                </div>
+                <div class="flex items-baseline gap-x-1.5">
+                    <dt class="text-neutral-500 dark:text-neutral-400">Modules</dt>
+                    <dd class="font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={totalModules} /></dd>
+                </div>
+                <div class="flex items-baseline gap-x-1.5">
+                    <dt class="text-neutral-500 dark:text-neutral-400">Languages</dt>
+                    <dd class="font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={data.tracks.length} /></dd>
+                </div>
+                <div class="flex items-baseline gap-x-1.5">
+                    <dt class="text-neutral-500 dark:text-neutral-400">Accounts</dt>
+                    <dd class="font-semibold tabular-nums text-neutral-600 dark:text-neutral-300"><NumberTicker value={0} /></dd>
+                </div>
+            </dl>
             <figure class="mt-6 sm:mt-8">
                 <HeroVideoDialog
                     videoSrc="/showcase/demo-lesson.webm"
@@ -1219,6 +1240,14 @@
                 >
                     The companion runs lesson code on your computer. One command
                     installs it. Toolchains are separate.
+                </p>
+                <p
+                    class="mt-2 max-w-2xl text-neutral-600 sm:hidden dark:text-neutral-400"
+                >
+                    With the companion (a helper app on your computer) or a
+                    local copy, your machine runs the code and it never reaches
+                    us. A deployed copy without the companion cannot run code
+                    steps.
                 </p>
             </Reveal>
             <div class="mt-6 flex flex-wrap gap-3">

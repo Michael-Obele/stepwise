@@ -59,16 +59,16 @@
 </script>
 
 <div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
-	<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
+	<div class="rounded-2xl bg-neutral-50 p-2.5 sm:p-5 dark:bg-pine-950">
 		<p class="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
 			Try one now
 			<span class="rounded-full bg-neutral-900 px-2 py-0.5 font-bold text-white dark:bg-neutral-100 dark:text-neutral-900">Go</span>
 			<span class="font-medium tracking-normal text-neutral-500 normal-case dark:text-neutral-400">Lesson 1, step 2 style</span>
 		</p>
-		<p class="mt-3 leading-relaxed">Read the code. Pick what it prints. This demo is a single predict step. A real lesson opens with a short read, then predict is the first task in almost every lesson.</p>
-		<div class="mt-4"><CodeBlock {code} lang="Go" {highlightedCode} /></div>
-		<p class="mt-4 font-medium">What does this print?</p>
-		<div class="mt-3">
+		<p class="mt-3 hidden leading-relaxed sm:block">Read the code. Pick what it prints. This demo is a single predict step. A real lesson opens with a short read, then predict is the first task in almost every lesson.</p>
+		<div class="mt-3 sm:mt-4 [&_pre]:leading-5 sm:[&_pre]:leading-6"><CodeBlock {code} lang="Go" {highlightedCode} /></div>
+		<p class="mt-3 font-medium sm:mt-4">What does this print?</p>
+		<div class="mt-2 sm:mt-3">
 			<ChoiceList choices={step.choices} selected={picked} name="landing-demo" legend="What does this print?" {feedback} onSelect={select} />
 		</div>
 		{#if picked !== undefined}
@@ -76,7 +76,7 @@
 				<Button type="button" variant="link" size="sm" onclick={resetDemo} class="min-h-11 px-3 text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-200">Reset demo</Button>
 			</div>
 		{/if}
-		<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+		<p class="mt-3 hidden text-sm text-neutral-600 sm:block dark:text-neutral-400">
 			No account. No setup for this one. Real lessons run your code on your machine, in the next sections below.
 		</p>
 	</div>
