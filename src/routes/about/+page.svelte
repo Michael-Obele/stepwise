@@ -228,9 +228,8 @@
 					id="about-heading"
 					class="mt-4 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl"
 				>
-					Lessons written by AI. Every shipped sample <TextHighlighter>
-						checker-proven
-					</TextHighlighter> before you see it.
+					AI-written lessons, <TextHighlighter>checker-proven</TextHighlighter>
+					before you see it.
 				</h1>
 				<p
 					class="mt-5 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400"

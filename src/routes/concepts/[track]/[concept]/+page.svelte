@@ -47,10 +47,11 @@
 		</p>
 	{/if}
 
+	<h2 id="lessons-heading" class="mt-8 text-2xl font-semibold">Lessons</h2>
 	{#if data.lessons.length === 0}
-		<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons teach this concept yet.</p>
+		<p class="mt-2 text-neutral-600 dark:text-neutral-400">No lessons teach this concept yet.</p>
 	{:else}
-		<ul class="mt-8 flex flex-col gap-4">
+		<ul class="mt-4 flex flex-col gap-4" aria-labelledby="lessons-heading">
 			{#each data.lessons as lesson}
 				{@const missing = missingTitles(lesson)}
 				{@const locked = mounted && lessonIsLocked({ trackId: lesson.trackId, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
@@ -70,9 +71,14 @@
 						{lesson.moduleTitle} · about {lesson.minutes} minutes
 					</p>
 					{#if locked}
+						<p id={'lock-' + lesson.lessonId} class="mt-3 flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+							<span class="rounded-full bg-neutral-200 px-2 py-0.5 font-bold text-neutral-800 dark:bg-pine-800 dark:text-neutral-100">Locked</span>
+							Finish {missing.join(', ')} first
+						</p>
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-md border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Open this lesson anyway</a
+							aria-describedby={'lock-' + lesson.lessonId}
+							class="mt-2 inline-flex min-h-12 items-center rounded-md border border-neutral-300 px-5 font-medium text-neutral-800 hover:border-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800 dark:text-neutral-100 dark:hover:border-emerald-400">Open this lesson anyway</a
 						>
 					{:else if finished}
 						<a
@@ -87,9 +93,6 @@
 					{/if}
 					{#if finished}
 						<p class="mt-2"><span class="rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Finished</span></p>
-					{/if}
-					{#if locked}
-						<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Locked: finish {missing.join(', ')} first</p>
 					{/if}
 					{#if lesson.recapBullets.length > 0}
 						<ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-700 dark:text-neutral-300">

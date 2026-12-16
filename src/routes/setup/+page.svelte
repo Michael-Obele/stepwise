@@ -313,7 +313,7 @@
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Learn in your browser. To run code, install Bun and one toolchain, run the companion, and pair it in a lesson. Three steps:
 		</p>
-		<h3 id="companion" class="mt-6 scroll-mt-32 font-medium">Quick start</h3>
+		<h3 id="companion" class="mt-6 scroll-mt-32 text-lg font-semibold">Quick start</h3>
 		<ol class="mt-3 list-decimal space-y-3 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			<li>
 				<strong class="font-medium text-neutral-900 dark:text-neutral-100">Install.</strong> <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install Bun</a>, then the one language you want to learn (<a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">toolchain steps</a> below). Then install the companion. Linux/macOS:
@@ -369,7 +369,7 @@
 		<h2 id="clone-heading" class="text-2xl font-semibold">Run the whole app yourself (optional)</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Only if you want to serve Stepwise yourself, develop lessons against the checker, or add a runner profile. The Companion tab is enough to learn.</p>
 
-		<h3 class="mt-6 font-medium">Install Bun</h3>
+		<h3 class="mt-6 text-lg font-semibold">Install Bun</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Download the installer for your system from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>,
 			then check it works:
@@ -377,7 +377,7 @@
 		{@render commandBlock('Check Bun', CMD_BUN_VERSION, bunVersionLines.current)}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Any recent Bun version works. The command prints a version number such as 1.4.5.</p>
 
-		<h3 class="mt-6 font-medium">Clone the repo and install packages</h3>
+		<h3 class="mt-6 text-lg font-semibold">Clone the repo and install packages</h3>
 		{@render commandBlock('Clone and install', CMD_CLONE, cloneLines.current)}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
 			You need Git for the clone step. If you do not have Git, download the repo as a ZIP from
@@ -407,7 +407,7 @@
 
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Some edit steps with starter code you cannot compile yet still have a working Run button: the lesson ships a demo main that prints the result.</p>
 
-		<h3 class="mt-6 font-medium">Way 2: the app server, running locally</h3>
+		<h3 class="mt-6 text-lg font-semibold">Way 2: the app server, running locally</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If no companion answers, the app server runs the code. It works only when this local dev server serves the page. No pairing step. The toolchain must be installed (see below).
 		</p>
@@ -503,17 +503,17 @@
 			<li>On the clone path, paste any FAIL or WARN lines back to the AI. It reissues a complete corrected pack. Run <code class="font-mono">bun run content:import &lt;pack-file&gt;</code> again, re-run the checks, then reload your local copy. New lessons appear there.</li>
 		</ol>
 
-		<h3 class="mt-6 font-medium">Clone path: compile proof</h3>
+		<h3 class="mt-6 text-lg font-semibold">Clone path: compile proof</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Clone the repo and run <code class="font-mono">bun install</code> there. Run <code class="font-mono">bun run content:import &lt;pack-file&gt;</code> to expand a pack into <code class="font-mono">./content</code>, or copy loose files into <code class="font-mono">content/&lt;track&gt;/</code> yourself. Copy the whole track folder into a fresh snapshot folder. Then run the scoped check and the full check. On Linux or macOS:</p>
 		{@render commandBlock('Linux and macOS', CMD_SCOPED_UNIX, scopedUnixLines.current)}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- /tmp/stepwise-scoped</code>, then the full <code class="font-mono">bun run content:check</code>. On Windows PowerShell:</p>
 		{@render commandBlock('Windows PowerShell', CMD_SCOPED_PS, scopedPsLines.current)}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Then run <code class="font-mono">bun run content:check -- "$env:TEMP\stepwise-scoped"</code>, then the full <code class="font-mono">bun run content:check</code>. Do not trim any track.json module list in the snapshot.</p>
 
-		<h3 class="mt-6 font-medium">No-clone path: import only</h3>
+		<h3 class="mt-6 text-lg font-semibold">No-clone path: import only</h3>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Without a clone, dashboard import checks structure and schema only. No compile proof. No sequence check. Use the clone path above when you need compile proof.</p>
 
-		<h3 class="mt-6 font-medium">Your current pack files</h3>
+		<h3 class="mt-6 text-lg font-semibold">Your current pack files</h3>
 		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The chat AI may ask for your current track.json and latest module.json (existing-track modes). Download them here and paste the contents into the chat.</p>
 		<Collapsible.Root class="mt-3">
 			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">Track and module downloads</Collapsible.Trigger>
@@ -547,7 +547,7 @@
 			<a href="/build-curriculum-skill.md" download class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">build-curriculum-skill.md</a>
 		</p>
 
-		<h3 class="mt-6 font-medium">Copyable prompt for any AI</h3>
+		<h3 class="mt-6 text-lg font-semibold">Copyable prompt for any AI</h3>
 		<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Paste the prompt into any AI chat. Answer its questions there. The AI ends with a USER CHECKLIST: save each labelled block, run the checks on your machine, paste any FAIL or WARN lines back. If copy fails, the box is selected so you can copy it by hand.</p>
 		<Label for="build-prompt" class="sr-only">Prompt for building a Stepwise curriculum pack</Label>
 		<Textarea
@@ -626,7 +626,7 @@
 		<div class="mt-6 flex flex-col gap-4">
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
-					<h3 class="font-medium">Stepwise companion (single file)</h3>
+					<h3 class="text-lg font-semibold">Stepwise companion (single file)</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Runs lesson code on your machine for a deployed copy of this site. Needs Bun. Run it. Copy the token it prints. Paste it into a lesson Companion section.</p>
 					<h4 class="mt-4 font-medium">One-command install</h4>
 					<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">This needs <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Bun</a> first.</p>
@@ -650,21 +650,21 @@
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
-					<h3 class="font-medium">Build-curriculum skill</h3>
+					<h3 class="text-lg font-semibold">Build-curriculum skill</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Teaches any coding agent to build a new Stepwise track or lessons. Give it to your agent. Or use the copyable prompt in <a href="#build-with-ai" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a> above.</p>
 					<p class="mt-2 text-sm"><a href="/build-curriculum-skill.md" download class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Download build-curriculum-skill.md</a></p>
 				</div>
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
-					<h3 class="font-medium">Bun</h3>
+					<h3 class="text-lg font-semibold">Bun</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Runs the companion file. Install it from <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">bun.sh</a>. Verify with the command below.</p>
 					{@render commandBlock('Check Bun', CMD_BUN_VERSION, bunVersionLines.current)}
 				</div>
 			</div>
 			<div class="rounded-3xl border border-neutral-200 bg-white p-2 shadow-sm dark:border-pine-800 dark:bg-pine-900">
 				<div class="rounded-2xl bg-neutral-50 p-4 sm:p-5 dark:bg-pine-950">
-					<h3 class="font-medium">Dart, Go, Rust, and Python toolchains</h3>
+					<h3 class="text-lg font-semibold">Dart, Go, Rust, and Python toolchains</h3>
 					<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Install the language you want to learn from its official page: <a href="https://dart.dev/get-dart" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Dart</a>, <a href="https://go.dev/doc/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Go</a>, or <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Rust</a>, or <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Python</a>. Then run its verify command.</p>
 					{@render commandBlock('Check toolchains', CMD_VERIFY_ALL, verifyAllLines.current)}
 					<p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">A version line from the one you installed means it is ready. Full notes are in <a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install a language toolchain</a> above.</p>

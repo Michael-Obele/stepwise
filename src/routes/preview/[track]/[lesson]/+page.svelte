@@ -46,7 +46,8 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="mx-auto w-full max-w-3xl px-4 pt-4">
+<main class="preview-page">
+	<div class="mx-auto w-full max-w-3xl px-4 pt-4">
 	<div class="flex flex-wrap items-center gap-2">
 		<span class="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold tracking-wide text-amber-950 uppercase">Draft</span>
 		<span class="text-sm text-neutral-600 dark:text-neutral-400">Preview · {data.trackId} / {data.lessonId}</span>
@@ -88,3 +89,19 @@
 		This draft cannot be rendered yet because its steps are missing or not a list. Fix the warnings above, then reload.
 	</p>
 {/if}
+</main>
+
+<style>
+	/* The player header owns the lesson H1. Raise it to the site heading
+	   scale on the preview page only; its badges keep their text-xs size. */
+	.preview-page :global(h1) {
+		font-size: 1.5rem;
+		line-height: 2rem;
+	}
+	@media (min-width: 640px) {
+		.preview-page :global(h1) {
+			font-size: 1.875rem;
+			line-height: 2.25rem;
+		}
+	}
+</style>
