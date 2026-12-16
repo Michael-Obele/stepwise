@@ -66,8 +66,8 @@
 		padding={{ top: 16, right: 16, bottom: 28, left: 36 }}
 		motion={motionReduce ? "none" : { type: "tween", duration: 600 }}
 		props={{
-			yAxis: { classes: { tickLabel: "fill-neutral-600 dark:fill-neutral-400" } },
-			xAxis: { classes: { tickLabel: "fill-neutral-600 dark:fill-neutral-400" } },
+			yAxis: { classes: { tickLabel: "text-xs fill-neutral-600 dark:fill-neutral-400" } },
+			xAxis: { classes: { tickLabel: "text-xs fill-neutral-600 dark:fill-neutral-400" } },
 			grid: { class: "stroke-neutral-200 dark:stroke-pine-800" },
 		}}
 	>
