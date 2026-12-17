@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
-	import { page } from '$app/state';
-	import type { Lesson } from '../../content/types';
-	import { downloadProgressExport } from '../../progress/exportImport';
-	import type { AnswerRecord } from '../../progress/exportImport';
+	import { onMount, tick } from "svelte";
+	import { page } from "$app/state";
+	import type { Lesson } from "../../content/types";
+	import { downloadProgressExport } from "../../progress/exportImport";
+	import type { AnswerRecord } from "../../progress/exportImport";
 	import {
 		answerKey,
 		getAnswerRecord,
@@ -12,33 +12,38 @@
 		putFinishedRecord,
 		getSettingValue,
 		putSettingValue,
-		positionKey
-	} from '../../progress/store';
-	import SayStep from './SayStep.svelte';
-	import ShowCodeStep from './ShowCodeStep.svelte';
-	import PredictStep from './PredictStep.svelte';
-	import QuizStep from './QuizStep.svelte';
-	import RunStep from './RunStep.svelte';
-	import FillStep from './FillStep.svelte';
-	import EditStep from './EditStep.svelte';
-	import DiagramStep from './DiagramStep.svelte';
-	import RecapStep from './RecapStep.svelte';
-	import ParsonsStep from './ParsonsStep.svelte';
-	import OrderStep from './OrderStep.svelte';
-	import MatchStep from './MatchStep.svelte';
-	import TraceStep from './TraceStep.svelte';
-	import SpotbugStep from './SpotbugStep.svelte';
-	import RecallStep from './RecallStep.svelte';
-	import { normalizeRecallAnswer } from './feedback';
-	import { canShowAnswer, examResume, lastSubStageFor, reviewStartIndex } from '../../progress/logic';
-	import AiExplainPanel from './AiExplainPanel.svelte';
-	import { extractStepContext } from '../../ai/explain';
-	import { runnerStatus } from '../../remote/index';
-	import { getCompanionToken } from '../../runner/clientRun';
-	import { companionStatus } from '../../runner/companionStatus.svelte';
-	import { runnerReadyForLanguage } from '../../runner/setupHint';
-	import SetupHint from './SetupHint.svelte';
-	import { Button } from '../ui/button/index.js';
+		positionKey,
+	} from "../../progress/store";
+	import SayStep from "./SayStep.svelte";
+	import ShowCodeStep from "./ShowCodeStep.svelte";
+	import PredictStep from "./PredictStep.svelte";
+	import QuizStep from "./QuizStep.svelte";
+	import RunStep from "./RunStep.svelte";
+	import FillStep from "./FillStep.svelte";
+	import EditStep from "./EditStep.svelte";
+	import DiagramStep from "./DiagramStep.svelte";
+	import RecapStep from "./RecapStep.svelte";
+	import ParsonsStep from "./ParsonsStep.svelte";
+	import OrderStep from "./OrderStep.svelte";
+	import MatchStep from "./MatchStep.svelte";
+	import TraceStep from "./TraceStep.svelte";
+	import SpotbugStep from "./SpotbugStep.svelte";
+	import RecallStep from "./RecallStep.svelte";
+	import { normalizeRecallAnswer } from "./feedback";
+	import {
+		canShowAnswer,
+		examResume,
+		lastSubStageFor,
+		reviewStartIndex,
+	} from "../../progress/logic";
+	import AiExplainPanel from "./AiExplainPanel.svelte";
+	import { extractStepContext } from "../../ai/explain";
+	import { runnerStatus } from "../../remote/index";
+	import { getCompanionToken } from "../../runner/clientRun";
+	import { companionStatus } from "../../runner/companionStatus.svelte";
+	import { runnerReadyForLanguage } from "../../runner/setupHint";
+	import SetupHint from "./SetupHint.svelte";
+	import { Button } from "../ui/button/index.js";
 
 	let {
 		lesson,
@@ -47,9 +52,9 @@
 		recordProgress = true,
 		nextLesson = null,
 		nextConcept = null,
-		moduleHref = '/',
-		moduleTitle = '',
-		embedded = false
+		moduleHref = "/",
+		moduleTitle = "",
+		embedded = false,
 	}: {
 		lesson: Lesson;
 		trackId: string;
@@ -64,9 +69,11 @@
 
 	// Position setting (item 6): legacy writers stored a bare step number;
 	// new writers store this object. Readers accept both.
-	type LessonPositionValue = number | { step: number; focus?: number; diagram?: number; trace?: number };
+	type LessonPositionValue =
+		| number
+		| { step: number; focus?: number; diagram?: number; trace?: number };
 
-	const fullLessonKey = $derived(trackId + '/' + lesson.id);
+	const fullLessonKey = $derived(trackId + "/" + lesson.id);
 	let hydrated = $state(false);
 	let storageFailed = $state(false);
 	let footerHeight = $state(64);
@@ -79,56 +86,117 @@
 	// step on a finished lesson); -1 is no override, banner stays hidden.
 	let reviewStartApplied = $state(-1);
 	const reviewStartText = $derived.by(() => {
-		if (reviewStartApplied < 0) return '';
+		if (reviewStartApplied < 0) return "";
 		const t = lesson.steps[reviewStartApplied]?.type;
-		if (t === 'recall') return 'Review starts at the recall question.';
-		if (t === 'predict') return 'Review starts at the predict question.';
-		return '';
+		if (t === "recall") return "Review starts at the recall question.";
+		if (t === "predict") return "Review starts at the predict question.";
+		return "";
 	});
 	let examStarted = $state(false);
 	let examDeadlineEpochMs = $state<number | null>(null);
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function currentAnswerRecord(stepIndex: number): AnswerRecord {
-		const record: AnswerRecord = { id: answerKey(fullLessonKey, stepIndex), updatedAt: new Date().toISOString() };
+		const record: AnswerRecord = {
+			id: answerKey(fullLessonKey, stepIndex),
+			updatedAt: new Date().toISOString(),
+		};
 		if (picked[stepIndex] !== undefined) record.picked = picked[stepIndex];
 		const s = lesson.steps[stepIndex];
-		if (s?.type === 'fill' && fillAnswers[stepIndex]) record.fill = { ...fillAnswers[stepIndex] };
-		if (s?.type === 'edit' && editText[stepIndex] !== undefined) record.editorText = editText[stepIndex];
-		if (s?.type === 'edit' && 'starterFiles' in s && editFilesByStep[stepIndex] !== undefined) record.files = { ...editFilesByStep[stepIndex] };
-		if (s?.type === 'run' && runArgvByStep[stepIndex] !== undefined) record.runArgv = [...runArgvByStep[stepIndex]];
-		if (s?.type === 'run' && runStdinByStep[stepIndex] !== undefined) record.runStdin = runStdinByStep[stepIndex];
-		if ((s?.type === 'parsons' || s?.type === 'order') && placedByStep[stepIndex] !== undefined) record.order = [...placedByStep[stepIndex]];
-		if ((s?.type === 'parsons' || s?.type === 'order') && reorderRevealed[stepIndex]) record.revealed = true;
-		if (s?.type === 'match' && matchSelections[stepIndex] && Object.keys(matchSelections[stepIndex]).length > 0) record.pairs = { ...matchSelections[stepIndex] };
-		if (s?.type === 'match' && matchRevealed[stepIndex]) record.revealed = true;
-		if (s?.type === 'spotbug' && spotLineByStep[stepIndex] !== undefined) record.spotLine = spotLineByStep[stepIndex];
-		if (s?.type === 'spotbug' && spotRevealed[stepIndex]) record.revealed = true;
-		if (s?.type === 'recall' && s.mode === 'choice' && recallChoiceByStep[stepIndex] && Object.keys(recallChoiceByStep[stepIndex]).length > 0) record.recallChoice = { ...recallChoiceByStep[stepIndex] };
-		if (s?.type === 'recall' && s.mode === 'text' && recallTextByStep[stepIndex] && Object.keys(recallTextByStep[stepIndex]).length > 0) record.recallText = { ...recallTextByStep[stepIndex] };
-		if (s?.type === 'recall' && recallRevealed[stepIndex]) record.revealed = true;
+		if (s?.type === "fill" && fillAnswers[stepIndex])
+			record.fill = { ...fillAnswers[stepIndex] };
+		if (s?.type === "edit" && editText[stepIndex] !== undefined)
+			record.editorText = editText[stepIndex];
+		if (
+			s?.type === "edit" &&
+			"starterFiles" in s &&
+			editFilesByStep[stepIndex] !== undefined
+		)
+			record.files = { ...editFilesByStep[stepIndex] };
+		if (s?.type === "run" && runArgvByStep[stepIndex] !== undefined)
+			record.runArgv = [...runArgvByStep[stepIndex]];
+		if (s?.type === "run" && runStdinByStep[stepIndex] !== undefined)
+			record.runStdin = runStdinByStep[stepIndex];
+		if (
+			(s?.type === "parsons" || s?.type === "order") &&
+			placedByStep[stepIndex] !== undefined
+		)
+			record.order = [...placedByStep[stepIndex]];
+		if (
+			(s?.type === "parsons" || s?.type === "order") &&
+			reorderRevealed[stepIndex]
+		)
+			record.revealed = true;
+		if (
+			s?.type === "match" &&
+			matchSelections[stepIndex] &&
+			Object.keys(matchSelections[stepIndex]).length > 0
+		)
+			record.pairs = { ...matchSelections[stepIndex] };
+		if (s?.type === "match" && matchRevealed[stepIndex])
+			record.revealed = true;
+		if (s?.type === "spotbug" && spotLineByStep[stepIndex] !== undefined)
+			record.spotLine = spotLineByStep[stepIndex];
+		if (s?.type === "spotbug" && spotRevealed[stepIndex])
+			record.revealed = true;
+		if (
+			s?.type === "recall" &&
+			s.mode === "choice" &&
+			recallChoiceByStep[stepIndex] &&
+			Object.keys(recallChoiceByStep[stepIndex]).length > 0
+		)
+			record.recallChoice = { ...recallChoiceByStep[stepIndex] };
+		if (
+			s?.type === "recall" &&
+			s.mode === "text" &&
+			recallTextByStep[stepIndex] &&
+			Object.keys(recallTextByStep[stepIndex]).length > 0
+		)
+			record.recallText = { ...recallTextByStep[stepIndex] };
+		if (s?.type === "recall" && recallRevealed[stepIndex])
+			record.revealed = true;
 		// L10: persist per-step flags so a reload restores check/skip/attest state.
-		const skippedFlag = fillSkipped[stepIndex] ?? editSkipped[stepIndex] ?? reorderSkipped[stepIndex] ?? matchSkipped[stepIndex] ?? spotSkipped[stepIndex] ?? recallSkipped[stepIndex] ?? choiceSkipped[stepIndex];
+		const skippedFlag =
+			fillSkipped[stepIndex] ??
+			editSkipped[stepIndex] ??
+			reorderSkipped[stepIndex] ??
+			matchSkipped[stepIndex] ??
+			spotSkipped[stepIndex] ??
+			recallSkipped[stepIndex] ??
+			choiceSkipped[stepIndex];
 		if (skippedFlag !== undefined) record.skipped = Boolean(skippedFlag);
-		const checkedFlag = fillChecked[stepIndex] ?? reorderChecked[stepIndex] ?? matchChecked[stepIndex] ?? spotChecked[stepIndex] ?? recallChecked[stepIndex];
+		const checkedFlag =
+			fillChecked[stepIndex] ??
+			reorderChecked[stepIndex] ??
+			matchChecked[stepIndex] ??
+			spotChecked[stepIndex] ??
+			recallChecked[stepIndex];
 		if (checkedFlag !== undefined) record.checked = Boolean(checkedFlag);
-		if (s?.type === 'edit') {
-			if (editVerified[stepIndex] !== undefined) record.verified = Boolean(editVerified[stepIndex]);
-			if (editAttested[stepIndex] !== undefined) record.attested = Boolean(editAttested[stepIndex]);
-			if (editAttestedText[stepIndex] !== undefined) record.attestedText = editAttestedText[stepIndex];
-			if (editVerifiedText[stepIndex] !== undefined) record.verifiedText = editVerifiedText[stepIndex];
+		if (s?.type === "edit") {
+			if (editVerified[stepIndex] !== undefined)
+				record.verified = Boolean(editVerified[stepIndex]);
+			if (editAttested[stepIndex] !== undefined)
+				record.attested = Boolean(editAttested[stepIndex]);
+			if (editAttestedText[stepIndex] !== undefined)
+				record.attestedText = editAttestedText[stepIndex];
+			if (editVerifiedText[stepIndex] !== undefined)
+				record.verifiedText = editVerifiedText[stepIndex];
 		}
 		// L7: exam deadline and first-attempt outcome ride on the answer record.
 		if (examMode) {
-			if (examFirstAttempt[stepIndex] !== undefined) record.examFirstAttempt = examFirstAttempt[stepIndex];
-			if (examDeadlineEpochMs !== null) record.examDeadlineEpochMs = examDeadlineEpochMs;
+			if (examFirstAttempt[stepIndex] !== undefined)
+				record.examFirstAttempt = examFirstAttempt[stepIndex];
+			if (examDeadlineEpochMs !== null)
+				record.examDeadlineEpochMs = examDeadlineEpochMs;
 		}
 		return record;
 	}
 
 	function persistNow(stepIndex: number): void {
 		if (!recordProgress || !hydrated) return;
-		void putAnswerRecord(currentAnswerRecord(stepIndex)).catch(() => noteStorageFailure());
+		void putAnswerRecord(currentAnswerRecord(stepIndex)).catch(() =>
+			noteStorageFailure(),
+		);
 	}
 
 	function schedulePersist(stepIndex: number): void {
@@ -155,29 +223,45 @@
 			const attested: number[] = [];
 			const verified: number[] = [];
 			lesson.steps.forEach((s, i) => {
-				if ((s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') && choiceSkipped[i]) skipped.push(i);
-				if (s.type === 'fill' && fillSkipped[i]) skipped.push(i);
-				if ((s.type === 'parsons' || s.type === 'order') && reorderSkipped[i]) skipped.push(i);
-				if (s.type === 'match' && matchSkipped[i]) skipped.push(i);
-				if (s.type === 'spotbug' && spotSkipped[i]) skipped.push(i);
-				if (s.type === 'recall' && recallSkipped[i]) skipped.push(i);
-				if (s.type === 'edit') {
+				if (
+					(s.type === "predict" ||
+						s.type === "quiz" ||
+						s.type === "trace") &&
+					choiceSkipped[i]
+				)
+					skipped.push(i);
+				if (s.type === "fill" && fillSkipped[i]) skipped.push(i);
+				if (
+					(s.type === "parsons" || s.type === "order") &&
+					reorderSkipped[i]
+				)
+					skipped.push(i);
+				if (s.type === "match" && matchSkipped[i]) skipped.push(i);
+				if (s.type === "spotbug" && spotSkipped[i]) skipped.push(i);
+				if (s.type === "recall" && recallSkipped[i]) skipped.push(i);
+				if (s.type === "edit") {
 					if (editSkipped[i]) skipped.push(i);
 					if (editAttested[i]) attested.push(i);
 					// Backstop: verified counts only when the current text still
 					// equals the snapshot taken at verify time.
-					if (editVerified[i] && editVerifiedText[i] !== undefined && editVerifiedText[i] === editVerifiedSnapshot(s, i)) verified.push(i);
+					if (
+						editVerified[i] &&
+						editVerifiedText[i] !== undefined &&
+						editVerifiedText[i] === editVerifiedSnapshot(s, i)
+					)
+						verified.push(i);
 				}
 			});
 			try {
 				const existing = await getFinishedRecord(fullLessonKey);
-				const merge = (a: number[], b: number[]) => [...new Set([...a, ...b])].sort((x, y) => x - y);
+				const merge = (a: number[], b: number[]) =>
+					[...new Set([...a, ...b])].sort((x, y) => x - y);
 				await putFinishedRecord({
 					id: fullLessonKey,
 					finishedAt: new Date().toISOString(), // L4: a retake stamps a fresh finish time (merge keeps array unions; the date is latest)
 					skipped: merge(existing?.skipped ?? [], skipped),
 					attested: merge(existing?.attested ?? [], attested),
-					verified: merge(existing?.verified ?? [], verified)
+					verified: merge(existing?.verified ?? [], verified),
 				});
 				await putSettingValue(positionKey(fullLessonKey), { step: 0 });
 			} catch {
@@ -204,107 +288,210 @@
 		try {
 			const [fin, savedPosition, ...answers] = await Promise.all([
 				getFinishedRecord(fullLessonKey),
-				getSettingValue<LessonPositionValue>(positionKey(fullLessonKey)),
-				...lesson.steps.map((_, i) => getAnswerRecord(answerKey(fullLessonKey, i)))
+				getSettingValue<LessonPositionValue>(
+					positionKey(fullLessonKey),
+				),
+				...lesson.steps.map((_, i) =>
+					getAnswerRecord(answerKey(fullLessonKey, i)),
+				),
 			]);
-			const isIntInRange = (v: unknown, lo: number, hiExclusive: number): v is number =>
-				typeof v === 'number' && Number.isInteger(v) && v >= lo && v < hiExclusive;
+			const isIntInRange = (
+				v: unknown,
+				lo: number,
+				hiExclusive: number,
+			): v is number =>
+				typeof v === "number" &&
+				Number.isInteger(v) &&
+				v >= lo &&
+				v < hiExclusive;
 			answers.forEach((rec, i) => {
 				if (!rec) return;
 				const hs = lesson.steps[i];
 				// L14: sanitize hydrated values against this lesson before trusting them.
-				if (rec.picked !== undefined && hs && (hs.type === 'predict' || hs.type === 'quiz' || hs.type === 'trace') && isIntInRange(rec.picked, 0, hs.choices.length)) picked[i] = rec.picked;
-				if (rec.fill && hs?.type === 'fill') {
+				if (
+					rec.picked !== undefined &&
+					hs &&
+					(hs.type === "predict" ||
+						hs.type === "quiz" ||
+						hs.type === "trace") &&
+					isIntInRange(rec.picked, 0, hs.choices.length)
+				)
+					picked[i] = rec.picked;
+				if (rec.fill && hs?.type === "fill") {
 					const clean: Record<string, number> = {};
 					for (const b of hs.blanks) {
 						const v = rec.fill[b.id];
-						if (isIntInRange(v, 0, b.choices.length)) clean[b.id] = v;
+						if (isIntInRange(v, 0, b.choices.length))
+							clean[b.id] = v;
 					}
 					if (Object.keys(clean).length > 0) fillAnswers[i] = clean;
 				}
-				if (rec.editorText !== undefined && hs?.type === 'edit') editText[i] = rec.editorText;
-				if (rec.files !== undefined && hs?.type === 'edit' && 'starterFiles' in hs) {
+				if (rec.editorText !== undefined && hs?.type === "edit")
+					editText[i] = rec.editorText;
+				if (
+					rec.files !== undefined &&
+					hs?.type === "edit" &&
+					"starterFiles" in hs
+				) {
 					const cleanFiles: Record<string, string> = {};
 					for (const p of Object.keys(hs.starterFiles)) {
 						const v = rec.files[p];
-						if (typeof v === 'string') cleanFiles[p] = v;
+						if (typeof v === "string") cleanFiles[p] = v;
 					}
 					// Stored files merge OVER starter defaults per path, so paths
 					// missing from storage render the starter text, not empty.
 					editFilesByStep[i] = { ...hs.starterFiles, ...cleanFiles };
 				}
-				if (rec.order !== undefined && hs && (hs.type === 'parsons' || hs.type === 'order')) {
-					const known = new Set(hs.type === 'parsons' ? hs.lines.map((l) => l.id) : hs.items.map((it) => it.id));
+				if (
+					rec.order !== undefined &&
+					hs &&
+					(hs.type === "parsons" || hs.type === "order")
+				) {
+					const known = new Set(
+						hs.type === "parsons"
+							? hs.lines.map((l) => l.id)
+							: hs.items.map((it) => it.id),
+					);
 					const seen = new Set<string>();
-					const cleanOrder = rec.order.filter((id) => known.has(id) && !seen.has(id) && seen.add(id));
+					const cleanOrder = rec.order.filter(
+						(id) => known.has(id) && !seen.has(id) && seen.add(id),
+					);
 					if (cleanOrder.length > 0) placedByStep[i] = cleanOrder;
 				}
-				if (rec.pairs !== undefined && hs?.type === 'match') {
+				if (rec.pairs !== undefined && hs?.type === "match") {
 					const knownPairs = new Set(hs.pairs.map((pr) => pr.id));
 					const knownRights = new Set(hs.options);
 					const cleanPairs: Record<string, string> = {};
-					for (const [k, v] of Object.entries(rec.pairs)) if (knownPairs.has(k) && knownRights.has(v)) cleanPairs[k] = v;
-					if (Object.keys(cleanPairs).length > 0) matchSelections[i] = cleanPairs;
+					for (const [k, v] of Object.entries(rec.pairs))
+						if (knownPairs.has(k) && knownRights.has(v))
+							cleanPairs[k] = v;
+					if (Object.keys(cleanPairs).length > 0)
+						matchSelections[i] = cleanPairs;
 				}
-				if (rec.revealed && hs?.type === 'parsons' || rec.revealed && hs?.type === 'order') {
+				if (
+					(rec.revealed && hs?.type === "parsons") ||
+					(rec.revealed && hs?.type === "order")
+				) {
 					reorderRevealed[i] = true;
-					placedByStep[i] = [...(hs as { solutionOrder: string[] }).solutionOrder];
+					placedByStep[i] = [
+						...(hs as { solutionOrder: string[] }).solutionOrder,
+					];
 				}
-				if (rec.revealed && hs?.type === 'match') {
+				if (rec.revealed && hs?.type === "match") {
 					matchRevealed[i] = true;
-					matchSelections[i] = Object.fromEntries(hs.pairs.map((pr) => [pr.id, pr.right]));
+					matchSelections[i] = Object.fromEntries(
+						hs.pairs.map((pr) => [pr.id, pr.right]),
+					);
 				}
-				if (hs?.type === 'run') {
+				if (hs?.type === "run") {
 					// Drop invalid shapes; RunStep falls back to authored defaults.
-					if (Array.isArray(rec.runArgv) && rec.runArgv.length <= 8 && rec.runArgv.every((a) => typeof a === 'string' && a.length <= 4096)) runArgvByStep[i] = [...rec.runArgv];
-					if (typeof rec.runStdin === 'string' && rec.runStdin.length <= 10 * 1024) runStdinByStep[i] = rec.runStdin;
+					if (
+						Array.isArray(rec.runArgv) &&
+						rec.runArgv.length <= 8 &&
+						rec.runArgv.every(
+							(a) => typeof a === "string" && a.length <= 4096,
+						)
+					)
+						runArgvByStep[i] = [...rec.runArgv];
+					if (
+						typeof rec.runStdin === "string" &&
+						rec.runStdin.length <= 10 * 1024
+					)
+						runStdinByStep[i] = rec.runStdin;
 				}
-				if (rec.spotLine !== undefined && hs?.type === 'spotbug' && isIntInRange(rec.spotLine, 1, hs.code.split('\n').length + 1)) spotLineByStep[i] = rec.spotLine;
-				if (rec.revealed && hs?.type === 'spotbug') {
+				if (
+					rec.spotLine !== undefined &&
+					hs?.type === "spotbug" &&
+					isIntInRange(
+						rec.spotLine,
+						1,
+						hs.code.split("\n").length + 1,
+					)
+				)
+					spotLineByStep[i] = rec.spotLine;
+				if (rec.revealed && hs?.type === "spotbug") {
 					spotRevealed[i] = true;
 					spotLineByStep[i] = hs.bugLine;
 				}
-				if (rec.recallChoice !== undefined && hs?.type === 'recall' && hs.mode === 'choice') {
+				if (
+					rec.recallChoice !== undefined &&
+					hs?.type === "recall" &&
+					hs.mode === "choice"
+				) {
 					const clean: Record<string, number> = {};
-					for (const b of hs.blanks) { const v = rec.recallChoice[b.id]; if (isIntInRange(v, 0, b.choices.length)) clean[b.id] = v; }
-					if (Object.keys(clean).length > 0) recallChoiceByStep[i] = clean;
+					for (const b of hs.blanks) {
+						const v = rec.recallChoice[b.id];
+						if (isIntInRange(v, 0, b.choices.length))
+							clean[b.id] = v;
+					}
+					if (Object.keys(clean).length > 0)
+						recallChoiceByStep[i] = clean;
 				}
-				if (rec.recallText !== undefined && hs?.type === 'recall' && hs.mode === 'text') {
+				if (
+					rec.recallText !== undefined &&
+					hs?.type === "recall" &&
+					hs.mode === "text"
+				) {
 					const clean: Record<string, string> = {};
-					for (const b of hs.blanks) { const v = rec.recallText[b.id]; if (typeof v === 'string') clean[b.id] = v; }
-					if (Object.keys(clean).length > 0) recallTextByStep[i] = clean;
+					for (const b of hs.blanks) {
+						const v = rec.recallText[b.id];
+						if (typeof v === "string") clean[b.id] = v;
+					}
+					if (Object.keys(clean).length > 0)
+						recallTextByStep[i] = clean;
 				}
-				if (rec.revealed && hs?.type === 'recall') {
+				if (rec.revealed && hs?.type === "recall") {
 					recallRevealed[i] = true;
-					if (hs.mode === 'choice') recallChoiceByStep[i] = Object.fromEntries(hs.blanks.map((b) => [b.id, b.answerIndex]));
-					else recallTextByStep[i] = Object.fromEntries(hs.blanks.map((b) => [b.id, b.model]));
+					if (hs.mode === "choice")
+						recallChoiceByStep[i] = Object.fromEntries(
+							hs.blanks.map((b) => [b.id, b.answerIndex]),
+						);
+					else
+						recallTextByStep[i] = Object.fromEntries(
+							hs.blanks.map((b) => [b.id, b.model]),
+						);
 				}
 				// L10: restore persisted per-step flags.
 				if (rec.skipped) {
-					if (hs?.type === 'fill') fillSkipped[i] = true;
-					else if (hs?.type === 'edit') editSkipped[i] = true;
-					else if (hs?.type === 'parsons' || hs?.type === 'order') reorderSkipped[i] = true;
-					else if (hs?.type === 'match') matchSkipped[i] = true;
-					else if (hs?.type === 'spotbug') spotSkipped[i] = true;
-					else if (hs?.type === 'recall') recallSkipped[i] = true;
-					else if (hs?.type === 'predict' || hs?.type === 'quiz' || hs?.type === 'trace') choiceSkipped[i] = true;
+					if (hs?.type === "fill") fillSkipped[i] = true;
+					else if (hs?.type === "edit") editSkipped[i] = true;
+					else if (hs?.type === "parsons" || hs?.type === "order")
+						reorderSkipped[i] = true;
+					else if (hs?.type === "match") matchSkipped[i] = true;
+					else if (hs?.type === "spotbug") spotSkipped[i] = true;
+					else if (hs?.type === "recall") recallSkipped[i] = true;
+					else if (
+						hs?.type === "predict" ||
+						hs?.type === "quiz" ||
+						hs?.type === "trace"
+					)
+						choiceSkipped[i] = true;
 				}
 				if (rec.checked) {
-					if (hs?.type === 'fill') fillChecked[i] = true;
-					else if (hs?.type === 'parsons' || hs?.type === 'order') reorderChecked[i] = true;
-					else if (hs?.type === 'match') matchChecked[i] = true;
-					else if (hs?.type === 'spotbug') spotChecked[i] = true;
-					else if (hs?.type === 'recall') recallChecked[i] = true;
+					if (hs?.type === "fill") fillChecked[i] = true;
+					else if (hs?.type === "parsons" || hs?.type === "order")
+						reorderChecked[i] = true;
+					else if (hs?.type === "match") matchChecked[i] = true;
+					else if (hs?.type === "spotbug") spotChecked[i] = true;
+					else if (hs?.type === "recall") recallChecked[i] = true;
 				}
-				if (hs?.type === 'edit') {
+				if (hs?.type === "edit") {
 					if (rec.attested) editAttested[i] = true;
 					if (rec.verified) editVerified[i] = true;
-					if (rec.attestedText !== undefined) editAttestedText[i] = rec.attestedText;
-					if (rec.verifiedText !== undefined) editVerifiedText[i] = rec.verifiedText;
+					if (rec.attestedText !== undefined)
+						editAttestedText[i] = rec.attestedText;
+					if (rec.verifiedText !== undefined)
+						editVerifiedText[i] = rec.verifiedText;
 				}
 				// L7: restored first-attempt outcomes are history; re-picks cannot rewrite them.
-				if (rec.examFirstAttempt !== undefined) examFirstAttempt[i] = rec.examFirstAttempt;
-				if (typeof rec.examDeadlineEpochMs === 'number' && Number.isInteger(rec.examDeadlineEpochMs) && rec.examDeadlineEpochMs > 0) restoredDeadline = rec.examDeadlineEpochMs;
+				if (rec.examFirstAttempt !== undefined)
+					examFirstAttempt[i] = rec.examFirstAttempt;
+				if (
+					typeof rec.examDeadlineEpochMs === "number" &&
+					Number.isInteger(rec.examDeadlineEpochMs) &&
+					rec.examDeadlineEpochMs > 0
+				)
+					restoredDeadline = rec.examDeadlineEpochMs;
 			});
 			if (fin) {
 				// L4: a hydrated finish is history, not this visit's completion.
@@ -312,13 +499,19 @@
 				previouslyFinished = true;
 				for (const i of fin.skipped) {
 					const s = lesson.steps[i];
-					if (s?.type === 'predict' || s?.type === 'quiz' || s?.type === 'trace') choiceSkipped[i] = true;
-					else if (s?.type === 'fill') fillSkipped[i] = true;
-					else if (s?.type === 'edit') editSkipped[i] = true;
-					else if (s?.type === 'parsons' || s?.type === 'order') reorderSkipped[i] = true;
-					else if (s?.type === 'match') matchSkipped[i] = true;
-					else if (s?.type === 'spotbug') spotSkipped[i] = true;
-					else if (s?.type === 'recall') recallSkipped[i] = true;
+					if (
+						s?.type === "predict" ||
+						s?.type === "quiz" ||
+						s?.type === "trace"
+					)
+						choiceSkipped[i] = true;
+					else if (s?.type === "fill") fillSkipped[i] = true;
+					else if (s?.type === "edit") editSkipped[i] = true;
+					else if (s?.type === "parsons" || s?.type === "order")
+						reorderSkipped[i] = true;
+					else if (s?.type === "match") matchSkipped[i] = true;
+					else if (s?.type === "spotbug") spotSkipped[i] = true;
+					else if (s?.type === "recall") recallSkipped[i] = true;
 				}
 				for (const i of fin.attested) editAttested[i] = true;
 				for (const i of fin.verified) editVerified[i] = true;
@@ -332,29 +525,56 @@
 				// Legacy number or current object; both restore the step, and
 				// sub-stages restore only together with that step (clamped).
 				const restoredObj =
-					savedPosition !== null && typeof savedPosition === 'object'
-						? (savedPosition as { step?: unknown; focus?: unknown; diagram?: unknown; trace?: unknown })
+					savedPosition !== null && typeof savedPosition === "object"
+						? (savedPosition as {
+								step?: unknown;
+								focus?: unknown;
+								diagram?: unknown;
+								trace?: unknown;
+							})
 						: null;
-				const restoredStep = typeof savedPosition === 'number' ? savedPosition : restoredObj?.step;
-				if (typeof restoredStep === 'number' && Number.isInteger(restoredStep) && restoredStep >= 0 && restoredStep < lesson.steps.length) {
+				const restoredStep =
+					typeof savedPosition === "number"
+						? savedPosition
+						: restoredObj?.step;
+				if (
+					typeof restoredStep === "number" &&
+					Number.isInteger(restoredStep) &&
+					restoredStep >= 0 &&
+					restoredStep < lesson.steps.length
+				) {
 					index = restoredStep;
 					if (restoredObj) {
-						const clampSub = (v: unknown, max: number): number | undefined =>
-							typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.trunc(v))) : undefined;
+						const clampSub = (
+							v: unknown,
+							max: number,
+						): number | undefined =>
+							typeof v === "number" && Number.isFinite(v)
+								? Math.min(max, Math.max(0, Math.trunc(v)))
+								: undefined;
 						const stepAt = lesson.steps[restoredStep];
-						if (stepAt?.type === 'showCode') {
-							const f = clampSub(restoredObj.focus, Math.max(0, stepAt.focus.length - 1));
+						if (stepAt?.type === "showCode") {
+							const f = clampSub(
+								restoredObj.focus,
+								Math.max(0, stepAt.focus.length - 1),
+							);
 							if (f !== undefined) focusIndex = f;
-						} else if (stepAt?.type === 'diagram') {
-							const d = clampSub(restoredObj.diagram, stepAt.visual.highlights.length);
+						} else if (stepAt?.type === "diagram") {
+							const d = clampSub(
+								restoredObj.diagram,
+								stepAt.visual.highlights.length,
+							);
 							if (d !== undefined) diagramStage = d;
-						} else if (stepAt?.type === 'trace') {
-							const t = clampSub(restoredObj.trace, Math.max(0, stepAt.frames.length - 1));
+						} else if (stepAt?.type === "trace") {
+							const t = clampSub(
+								restoredObj.trace,
+								Math.max(0, stepAt.frames.length - 1),
+							);
 							if (t !== undefined) traceStage = t;
 						}
 					}
 				}
-			} else if (page.url.searchParams.get('review') === '1') {
+			} else if (page.url.searchParams.get("review") === "1") {
 				// Finished lesson reopened from the review queue: enter at the
 				// recall (else predict) step, first sub-stage, ahead of any
 				// saved position (which finished lessons ignore anyway). Exams
@@ -362,7 +582,11 @@
 				// exam gate/deadline below are untouched. This only sets the
 				// display index: the finished record lives apart from the
 				// position write, so nothing here erases a finish or unlock.
-				const start = reviewStartIndex(lesson.steps, { finished: true, exam: examMode, probe: lesson.probe === true });
+				const start = reviewStartIndex(lesson.steps, {
+					finished: true,
+					exam: examMode,
+					probe: lesson.probe === true,
+				});
 				if (start >= 0) {
 					index = start;
 					focusIndex = 0;
@@ -373,11 +597,15 @@
 			}
 			if (examMode) {
 				const now = Date.now();
-				const resume = examResume(restoredDeadline, now, examTimeLimitSeconds);
-				if (resume.action === 'fresh') {
+				const resume = examResume(
+					restoredDeadline,
+					now,
+					examTimeLimitSeconds,
+				);
+				if (resume.action === "fresh") {
 					// No restored deadline: gate stays up, clock not started.
 					remainingSeconds = resume.remainingSeconds;
-				} else if (resume.action === 'resume') {
+				} else if (resume.action === "resume") {
 					examStarted = true;
 					examDeadlineEpochMs = restoredDeadline;
 					remainingSeconds = resume.remainingSeconds;
@@ -449,45 +677,72 @@
 	let recallSkipped = $state<Record<number, boolean>>({});
 	let runArgvByStep = $state<Record<number, string[]>>({});
 	let runStdinByStep = $state<Record<number, string>>({});
-		let finished = $state(false);
+	let finished = $state(false);
 
 	// Exam mode: timed lesson, deferred feedback, first-attempt scoring (AUTHORING.md section 12).
 	// Normal lessons never take these paths: examMode is false and every branch below stays inert.
 	const examMode = $derived(lesson.exam !== undefined);
-	const examTimeLimitSeconds = $derived(lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0);
+	const examTimeLimitSeconds = $derived(
+		lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0,
+	);
 	const examGradedIndexes = $derived(
 		lesson.steps.flatMap((s, i) =>
-			['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall'].includes(s.type) ? [i] : []
-		)
+			[
+				"predict",
+				"quiz",
+				"fill",
+				"edit",
+				"parsons",
+				"order",
+				"match",
+				"trace",
+				"spotbug",
+				"recall",
+			].includes(s.type)
+				? [i]
+				: [],
+		),
 	);
 	let examFirstAttempt = $state<Record<number, boolean>>({});
-	let examResult = $state<{ percent: number; correct: number; total: number; passed: boolean; timeUsedSeconds: number } | null>(null);
-	let remainingSeconds = $state(lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0);
+	let examResult = $state<{
+		percent: number;
+		correct: number;
+		total: number;
+		passed: boolean;
+		timeUsedSeconds: number;
+	} | null>(null);
+	let remainingSeconds = $derived(
+		lesson.exam ? lesson.exam.timeLimitMinutes * 60 : 0,
+	);
 	let examMinuteAnnounced = $state(false);
 
 	function formatClock(totalSeconds: number): string {
 		const secs = Math.max(0, Math.floor(totalSeconds));
-		return String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+		return (
+			String(Math.floor(secs / 60)).padStart(2, "0") +
+			":" +
+			String(secs % 60).padStart(2, "0")
+		);
 	}
 
 	function placedForStep(stepIndex: number): string[] {
 		const s = lesson.steps[stepIndex];
-		if (!s || (s.type !== 'parsons' && s.type !== 'order')) return [];
+		if (!s || (s.type !== "parsons" && s.type !== "order")) return [];
 		const stored = placedByStep[stepIndex];
 		if (stored !== undefined) return stored;
-		return s.type === 'order' ? s.items.map((it) => it.id) : [];
+		return s.type === "order" ? s.items.map((it) => it.id) : [];
 	}
 
 	function fillStepFullyCorrect(stepIndex: number): boolean {
 		const s = lesson.steps[stepIndex];
-		if (!s || s.type !== 'fill') return false;
+		if (!s || s.type !== "fill") return false;
 		const answers = fillAnswers[stepIndex] ?? {};
 		return s.blanks.every((b) => answers[b.id] === b.answerIndex);
 	}
 
 	function matchStepFullyCorrect(stepIndex: number): boolean {
 		const s = lesson.steps[stepIndex];
-		if (!s || s.type !== 'match') return false;
+		if (!s || s.type !== "match") return false;
 		const selections = matchSelections[stepIndex] ?? {};
 		return s.pairs.every((pr) => selections[pr.id] === pr.right);
 	}
@@ -497,25 +752,37 @@
 	function stepCurrentlyCorrect(stepIndex: number): boolean {
 		const s = lesson.steps[stepIndex];
 		if (!s) return false;
-		if (s.type === 'predict' || s.type === 'quiz' || s.type === 'trace') return picked[stepIndex] === s.answerIndex;
-		if (s.type === 'fill') return fillStepFullyCorrect(stepIndex);
-		if (s.type === 'edit') return Boolean(editVerified[stepIndex]);
-		if (s.type === 'parsons') return placedMatches(placedForStep(stepIndex), [s.solutionOrder, ...(s.acceptOrders ?? [])]);
-		if (s.type === 'order') return placedMatches(placedForStep(stepIndex), [s.solutionOrder]);
-		if (s.type === 'match') return matchStepFullyCorrect(stepIndex);
-		if (s.type === 'spotbug') return spotLineByStep[stepIndex] === s.bugLine;
-		if (s.type === 'recall') return recallStepAllCorrect(stepIndex);
+		if (s.type === "predict" || s.type === "quiz" || s.type === "trace")
+			return picked[stepIndex] === s.answerIndex;
+		if (s.type === "fill") return fillStepFullyCorrect(stepIndex);
+		if (s.type === "edit") return Boolean(editVerified[stepIndex]);
+		if (s.type === "parsons")
+			return placedMatches(placedForStep(stepIndex), [
+				s.solutionOrder,
+				...(s.acceptOrders ?? []),
+			]);
+		if (s.type === "order")
+			return placedMatches(placedForStep(stepIndex), [s.solutionOrder]);
+		if (s.type === "match") return matchStepFullyCorrect(stepIndex);
+		if (s.type === "spotbug")
+			return spotLineByStep[stepIndex] === s.bugLine;
+		if (s.type === "recall") return recallStepAllCorrect(stepIndex);
 		return false;
 	}
 
 	// L6: in-flight edit checks are tracked so submit can await them.
-	const pendingExamChecks = new Map<number, { promise: Promise<void>; resolve: () => void }>();
+	const pendingExamChecks = new Map<
+		number,
+		{ promise: Promise<void>; resolve: () => void }
+	>();
 	let examSubmitting = false;
 	function beginExamCheck(stepIndex: number): void {
 		if (!examMode || examResult) return;
 		if (pendingExamChecks.has(stepIndex)) return;
 		let resolveFn: () => void = () => {};
-		const promise = new Promise<void>((resolve) => { resolveFn = resolve; });
+		const promise = new Promise<void>((resolve) => {
+			resolveFn = resolve;
+		});
 		pendingExamChecks.set(stepIndex, { promise, resolve: resolveFn });
 	}
 	function settleExamCheck(stepIndex: number, passed: boolean): void {
@@ -525,7 +792,10 @@
 		if (!passed) recordFailedAttempt(stepIndex);
 		flushPersist(stepIndex);
 		const pending = pendingExamChecks.get(stepIndex);
-		if (pending) { pendingExamChecks.delete(stepIndex); pending.resolve(); }
+		if (pending) {
+			pendingExamChecks.delete(stepIndex);
+			pending.resolve();
+		}
 	}
 
 	// Show-answer friction gate counter: session-only failed attempts per
@@ -533,7 +803,8 @@
 	// (only the revealed/skipped outcome itself persists).
 	function recordFailedAttempt(stepIndex: number): void {
 		if (examMode) return;
-		failedAttemptsByStep[stepIndex] = (failedAttemptsByStep[stepIndex] ?? 0) + 1;
+		failedAttemptsByStep[stepIndex] =
+			(failedAttemptsByStep[stepIndex] ?? 0) + 1;
 	}
 
 	function recordExamAttempt(stepIndex: number, correct: boolean): void {
@@ -560,20 +831,36 @@
 				// the still-pending checks are dropped without recording an attempt, so
 				// those steps grade as unanswered via the current-answer fallback.
 				await Promise.race([
-					Promise.allSettled([...pendingExamChecks.values()].map((c) => c.promise)),
+					Promise.allSettled(
+						[...pendingExamChecks.values()].map((c) => c.promise),
+					),
 					new Promise<void>((resolve) => setTimeout(resolve, 30_000)),
 				]);
-				for (const [pendingIndex, pending] of [...pendingExamChecks.entries()]) {
+				for (const [pendingIndex, pending] of [
+					...pendingExamChecks.entries(),
+				]) {
 					pendingExamChecks.delete(pendingIndex);
 					pending.resolve();
 				}
 			}
 			if (examResult) return;
 			const gradedTotal = examGradedIndexes.length;
-			const correct = examGradedIndexes.filter((i) => isExamStepCorrect(i)).length;
-			const percent = gradedTotal > 0 ? Math.round((correct / gradedTotal) * 100) : 0;
+			const correct = examGradedIndexes.filter((i) =>
+				isExamStepCorrect(i),
+			).length;
+			const percent =
+				gradedTotal > 0 ? Math.round((correct / gradedTotal) * 100) : 0;
 			const passed = percent >= lesson.exam.passPercent;
-			examResult = { percent, correct, total: gradedTotal, passed, timeUsedSeconds: Math.max(0, examTimeLimitSeconds - remainingSeconds) };
+			examResult = {
+				percent,
+				correct,
+				total: gradedTotal,
+				passed,
+				timeUsedSeconds: Math.max(
+					0,
+					examTimeLimitSeconds - remainingSeconds,
+				),
+			};
 			if (passed) await finishLesson();
 		} finally {
 			examSubmitting = false;
@@ -589,7 +876,7 @@
 		void tick().then(() => {
 			if (!stepEl) return;
 			stepEl.focus({ preventScroll: true });
-			stepEl.scrollIntoView({ block: 'start' });
+			stepEl.scrollIntoView({ block: "start" });
 		});
 	}
 
@@ -652,9 +939,14 @@
 			// the next real attempt writes the new deadline again.
 			void (async () => {
 				for (let i = 0; i < lesson.steps.length; i++) {
-					const existing = await getAnswerRecord(answerKey(fullLessonKey, i));
+					const existing = await getAnswerRecord(
+						answerKey(fullLessonKey, i),
+					);
 					if (!existing) continue;
-					await putAnswerRecord({ id: existing.id, updatedAt: new Date().toISOString() });
+					await putAnswerRecord({
+						id: existing.id,
+						updatedAt: new Date().toISOString(),
+					});
 				}
 			})().catch(() => noteStorageFailure());
 		}
@@ -665,11 +957,15 @@
 		const id = setInterval(() => {
 			if (examResult) return;
 			if (examDeadlineEpochMs !== null) {
-				remainingSeconds = Math.max(0, Math.ceil((examDeadlineEpochMs - Date.now()) / 1000));
+				remainingSeconds = Math.max(
+					0,
+					Math.ceil((examDeadlineEpochMs - Date.now()) / 1000),
+				);
 			} else {
 				remainingSeconds = Math.max(0, remainingSeconds - 1);
 			}
-			if (remainingSeconds <= 60 && remainingSeconds > 0) examMinuteAnnounced = true;
+			if (remainingSeconds <= 60 && remainingSeconds > 0)
+				examMinuteAnnounced = true;
 			if (remainingSeconds <= 0) {
 				clearInterval(id);
 				flushPersist(index);
@@ -689,54 +985,69 @@
 	// it counts as not ready rather than unknown forever.
 	const runner = runnerStatus();
 	const setupRunnerReady = $derived.by((): boolean | null => {
-		if (companionStatus.kind === 'ok') return true;
+		if (companionStatus.kind === "ok") return true;
 		const current = lesson.steps[index];
-		if (!current || (current.type !== 'run' && current.type !== 'edit')) return null;
-		if (runner.current) return runnerReadyForLanguage(runner.current, current.lang);
+		if (!current || (current.type !== "run" && current.type !== "edit"))
+			return null;
+		if (runner.current)
+			return runnerReadyForLanguage(runner.current, current.lang);
 		if (runner.error) return false;
 		return null;
 	});
 	const step = $derived(lesson.steps[index]);
 	const total = $derived(lesson.steps.length);
-	const aiContext = $derived(step ? extractStepContext(step) : '');
+	const aiContext = $derived(step ? extractStepContext(step) : "");
 	const isLast = $derived(index >= total - 1);
 
 	const fillAllAnswered = $derived.by(() => {
-		if (!step || step.type !== 'fill') return false;
+		if (!step || step.type !== "fill") return false;
 		const answers = fillAnswers[index] ?? {};
 		return step.blanks.every((b) => answers[b.id] !== undefined);
 	});
 	const matchAllCorrect = $derived.by(() => {
-		if (!step || step.type !== 'match') return false;
+		if (!step || step.type !== "match") return false;
 		const selections = matchSelections[index] ?? {};
 		return step.pairs.every((pr) => selections[pr.id] === pr.right);
 	});
 
 	function placedMatches(placed: string[], orders: string[][]): boolean {
-		return orders.some((ord) => ord.length === placed.length && ord.every((id, i) => placed[i] === id));
+		return orders.some(
+			(ord) =>
+				ord.length === placed.length &&
+				ord.every((id, i) => placed[i] === id),
+		);
 	}
 	function effectivePlaced(): string[] {
-		if (!step || (step.type !== 'parsons' && step.type !== 'order')) return [];
+		if (!step || (step.type !== "parsons" && step.type !== "order"))
+			return [];
 		const stored = placedByStep[index];
 		if (stored !== undefined) return stored;
-		return step.type === 'order' ? step.items.map((it) => it.id) : [];
+		return step.type === "order" ? step.items.map((it) => it.id) : [];
 	}
 
 	function recallStepAllCorrect(stepIndex: number): boolean {
 		const s = lesson.steps[stepIndex];
-		if (!s || s.type !== 'recall') return false;
-		if (s.mode === 'choice') {
+		if (!s || s.type !== "recall") return false;
+		if (s.mode === "choice") {
 			const answers = recallChoiceByStep[stepIndex] ?? {};
 			return s.blanks.every((b) => answers[b.id] === b.answerIndex);
 		}
 		return s.blanks.every((b) => {
-			const norm = normalizeRecallAnswer(recallTextByStep[stepIndex]?.[b.id] ?? '', s.normalize);
-			return norm !== '' && b.accepted.some((a) => normalizeRecallAnswer(a, s.normalize) === norm);
+			const norm = normalizeRecallAnswer(
+				recallTextByStep[stepIndex]?.[b.id] ?? "",
+				s.normalize,
+			);
+			return (
+				norm !== "" &&
+				b.accepted.some(
+					(a) => normalizeRecallAnswer(a, s.normalize) === norm,
+				)
+			);
 		});
 	}
 
 	const fillAllCorrect = $derived.by(() => {
-		if (!step || step.type !== 'fill') return false;
+		if (!step || step.type !== "fill") return false;
 		const answers = fillAnswers[index] ?? {};
 		return step.blanks.every((b) => answers[b.id] === b.answerIndex);
 	});
@@ -745,35 +1056,80 @@
 		if (finished) return false;
 		if (!step) return false;
 		if (examMode) {
-			if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined;
-			if (step.type === 'fill') return Boolean(fillChecked[index]);
-			if (step.type === 'edit') return examFirstAttempt[index] !== undefined || Boolean(editVerified[index]);
-			if (step.type === 'parsons' || step.type === 'order') return Boolean(reorderChecked[index]);
-			if (step.type === 'match') return Boolean(matchChecked[index]);
-			if (step.type === 'spotbug') return Boolean(spotChecked[index]);
-			if (step.type === 'recall') return Boolean(recallChecked[index]);
-			if (step.type === 'recap') return false;
+			if (
+				step.type === "predict" ||
+				step.type === "quiz" ||
+				step.type === "trace"
+			)
+				return picked[index] !== undefined;
+			if (step.type === "fill") return Boolean(fillChecked[index]);
+			if (step.type === "edit")
+				return (
+					examFirstAttempt[index] !== undefined ||
+					Boolean(editVerified[index])
+				);
+			if (step.type === "parsons" || step.type === "order")
+				return Boolean(reorderChecked[index]);
+			if (step.type === "match") return Boolean(matchChecked[index]);
+			if (step.type === "spotbug") return Boolean(spotChecked[index]);
+			if (step.type === "recall") return Boolean(recallChecked[index]);
+			if (step.type === "recap") return false;
 			return true;
 		}
-		if (step.type === 'predict' || step.type === 'quiz' || step.type === 'trace') return picked[index] !== undefined || Boolean(choiceSkipped[index]);
-		if (step.type === 'spotbug') return Boolean(spotSkipped[index]) || Boolean(spotRevealed[index]) || (Boolean(spotChecked[index]) && spotLineByStep[index] === step.bugLine);
-		if (step.type === 'recall') return Boolean(recallSkipped[index]) || Boolean(recallRevealed[index]) || (Boolean(recallChecked[index]) && recallStepAllCorrect(index));
-		if (step.type === 'fill') return Boolean(fillSkipped[index]) || (Boolean(fillChecked[index]) && fillAllCorrect);
-		if (step.type === 'edit') return Boolean(editSkipped[index]) || Boolean(editVerified[index]) || Boolean(editAttested[index]);
-		if (step.type === 'parsons')
+		if (
+			step.type === "predict" ||
+			step.type === "quiz" ||
+			step.type === "trace"
+		)
+			return picked[index] !== undefined || Boolean(choiceSkipped[index]);
+		if (step.type === "spotbug")
+			return (
+				Boolean(spotSkipped[index]) ||
+				Boolean(spotRevealed[index]) ||
+				(Boolean(spotChecked[index]) &&
+					spotLineByStep[index] === step.bugLine)
+			);
+		if (step.type === "recall")
+			return (
+				Boolean(recallSkipped[index]) ||
+				Boolean(recallRevealed[index]) ||
+				(Boolean(recallChecked[index]) && recallStepAllCorrect(index))
+			);
+		if (step.type === "fill")
+			return (
+				Boolean(fillSkipped[index]) ||
+				(Boolean(fillChecked[index]) && fillAllCorrect)
+			);
+		if (step.type === "edit")
+			return (
+				Boolean(editSkipped[index]) ||
+				Boolean(editVerified[index]) ||
+				Boolean(editAttested[index])
+			);
+		if (step.type === "parsons")
 			return (
 				Boolean(reorderSkipped[index]) ||
 				Boolean(reorderRevealed[index]) ||
-				(Boolean(reorderChecked[index]) && placedMatches(effectivePlaced(), [step.solutionOrder, ...(step.acceptOrders ?? [])]))
+				(Boolean(reorderChecked[index]) &&
+					placedMatches(effectivePlaced(), [
+						step.solutionOrder,
+						...(step.acceptOrders ?? []),
+					]))
 			);
-		if (step.type === 'order')
+		if (step.type === "order")
 			return (
 				Boolean(reorderSkipped[index]) ||
 				Boolean(reorderRevealed[index]) ||
-				(Boolean(reorderChecked[index]) && placedMatches(effectivePlaced(), [step.solutionOrder]))
+				(Boolean(reorderChecked[index]) &&
+					placedMatches(effectivePlaced(), [step.solutionOrder]))
 			);
-		if (step.type === 'match') return Boolean(matchSkipped[index]) || Boolean(matchRevealed[index]) || (Boolean(matchChecked[index]) && matchAllCorrect);
-		if (step.type === 'recap') return false;
+		if (step.type === "match")
+			return (
+				Boolean(matchSkipped[index]) ||
+				Boolean(matchRevealed[index]) ||
+				(Boolean(matchChecked[index]) && matchAllCorrect)
+			);
+		if (step.type === "recap") return false;
 		return true;
 	});
 
@@ -782,74 +1138,141 @@
 	const showAnswerGateVisible = $derived.by(() => {
 		if (!step || examMode) return false;
 		const t = step.type;
-		if (!['predict', 'quiz', 'trace', 'fill', 'edit', 'parsons', 'order', 'match', 'spotbug', 'recall'].includes(t)) return false;
+		if (
+			![
+				"predict",
+				"quiz",
+				"trace",
+				"fill",
+				"edit",
+				"parsons",
+				"order",
+				"match",
+				"spotbug",
+				"recall",
+			].includes(t)
+		)
+			return false;
 		const alreadyDone =
-			t === 'predict' || t === 'quiz' || t === 'trace'
+			t === "predict" || t === "quiz" || t === "trace"
 				? Boolean(choiceSkipped[index])
-				: t === 'fill'
+				: t === "fill"
 					? Boolean(fillSkipped[index])
-					: t === 'parsons' || t === 'order'
-						? Boolean(reorderSkipped[index] || reorderRevealed[index])
-						: t === 'match'
-							? Boolean(matchSkipped[index] || matchRevealed[index])
-							: t === 'spotbug'
-								? Boolean(spotSkipped[index] || spotRevealed[index])
-								: t === 'edit'
-									? Boolean(editSkipped[index] || editVerified[index] || editAttested[index])
-								: Boolean(recallSkipped[index] || recallRevealed[index]);
+					: t === "parsons" || t === "order"
+						? Boolean(
+								reorderSkipped[index] || reorderRevealed[index],
+							)
+						: t === "match"
+							? Boolean(
+									matchSkipped[index] || matchRevealed[index],
+								)
+							: t === "spotbug"
+								? Boolean(
+										spotSkipped[index] ||
+											spotRevealed[index],
+									)
+								: t === "edit"
+									? Boolean(
+											editSkipped[index] ||
+												editVerified[index] ||
+												editAttested[index],
+										)
+									: Boolean(
+											recallSkipped[index] ||
+												recallRevealed[index],
+										);
 		return (
-			canShowAnswer({ attempts: failedAttemptsByStep[index] ?? 0, examMode, alreadyCorrect: stepCurrentlyCorrect(index) }) &&
-			!alreadyDone
+			canShowAnswer({
+				attempts: failedAttemptsByStep[index] ?? 0,
+				examMode,
+				alreadyCorrect: stepCurrentlyCorrect(index),
+			}) && !alreadyDone
 		);
 	});
 
-	const traceMaxStage = $derived(step && step.type === 'trace' ? Math.max(0, step.frames.length - 1) : 0);
-	const traceBlockedAtQuestion = $derived(step?.type === 'trace' && traceStage >= step.questionFrame && picked[index] === undefined && !choiceSkipped[index]);
-	const diagramMaxStage = $derived(step && step.type === 'diagram' ? step.visual.highlights.length : 0);
-	const showCodeMax = $derived(step && step.type === 'showCode' ? Math.max(0, step.focus.length - 1) : 0);
+	const traceMaxStage = $derived(
+		step && step.type === "trace" ? Math.max(0, step.frames.length - 1) : 0,
+	);
+	const traceBlockedAtQuestion = $derived(
+		step?.type === "trace" &&
+			traceStage >= step.questionFrame &&
+			picked[index] === undefined &&
+			!choiceSkipped[index],
+	);
+	const diagramMaxStage = $derived(
+		step && step.type === "diagram" ? step.visual.highlights.length : 0,
+	);
+	const showCodeMax = $derived(
+		step && step.type === "showCode"
+			? Math.max(0, step.focus.length - 1)
+			: 0,
+	);
 
-	const isSubStageStep = $derived(step?.type === 'showCode' || step?.type === 'diagram' || step?.type === 'trace');
+	const isSubStageStep = $derived(
+		step?.type === "showCode" ||
+			step?.type === "diagram" ||
+			step?.type === "trace",
+	);
 	const subStage = $derived.by(() => {
-		if (step?.type === 'showCode') return focusIndex;
-		if (step?.type === 'diagram') return diagramStage;
-		if (step?.type === 'trace') return traceStage;
+		if (step?.type === "showCode") return focusIndex;
+		if (step?.type === "diagram") return diagramStage;
+		if (step?.type === "trace") return traceStage;
 		return 0;
 	});
 	const subMax = $derived.by(() => {
-		if (step?.type === 'showCode') return showCodeMax;
-		if (step?.type === 'diagram') return diagramMaxStage;
-		if (step?.type === 'trace') return traceMaxStage;
+		if (step?.type === "showCode") return showCodeMax;
+		if (step?.type === "diagram") return diagramMaxStage;
+		if (step?.type === "trace") return traceMaxStage;
 		return 0;
 	});
 	const progressPercent = $derived.by(() => {
 		if (finished) return 100;
 		if (total <= 0) return 0;
-		const fraction = isSubStageStep ? (index + (subStage + 1) / (subMax + 1)) / total : (index + 1) / total;
+		const fraction = isSubStageStep
+			? (index + (subStage + 1) / (subMax + 1)) / total
+			: (index + 1) / total;
 		return Math.min(100, Math.max(0, fraction * 100));
 	});
 	const counterText = $derived.by(() => {
-		if (finished) return 'Finished';
-		const base = 'Step ' + (index + 1) + ' of ' + total;
-		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 part ' + (subStage + 1) + ' of ' + (subMax + 1);
+		if (finished) return "Finished";
+		const base = "Step " + (index + 1) + " of " + total;
+		if (isSubStageStep && subMax + 1 > 1)
+			return (
+				base + " \u00b7 part " + (subStage + 1) + " of " + (subMax + 1)
+			);
 		return base;
 	});
 	const shortCounterText = $derived.by(() => {
-		if (finished) return 'Finished';
-		const base = (index + 1) + '/' + total;
-		if (isSubStageStep && subMax + 1 > 1) return base + ' \u00b7 ' + (subStage + 1) + '/' + (subMax + 1);
+		if (finished) return "Finished";
+		const base = index + 1 + "/" + total;
+		if (isSubStageStep && subMax + 1 > 1)
+			return base + " \u00b7 " + (subStage + 1) + "/" + (subMax + 1);
 		return base;
 	});
-	const breadcrumbTrack = $derived(trackTitle && trackTitle.trim() ? trackTitle : trackId);
-	const breadcrumbText = $derived(moduleTitle ? breadcrumbTrack + ' \u00b7 ' + moduleTitle : breadcrumbTrack);
+	const breadcrumbTrack = $derived(
+		trackTitle && trackTitle.trim() ? trackTitle : trackId,
+	);
+	const breadcrumbText = $derived(
+		moduleTitle
+			? breadcrumbTrack + " \u00b7 " + moduleTitle
+			: breadcrumbTrack,
+	);
 
 	// Persist step position for unfinished lessons; finishLesson overwrites
 	// it with 0, and finished lessons are not written here.
 	$effect(() => {
 		// Reading every sub-stage here makes focus/diagram/trace changes
 		// persist too, not just step changes.
-		const current = { step: index, focus: focusIndex, diagram: diagramStage, trace: traceStage };
+		const current = {
+			step: index,
+			focus: focusIndex,
+			diagram: diagramStage,
+			trace: traceStage,
+		};
 		if (!recordProgress || !hydrated || finished) return;
-		void putSettingValue(positionKey(fullLessonKey), current).catch(() => noteStorageFailure());
+		void putSettingValue(positionKey(fullLessonKey), current).catch(() =>
+			noteStorageFailure(),
+		);
 	});
 
 	let stepEl: HTMLDivElement | undefined;
@@ -865,7 +1288,7 @@
 		void tick().then(() => {
 			if (!stepEl) return;
 			stepEl.focus({ preventScroll: true });
-			stepEl.scrollIntoView({ block: 'start' });
+			stepEl.scrollIntoView({ block: "start" });
 		});
 	});
 
@@ -876,18 +1299,23 @@
 		// Single bounded increment owner: index never passes the last step.
 		if (index > total - 1) index = Math.max(0, total - 1);
 		if (finished || !step) return;
-		if (step.type === 'trace' && traceStage < traceMaxStage) {
+		if (step.type === "trace" && traceStage < traceMaxStage) {
 			// L8: a pick is required before advancing beyond the question frame.
-			if (traceStage >= step.questionFrame && picked[index] === undefined && !choiceSkipped[index]) return;
+			if (
+				traceStage >= step.questionFrame &&
+				picked[index] === undefined &&
+				!choiceSkipped[index]
+			)
+				return;
 			traceStage++;
 			return;
 		}
 		if (!canNext) return;
-		if (step.type === 'showCode' && focusIndex < showCodeMax) {
+		if (step.type === "showCode" && focusIndex < showCodeMax) {
 			focusIndex++;
 			return;
 		}
-		if (step.type === 'diagram' && diagramStage < diagramMaxStage) {
+		if (step.type === "diagram" && diagramStage < diagramMaxStage) {
 			diagramStage++;
 			return;
 		}
@@ -904,15 +1332,15 @@
 		if (recordProgress && !hydrated) return;
 		if (examResult) return;
 		if (finished) return;
-		if (step?.type === 'showCode' && focusIndex > 0) {
+		if (step?.type === "showCode" && focusIndex > 0) {
 			focusIndex--;
 			return;
 		}
-		if (step?.type === 'diagram' && diagramStage > 0) {
+		if (step?.type === "diagram" && diagramStage > 0) {
 			diagramStage--;
 			return;
 		}
-		if (step?.type === 'trace' && traceStage > 0) {
+		if (step?.type === "trace" && traceStage > 0) {
 			traceStage--;
 			return;
 		}
@@ -927,12 +1355,23 @@
 			const landing = lastSubStageFor(
 				target?.type,
 				{
-					showCodeMax: target?.type === 'showCode' ? Math.max(0, target.focus.length - 1) : 0,
-					diagramMaxStage: target?.type === 'diagram' ? target.visual.highlights.length : 0,
-					traceMaxStage: target?.type === 'trace' ? Math.max(0, target.frames.length - 1) : 0,
-					questionFrame: target?.type === 'trace' ? target.questionFrame : 0
+					showCodeMax:
+						target?.type === "showCode"
+							? Math.max(0, target.focus.length - 1)
+							: 0,
+					diagramMaxStage:
+						target?.type === "diagram"
+							? target.visual.highlights.length
+							: 0,
+					traceMaxStage:
+						target?.type === "trace"
+							? Math.max(0, target.frames.length - 1)
+							: 0,
+					questionFrame:
+						target?.type === "trace" ? target.questionFrame : 0,
 				},
-				picked[targetIndex] !== undefined || Boolean(choiceSkipped[targetIndex])
+				picked[targetIndex] !== undefined ||
+					Boolean(choiceSkipped[targetIndex]),
 			);
 			index = targetIndex;
 			focusIndex = landing.focus;
@@ -946,50 +1385,76 @@
 		const target = event.target as HTMLElement | null;
 		if (target) {
 			const tag = target.tagName;
-			if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+			if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT")
+				return;
 			if (target.isContentEditable) return;
 			if (target.closest('button, [role="radio"], a')) return;
 		}
-		if (event.key === 'Enter') {
+		if (event.key === "Enter") {
 			event.preventDefault();
-			const primary = stepEl?.querySelector<HTMLElement>('[data-primary-action]');
+			const primary = stepEl?.querySelector<HTMLElement>(
+				"[data-primary-action]",
+			);
 			if (primary) {
 				primary.click();
 				return;
 			}
 			advance();
-		} else if (event.key === 'ArrowRight') {
+		} else if (event.key === "ArrowRight") {
 			event.preventDefault();
 			advance();
-		} else if (event.key === 'ArrowLeft') {
+		} else if (event.key === "ArrowLeft") {
 			event.preventDefault();
 			back();
 		}
 	}
 
-	function setFillAnswer(stepIndex: number, blankId: string, choiceIndex: number) {
+	function setFillAnswer(
+		stepIndex: number,
+		blankId: string,
+		choiceIndex: number,
+	) {
 		if (!fillAnswers[stepIndex]) fillAnswers[stepIndex] = {};
 		fillAnswers[stepIndex][blankId] = choiceIndex;
 		schedulePersist(stepIndex);
 	}
-	function editSingleValue(s: Lesson['steps'][number], i: number): string {
-		return s.type === 'edit' && 'starter' in s ? (editText[i] ?? s.starter) : '';
+	function editSingleValue(s: Lesson["steps"][number], i: number): string {
+		return s.type === "edit" && "starter" in s
+			? (editText[i] ?? s.starter)
+			: "";
 	}
-	function editFilesValue(s: Lesson['steps'][number], i: number): Record<string, string> | undefined {
-		return s.type === 'edit' && 'starterFiles' in s ? { ...s.starterFiles, ...(editFilesByStep[i] ?? {}) } : undefined;
+	function editFilesValue(
+		s: Lesson["steps"][number],
+		i: number,
+	): Record<string, string> | undefined {
+		return s.type === "edit" && "starterFiles" in s
+			? { ...s.starterFiles, ...(editFilesByStep[i] ?? {}) }
+			: undefined;
 	}
-	function editVerifiedSnapshot(s: Lesson['steps'][number], i: number): string {
-		return s.type === 'edit' && 'starterFiles' in s
-			? JSON.stringify({ ...s.starterFiles, ...(editFilesByStep[i] ?? {}) })
+	function editVerifiedSnapshot(
+		s: Lesson["steps"][number],
+		i: number,
+	): string {
+		return s.type === "edit" && "starterFiles" in s
+			? JSON.stringify({
+					...s.starterFiles,
+					...(editFilesByStep[i] ?? {}),
+				})
 			: editSingleValue(s, i);
 	}
 	function setEditFiles(stepIndex: number, path: string, text: string) {
 		const starter = lesson.steps[stepIndex];
-		const starterFiles = starter?.type === 'edit' && 'starterFiles' in starter ? starter.starterFiles : {};
+		const starterFiles =
+			starter?.type === "edit" && "starterFiles" in starter
+				? starter.starterFiles
+				: {};
 		// Effective base: starter merged with hydrated/in-session state. When
 		// state is absent for this path, compare against the starter text so a
 		// hydrated verified record cannot survive a first change.
-		const baseFiles = { ...starterFiles, ...(editFilesByStep[stepIndex] ?? {}) };
+		const baseFiles = {
+			...starterFiles,
+			...(editFilesByStep[stepIndex] ?? {}),
+		};
 		const prev = baseFiles[path];
 		editFilesByStep[stepIndex] = { ...baseFiles, [path]: text };
 		if (prev !== undefined && prev !== text) {
@@ -1000,7 +1465,10 @@
 	}
 	function setEditText(stepIndex: number, text: string) {
 		const stepAt = lesson.steps[stepIndex];
-		const starterText = stepAt?.type === 'edit' && 'starter' in stepAt ? stepAt.starter : undefined;
+		const starterText =
+			stepAt?.type === "edit" && "starter" in stepAt
+				? stepAt.starter
+				: undefined;
 		// Effective base when no editor state yet: the starter string, so a
 		// hydrated verified record cannot survive a first change.
 		const prev = editText[stepIndex] ?? starterText;
@@ -1017,83 +1485,203 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<section class="mx-auto w-full max-w-3xl min-w-0 overflow-x-clip px-4 pb-6" style="--player-footer-h: {footerHeight}px">
+<section
+	class="mx-auto w-full min-h-screen max-w-4xl min-w-0 overflow-x-clip px-4 pb-6"
+	style="--player-footer-h: {footerHeight}px"
+>
 	{#if !embedded}
-	<header class="sticky top-[3.5625rem] z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur">
-		<div class="flex items-center gap-3">
-			<a
-				href={moduleHref}
-				aria-label="Exit lesson"
-				class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-			><span aria-hidden="true">←</span><span>&nbsp;Exit</span></a>
-			<div class="min-w-0 flex-1">
-				<h1 class="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg">
-					<span class="truncate">{lesson.title}</span>
-					{#if lesson.probe}
-						<span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase">Test out</span>{/if}{#if lesson.exam}<span class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase">Exam</span>
-					{/if}
-				</h1>
-				<p class="truncate text-xs text-neutral-600 dark:text-neutral-400">{breadcrumbText}<span class="hidden sm:inline"> · about {lesson.minutes} minutes</span></p>
-			</div>
-			<div class="flex shrink-0 items-center gap-2">
-				{#if examMode}
-					<p class="shrink-0 text-sm font-semibold tabular-nums {remainingSeconds <= 60 ? 'text-red-700 dark:text-red-300' : 'text-neutral-800 dark:text-neutral-100'}" aria-hidden="true">{formatClock(remainingSeconds)}</p>
-					<span aria-live="polite" class="sr-only">{examResult ? (examResult.passed ? 'Exam passed. Score ' + examResult.percent + ' percent.' : 'Exam not passed. Score ' + examResult.percent + ' percent.') : examMinuteAnnounced && remainingSeconds > 0 ? 'One minute remaining.' : ''}</span>
-				{/if}
-				<p class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"><span class="sm:hidden">{shortCounterText}</span><span class="hidden sm:inline">{counterText}</span></p>
-			</div>
-		</div>
-		<div
-			class="mt-2 h-1.5 overflow-hidden rounded bg-neutral-200 dark:bg-pine-800"
-			role="progressbar"
-			aria-valuenow={Math.round(progressPercent)}
-			aria-valuemin={0}
-			aria-valuemax={100}
-			aria-label="Lesson progress"
+		<header
+			class="sticky top-14.25 z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur"
 		>
-			<div class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none" style="width: {progressPercent}%"></div>
-		</div>
-		{#if reviewStartText}
-			<p aria-live="polite" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{reviewStartText}</p>
-		{/if}
-	</header>
+			<div class="flex items-center gap-3">
+				<a
+					href={moduleHref}
+					aria-label="Exit lesson"
+					class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					<span aria-hidden="true">←</span><span>&nbsp;Exit</span>
+				</a>
+				<div class="min-w-0 flex-1">
+					<h1
+						class="flex flex-wrap items-center gap-2 text-base font-semibold sm:text-lg"
+					>
+						<span class="truncate">{lesson.title}</span>
+						{#if lesson.probe}
+							<span
+								class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold tracking-wide text-amber-950 uppercase"
+							>
+								Test out
+							</span>{/if}{#if lesson.exam}<span
+								class="rounded-full bg-red-700 px-2 py-0.5 text-xs font-bold tracking-wide text-white uppercase"
+							>
+								Exam
+							</span>
+						{/if}
+					</h1>
+					<p
+						class="truncate text-xs text-neutral-600 dark:text-neutral-400"
+					>
+						{breadcrumbText}<span class="hidden sm:inline">
+							· about {lesson.minutes} minutes
+						</span>
+					</p>
+				</div>
+				<div class="flex shrink-0 items-center gap-2">
+					{#if examMode}
+						<p
+							class="shrink-0 text-sm font-semibold tabular-nums {remainingSeconds <=
+							60
+								? 'text-red-700 dark:text-red-300'
+								: 'text-neutral-800 dark:text-neutral-100'}"
+							aria-hidden="true"
+						>
+							{formatClock(remainingSeconds)}
+						</p>
+						<span aria-live="polite" class="sr-only">
+							{examResult
+								? examResult.passed
+									? "Exam passed. Score " +
+										examResult.percent +
+										" percent."
+									: "Exam not passed. Score " +
+										examResult.percent +
+										" percent."
+								: examMinuteAnnounced && remainingSeconds > 0
+									? "One minute remaining."
+									: ""}
+						</span>
+					{/if}
+					<p
+						class="text-xs whitespace-nowrap text-neutral-600 dark:text-neutral-400 sm:text-sm"
+					>
+						<span class="sm:hidden">{shortCounterText}</span><span
+							class="hidden sm:inline"
+						>
+							{counterText}
+						</span>
+					</p>
+				</div>
+			</div>
+			<div
+				class="mt-2 h-1.5 overflow-hidden rounded bg-neutral-200 dark:bg-pine-800"
+				role="progressbar"
+				aria-valuenow={Math.round(progressPercent)}
+				aria-valuemin={0}
+				aria-valuemax={100}
+				aria-label="Lesson progress"
+			>
+				<div
+					class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none"
+					style="width: {progressPercent}%"
+				></div>
+			</div>
+			{#if reviewStartText}
+				<p
+					aria-live="polite"
+					class="mt-2 text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{reviewStartText}
+				</p>
+			{/if}
+		</header>
 	{/if}
 
 	{#if storageFailed}
-		<p role="alert" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">Progress is not saving in this browser. Your answers this visit will be lost when the page reloads.</p>
+		<p
+			role="alert"
+			class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+		>
+			Progress is not saving in this browser. Your answers this visit will
+			be lost when the page reloads.
+		</p>
 	{/if}
 
-	<div bind:this={stepEl} tabindex="-1" class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5">
+	<div
+		bind:this={stepEl}
+		tabindex="-1"
+		class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5"
+	>
 		{#if recordProgress && !hydrated}
-			<p class="text-sm text-neutral-600 dark:text-neutral-400">Loading your progress…</p>
+			<p class="text-sm text-neutral-600 dark:text-neutral-400">
+				Loading your progress…
+			</p>
 		{:else if finished && !examMode}
-			<h2 class="text-lg font-semibold">{lesson.probe ? 'Concept tested out' : 'Lesson complete'}</h2>
-			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{#if nextLesson}Next lesson: {nextLesson.title}.{:else if nextConcept}Next concept: {nextConcept.title}.{:else if lesson.probe}You have tested out of this concept.{:else}You have finished this lesson.{/if}</p>
+			<h2 class="text-lg font-semibold">
+				{lesson.probe ? "Concept tested out" : "Lesson complete"}
+			</h2>
+			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+				{#if nextLesson}Next lesson: {nextLesson.title}.{:else if nextConcept}Next
+					concept: {nextConcept.title}.{:else if lesson.probe}You have
+					tested out of this concept.{:else}You have finished this
+					lesson.{/if}
+			</p>
 		{:else if examMode && !examStarted && !examResult}
-			<p class="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase">Exam</p>
+			<p
+				class="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase"
+			>
+				Exam
+			</p>
 			<h2 class="mt-1 text-lg font-semibold">{lesson.title}</h2>
-			<p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">{lesson.exam?.timeLimitMinutes} minutes. The clock starts when you press Start.</p>
-			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">Pass mark: {lesson.exam?.passPercent}%.</p>
-			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{examGradedIndexes.length} graded steps.</p>
-			<Button type="button" variant="default" onclick={startExam} class="mt-4 min-h-12 rounded-lg px-5 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Start exam</Button>
+			<p class="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
+				{lesson.exam?.timeLimitMinutes} minutes. The clock starts when you
+				press Start.
+			</p>
+			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+				Pass mark: {lesson.exam?.passPercent}%.
+			</p>
+			<p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+				{examGradedIndexes.length} graded steps.
+			</p>
+			<Button
+				type="button"
+				variant="default"
+				onclick={startExam}
+				class="mt-4 min-h-12 rounded-lg px-5 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			>
+				Start exam
+			</Button>
 		{:else if step}
 			{#if previouslyFinished && !finished}
-				<p class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">Previously finished. You can retake this lesson; finishing again updates your finish date.</p>
+				<p
+					class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100"
+				>
+					Previously finished. You can retake this lesson; finishing
+					again updates your finish date.
+				</p>
 			{/if}
 			<SetupHint
 				stepType={step.type}
-				examMode={examMode}
+				{examMode}
 				probe={lesson.probe ?? false}
 				companionToken={getCompanionToken()}
 				runnerReady={setupRunnerReady}
 			/>
 			{#key index}
-				{#if step.type === 'say'}
+				{#if step.type === "say"}
 					<SayStep {step} />
-				{:else if step.type === 'showCode'}
-					<ShowCodeStep {step} {focusIndex} storageKey={'stepwise:tryit:' + trackId + ':' + lesson.id + ':' + index} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title} examMode={examMode} />
-				{:else if step.type === 'predict'}
-					<PredictStep examMode={examMode}
+				{:else if step.type === "showCode"}
+					<ShowCodeStep
+						{step}
+						{focusIndex}
+						storageKey={"stepwise:tryit:" +
+							trackId +
+							":" +
+							lesson.id +
+							":" +
+							index}
+						aiStorageKey={"ai:" +
+							trackId +
+							":" +
+							lesson.id +
+							":" +
+							index}
+						trackTitle={breadcrumbTrack}
+						lessonTitle={lesson.title}
+						{examMode}
+					/>
+				{:else if step.type === "predict"}
+					<PredictStep
+						{examMode}
 						{step}
 						sources={lesson.sources}
 						picked={picked[index]}
@@ -1103,17 +1691,18 @@
 							choiceSkipped[index] = true;
 							flushPersist(index);
 						}}
-						name={'predict-' + index}
+						name={"predict-" + index}
 						onPick={(ci) => {
-						picked[index] = ci;
-						const correctNow = stepCurrentlyCorrect(index);
-						recordExamAttempt(index, correctNow);
-						if (!correctNow) recordFailedAttempt(index);
-						schedulePersist(index);
-					}}
+							picked[index] = ci;
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
+							schedulePersist(index);
+						}}
 					/>
-				{:else if step.type === 'quiz'}
-					<QuizStep examMode={examMode}
+				{:else if step.type === "quiz"}
+					<QuizStep
+						{examMode}
 						{step}
 						sources={lesson.sources}
 						picked={picked[index]}
@@ -1123,24 +1712,35 @@
 							choiceSkipped[index] = true;
 							flushPersist(index);
 						}}
-						name={'quiz-' + index}
+						name={"quiz-" + index}
 						onPick={(ci) => {
-						picked[index] = ci;
-						const correctNow = stepCurrentlyCorrect(index);
-						recordExamAttempt(index, correctNow);
-						if (!correctNow) recordFailedAttempt(index);
-						schedulePersist(index);
-					}}
+							picked[index] = ci;
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
+							schedulePersist(index);
+						}}
 					/>
-				{:else if step.type === 'fill'}
-					<FillStep examMode={examMode} lang={trackId} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title}
+				{:else if step.type === "fill"}
+					<FillStep
+						{examMode}
+						lang={trackId}
+						aiStorageKey={"ai:" +
+							trackId +
+							":" +
+							lesson.id +
+							":" +
+							index}
+						trackTitle={breadcrumbTrack}
+						lessonTitle={lesson.title}
 						sources={lesson.sources}
 						{step}
 						answers={fillAnswers[index] ?? {}}
 						checked={Boolean(fillChecked[index])}
 						skipped={Boolean(fillSkipped[index])}
 						showAnswerAvailable={showAnswerGateVisible}
-						onAnswer={(blankId, ci) => setFillAnswer(index, blankId, ci)}
+						onAnswer={(blankId, ci) =>
+							setFillAnswer(index, blankId, ci)}
 						onCheck={() => {
 							fillChecked[index] = true;
 							const correctNow = stepCurrentlyCorrect(index);
@@ -1153,16 +1753,22 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'edit'}
-					<EditStep examMode={examMode} showAnswerAvailable={showAnswerGateVisible} onCheckPress={() => beginExamCheck(index)} onCheckAttempt={(passed) => settleExamCheck(index, passed)}
+				{:else if step.type === "edit"}
+					<EditStep
+						{examMode}
+						showAnswerAvailable={showAnswerGateVisible}
+						onCheckPress={() => beginExamCheck(index)}
+						onCheckAttempt={(passed) =>
+							settleExamCheck(index, passed)}
 						{step}
 						value={editSingleValue(step, index)}
 						valueFiles={editFilesValue(step, index)}
-						onFilesText={(path, text) => setEditFiles(index, path, text)}
+						onFilesText={(path, text) =>
+							setEditFiles(index, path, text)}
 						skipped={Boolean(editSkipped[index])}
 						verified={Boolean(editVerified[index])}
 						attested={Boolean(editAttested[index])}
-						attestedText={editAttestedText[index] ?? ''}
+						attestedText={editAttestedText[index] ?? ""}
 						{trackId}
 						{lesson}
 						stepIndex={index}
@@ -1173,7 +1779,10 @@
 						}}
 						onVerified={() => {
 							editVerified[index] = true;
-							editVerifiedText[index] = editVerifiedSnapshot(step, index);
+							editVerifiedText[index] = editVerifiedSnapshot(
+								step,
+								index,
+							);
 							flushPersist(index);
 						}}
 						onAttested={(pasteText) => {
@@ -1182,14 +1791,41 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'run'}
-					<RunStep {step} sources={lesson.sources} initialArgv={runArgvByStep[index]} initialStdin={runStdinByStep[index]} aiStorageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} trackTitle={breadcrumbTrack} lessonTitle={lesson.title} examMode={examMode}
-						onArgvChange={(argv) => { runArgvByStep[index] = argv; schedulePersist(index); }}
-						onStdinChange={(stdin) => { runStdinByStep[index] = stdin; schedulePersist(index); }} />
-				{:else if step.type === 'diagram'}
-					<DiagramStep {step} stage={diagramStage} onStage={(s) => { diagramStage = s; }} />
-				{:else if step.type === 'parsons'}
-					<ParsonsStep examMode={examMode}
+				{:else if step.type === "run"}
+					<RunStep
+						{step}
+						sources={lesson.sources}
+						initialArgv={runArgvByStep[index]}
+						initialStdin={runStdinByStep[index]}
+						aiStorageKey={"ai:" +
+							trackId +
+							":" +
+							lesson.id +
+							":" +
+							index}
+						trackTitle={breadcrumbTrack}
+						lessonTitle={lesson.title}
+						{examMode}
+						onArgvChange={(argv) => {
+							runArgvByStep[index] = argv;
+							schedulePersist(index);
+						}}
+						onStdinChange={(stdin) => {
+							runStdinByStep[index] = stdin;
+							schedulePersist(index);
+						}}
+					/>
+				{:else if step.type === "diagram"}
+					<DiagramStep
+						{step}
+						stage={diagramStage}
+						onStage={(s) => {
+							diagramStage = s;
+						}}
+					/>
+				{:else if step.type === "parsons"}
+					<ParsonsStep
+						{examMode}
 						{step}
 						placed={placedByStep[index] ?? []}
 						showAnswerAvailable={showAnswerGateVisible}
@@ -1212,10 +1848,12 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'order'}
-					<OrderStep examMode={examMode}
+				{:else if step.type === "order"}
+					<OrderStep
+						{examMode}
 						{step}
-						placed={placedByStep[index] ?? step.items.map((it) => it.id)}
+						placed={placedByStep[index] ??
+							step.items.map((it) => it.id)}
 						showAnswerAvailable={showAnswerGateVisible}
 						checked={Boolean(reorderChecked[index])}
 						revealed={Boolean(reorderRevealed[index])}
@@ -1236,8 +1874,9 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'match'}
-					<MatchStep examMode={examMode}
+				{:else if step.type === "match"}
+					<MatchStep
+						{examMode}
 						{step}
 						selections={matchSelections[index] ?? {}}
 						checked={Boolean(matchChecked[index])}
@@ -1245,7 +1884,8 @@
 						skipped={Boolean(matchSkipped[index])}
 						showAnswerAvailable={showAnswerGateVisible}
 						onSelect={(pairId, right) => {
-							if (!matchSelections[index]) matchSelections[index] = {};
+							if (!matchSelections[index])
+								matchSelections[index] = {};
 							matchSelections[index][pairId] = right;
 							schedulePersist(index);
 						}}
@@ -1265,8 +1905,9 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'trace'}
-					<TraceStep examMode={examMode}
+				{:else if step.type === "trace"}
+					<TraceStep
+						{examMode}
 						{step}
 						picked={picked[index]}
 						skipped={Boolean(choiceSkipped[index])}
@@ -1275,7 +1916,7 @@
 							choiceSkipped[index] = true;
 							flushPersist(index);
 						}}
-						name={'trace-' + index}
+						name={"trace-" + index}
 						stage={traceStage}
 						onPick={(ci) => {
 							picked[index] = ci;
@@ -1285,8 +1926,9 @@
 							schedulePersist(index);
 						}}
 					/>
-				{:else if step.type === 'spotbug'}
-					<SpotbugStep examMode={examMode}
+				{:else if step.type === "spotbug"}
+					<SpotbugStep
+						{examMode}
 						{step}
 						pickedLine={spotLineByStep[index]}
 						checked={Boolean(spotChecked[index])}
@@ -1310,8 +1952,10 @@
 							flushPersist(index);
 						}}
 					/>
-				{:else if step.type === 'recall'}
-					<RecallStep examMode={examMode} submitted={examResult !== null}
+				{:else if step.type === "recall"}
+					<RecallStep
+						{examMode}
+						submitted={examResult !== null}
 						{step}
 						choiceAnswers={recallChoiceByStep[index] ?? {}}
 						textAnswers={recallTextByStep[index] ?? {}}
@@ -1325,12 +1969,14 @@
 						probe={lesson.probe ?? false}
 						sources={lesson.sources}
 						onChoice={(blankId, ci) => {
-							if (!recallChoiceByStep[index]) recallChoiceByStep[index] = {};
+							if (!recallChoiceByStep[index])
+								recallChoiceByStep[index] = {};
 							recallChoiceByStep[index][blankId] = ci;
 							schedulePersist(index);
 						}}
 						onText={(blankId, text) => {
-							if (!recallTextByStep[index]) recallTextByStep[index] = {};
+							if (!recallTextByStep[index])
+								recallTextByStep[index] = {};
 							recallTextByStep[index][blankId] = text;
 							schedulePersist(index);
 						}}
@@ -1345,90 +1991,266 @@
 							recallRevealed[index] = true;
 							flushPersist(index);
 						}}
-						onFinish={() => void (examMode ? submitExam() : finishLesson())}
+						onFinish={() =>
+							void (examMode ? submitExam() : finishLesson())}
 					/>
-				{:else if step.type === 'recap'}
-					<RecapStep {step} {finished} {nextConcept} examMode={examMode} submitted={examResult !== null} probe={lesson.probe ?? false} sources={lesson.sources} onFinish={() => void (examMode ? submitExam() : finishLesson())} />
+				{:else if step.type === "recap"}
+					<RecapStep
+						{step}
+						{finished}
+						{nextConcept}
+						{examMode}
+						submitted={examResult !== null}
+						probe={lesson.probe ?? false}
+						sources={lesson.sources}
+						onFinish={() =>
+							void (examMode ? submitExam() : finishLesson())}
+					/>
 				{:else}
-					<div class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="note">
-						<p>Unknown step type: <span class="font-mono">{String((step as unknown as { type?: unknown }).type ?? 'unknown')}</span>. This step cannot be rendered. The lesson data needs a step type the player knows; other steps still work.</p>
+					<div
+						class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+						role="note"
+					>
+						<p>
+							Unknown step type: <span class="font-mono">
+								{String(
+									(step as unknown as { type?: unknown })
+										.type ?? "unknown",
+								)}
+							</span>. This step cannot be rendered. The lesson
+							data needs a step type the player knows; other steps
+							still work.
+						</p>
 					</div>
 				{/if}
-			{#if step.type !== 'edit' && step.type !== 'showCode' && step.type !== 'fill' && step.type !== 'run' && !examMode}
-				<div class="mt-4"><AiExplainPanel trackTitle={breadcrumbTrack} lessonTitle={lesson.title} stepType={step.type} contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + index} /></div>
-			{/if}
+				{#if step.type !== "edit" && step.type !== "showCode" && step.type !== "fill" && step.type !== "run" && !examMode}
+					<div class="mt-4">
+						<AiExplainPanel
+							trackTitle={breadcrumbTrack}
+							lessonTitle={lesson.title}
+							stepType={step.type}
+							contextText={aiContext}
+							storageKey={"ai:" +
+								trackId +
+								":" +
+								lesson.id +
+								":" +
+								index}
+						/>
+					</div>
+				{/if}
 			{/key}
 		{/if}
 	</div>
 
 	{#if examResult}
-		<section aria-label="Exam result" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm sm:p-5">
-			<h2 class="text-lg font-semibold">{examResult.passed ? 'Exam passed' : 'Exam not passed'}</h2>
-			<p class="mt-2">Score: <span class="font-semibold">{examResult.percent}%</span> ({examResult.correct} of {examResult.total} graded steps correct). Pass mark: {lesson.exam?.passPercent}%.</p>
-			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Time used: {formatClock(examResult.timeUsedSeconds)}</p>
+		<section
+			aria-label="Exam result"
+			class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm sm:p-5"
+		>
+			<h2 class="text-lg font-semibold">
+				{examResult.passed ? "Exam passed" : "Exam not passed"}
+			</h2>
+			<p class="mt-2">
+				Score: <span class="font-semibold">{examResult.percent}%</span>
+				({examResult.correct} of {examResult.total} graded steps correct).
+				Pass mark: {lesson.exam?.passPercent}%.
+			</p>
+			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+				Time used: {formatClock(examResult.timeUsedSeconds)}
+			</p>
 		</section>
 	{/if}
 	{#if finished}
-	<footer class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-neutral-200 bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-pine-800 dark:bg-pine-900 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:dark:bg-transparent">
-		{#if nextLesson}<a href={nextLesson.href} class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next lesson: {nextLesson.title}{/if}</a>{:else if lesson.probe}<p class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white">Concept tested out</p>{/if}
-		{#if recordProgress && !lesson.probe && !previouslyFinished}
-			<Button type="button" variant="outline" onclick={() => void downloadProgressExport()} class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Export a backup of your progress</Button>
-			<p class="w-full text-sm text-neutral-600 dark:text-neutral-400">Keep a copy. Clearing browser data deletes progress on this device.</p>
-		{/if}
-		{#if !embedded}<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>{/if}
-		{#if !embedded}<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>{/if}
-	</footer>
+		<footer
+			class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-neutral-200 bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-pine-800 dark:bg-pine-900 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:dark:bg-transparent"
+		>
+			{#if nextLesson}<a
+					href={nextLesson.href}
+					class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next
+						lesson: {nextLesson.title}{/if}
+				</a>{:else if lesson.probe}<p
+					class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white"
+				>
+					Concept tested out
+				</p>{/if}
+			{#if recordProgress && !lesson.probe && !previouslyFinished}
+				<Button
+					type="button"
+					variant="outline"
+					onclick={() => void downloadProgressExport()}
+					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+				>
+					Export a backup of your progress
+				</Button>
+				<p
+					class="w-full text-sm text-neutral-600 dark:text-neutral-400"
+				>
+					Keep a copy. Clearing browser data deletes progress on this
+					device.
+				</p>
+			{/if}
+			{#if !embedded}<a
+					href={moduleHref}
+					class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					Back to module
+				</a>{/if}
+			{#if !embedded}<a
+					href="/"
+					class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					Home
+				</a>{/if}
+		</footer>
 	{:else if examResult && !examResult.passed}
 		<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
-			<Button type="button" variant="default" onclick={retryExam} class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry exam</Button>
-			{#if !embedded}<a href={moduleHref} class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Back to module</a>{/if}
-			{#if !embedded}<a href="/" class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Home</a>{/if}
-		</footer>
-{:else}
-		<footer bind:clientHeight={footerHeight} class="{embedded ? 'mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3' : 'sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent'}">
-			{#if !embedded}
 			<Button
 				type="button"
-				variant="outline"
-				class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
-				disabled={index === 0 && focusIndex === 0 && diagramStage === 0 && traceStage === 0}
-				onclick={back}
-			>Back</Button>
+				variant="default"
+				onclick={retryExam}
+				class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			>
+				Retry exam
+			</Button>
+			{#if !embedded}<a
+					href={moduleHref}
+					class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					Back to module
+				</a>{/if}
+			{#if !embedded}<a
+					href="/"
+					class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				>
+					Home
+				</a>{/if}
+		</footer>
+	{:else}
+		<footer
+			bind:clientHeight={footerHeight}
+			class={embedded
+				? "mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3"
+				: "sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent"}
+		>
+			{#if !embedded}
+				<Button
+					type="button"
+					variant="outline"
+					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+					disabled={index === 0 &&
+						focusIndex === 0 &&
+						diagramStage === 0 &&
+						traceStage === 0}
+					onclick={back}
+				>
+					Back
+				</Button>
 			{/if}
 			{#if examMode && !examStarted}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Press Start when you are ready.</p>
-			{:else if step?.type === 'fill' && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">
-					{examMode ? 'Press Check to record your answer; feedback comes when you submit the exam.' : fillAllAnswered ? 'Press Check; correct answers unlock Next.' : 'Answer every blank, then Check.'}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					Press Start when you are ready.
 				</p>
-			{:else if step?.type === 'edit' && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Run Check to record this attempt.' : 'Check, submit as attested, or skip to unlock Next.'}</p>
-			{:else if (step?.type === 'parsons' || step?.type === 'order') && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Arrange the items, then press Check to record your answer.' : 'Arrange the items, then press Check.'}</p>
-			{:else if step?.type === 'match' && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Choose a match for every item, then press Check to record your answer.' : 'Choose a match for every item, then press Check.'}</p>
-			{:else if step?.type === 'spotbug' && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Click the buggy line, then press Check to record your answer.' : 'Click the buggy line, then press Check.'}</p>
-			{:else if step?.type === 'recall' && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Fill every blank, then press Check to record your answer.' : 'Fill every blank, then press Check.'}</p>
-			{:else if (step?.type === 'predict' || step?.type === 'quiz' || step?.type === 'trace') && !canNext}
-				<p id="player-next-hint" class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400">Choose an answer to continue.</p>
+			{:else if step?.type === "fill" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Press Check to record your answer; feedback comes when you submit the exam."
+						: fillAllAnswered
+							? "Press Check; correct answers unlock Next."
+							: "Answer every blank, then Check."}
+				</p>
+			{:else if step?.type === "edit" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Run Check to record this attempt."
+						: "Check, submit as attested, or skip to unlock Next."}
+				</p>
+			{:else if (step?.type === "parsons" || step?.type === "order") && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Arrange the items, then press Check to record your answer."
+						: "Arrange the items, then press Check."}
+				</p>
+			{:else if step?.type === "match" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Choose a match for every item, then press Check to record your answer."
+						: "Choose a match for every item, then press Check."}
+				</p>
+			{:else if step?.type === "spotbug" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Click the buggy line, then press Check to record your answer."
+						: "Click the buggy line, then press Check."}
+				</p>
+			{:else if step?.type === "recall" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Fill every blank, then press Check to record your answer."
+						: "Fill every blank, then press Check."}
+				</p>
+			{:else if (step?.type === "predict" || step?.type === "quiz" || step?.type === "trace") && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					Choose an answer to continue.
+				</p>
 			{:else}
 				<span></span>
 			{/if}
-			{#if step?.type !== 'recap' && !(step?.type === 'recall' && isLast)}
+			{#if step?.type !== "recap" && !(step?.type === "recall" && isLast)}
 				<Button
 					type="button"
 					variant="default"
 					class="min-h-11 shrink-0 rounded-lg px-5 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-					aria-describedby={(examMode && !examStarted) || (!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) ? 'player-next-hint' : undefined}
-					disabled={(examMode && !examStarted) || (!canNext && !(step?.type === 'trace' && traceStage < traceMaxStage && !traceBlockedAtQuestion)) || isLast}
+					aria-describedby={(examMode && !examStarted) ||
+					(!canNext &&
+						!(
+							step?.type === "trace" &&
+							traceStage < traceMaxStage &&
+							!traceBlockedAtQuestion
+						))
+						? "player-next-hint"
+						: undefined}
+					disabled={(examMode && !examStarted) ||
+						(!canNext &&
+							!(
+								step?.type === "trace" &&
+								traceStage < traceMaxStage &&
+								!traceBlockedAtQuestion
+							)) ||
+						isLast}
 					onclick={advance}
-				>Next</Button>
+				>
+					Next
+				</Button>
 			{:else}
 				<span></span>
 			{/if}
 		</footer>
-
 	{/if}
 </section>
