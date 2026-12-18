@@ -180,7 +180,7 @@ import { Textarea } from '../ui/textarea/index.js';
 			const companion = await tryCompanionRun(profile, codeText, testFiles, Object.keys(extras).length > 0 ? extras : undefined);
 			if (companion) {
 				result = companion;
-				via = 'Ran via companion (127.0.0.1)';
+				via = 'Ran via companion';
 				return companion;
 			}
 			runCode.fields.profile.set(profile);

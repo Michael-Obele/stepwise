@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, verifyCompanionToken } from '../../runner/clientRun';
+	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '../../runner/clientRun';
 	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
 	import * as CodeBlock from '../ui/code-block/index.js';
@@ -21,6 +21,9 @@
 	let currentOrigin = $state('');
 	let siteCopied = $state(false);
 	let copyFailed = $state(false);
+	// An https address (a tunnel in front of the companion) carries its own
+	// port, so the separate port field only applies to an http address.
+	let httpsHost = $derived((normalizeCompanionHost(draftHost) ?? '').startsWith('https://'));
 	// Unsaved pairing drafts survive navigation in localStorage (same
 	// posture as the saved token). Precedence per field on load: saved
 	// endpoint value > draft > smart/initial default. The autosave effect
@@ -182,14 +185,17 @@
 		}
 	}
 	function save() {
-		const normalizedHost = normalizeCompanionHost(draftHost);
-		if (normalizedHost === null) {
-			hostProblem = 'Enter a valid companion address: an IPv4 address or hostname only, with no scheme, path, port, spaces, or @. Leave 127.0.0.1 for this machine.';
+		const address = splitCompanionAddress(draftHost);
+		if (address === null) {
+			hostProblem = 'Enter a valid companion address: a hostname or IPv4 address, or an http:// or https:// address such as https://your-tunnel.example. No path, query, or @.';
 			toast.error(hostProblem);
 			return;
 		}
 		hostProblem = '';
-		draftHost = normalizedHost;
+		draftHost = address.host;
+		// An http origin can carry its own port. That port wins over the
+		// separate field, so the saved endpoint matches what was typed.
+		if (address.port !== undefined) draftPort = Number.parseInt(address.port, 10);
 		saveCompanionToken(draft);
 		saveCompanionPort(draftPort);
 		saveCompanionHost(draftHost);
@@ -236,7 +242,7 @@
 			/>
 		</div>
 		<div class="w-full sm:w-auto sm:flex-[1.2]">
-			<Label for="companion-address" class="mb-1 block text-xs font-medium">Computer address</Label>
+			<Label for="companion-address" class="mb-1 block text-xs font-medium">Companion address</Label>
 			<Input
 				id="companion-address"
 				type="text"
@@ -246,7 +252,7 @@
 					draftAutosaveSuppressed = false;
 				}}
 				aria-label="Companion address"
-				placeholder="127.0.0.1"
+				placeholder="127.0.0.1 or https://your-tunnel.example"
 				inputmode="text"
 				autocapitalize="off"
 				autocomplete="off"
@@ -263,17 +269,21 @@
 				max="65535"
 				bind:value={draftPort}
 				oninput={() => (draftAutosaveSuppressed = false)}
+				disabled={httpsHost}
 				aria-label="Companion port"
 				inputmode="numeric"
-				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60 dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
+			{#if httpsHost}
+				<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">Port comes from the https address.</p>
+			{/if}
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
 			<Button type="button" variant="default" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</Button>
 			<Button type="button" variant="outline" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-md border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Check connection</Button>
 		</div>
 	</div>
-	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">On this machine leave 127.0.0.1; from your phone on the same Wi-Fi enter this computer's LAN address shown at companion startup.</p>
+	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Use an https address when this page is https (for example a tunnel). A home network address uses http.</p>
 	{#if hostProblem}
 		<p class="mt-2 text-xs text-amber-800 dark:text-amber-200" role="alert">{hostProblem}</p>
 	{/if}

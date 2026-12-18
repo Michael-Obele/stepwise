@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
 import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
@@ -116,7 +116,6 @@ describe('normalizeCompanionHost', () => {
 	test('rejects scheme, path, port, spaces, credentials, brackets', () => {
 		for (const bad of [
 			'http://evil/x',
-			'https://192.168.0.125',
 			'192.168.0.125/path',
 			'192.168.0.125:18923',
 			'my host',
@@ -125,7 +124,6 @@ describe('normalizeCompanionHost', () => {
 			'user:pass@host',
 			'[::1]',
 			'::1',
-			'http://127.0.0.1:5200',
 		]) {
 			expect(normalizeCompanionHost(bad)).toBeNull();
 		}
@@ -135,6 +133,77 @@ describe('normalizeCompanionHost', () => {
 		for (const bad of ['a..b', '.host', 'host.', '-host', 'host-', 'a_b', '999.1.1.1', '1.2.3', '1.2.3.4.5']) {
 			expect(normalizeCompanionHost(bad)).toBeNull();
 		}
+	});
+});
+
+describe('normalizeCompanionHost https origins', () => {
+	test('accepts https host and host:port and returns a canonical origin', () => {
+		expect(normalizeCompanionHost('https://abc123.trycloudflare.com')).toBe(
+			'https://abc123.trycloudflare.com',
+		);
+		expect(normalizeCompanionHost('https://Example.COM:8443')).toBe('https://example.com:8443');
+		expect(normalizeCompanionHost('HTTPS://Example.com')).toBe('https://example.com');
+		expect(normalizeCompanionHost(' https://192.168.0.125:18923 ')).toBe(
+			'https://192.168.0.125:18923',
+		);
+		expect(normalizeCompanionHost('https://abc.example:443')).toBe('https://abc.example:443');
+		expect(normalizeCompanionHost('https://abc.example/')).toBe('https://abc.example');
+		expect(normalizeCompanionHost('https://abc.example:8443/')).toBe('https://abc.example:8443');
+	});
+
+	test('rejects https origins with path, query, hash, userinfo, bad port, or spaces', () => {
+		for (const bad of [
+			'https://abc.example/path',
+			'https://abc.example//',
+			'https://abc.example?x=1',
+			'https://abc.example#frag',
+			'https://user@abc.example',
+			'https://abc.example:0',
+			'https://abc.example:65536',
+			'https://abc.example:abc',
+			'https://abc.example:',
+			'https://abc.example:80:90',
+			'https://bad host.example',
+			'https://',
+			'https://a..b',
+		]) {
+			expect(normalizeCompanionHost(bad)).toBeNull();
+		}
+	});
+
+	test('http origins become their bare host (port comes from the port field)', () => {
+		expect(normalizeCompanionHost('http://192.168.0.125')).toBe('192.168.0.125');
+		expect(normalizeCompanionHost('http://127.0.0.1:5200')).toBe('127.0.0.1');
+		expect(normalizeCompanionHost('HTTP://my-pc.local:18923')).toBe('my-pc.local');
+	});
+});
+
+describe('splitCompanionAddress', () => {
+	test('carries the port out of an http origin', () => {
+		expect(splitCompanionAddress('http://127.0.0.1:5200')).toEqual({
+			host: '127.0.0.1',
+			port: '5200',
+		});
+		expect(splitCompanionAddress('http://192.168.0.125')).toEqual({ host: '192.168.0.125' });
+	});
+
+	test('keeps the port inside an https origin', () => {
+		expect(splitCompanionAddress('https://abc.example:8443')).toEqual({
+			host: 'https://abc.example:8443',
+		});
+		expect(splitCompanionAddress('https://abc.example/')).toEqual({
+			host: 'https://abc.example',
+		});
+	});
+
+	test('bare host and empty input', () => {
+		expect(splitCompanionAddress('my-pc.local')).toEqual({ host: 'my-pc.local' });
+		expect(splitCompanionAddress('')).toEqual({ host: '127.0.0.1' });
+	});
+
+	test('invalid input is null', () => {
+		expect(splitCompanionAddress('https://abc.example/x')).toBeNull();
+		expect(splitCompanionAddress('bad host')).toBeNull();
 	});
 });
 
@@ -197,6 +266,15 @@ describe('buildCompanionBaseUrl', () => {
 		expect(buildCompanionBaseUrl('http://evil/x', 18923)).toBe('http://127.0.0.1:18923');
 		expect(buildCompanionBaseUrl('bad host', 18998)).toBe('http://127.0.0.1:18998');
 	});
+
+	test('https origin ignores the separate port argument', () => {
+		expect(buildCompanionBaseUrl('https://abc123.trycloudflare.com', 18923)).toBe(
+			'https://abc123.trycloudflare.com',
+		);
+		expect(buildCompanionBaseUrl('https://abc.example:8443', 18923)).toBe(
+			'https://abc.example:8443',
+		);
+	});
 });
 
 describe('getCompanionBaseUrl / companionBaseUrl saved host', () => {
@@ -225,6 +303,10 @@ describe('getCompanionBaseUrl / companionBaseUrl saved host', () => {
 		expect(getCompanionBaseUrl()).toBe('http://192.168.0.125:18923');
 		saveCompanionHost('10.0.0.2');
 		expect(store.get(COMPANION_HOST_KEY)).toBe('10.0.0.2');
+		saveCompanionHost('https://ABC.example:8443');
+		expect(store.get(COMPANION_HOST_KEY)).toBe('https://abc.example:8443');
+		expect(getCompanionHost()).toBe('https://abc.example:8443');
+		expect(getCompanionBaseUrl()).toBe('https://abc.example:8443');
 		saveCompanionHost('bad host');
 		expect(store.has(COMPANION_HOST_KEY)).toBe(false);
 	});
@@ -311,7 +393,7 @@ describe('demoMain companion capability gate and backstop', () => {
 				throw new Error('server must not be called');
 			},
 		});
-		expect(outcome.via).toBe('Ran via companion (127.0.0.1)');
+		expect(outcome.via).toBe('Ran via companion');
 		expect(outcome.result).toEqual({ kind: 'ran', stdout: 'via companion', stderr: '', ms: 2 });
 		expect(calls.map((c) => c.url.split('/').pop())).toEqual(['health', 'run']);
 		const runCall = calls.find((c) => c.url.endsWith('/run'));
@@ -390,7 +472,7 @@ describe('demoMain companion capability gate and backstop', () => {
 				throw new Error('server must not be called');
 			},
 		});
-		expect(outcome.via).toBe('Ran via companion (127.0.0.1)');
+		expect(outcome.via).toBe('Ran via companion');
 		expect(calls.filter((c) => c.url.endsWith('/health'))).toHaveLength(0);
 		expect(calls.filter((c) => c.url.endsWith('/run'))).toHaveLength(1);
 	});

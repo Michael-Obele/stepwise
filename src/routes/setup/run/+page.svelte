@@ -22,6 +22,8 @@
 	const CMD_CARGO = 'cargo --version';
 	const CMD_PYTHON = 'python3 --version';
 	const CMD_COMPANION_CMD = 'stepwise-companion';
+	const CMD_TAILSCALE = 'tailscale serve --bg http://127.0.0.1:18923';
+	const CMD_CLOUDFLARED = 'cloudflared tunnel --url http://127.0.0.1:18923';
 	const bunVersionLines = useHighlightedCode(() => CMD_BUN_VERSION, () => 'bash');
 	const cloneLines = useHighlightedCode(() => CMD_CLONE, () => 'bash');
 	const runDevLines = useHighlightedCode(() => CMD_RUN_DEV, () => 'bash');
@@ -33,6 +35,8 @@
 	const installPsLines = useHighlightedCode(() => CMD_INSTALL_PS, () => 'bash');
 	const companionCmdLines = useHighlightedCode(() => CMD_COMPANION_CMD, () => 'bash');
 	const companionFileLines = useHighlightedCode(() => CMD_COMPANION_FILE, () => 'bash');
+	const tailscaleLines = useHighlightedCode(() => CMD_TAILSCALE, () => 'bash');
+	const cloudflaredLines = useHighlightedCode(() => CMD_CLOUDFLARED, () => 'bash');
 
 	// Three ways to run code. Tabs switch the panel; hash deep links pick
 	// the panel first, then scroll to the target inside it.
@@ -153,6 +157,23 @@
 					<li>If the origin is refused, LAN mode has no loopback allowance. Add the phone page origin to <code class="font-mono">allowedOrigins</code> in the config file. For example <code class="font-mono">"allowedOrigins": ["http://192.168.1.20:5200"]</code> with your real page address. Add your computer browser origin too if you use both (for example <code class="font-mono">http://127.0.0.1:5200</code>). Save, restart the companion, and check again.</li>
 					<li>Use LAN mode only on a trusted home network. Anyone on it who has the token can run code on your computer. Stop the companion with Ctrl+C when done.</li>
 				</ol>
+			</Collapsible.Content>
+		</Collapsible.Root>
+		<Collapsible.Root class="mt-3">
+			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from anywhere (different network)</Collapsible.Trigger>
+			<Collapsible.Content class="mt-3 space-y-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+				<p>You need the computer and the phone online, an HTTPS address for the companion, and the tunnel running on the computer. The companion itself stays on 127.0.0.1.</p>
+				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option A: Tailscale (private, recommended)</h4>
+				<p>Install Tailscale on the computer and the phone, sign in to the same tailnet on both, and enable HTTPS certificates (MagicDNS) for the tailnet. On the computer, publish the companion over HTTPS on your tailnet:</p>
+				<CommandBlock title="Tailscale serve" code={CMD_TAILSCALE} lines={tailscaleLines.current} />
+				<p class="text-sm">Tailscale prints the https address. Check its output for the exact address, and check <code class="font-mono">tailscale serve --help</code> if your version wants a different form (some versions take just the port, <code class="font-mono">tailscale serve --bg 18923</code>). Only devices on your tailnet can reach it.</p>
+				<p>On the phone, paste that https address into Companion address, paste the token, and choose Save token.</p>
+				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option B: Cloudflare Tunnel or ngrok (public)</h4>
+				<p>Run a quick tunnel on the computer:</p>
+				<CommandBlock title="Cloudflare quick tunnel" code={CMD_CLOUDFLARED} lines={cloudflaredLines.current} />
+				<p class="text-sm">A quick tunnel prints a random https address. For a stable address, use a named tunnel with your own domain, or ngrok. Anyone with the URL and the token can run code on your computer, so use a private tunnel or put access control in front, and never share the token.</p>
+				<p>In both cases, if the companion refuses the origin, add the page origin to <code class="font-mono">allowedOrigins</code> in <code class="font-mono">companion.json</code>. For example <code class="font-mono break-all">"allowedOrigins": ["https://stepws.netlify.app", "http://127.0.0.1:5200"]</code>. Save the file, then restart the companion.</p>
+				<p>Treat the address like the token: anyone who has both can run code on your computer. Stop the tunnel and the companion with Ctrl+C when done.</p>
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-3">

@@ -65,16 +65,55 @@ export function saveCompanionPort(port: string | number): void {
 	localStorage.removeItem(COMPANION_PORT_KEY);
 }
 
+export interface CompanionAddressParts {
+	/** Normalized host. An https origin keeps its scheme and port here. */
+	host: string;
+	/** Port written in an http origin, for the port field. */
+	port?: string;
+}
+
 /**
- * Normalize a companion host typed by the user. IPv4/hostname only:
- * no scheme, path, port (':'), spaces, or credentials ('@').
+ * Split a companion address typed by the user into its normalized host and,
+ * for an http origin, the port written in the address.
+ * Two forms are accepted:
+ * - A bare IPv4 address or hostname, for the legacy http companion
+ *   (no scheme, path, port (':'), spaces, or credentials ('@')).
+ * - An http:// or https:// origin with a valid hostname and an optional
+ *   port, and no path, query, hash, credentials, or spaces. One trailing
+ *   root slash is allowed. An http origin yields its bare host plus the
+ *   port for the port field. An https origin is kept whole as a canonical
+ *   'https://host[:port]' string, for a tunnel that fronts the companion.
  * Empty input means the loopback default. Returns null when invalid.
  */
-export function normalizeCompanionHost(input: string): string | null {
+export function splitCompanionAddress(input: string): CompanionAddressParts | null {
 	if (typeof input !== 'string') return null;
 	const trimmed = input.trim();
-	if (trimmed.length === 0) return DEFAULT_COMPANION_HOST;
+	if (trimmed.length === 0) return { host: DEFAULT_COMPANION_HOST };
 	if (/\s/.test(trimmed)) return null;
+	const schemeMatch = /^(https?):\/\//i.exec(trimmed);
+	if (schemeMatch) {
+		const scheme = schemeMatch[1].toLowerCase();
+		let rest = trimmed.slice(schemeMatch[0].length);
+		// "https://host/" is the same origin as "https://host". Only one root
+		// slash is trimmed; anything after it is still a path and is rejected.
+		if (rest.endsWith('/') && !rest.slice(0, -1).includes('/')) rest = rest.slice(0, -1);
+		if (/[\/?#@\\]/.test(rest)) return null;
+		const colon = rest.indexOf(':');
+		const rawHost = colon === -1 ? rest : rest.slice(0, colon);
+		const rawPort = colon === -1 ? null : rest.slice(colon + 1);
+		if (rawHost.length === 0) return null;
+		let port: string | undefined;
+		if (rawPort !== null) {
+			if (!/^\d+$/.test(rawPort)) return null;
+			const value = Number.parseInt(rawPort, 10);
+			if (!(value >= 1 && value <= 65535)) return null;
+			port = String(value);
+		}
+		const host = normalizeCompanionHost(rawHost);
+		if (host === null) return null;
+		if (scheme === 'http') return port === undefined ? { host } : { host, port };
+		return { host: 'https://' + host.toLowerCase() + (port ? ':' + port : '') };
+	}
 	if (trimmed.includes('://')) return null;
 	if (/[:/@?#\\[\]]/.test(trimmed)) return null;
 	if (trimmed.length > 253) return null;
@@ -90,7 +129,12 @@ export function normalizeCompanionHost(input: string): string | null {
 			if (!Number.isInteger(value) || value < 0 || value > 255) return null;
 		}
 	}
-	return trimmed;
+	return { host: trimmed };
+}
+
+/** Normalize a companion address to the host string used in storage and URLs. */
+export function normalizeCompanionHost(input: string): string | null {
+	return splitCompanionAddress(input)?.host ?? null;
 }
 
 /**
@@ -160,6 +204,9 @@ export function buildCompanionBaseUrl(
 ): string {
 	const normalized = host === undefined || host === null ? null : normalizeCompanionHost(host);
 	const effectiveHost = normalized ?? DEFAULT_COMPANION_HOST;
+	// An https origin already carries its own port (443 when omitted), so the
+	// separate port field only applies to the legacy http address.
+	if (effectiveHost.startsWith('https://')) return effectiveHost;
 	return 'http://' + effectiveHost + ':' + validCompanionPort(port);
 }
 
@@ -485,7 +532,7 @@ export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutc
 	) {
 		companion = null;
 	}
-	if (companion) return { result: companion, via: 'Ran via companion (127.0.0.1)' };
+	if (companion) return { result: companion, via: 'Ran via companion' };
 	let remoteResult: RunResult | undefined;
 	try {
 		remoteResult = await input.submitToServer();
