@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { probeStorage } from '../progress/store';
+	import { probeStorage } from '#lib/progress/store';
 
 	let savingWorks = $state<boolean | null>(null);
 

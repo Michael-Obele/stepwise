@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ScrambleIn as CliScrambleIn } from '../fancy/scramble-in/index.js';
+	import { ScrambleIn as CliScrambleIn } from '#lib/components/fancy/scramble-in/index.js';
 	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed component, not a hand copy:

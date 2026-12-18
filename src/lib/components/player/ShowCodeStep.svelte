@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-import { Button } from '../ui/button/index.js';
-	import type { ShowCodeStep } from '../../content/types';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '../../runner/clientRun';
-	import { hasEntrypoint } from '../../runner/entrypoint';
-	import type { RunResult } from '../../runner/profiles';
+import { Button } from '#lib/components/ui/button/index.js';
+	import type { ShowCodeStep } from '#lib/content/types';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '#lib/runner/clientRun';
+	import { hasEntrypoint } from '#lib/runner/entrypoint';
+	import type { RunResult } from '#lib/runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
 	import CodeEditor from './CodeEditor.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import SayText from './SayText.svelte';
-	import { getSettingValue, putSettingValue } from '../../progress/store';
+	import { getSettingValue, putSettingValue } from '#lib/progress/store';
 	import AiExplainPanel from './AiExplainPanel.svelte';
-	import { extractStepContext } from '../../ai/explain';
+	import { extractStepContext } from '#lib/ai/explain';
 	let { step, focusIndex, storageKey, aiStorageKey, trackTitle, lessonTitle, examMode = false }: { step: ShowCodeStep; focusIndex: number; storageKey: string; aiStorageKey: string; trackTitle: string; lessonTitle: string; examMode?: boolean } = $props();
 
 	const TRY_IT_CAP = 16000;

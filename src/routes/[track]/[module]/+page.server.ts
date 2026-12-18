@@ -1,7 +1,7 @@
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { error } from '@sveltejs/kit';
-import { assertValidId, getModule, getTrack, getTrackCatalog } from '../../../lib/content/load.server';
+import { assertValidId, getModule, getTrack, getTrackCatalog } from '#lib/content/load.server';
 import type { PageServerLoad } from './$types';
 
 // Mirror the learn loader: a module file that exists but fails to

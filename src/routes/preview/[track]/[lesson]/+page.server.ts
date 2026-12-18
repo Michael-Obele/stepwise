@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { getModule, getRawLesson, getTrack } from '../../../../lib/content/load.server';
-import { highlightLessonSteps } from '../../../../lib/content/highlight.server';
-import type { Lesson } from '../../../../lib/content/types';
-import { lessonSchema, v } from '../../../../lib/content/schema';
+import { getModule, getRawLesson, getTrack } from '#lib/content/load.server';
+import { highlightLessonSteps } from '#lib/content/highlight.server';
+import type { Lesson } from '#lib/content/types';
+import { lessonSchema, v } from '#lib/content/schema';
 import type { PageServerLoad } from './$types';
 
 // Minimal faithful replica of the sequence rules in scripts/content-check.ts

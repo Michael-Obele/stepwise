@@ -1,6 +1,6 @@
-import { lessonTypeEntries } from '../../lib/content/lessonTypes';
-import { highlightLessonSteps } from '../../lib/content/highlight.server';
-import type { Lesson, Step } from '../../lib/content/types';
+import { lessonTypeEntries } from '#lib/content/lessonTypes';
+import { highlightLessonSteps } from '#lib/content/highlight.server';
+import type { Lesson, Step } from '#lib/content/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {

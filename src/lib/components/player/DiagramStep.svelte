@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-import { Button } from '../ui/button/index.js';
-import { Label } from '../ui/label/index.js';
-	import type { DiagramStep } from '../../content/types';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+	import type { DiagramStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
 	let {
 		step,

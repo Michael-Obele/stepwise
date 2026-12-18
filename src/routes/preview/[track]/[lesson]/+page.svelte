@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Player from '../../../../lib/components/player/Player.svelte';
+	import Player from '#lib/components/player/Player.svelte';
 	import type { PageProps } from './$types';
-	import type { Lesson } from '../../../../lib/content/types';
-	import { buildFixPrompt } from '../../../../lib/content/fixprompt';
-	import { Button } from '../../../../lib/components/ui/button/index.js';
+	import type { Lesson } from '#lib/content/types';
+	import { buildFixPrompt } from '#lib/content/fixprompt';
+	import { Button } from '#lib/components/ui/button/index.js';
 	let { data }: PageProps = $props();
 	const renderableLesson = $derived.by(() => {
 		const candidate = data.lesson as Lesson | null;

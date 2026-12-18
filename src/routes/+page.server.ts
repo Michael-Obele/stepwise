@@ -1,8 +1,8 @@
-import { getTrackCatalog, listTracks } from '../lib/content/load.server';
-import { getCurriculumStats } from '../lib/content/stats.server';
-import type { ConceptMeta, LessonMeta } from '../lib/content/load.server';
-import { highlightCode } from '../lib/content/highlight.server';
-import { DEMO_CODE, DEMO_LANG } from '../lib/components/landing/demoCode';
+import { getTrackCatalog, listTracks } from '#lib/content/load.server';
+import { getCurriculumStats } from '#lib/content/stats.server';
+import type { ConceptMeta, LessonMeta } from '#lib/content/load.server';
+import { highlightCode } from '#lib/content/highlight.server';
+import { DEMO_CODE, DEMO_LANG } from '#lib/components/landing/demoCode';
 
 export const load = async () => {
 	const tracks = await listTracks();

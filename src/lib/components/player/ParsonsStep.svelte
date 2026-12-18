@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ParsonsStep } from '../../content/types';
+	import type { ParsonsStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
 	import ReorderList from './ReorderList.svelte';
 	let {

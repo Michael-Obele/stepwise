@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-import { Button } from '../ui/button/index.js';
-	import { getSettingValue, putSettingValue } from '../../progress/store';
-	import { CODE_SETUP_HINT_DISMISSED_KEY, shouldShowSetupHint } from '../../runner/setupHint';
+import { Button } from '#lib/components/ui/button/index.js';
+	import { getSettingValue, putSettingValue } from '#lib/progress/store';
+	import { CODE_SETUP_HINT_DISMISSED_KEY, shouldShowSetupHint } from '#lib/runner/setupHint';
 
 	let {
 		stepType = undefined,

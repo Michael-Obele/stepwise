@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { Button } from "./ui/button";
+    import { Button } from "#lib/components/ui/button";
 
     type Mode = "system" | "light" | "dark";
     const KEY = "stepwise-theme";

@@ -1,4 +1,4 @@
-import { listTracks } from '../lib/content/load.server';
+import { listTracks } from '#lib/content/load.server';
 import type { LayoutServerLoad } from './$types';
 
 // Cheap layout load: listTracks reads only the track.json files (one per

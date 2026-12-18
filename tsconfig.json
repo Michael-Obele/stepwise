@@ -6,7 +6,15 @@
 			"$app/types",
 			"node",
 			"bun"
-		]
+		],
+		"paths": {
+			"#lib": [
+				"./src/lib/index.ts"
+			],
+			"#lib/*": [
+				"./src/lib/*"
+			]
+		}
 	},
 	"include": [
 		"src",

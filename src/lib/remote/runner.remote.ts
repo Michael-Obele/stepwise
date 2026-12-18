@@ -1,8 +1,8 @@
 import { form, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
-import { assertLoopbackRequest } from '../runner/loopback';
-import { isSafeProjectFilePath, runProfile, statusProfiles, validateProjectFiles } from '../runner/profiles';
-import type { ProfileName } from '../runner/profiles';
+import { assertLoopbackRequest } from '#lib/runner/loopback';
+import { isSafeProjectFilePath, runProfile, statusProfiles, validateProjectFiles } from '#lib/runner/profiles';
+import type { ProfileName } from '#lib/runner/profiles';
 
 const MAX_FILE = 1024 * 1024;
 const MAX_FILES = 50;

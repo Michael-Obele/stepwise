@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { RecallStep } from '../../content/types';
-import { Button } from '../ui/button/index.js';
-import { Input } from '../ui/input/index.js';
-import { Label } from '../ui/label/index.js';
-import * as Select from '../ui/select/index.js';
+	import type { RecallStep } from '#lib/content/types';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import * as Select from '#lib/components/ui/select/index.js';
 	import SayText from './SayText.svelte';
 	import { normalizeRecallAnswer } from './feedback';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';

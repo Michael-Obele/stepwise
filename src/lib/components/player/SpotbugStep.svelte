@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SpotbugStep } from '../../content/types';
-import { Button } from '../ui/button/index.js';
+	import type { SpotbugStep } from '#lib/content/types';
+import { Button } from '#lib/components/ui/button/index.js';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {

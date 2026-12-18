@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-import { Button } from '../ui/button/index.js';
-import { Label } from '../ui/label/index.js';
-import * as Select from '../ui/select/index.js';
-	import type { FillStep, HighlightToken } from '../../content/types';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
-	import { hasEntrypoint } from '../../runner/entrypoint';
-	import type { RunResult } from '../../runner/profiles';
-	import { buildFillCode } from '../../runner/snippet';
-	import { buildFixPrompt } from '../../content/fixprompt';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import * as Select from '#lib/components/ui/select/index.js';
+	import type { FillStep, HighlightToken } from '#lib/content/types';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, runProfileForLang, runSnippet } from '#lib/runner/clientRun';
+	import { hasEntrypoint } from '#lib/runner/entrypoint';
+	import type { RunResult } from '#lib/runner/profiles';
+	import { buildFillCode } from '#lib/runner/snippet';
+	import { buildFixPrompt } from '#lib/content/fixprompt';
 	import OutputPanel from './OutputPanel.svelte';
 	import DocsLine from './DocsLine.svelte';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
-	import { extractStepContext } from '../../ai/explain';
+	import { extractStepContext } from '#lib/ai/explain';
 	let {
 		step,
 		answers,

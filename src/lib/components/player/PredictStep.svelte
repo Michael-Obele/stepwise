@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-import { Button } from '../ui/button/index.js';
+import { Button } from '#lib/components/ui/button/index.js';
 	import SayText from './SayText.svelte';
-	import type { PredictStep } from '../../content/types';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
-	import { hasEntrypoint } from '../../runner/entrypoint';
-	import type { RunResult } from '../../runner/profiles';
+	import type { PredictStep } from '#lib/content/types';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, runProfileForLang, runSnippet } from '#lib/runner/clientRun';
+	import { hasEntrypoint } from '#lib/runner/entrypoint';
+	import type { RunResult } from '#lib/runner/profiles';
 	import CodeBlock from './CodeBlock.svelte';
 	import ChoiceList from './ChoiceList.svelte';
 	import OutputPanel from './OutputPanel.svelte';

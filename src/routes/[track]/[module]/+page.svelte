@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../../lib/progress/logic';
-	import { loadProgress } from '../../../lib/progress/store';
-	import { Button } from '../../../lib/components/ui/button/index.js';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '#lib/progress/logic';
+	import { loadProgress } from '#lib/progress/store';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

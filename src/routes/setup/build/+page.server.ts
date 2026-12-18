@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getModule, listTracks } from '../../../lib/content/load.server';
-import type { TreeViewElement } from '../../../lib/components/magic/file-tree/index.js';
+import { getModule, listTracks } from '#lib/content/load.server';
+import type { TreeViewElement } from '#lib/components/magic/file-tree/index.js';
 
 type PackTreeFile = { name: string; id: string };
 type PackTreeModule = {

@@ -1,7 +1,7 @@
 import { command } from '$app/server';
 import * as v from 'valibot';
-import { highlightCode as tokenizeCode } from '../content/highlight.server';
-import type { HighlightToken } from '../content/types';
+import { highlightCode as tokenizeCode } from '#lib/content/highlight.server';
+import type { HighlightToken } from '#lib/content/types';
 
 // Live-editor highlighting remote (the "Shiki everywhere" typing surfaces).
 // Same server tokenizer CodeBlock data uses, so token shape and the

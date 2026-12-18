@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { RecapStep } from '../../content/types';
-import { Button } from '../ui/button/index.js';
+	import type { RecapStep } from '#lib/content/types';
+import { Button } from '#lib/components/ui/button/index.js';
 	import SayText from './SayText.svelte';
 	import DocsLine from './DocsLine.svelte';
 	let {

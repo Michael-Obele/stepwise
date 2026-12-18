@@ -1,11 +1,11 @@
 <script lang="ts">
     import "./layout.css";
     import { onMount } from "svelte";
-    import favicon from "../lib/assets/favicon.svg";
-    import SiteNav from "../lib/components/landing/SiteNav.svelte";
-    import SiteFooter from "../lib/components/landing/SiteFooter.svelte";
-    import { Toaster } from "../lib/components/ui/sonner/index.js";
-    import { getReducedMotion } from "../lib/progress/store";
+    import favicon from "#lib/assets/favicon.svg";
+    import SiteNav from "#lib/components/landing/SiteNav.svelte";
+    import SiteFooter from "#lib/components/landing/SiteFooter.svelte";
+    import { Toaster } from "#lib/components/ui/sonner/index.js";
+    import { getReducedMotion } from "#lib/progress/store";
     import type { LayoutProps } from "./$types";
     import { browser, dev } from "$app/env";
     import { Agentation, type AnnotationProps } from "sv-agentation";

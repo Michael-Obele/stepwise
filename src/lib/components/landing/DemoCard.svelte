@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import CodeBlock from '../player/CodeBlock.svelte';
-	import ChoiceList from '../player/ChoiceList.svelte';
-	import { Button } from '../ui/button/index.js';
-	import { choiceFeedback } from '../player/feedback';
+	import CodeBlock from '#lib/components/player/CodeBlock.svelte';
+	import ChoiceList from '#lib/components/player/ChoiceList.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { choiceFeedback } from '#lib/components/player/feedback';
 	import { DEMO_CODE } from './demoCode';
-	import type { HighlightedCode } from '../../content/types';
-	import { deleteSettingValue, getSettingValue, putSettingValue } from '../../progress/store';
+	import type { HighlightedCode } from '#lib/content/types';
+	import { deleteSettingValue, getSettingValue, putSettingValue } from '#lib/progress/store';
 
 	let { highlightedCode }: { highlightedCode?: HighlightedCode } = $props();
 

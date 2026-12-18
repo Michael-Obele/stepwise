@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { MatchStep } from '../../content/types';
-import { Button } from '../ui/button/index.js';
-import { Label } from '../ui/label/index.js';
-import * as Select from '../ui/select/index.js';
+	import type { MatchStep } from '#lib/content/types';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import * as Select from '#lib/components/ui/select/index.js';
 	import SayText from './SayText.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	let {

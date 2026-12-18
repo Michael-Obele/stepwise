@@ -6,20 +6,20 @@
 	import { flip } from 'svelte/animate';
 	import { dndzone, type DndEvent } from 'svelte-dnd-action';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
-	import { Switch } from '../ui/switch/index.js';
-import { Button } from '../ui/button/index.js';
-import { Label } from '../ui/label/index.js';
-	import { getSettingValue, putSettingValue } from '../../progress/store';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+	import { getSettingValue, putSettingValue } from '#lib/progress/store';
 	import SayText from './SayText.svelte';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, runProfileForLang, runSnippet } from '../../runner/clientRun';
-	import { hasEntrypoint } from '../../runner/entrypoint';
-	import type { RunResult } from '../../runner/profiles';
-	import { buildAssembledCode } from '../../runner/snippet';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, runProfileForLang, runSnippet } from '#lib/runner/clientRun';
+	import { hasEntrypoint } from '#lib/runner/entrypoint';
+	import type { RunResult } from '#lib/runner/profiles';
+	import { buildAssembledCode } from '#lib/runner/snippet';
 	import OutputPanel from './OutputPanel.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 
-	import type { HighlightedCode, HighlightToken } from '../../content/types';
+	import type { HighlightedCode, HighlightToken } from '#lib/content/types';
 
 	type Item = { id: string; label: string; highlightedCode?: HighlightedCode };
 	let {

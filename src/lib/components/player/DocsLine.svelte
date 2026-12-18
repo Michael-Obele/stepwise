@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { safeSources } from '../../content/sourceHref';
+	import { safeSources } from '#lib/content/sourceHref';
 
 	let { sources = [] }: { sources?: string[] } = $props();
 	const safe = $derived(safeSources(sources));

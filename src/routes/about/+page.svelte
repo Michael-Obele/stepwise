@@ -1,12 +1,12 @@
 <script lang="ts">
-	import DemoCard from "../../lib/components/landing/DemoCard.svelte";
-	import Reveal from "../../lib/components/landing/Reveal.svelte";
-	import TextHighlighter from "../../lib/components/landing/TextHighlighter.svelte";
-	import ModuleChart from "../../lib/components/landing/ModuleChart.svelte";
-	import StepMixChart from "../../lib/components/landing/StepMixChart.svelte";
-	import TrackMinutesChart from "../../lib/components/landing/TrackMinutesChart.svelte";
-	import * as Accordion from "../../lib/components/ui/accordion/index.js";
-	import { Button } from "../../lib/components/ui/button/index.js";
+	import DemoCard from "#lib/components/landing/DemoCard.svelte";
+	import Reveal from "#lib/components/landing/Reveal.svelte";
+	import TextHighlighter from "#lib/components/landing/TextHighlighter.svelte";
+	import ModuleChart from "#lib/components/landing/ModuleChart.svelte";
+	import StepMixChart from "#lib/components/landing/StepMixChart.svelte";
+	import TrackMinutesChart from "#lib/components/landing/TrackMinutesChart.svelte";
+	import * as Accordion from "#lib/components/ui/accordion/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();

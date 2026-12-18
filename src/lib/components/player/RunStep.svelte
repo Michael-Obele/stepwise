@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-import { Button } from '../ui/button/index.js';
-import { Input } from '../ui/input/index.js';
-import { Label } from '../ui/label/index.js';
-import { Textarea } from '../ui/textarea/index.js';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import SayText from './SayText.svelte';
-	import type { RunStep } from '../../content/types';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '../../runner/clientRun';
-	import type { RunResult } from '../../runner/profiles';
-	import { buildFixPrompt } from '../../content/fixprompt';
+	import type { RunStep } from '#lib/content/types';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, runSnippet } from '#lib/runner/clientRun';
+	import type { RunResult } from '#lib/runner/profiles';
+	import { buildFixPrompt } from '#lib/content/fixprompt';
 	import CodeBlock from './CodeBlock.svelte';
 	import OutputPanel from './OutputPanel.svelte';
 	import DocsLine from './DocsLine.svelte';
 	import CompanionPairing from './CompanionPairing.svelte';
 	import AiExplainPanel from './AiExplainPanel.svelte';
-	import { extractStepContext } from '../../ai/explain';
+	import { extractStepContext } from '#lib/ai/explain';
 	let {
 		step,
 		initialArgv,

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { RunResult } from '../../runner/profiles';
-import { Button } from '../ui/button/index.js';
-	import { extractRustErrorCodes } from '../../runner/errorcodes';
+	import type { RunResult } from '#lib/runner/profiles';
+import { Button } from '#lib/components/ui/button/index.js';
+	import { extractRustErrorCodes } from '#lib/runner/errorcodes';
 	let {
 		title = 'Output',
 		output,

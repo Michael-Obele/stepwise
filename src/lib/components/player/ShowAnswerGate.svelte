@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '../ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	// Friction-gated "Show answer": Player only makes this visible after
 	// 2 failed attempts (see canShowAnswer in progress/logic). The extra
 	// inline confirm makes the cost explicit: the step counts as skipped.

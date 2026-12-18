@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { parseMarkdown, type Block, type Span } from '../../ai/markdown';
+	import { parseMarkdown, type Block, type Span } from '#lib/ai/markdown';
 
 	let { text, class: className = '' }: { text: string; class?: string } = $props();
 

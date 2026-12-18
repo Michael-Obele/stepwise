@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { HighlightedCode } from '../../content/types';
+	import type { HighlightedCode } from '#lib/content/types';
 	let {
 		code,
 		lang,

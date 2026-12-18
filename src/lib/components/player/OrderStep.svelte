@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { OrderStep } from '../../content/types';
+	import type { OrderStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
 	import ReorderList from './ReorderList.svelte';
 	let {

@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { buildSearchIndex } from '../../../lib/content/load.server';
+import { buildSearchIndex } from '#lib/content/load.server';
 
 export async function GET() {
 	const index = await buildSearchIndex();

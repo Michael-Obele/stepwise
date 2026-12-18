@@ -1,8 +1,8 @@
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { error } from '@sveltejs/kit';
-import { assertValidId, getLesson, getModule, getTrack, ID_PATTERN } from '../../../../lib/content/load.server';
-import { highlightLessonSteps } from '../../../../lib/content/highlight.server';
+import { assertValidId, getLesson, getModule, getTrack, ID_PATTERN } from '#lib/content/load.server';
+import { highlightLessonSteps } from '#lib/content/highlight.server';
 import type { PageServerLoad } from './$types';
 
 // A lesson whose file exists but cannot be parsed/loaded is a data problem

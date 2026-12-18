@@ -3,11 +3,11 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { writeTargetEscapesRoot } from '../src/lib/content/pathSafety';
-import { mergeProgress, parseProgress, progressCounts } from '../src/lib/progress/exportImport';
-import type { ProgressExport } from '../src/lib/progress/exportImport';
-import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '../src/lib/runner/profiles';
-import type { ProfileName } from '../src/lib/runner/profiles';
+import { writeTargetEscapesRoot } from '#lib/content/pathSafety';
+import { mergeProgress, parseProgress, progressCounts } from '#lib/progress/exportImport';
+import type { ProgressExport } from '#lib/progress/exportImport';
+import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '#lib/runner/profiles';
+import type { ProfileName } from '#lib/runner/profiles';
 
 type CompanionConfig = { port: number; token: string; allowedOrigins: string[] };
 

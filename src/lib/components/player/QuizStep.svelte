@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { QuizStep } from '../../content/types';
+	import type { QuizStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
 	import ChoiceList from './ChoiceList.svelte';
 	import { choiceFeedback, revealedChoiceFeedback } from './feedback';

@@ -1,7 +1,7 @@
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { error } from '@sveltejs/kit';
-import { assertValidId, getTrackCatalog } from '../../lib/content/load.server';
+import { assertValidId, getTrackCatalog } from '#lib/content/load.server';
 import type { PageServerLoad } from './$types';
 
 // Mirror the learn loader: files that exist but fail to load/parse are a

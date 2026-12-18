@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Button } from '../lib/components/ui/button/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 
 	const segments = $derived(page.url.pathname.split('/').filter(Boolean));
 	const navTracks = $derived(

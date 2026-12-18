@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '../../lib/progress/logic';
-	import { loadProgress } from '../../lib/progress/store';
-	import { Button } from '../../lib/components/ui/button/index.js';
-	import * as Collapsible from '../../lib/components/ui/collapsible/index.js';
+	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '#lib/progress/logic';
+	import { loadProgress } from '#lib/progress/store';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import type { PageProps } from './$types';
 

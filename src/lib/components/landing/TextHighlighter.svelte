@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { TextHighlighter as CliTextHighlighter } from '../fancy/text-highlighter/index.js';
+	import { TextHighlighter as CliTextHighlighter } from '#lib/components/fancy/text-highlighter/index.js';
 	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed component, not a hand copy:

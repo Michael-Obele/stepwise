@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { PixelTrail } from '../fancy/pixel-trail/index.js';
+	import { PixelTrail } from '#lib/components/fancy/pixel-trail/index.js';
 	import { ensureReducedMotion, reducedMotion } from './reducedMotion.svelte.js';
 
 	// CLI-installed Pixel Trail, used only as a gated overlay on the static

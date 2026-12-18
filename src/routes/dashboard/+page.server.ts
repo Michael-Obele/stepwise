@@ -1,6 +1,6 @@
-import { getTrackCatalog, listTracks } from '../../lib/content/load.server';
-import type { ConceptMeta, LessonMeta } from '../../lib/content/load.server';
-import type { Module } from '../../lib/content/types';
+import { getTrackCatalog, listTracks } from '#lib/content/load.server';
+import type { ConceptMeta, LessonMeta } from '#lib/content/load.server';
+import type { Module } from '#lib/content/types';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {

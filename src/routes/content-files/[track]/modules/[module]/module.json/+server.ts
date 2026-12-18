@@ -2,7 +2,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertValidId, getModule, getTrack, listTracks } from '../../../../../../lib/content/load.server';
+import { assertValidId, getModule, getTrack, listTracks } from '#lib/content/load.server';
 
 const contentRoot = () => join(process.cwd(), 'content');
 

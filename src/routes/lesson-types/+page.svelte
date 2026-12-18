@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import Player from '../../lib/components/player/Player.svelte';
-	import { Button } from '../../lib/components/ui/button/index.js';
-	import * as Accordion from '../../lib/components/ui/accordion/index.js';
+	import Player from '#lib/components/player/Player.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
