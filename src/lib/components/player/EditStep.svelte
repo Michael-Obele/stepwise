@@ -1,20 +1,21 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-import { Button } from '../ui/button/index.js';
-import { Input } from '../ui/input/index.js';
-import { Label } from '../ui/label/index.js';
-import { Textarea } from '../ui/textarea/index.js';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+import { Button } from '#lib/components/ui/button/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import SayText from './SayText.svelte';
-	import type { EditStep, Lesson } from '../../content/types';
-	import { isFilesEdit } from '../../content/types';
-	import { buildExerciseFolder } from '../../content/exerciseFolder';
-	import { buildFixPrompt } from '../../content/fixprompt';
-	import { downloadZip } from '../../content/zip';
-	import { runCode } from '../../remote/index';
-	import { encodeRunnerCode, getCompanionToken, runProfileForLang, testProfileFor, tryCompanionRun } from '../../runner/clientRun';
-	import { hasEffectiveEntrypoint } from '../../runner/entrypoint';
-	import { getSettingValue, putSettingValue } from '../../progress/store';
-	import type { ProfileName, RunResult } from '../../runner/profiles';
+	import type { EditStep, Lesson } from '#lib/content/types';
+	import { isFilesEdit } from '#lib/content/types';
+	import { buildExerciseFolder } from '#lib/content/exerciseFolder';
+	import { buildFixPrompt } from '#lib/content/fixprompt';
+	import { downloadZip } from '#lib/content/zip';
+	import { runCode } from '#lib/remote/index';
+	import { encodeRunnerCode, getCompanionToken, runProfileForLang, testProfileFor, tryCompanionRun } from '#lib/runner/clientRun';
+	import { hasEffectiveEntrypoint } from '#lib/runner/entrypoint';
+	import { getSettingValue, putSettingValue } from '#lib/progress/store';
+	import type { ProfileName, RunResult } from '#lib/runner/profiles';
 	import OutputPanel from './OutputPanel.svelte';
 	import DocsLine from './DocsLine.svelte';
 	import CodeEditor from './CodeEditor.svelte';
@@ -23,7 +24,7 @@ import { Textarea } from '../ui/textarea/index.js';
 	import AiExplainPanel from './AiExplainPanel.svelte';
 	import ShowAnswerGate from './ShowAnswerGate.svelte';
 	import CodeBlock from './CodeBlock.svelte';
-	import { extractStepContext } from '../../ai/explain';
+	import { extractStepContext } from '#lib/ai/explain';
 	let {
 		step,
 		value,
@@ -440,7 +441,7 @@ import { Textarea } from '../ui/textarea/index.js';
 {#if !examMode}
 <details open={attested} class="group mt-5 rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
 	<summary class="min-h-11 cursor-pointer text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
-		Manual mode <span aria-hidden="true" class="ml-1 inline-block transition-transform group-open:rotate-90">›</span>
+		Manual mode <ChevronRightIcon class="ml-1 size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
 		{#if attested}<span class="ml-2 rounded-md bg-sky-700 px-2 py-0.5 text-xs font-bold text-white">Attested</span>{/if}
 		<span class="mt-1 block text-xs font-normal text-neutral-600 dark:text-neutral-400">Download the exercise folder, run its check locally, then paste the result here.</span>
 	</summary>

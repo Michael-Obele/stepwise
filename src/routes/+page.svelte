@@ -1,29 +1,30 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import DemoCard from "../lib/components/landing/DemoCard.svelte";
-    import TextHighlighter from "../lib/components/landing/TextHighlighter.svelte";
-    import ScrambleIn from "../lib/components/landing/ScrambleIn.svelte";
-    import Reveal from "../lib/components/landing/Reveal.svelte";
-    import NumberTicker from "../lib/components/landing/NumberTicker.svelte";
-    import LanguageMarquee from "../lib/components/landing/LanguageMarquee.svelte";
-    import { AnimatedList } from "../lib/components/magic/animated-list/index.js";
-    import { WordRotate } from "../lib/components/magic/word-rotate/index.js";
+    import DemoCard from "#lib/components/landing/DemoCard.svelte";
+    import TextHighlighter from "#lib/components/landing/TextHighlighter.svelte";
+    import ScrambleIn from "#lib/components/landing/ScrambleIn.svelte";
+    import Reveal from "#lib/components/landing/Reveal.svelte";
+    import NumberTicker from "#lib/components/landing/NumberTicker.svelte";
+    import LanguageMarquee from "#lib/components/landing/LanguageMarquee.svelte";
+    import { AnimatedList } from "#lib/components/magic/animated-list/index.js";
+    import { WordRotate } from "#lib/components/magic/word-rotate/index.js";
     import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
-    import { reducedMotion as effectiveReducedMotion } from "../lib/components/landing/reducedMotion.svelte.js";
-    import { openStartPicker } from "../lib/components/landing/startPicker.svelte.js";
-    import { Button } from "../lib/components/ui/button/index.js";
-    import { Input } from "../lib/components/ui/input/index.js";
+    import { reducedMotion as effectiveReducedMotion } from "#lib/components/landing/reducedMotion.svelte.js";
+    import { openStartPicker } from "#lib/components/landing/startPicker.svelte.js";
+    import { Button } from "#lib/components/ui/button/index.js";
+    import { Input } from "#lib/components/ui/input/index.js";
+    import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
     import {
         activityByLesson,
         nextLessonInOrder,
         pickContinueLesson,
         recentFinishedLessons,
-    } from "../lib/progress/logic";
+    } from "#lib/progress/logic";
     import {
         type AnswerRecord,
         type FinishedRecord,
-    } from "../lib/progress/exportImport";
-    import { loadProgress } from "../lib/progress/store";
+    } from "#lib/progress/exportImport";
+    import { loadProgress } from "#lib/progress/store";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
@@ -797,12 +798,10 @@
                                     {/if}
                                 {/if}
                             </span>
-                            <span
+                            <ChevronRightIcon
+                                class="size-6 shrink-0 self-center text-neutral-500 dark:text-neutral-400"
                                 aria-hidden="true"
-                                class="self-center text-2xl text-neutral-500 dark:text-neutral-400"
-                            >
-                                ›
-                            </span>
+                            />
                         </a>
                     {/each}
                 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import * as Dialog from '../ui/dialog/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { closeStartPicker, startPicker } from './startPicker.svelte.js';
 
 	interface PickerTrack {
@@ -96,7 +97,7 @@
 								</span>
 							{/if}
 						</span>
-						<span aria-hidden="true" class="text-neutral-500 dark:text-neutral-400">›</span>
+						<ChevronRightIcon class="size-4 shrink-0 text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
 					</a>
 				</li>
 			{/each}

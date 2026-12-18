@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount, tick } from "svelte";
+	import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
 	import { page } from "$app/state";
-	import type { Lesson } from "../../content/types";
-	import { downloadProgressExport } from "../../progress/exportImport";
-	import type { AnswerRecord } from "../../progress/exportImport";
+	import type { Lesson } from "#lib/content/types";
+	import { downloadProgressExport } from "#lib/progress/exportImport";
+	import type { AnswerRecord } from "#lib/progress/exportImport";
 	import {
 		answerKey,
 		getAnswerRecord,
@@ -13,7 +14,7 @@
 		getSettingValue,
 		putSettingValue,
 		positionKey,
-	} from "../../progress/store";
+	} from "#lib/progress/store";
 	import SayStep from "./SayStep.svelte";
 	import ShowCodeStep from "./ShowCodeStep.svelte";
 	import PredictStep from "./PredictStep.svelte";
@@ -35,15 +36,15 @@
 		examResume,
 		lastSubStageFor,
 		reviewStartIndex,
-	} from "../../progress/logic";
+	} from "#lib/progress/logic";
 	import AiExplainPanel from "./AiExplainPanel.svelte";
-	import { extractStepContext } from "../../ai/explain";
-	import { runnerStatus } from "../../remote/index";
-	import { getCompanionToken } from "../../runner/clientRun";
-	import { companionStatus } from "../../runner/companionStatus.svelte";
-	import { runnerReadyForLanguage } from "../../runner/setupHint";
+	import { extractStepContext } from "#lib/ai/explain";
+	import { runnerStatus } from "#lib/remote/index";
+	import { getCompanionToken } from "#lib/runner/clientRun";
+	import { companionStatus } from "#lib/runner/companionStatus.svelte";
+	import { runnerReadyForLanguage } from "#lib/runner/setupHint";
 	import SetupHint from "./SetupHint.svelte";
-	import { Button } from "../ui/button/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 
 	let {
 		lesson,
@@ -1499,7 +1500,7 @@
 					aria-label="Exit lesson"
 					class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
-					<span aria-hidden="true">←</span><span>&nbsp;Exit</span>
+					<ArrowLeftIcon class="size-4 shrink-0" aria-hidden="true" /><span>Exit</span>
 				</a>
 				<div class="min-w-0 flex-1">
 					<h1

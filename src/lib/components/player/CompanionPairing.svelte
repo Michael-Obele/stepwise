@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '../../runner/clientRun';
-	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '../../runner/companionStatus.svelte';
+	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '#lib/runner/clientRun';
+	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '#lib/runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
-	import * as CodeBlock from '../ui/code-block/index.js';
-	import { Button } from '../ui/button/index.js';
-	import { Input } from '../ui/input/index.js';
-	import { Label } from '../ui/label/index.js';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+	import EyeIcon from '@lucide/svelte/icons/eye';
+	import EyeOffIcon from '@lucide/svelte/icons/eye-off';
+	import * as CodeBlock from '#lib/components/ui/code-block/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
 	let draft = $state('');
+	let showToken = $state(false);
 	let draftHost = $state(
 		typeof window !== 'undefined' ? defaultCompanionHost(window.location.hostname) : '127.0.0.1',
 	);
@@ -218,7 +222,7 @@
 </script>
 
 <details open={forceOpen || undefined} class="group mt-4 rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <ChevronRightIcon class="size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
 		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
 		The port defaults to 18923; change it only if your companion config uses another port.
@@ -227,19 +231,36 @@
 	<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
 		<div class="w-full sm:w-auto sm:flex-[2]">
 			<Label for="companion-token" class="mb-1 block text-xs font-medium">Pairing token</Label>
-			<Input
-				id="companion-token"
-				type="password"
-				bind:value={draft}
-				oninput={() => (draftAutosaveSuppressed = false)}
-				aria-label="Companion token"
-				placeholder="Pairing token"
-				autocomplete="off"
-				autocapitalize="off"
-				autocorrect="off"
-				spellcheck="false"
-				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
-			/>
+			<div class="relative">
+				<Input
+					id="companion-token"
+					type={showToken ? 'text' : 'password'}
+					bind:value={draft}
+					oninput={() => (draftAutosaveSuppressed = false)}
+					aria-label="Companion token"
+					placeholder="Pairing token"
+					autocomplete="off"
+					autocapitalize="off"
+					autocorrect="off"
+					spellcheck="false"
+					class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 pr-12 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				/>
+				<Button
+					variant="ghost"
+					size="icon"
+					type="button"
+					aria-pressed={showToken}
+					aria-label={showToken ? 'Hide pairing token' : 'Show pairing token'}
+					onclick={() => (showToken = !showToken)}
+					class="absolute top-1/2 right-1 min-h-11 min-w-11 -translate-y-1/2 active:-translate-y-1/2 text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200 dark:hover:bg-pine-700"
+				>
+					{#if showToken}
+						<EyeOffIcon class="size-4" aria-hidden="true" />
+					{:else}
+						<EyeIcon class="size-4" aria-hidden="true" />
+					{/if}
+				</Button>
+			</div>
 		</div>
 		<div class="w-full sm:w-auto sm:flex-[1.2]">
 			<Label for="companion-address" class="mb-1 block text-xs font-medium">Companion address</Label>

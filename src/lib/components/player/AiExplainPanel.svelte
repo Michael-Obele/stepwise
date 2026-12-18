@@ -13,15 +13,16 @@
 		validateBaseUrl,
 		type AiConfig,
 		type AiThreadMessage
-	} from '../../ai/explain';
-	import { deleteSettingValue, getSettingValue, putSettingValue } from '../../progress/store';
+	} from '#lib/ai/explain';
+	import { deleteSettingValue, getSettingValue, putSettingValue } from '#lib/progress/store';
 	import { toast } from 'svelte-sonner';
+	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import MarkdownText from './MarkdownText.svelte';
-	import * as Accordion from '../ui/accordion/index.js';
-	import * as Trace from '../ui/trace/index.js';
-	import { Button } from '../ui/button/index.js';
-	import { Label } from '../ui/label/index.js';
-	import { Textarea } from '../ui/textarea/index.js';
+	import * as Accordion from '#lib/components/ui/accordion/index.js';
+	import * as Trace from '#lib/components/ui/trace/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 
 	const DEFAULT_QUESTION = 'Explain this step in plain words for a beginner.';
 
@@ -219,7 +220,7 @@
 </script>
 
 <details class="group rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Explain with AI <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">›</span></summary>
+	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Explain with AI <ChevronRightIcon class="size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
 
 	{#if disabledReason}
 		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{disabledReason}</p>

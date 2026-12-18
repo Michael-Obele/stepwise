@@ -3,19 +3,19 @@
 	import { cn } from "#lib/utils.js";
 	import { page } from "$app/state";
 	import MenuIcon from "@lucide/svelte/icons/menu";
-	import ThemeToggle from "../ThemeToggle.svelte";
+	import ThemeToggle from "#lib/components/ThemeToggle.svelte";
 	import {
 		companionStatus,
 		companionStatusDotClass,
 		companionStatusPhrase,
 		ensureCompanionStatusPolling,
-	} from "../../runner/companionStatus.svelte";
-	import * as NavigationMenu from "../ui/navigation-menu/index.js";
-	import { navigationMenuTriggerStyle } from "../ui/navigation-menu/navigation-menu-trigger.svelte";
-	import * as Sheet from "../ui/sheet/index.js";
+	} from "#lib/runner/companionStatus.svelte";
+	import * as NavigationMenu from "#lib/components/ui/navigation-menu/index.js";
+	import { navigationMenuTriggerStyle } from "#lib/components/ui/navigation-menu/navigation-menu-trigger.svelte";
+	import * as Sheet from "#lib/components/ui/sheet/index.js";
 	import StartPickerDialog from "./StartPickerDialog.svelte";
 	import { openStartPicker } from "./startPicker.svelte.js";
-	import { Button } from "../ui/button/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 
 	// CLI-installed shadcn-svelte primitives (verified via shadcn-svelte-get,
 	// packageManager bun):
@@ -35,11 +35,19 @@
 	const onDashboard = $derived(
 		pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
 	);
+	// Status stays in the name (the dot is decorative), and the visible
+	// "Companion" word is part of it for label-in-name.
 	const companionAriaLabel = $derived(
-		companionStatus.kind === "ok"
-			? "Companion connected. Open setup"
-			: "Companion not connected. Open setup",
+		"Companion: " + companionStatusPhrase(companionStatus.kind) + ". Open companion settings.",
 	);
+	// Same-hash clicks fire no hashchange, so re-clicking the chip while the
+	// dashboard is already on that hash would do nothing with the section
+	// collapsed. Re-dispatch the event so the dashboard opens and scrolls.
+	function onCompanionClick(): void {
+		if (pathname === "/dashboard" && window.location.hash === "#companion-settings") {
+			window.dispatchEvent(new HashChangeEvent("hashchange"));
+		}
+	}
 
 	const onThisPageLinks = [
 		{ label: "Any language", href: "/#any-language" },
@@ -407,8 +415,9 @@
 
 		<div class="ml-auto flex shrink-0 items-center gap-2">
 			<a
-				href="/setup/run#setup-code"
+				href="/dashboard#companion-settings"
 				aria-label={companionAriaLabel}
+				onclick={onCompanionClick}
 				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:text-neutral-200"
 			>
 				<span
@@ -454,9 +463,12 @@
 						class="flex flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-3"
 					>
 						<a
-							href="/setup/run#setup-code"
+							href="/dashboard#companion-settings"
 							aria-label={companionAriaLabel}
-							onclick={() => (sheetOpen = false)}
+							onclick={() => {
+								sheetOpen = false;
+								onCompanionClick();
+							}}
 							class={`${sheetLinkClass(false)} gap-2`}
 						>
 							<span
