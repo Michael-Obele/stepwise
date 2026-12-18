@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { onMount, tick } from 'svelte';
 	import RunnerStatus from '../../lib/components/RunnerStatus.svelte';
 	import SavingStatus from '../../lib/components/SavingStatus.svelte';
@@ -989,10 +990,10 @@
 	<section aria-labelledby="setup-data-heading" class="mt-8">
 		<Collapsible.Root bind:open={setupOpen}>
 			<h2 id="setup-data-heading" class="sr-only">Setup and data</h2>
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">
 				<span>Setup and data</span>
 				<span class="text-sm font-normal text-neutral-600 dark:text-neutral-400">{setupOpen ? "Hide" : "Show"}</span>
-			</Collapsible.Trigger>
+			<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-4">
 				<p class="max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Companion, code runners, your data, import, AI help, and motion.</p>
 
@@ -1104,7 +1105,7 @@
 				<section id="import-curriculum" aria-labelledby="import-heading" class="mt-8 scroll-mt-24">
 					<Collapsible.Root class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
 						<h3 id="import-heading" class="text-lg font-semibold">Import a curriculum pack</h3>
-						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">How import works</Collapsible.Trigger>
+						<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">How import works<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 						<Collapsible.Content class="basis-full w-full">
 							<div class="mt-1 max-w-2xl space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 								<p>Pick a pack file, lesson files, or a folder. Files are checked in this browser first. The companion then writes them to <code class="font-mono">./content</code> on this computer. Nothing goes to a Stepwise server. Importing the same path again replaces that file. A new lesson file needs its updated module file too.</p>

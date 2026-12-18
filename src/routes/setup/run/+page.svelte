@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { onMount, tick } from 'svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
@@ -126,7 +127,7 @@
 				<strong class="font-medium text-neutral-900 dark:text-neutral-100">Install.</strong> <a href="https://bun.sh" target="_blank" rel="noreferrer" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install Bun</a>, then the one language you want to learn (<a href="#toolchains" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">toolchain steps</a> below). Then install the companion. Linux/macOS:
 				<CommandBlock title="Linux and macOS install" code={CMD_INSTALL_CURL} lines={curlLines.current} wrap />
 				<Collapsible.Root class="mt-3">
-					<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Windows PowerShell install</Collapsible.Trigger>
+					<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Windows PowerShell install<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 					<Collapsible.Content class="mt-2">
 						<CommandBlock title="Windows PowerShell install" code={CMD_INSTALL_PS} lines={installPsLines.current} wrap />
 					</Collapsible.Content>
@@ -147,7 +148,7 @@
 			Keep the token on your machine. It is the only thing stopping other pages on your machine from asking the companion to run code. Progress stays in this browser. No account. Nothing uploaded.
 		</p>
 		<Collapsible.Root class="mt-6">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from your phone (home network)</Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from your phone (home network)<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-3">
 				<p class="leading-relaxed text-neutral-600 dark:text-neutral-400">Reading works on a phone with no setup. Code steps run on your computer. A phone cannot reach a loopback-only companion. It also cannot reach a home companion from a public https address. Serve Stepwise from your computer on your home network instead.</p>
 				<ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -160,7 +161,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-3">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from anywhere (different network)</Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from anywhere (different network)<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-3 space-y-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
 				<p>You need the computer and the phone online, an HTTPS address for the companion, and the tunnel running on the computer. The companion itself stays on 127.0.0.1.</p>
 				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option A: Tailscale (private, recommended)</h4>
@@ -177,7 +178,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-3">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Install details and troubleshooting</Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Install details and troubleshooting<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-3 space-y-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 				<p>First run creates <code class="font-mono">~/.config/stepwise/companion.json</code>. Later runs keep the token in that file. Each start prints the config path. In a repo clone, <code class="font-mono">bun run companion</code> does the same job.</p>
 				<p>A page served from localhost needs no config edit. On a loopback bind with empty <code class="font-mono">allowedOrigins</code>, the companion accepts localhost, 127.0.0.1, and [::1]. If the app is not on localhost, add your site address to <code class="font-mono">allowedOrigins</code> in that file. For example <code class="font-mono">"allowedOrigins": ["https://your-site.example"]</code> with your real address. Save and restart the companion.</p>

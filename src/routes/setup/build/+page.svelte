@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { File, Folder, Tree } from '#lib/components/magic/file-tree/index.js';
 	import { onMount } from 'svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -133,7 +134,7 @@
 		<h3 class="mt-6 text-lg font-semibold">Your current pack files</h3>
 		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The chat AI may ask for your current track.json and latest module.json (existing-track modes). Download them here and paste the contents into the chat.</p>
 		<Collapsible.Root class="mt-3">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Track and module downloads</Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Track and module downloads<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-2">
 				{#each data.packTracks as packTrack (packTrack.id)}
 					<p class="mt-4 font-medium">{packTrack.title}</p>
@@ -147,7 +148,7 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-4">
-			<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Modes and shipped tracks</Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Modes and shipped tracks<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-3">
 				<ul class="list-disc space-y-2 pl-5 leading-relaxed text-neutral-600 dark:text-neutral-400">
 					<li>Stepwise ships complete Dart, Go, and Rust tracks today. The home page counts lessons from the content files.</li>
@@ -205,7 +206,7 @@
 		</ol>
 		{#if data.packTree}
 			<Collapsible.Root class="mt-4">
-				<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Example files from a track</Collapsible.Trigger>
+				<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Example files from a track<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 				<Collapsible.Content class="mt-3">
 					<p class="leading-relaxed text-neutral-600 dark:text-neutral-400">Real files in this repo: content/{data.packTree.trackId}.</p>
 					{#if data.packTree.moduleTotal > data.packTree.modules.length}<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Showing first {data.packTree.modules.length} of {data.packTree.moduleTotal} modules.</p>{/if}
@@ -252,7 +253,7 @@
 					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Windows PowerShell:</p>
 					<CommandBlock title="Windows PowerShell install" code={CMD_INSTALL_PS} lines={installPsLines.current} wrap />
 					<Collapsible.Root bind:open={downloadsOpen} class="mt-4">
-						<Collapsible.Trigger class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Installer notes and uninstall</Collapsible.Trigger>
+						<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Installer notes and uninstall<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 						<Collapsible.Content class="mt-2">
 							<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">The curl and PowerShell installers print the pairing token at install time. On Linux and macOS the installer writes the config with mode 0600; on Windows it limits the config file to your user account with a restricted ACL. If you download stepwise-companion.mjs by hand instead, it prints the token on its first run.</p>
 							<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Run it again any time. Re-running keeps your token.</p>
