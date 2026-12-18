@@ -10,6 +10,7 @@ import type { ProgressExport } from '../src/lib/progress/exportImport';
 (globalThis as unknown as Record<string, unknown>).window = globalThis;
 
 const store = await import('../src/lib/progress/store');
+const { syncProgressWithCompanion } = await import('../src/lib/runner/progressSync');
 const {
 	clearProgress,
 	getSettingValue,
@@ -263,6 +264,171 @@ describe('mergeProgress', () => {
 		mergeProgress(current, incoming);
 		expect(JSON.stringify(current)).toBe(currentBefore);
 		expect(JSON.stringify(incoming)).toBe(incomingBefore);
+	});
+});
+
+const SYNC_TOKEN = 'sync-test-token-0123456789';
+
+function emptyExport(): ProgressExport {
+	return { schema: 1, exportedAt: ISO, finished: {}, answers: {}, settings: {} };
+}
+
+let syncServer: ReturnType<typeof Bun.serve> | null = null;
+let syncServerStore: ProgressExport = emptyExport();
+let syncServerMode: 'ok' | 'forbidden' | 'invalid' | 'error' = 'ok';
+
+function startSyncServer(): string {
+	syncServerStore = emptyExport();
+	syncServerMode = 'ok';
+	syncServer = Bun.serve({
+		hostname: '127.0.0.1',
+		port: 0,
+		async fetch(req) {
+			const url = new URL(req.url);
+			if (url.pathname !== '/sync' || req.method !== 'POST') {
+				return new Response('not found', { status: 404 });
+			}
+			if (req.headers.get('x-stepwise-token') !== SYNC_TOKEN) {
+				return Response.json(
+					{ error: 'unauthorized', message: 'Missing or wrong x-stepwise-token header.' },
+					{ status: 401 },
+				);
+			}
+			if (syncServerMode === 'forbidden') {
+				return Response.json({ error: 'origin-not-allowed', message: 'Origin is not allowed.' }, { status: 403 });
+			}
+			if (syncServerMode === 'invalid') {
+				return Response.json(
+					{ error: 'invalid-progress', message: 'Progress body is not a valid progress export.' },
+					{ status: 400 },
+				);
+			}
+			if (syncServerMode === 'error') {
+				return Response.json(
+					{ error: 'sync-failed', message: 'Could not save synced progress.' },
+					{ status: 500 },
+				);
+			}
+			const body = (await req.json()) as { progress: ProgressExport };
+			syncServerStore = mergeProgress(syncServerStore, body.progress);
+			return Response.json({
+				ok: true,
+				merged: syncServerStore,
+				counts: {
+					finished: Object.keys(syncServerStore.finished).length,
+					answers: Object.keys(syncServerStore.answers).length,
+				},
+			});
+		},
+	});
+	return 'http://127.0.0.1:' + syncServer.port;
+}
+
+function stopSyncServer(): void {
+	syncServer?.stop(true);
+	syncServer = null;
+}
+
+describe('syncProgressWithCompanion', () => {
+	test('success: sends local progress, merges the server copy back, and returns both counts', async () => {
+		const base = startSyncServer();
+		try {
+			await replaceProgress(exportPayload());
+			syncServerStore = {
+				...emptyExport(),
+				finished: { 'rust/02-new': finishedAt(ISO) },
+			};
+			const result = await syncProgressWithCompanion(base, SYNC_TOKEN);
+			expect(result.kind).toBe('ok');
+			if (result.kind !== 'ok') return;
+			expect(result.counts).toEqual({ finished: 2, answers: 1 });
+			expect(result.serverCounts).toEqual({ finished: 2, answers: 1 });
+			const loaded = await loadProgress();
+			expect(loaded.finished.map((r) => r.id).sort()).toEqual(['go/01-hello', 'rust/02-new']);
+			expect(loaded.answers.map((r) => r.id)).toEqual(['go/01-hello#0']);
+		} finally {
+			stopSyncServer();
+		}
+	});
+
+	test('a saved token is required', async () => {
+		const result = await syncProgressWithCompanion('http://127.0.0.1:1', null);
+		expect(result.kind).toBe('no-token');
+	});
+
+	test('401 maps to unauthorized and leaves local progress alone', async () => {
+		const base = startSyncServer();
+		try {
+			await replaceProgress(exportPayload());
+			const result = await syncProgressWithCompanion(base, 'wrong-token-wrong-token');
+			expect(result.kind).toBe('unauthorized');
+			const loaded = await loadProgress();
+			expect(loaded.finished.map((r) => r.id)).toEqual(['go/01-hello']);
+		} finally {
+			stopSyncServer();
+		}
+	});
+
+	test('403 maps to origin-not-allowed', async () => {
+		const base = startSyncServer();
+		try {
+			syncServerMode = 'forbidden';
+			const result = await syncProgressWithCompanion(base, SYNC_TOKEN);
+			expect(result.kind).toBe('origin-not-allowed');
+		} finally {
+			stopSyncServer();
+		}
+	});
+
+	test('400 maps to invalid with the companion message', async () => {
+		const base = startSyncServer();
+		try {
+			syncServerMode = 'invalid';
+			const result = await syncProgressWithCompanion(base, SYNC_TOKEN);
+			expect(result.kind).toBe('invalid');
+			if (result.kind === 'invalid') expect(result.message).toContain('not a valid progress export');
+		} finally {
+			stopSyncServer();
+		}
+	});
+
+	test('500 maps to server-error with the plain companion message', async () => {
+		const base = startSyncServer();
+		try {
+			syncServerMode = 'error';
+			const result = await syncProgressWithCompanion(base, SYNC_TOKEN);
+			expect(result.kind).toBe('server-error');
+			if (result.kind !== 'server-error') return;
+			expect(result.message).toBe('Could not save synced progress.');
+			expect(result.message).not.toContain('/');
+		} finally {
+			stopSyncServer();
+		}
+	});
+
+	test('a timeout maps to timeout, not unreachable', async () => {
+		const originalFetch = globalThis.fetch;
+		try {
+			for (const name of ['TimeoutError', 'AbortError']) {
+				globalThis.fetch = (() =>
+					Promise.reject(Object.assign(new Error('aborted'), { name }))) as typeof fetch;
+				const result = await syncProgressWithCompanion('http://127.0.0.1:1', SYNC_TOKEN);
+				expect(result.kind).toBe('timeout');
+				if (result.kind === 'timeout') {
+					expect(result.message).toBe('The companion took too long to answer. It may be busy.');
+				}
+			}
+		} finally {
+			globalThis.fetch = originalFetch;
+		}
+	});
+
+	test('an unreachable companion maps to unreachable', async () => {
+		const base = startSyncServer();
+		const port = syncServer!.port;
+		stopSyncServer();
+		const result = await syncProgressWithCompanion('http://127.0.0.1:' + port, SYNC_TOKEN);
+		expect(result.kind).toBe('unreachable');
 	});
 });
 

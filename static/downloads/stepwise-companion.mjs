@@ -1,8 +1,646 @@
 // @bun
+var __esm = (fn, res, err) => () => {
+  if (fn)
+    try {
+      res = fn(fn = 0);
+    } catch (e) {
+      err = [e];
+    }
+  if (err)
+    throw err[0];
+  return res;
+};
+
+// node_modules/valibot/dist/index.mjs
+function getGlobalConfig(config$1) {
+  if (!config$1 && !store$4)
+    return DEFAULT_CONFIG;
+  return {
+    lang: config$1?.lang ?? store$4?.lang,
+    message: config$1?.message,
+    abortEarly: config$1?.abortEarly ?? store$4?.abortEarly,
+    abortPipeEarly: config$1?.abortPipeEarly ?? store$4?.abortPipeEarly
+  };
+}
+function getGlobalMessage(lang) {
+  return store$3?.get(lang);
+}
+function getSchemaMessage(lang) {
+  return store$2?.get(lang);
+}
+function getSpecificMessage(reference, lang) {
+  return store$1?.get(reference)?.get(lang);
+}
+function _stringify(input) {
+  const type = typeof input;
+  if (type === "string")
+    return `"${input}"`;
+  if (type === "number" || type === "bigint" || type === "boolean")
+    return `${input}`;
+  if (type === "object" || type === "function")
+    return (input && Object.getPrototypeOf(input)?.constructor?.name) ?? "null";
+  return type;
+}
+function _addIssue(context, label, dataset, config$1, other) {
+  const input = other && "input" in other ? other.input : dataset.value;
+  const expected = other?.expected ?? context.expects ?? null;
+  const received = other?.received ?? /* @__PURE__ */ _stringify(input);
+  const issue = {
+    kind: context.kind,
+    type: context.type,
+    input,
+    expected,
+    received,
+    message: `Invalid ${label}: ${expected ? `Expected ${expected} but r` : "R"}eceived ${received}`,
+    requirement: context.requirement,
+    path: other?.path,
+    issues: other?.issues,
+    lang: config$1.lang,
+    abortEarly: config$1.abortEarly,
+    abortPipeEarly: config$1.abortPipeEarly
+  };
+  const isSchema = context.kind === "schema";
+  const message$1 = other?.message ?? context.message ?? /* @__PURE__ */ getSpecificMessage(context.reference, issue.lang) ?? (isSchema ? /* @__PURE__ */ getSchemaMessage(issue.lang) : null) ?? config$1.message ?? /* @__PURE__ */ getGlobalMessage(issue.lang);
+  if (message$1 !== undefined)
+    issue.message = typeof message$1 === "function" ? message$1(issue) : message$1;
+  if (isSchema)
+    dataset.typed = false;
+  if (dataset.issues)
+    dataset.issues.push(issue);
+  else
+    dataset.issues = [issue];
+}
+function _isSameValueZero(value1, value2) {
+  return value1 === value2 || Number.isNaN(value1) && Number.isNaN(value2);
+}
+function _isValidObjectKey(object$1, key) {
+  return Object.prototype.hasOwnProperty.call(object$1, key) && key !== "__proto__" && key !== "prototype" && key !== "constructor";
+}
+function _joinExpects(values$1, separator) {
+  const list = [...new Set(values$1)];
+  if (list.length > 1)
+    return `(${list.join(` ${separator} `)})`;
+  return list[0] ?? "never";
+}
+function _standardSchema(schema) {
+  schema["~standard"] = {
+    version: 1,
+    vendor: "valibot",
+    validate: (value$1) => schema["~run"]({ value: value$1 }, /* @__PURE__ */ getGlobalConfig())
+  };
+  return schema;
+}
+function check(requirement, message$1) {
+  return {
+    kind: "validation",
+    type: "check",
+    reference: check,
+    async: false,
+    expects: null,
+    requirement,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && !this.requirement(dataset.value))
+        _addIssue(this, "input", dataset, config$1);
+      return dataset;
+    }
+  };
+}
+function integer(message$1) {
+  return {
+    kind: "validation",
+    type: "integer",
+    reference: integer,
+    async: false,
+    expects: null,
+    requirement: Number.isInteger,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && !this.requirement(dataset.value))
+        _addIssue(this, "integer", dataset, config$1);
+      return dataset;
+    }
+  };
+}
+function maxLength(requirement, message$1) {
+  return {
+    kind: "validation",
+    type: "max_length",
+    reference: maxLength,
+    async: false,
+    expects: `<=${requirement}`,
+    requirement,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && dataset.value.length > this.requirement)
+        _addIssue(this, "length", dataset, config$1, { received: `${dataset.value.length}` });
+      return dataset;
+    }
+  };
+}
+function minLength(requirement, message$1) {
+  return {
+    kind: "validation",
+    type: "min_length",
+    reference: minLength,
+    async: false,
+    expects: `>=${requirement}`,
+    requirement,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && dataset.value.length < this.requirement)
+        _addIssue(this, "length", dataset, config$1, { received: `${dataset.value.length}` });
+      return dataset;
+    }
+  };
+}
+function minValue(requirement, message$1) {
+  return {
+    kind: "validation",
+    type: "min_value",
+    reference: minValue,
+    async: false,
+    expects: `>=${requirement instanceof Date ? requirement.toJSON() : /* @__PURE__ */ _stringify(requirement)}`,
+    requirement,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && !(dataset.value >= this.requirement))
+        _addIssue(this, "value", dataset, config$1, { received: dataset.value instanceof Date ? dataset.value.toJSON() : /* @__PURE__ */ _stringify(dataset.value) });
+      return dataset;
+    }
+  };
+}
+function regex(requirement, message$1) {
+  return {
+    kind: "validation",
+    type: "regex",
+    reference: regex,
+    async: false,
+    expects: `${requirement}`,
+    requirement,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (dataset.typed && !this.requirement.test(dataset.value))
+        _addIssue(this, "format", dataset, config$1);
+      return dataset;
+    }
+  };
+}
+function getFallback(schema, dataset, config$1) {
+  return typeof schema.fallback === "function" ? schema.fallback(dataset, config$1) : schema.fallback;
+}
+function getDefault(schema, dataset, config$1) {
+  return typeof schema.default === "function" ? schema.default(dataset, config$1) : schema.default;
+}
+function array(item, message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "array",
+    reference: array,
+    expects: "Array",
+    async: false,
+    item,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      const input = dataset.value;
+      if (Array.isArray(input)) {
+        dataset.typed = true;
+        dataset.value = [];
+        for (let key = 0;key < input.length; key++) {
+          const value$1 = input[key];
+          const itemDataset = this.item["~run"]({ value: value$1 }, config$1);
+          if (itemDataset.issues) {
+            const pathItem = {
+              type: "array",
+              origin: "value",
+              input,
+              key,
+              value: value$1
+            };
+            for (const issue of itemDataset.issues) {
+              if (issue.path)
+                issue.path.unshift(pathItem);
+              else
+                issue.path = [pathItem];
+              dataset.issues?.push(issue);
+            }
+            if (!dataset.issues)
+              dataset.issues = itemDataset.issues;
+            if (config$1.abortEarly) {
+              dataset.typed = false;
+              break;
+            }
+          }
+          if (!itemDataset.typed)
+            dataset.typed = false;
+          dataset.value.push(itemDataset.value);
+        }
+      } else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function boolean(message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "boolean",
+    reference: boolean,
+    expects: "boolean",
+    async: false,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (typeof dataset.value === "boolean")
+        dataset.typed = true;
+      else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function literal(literal_, message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "literal",
+    reference: literal,
+    expects: /* @__PURE__ */ _stringify(literal_),
+    async: false,
+    literal: literal_,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (/* @__PURE__ */ _isSameValueZero(dataset.value, this.literal))
+        dataset.typed = true;
+      else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function number(message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "number",
+    reference: number,
+    expects: "number",
+    async: false,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (typeof dataset.value === "number" && !isNaN(dataset.value))
+        dataset.typed = true;
+      else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function object(entries$1, message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "object",
+    reference: object,
+    expects: "Object",
+    async: false,
+    entries: entries$1,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      const input = dataset.value;
+      if (input && typeof input === "object") {
+        dataset.typed = true;
+        dataset.value = {};
+        for (const key in this.entries) {
+          const valueSchema = this.entries[key];
+          const isKeyPresent = key in input;
+          if (isKeyPresent || (valueSchema.type === "exact_optional" || valueSchema.type === "optional" || valueSchema.type === "nullish") && valueSchema.default !== undefined) {
+            const value$1 = isKeyPresent ? input[key] : /* @__PURE__ */ getDefault(valueSchema);
+            const valueDataset = valueSchema["~run"]({ value: value$1 }, config$1);
+            if (valueDataset.issues) {
+              const pathItem = {
+                type: "object",
+                origin: "value",
+                input,
+                key,
+                value: value$1
+              };
+              for (const issue of valueDataset.issues) {
+                if (issue.path)
+                  issue.path.unshift(pathItem);
+                else
+                  issue.path = [pathItem];
+                dataset.issues?.push(issue);
+              }
+              if (!dataset.issues)
+                dataset.issues = valueDataset.issues;
+              if (config$1.abortEarly) {
+                dataset.typed = false;
+                break;
+              }
+            }
+            if (!valueDataset.typed)
+              dataset.typed = false;
+            dataset.value[key] = valueDataset.value;
+          } else if (valueSchema.fallback !== undefined)
+            dataset.value[key] = /* @__PURE__ */ getFallback(valueSchema);
+          else if (valueSchema.type !== "exact_optional" && valueSchema.type !== "optional" && valueSchema.type !== "nullish") {
+            _addIssue(this, "key", dataset, config$1, {
+              input: undefined,
+              expected: `"${key}"`,
+              path: [{
+                type: "object",
+                origin: "key",
+                input,
+                key,
+                value: input[key]
+              }]
+            });
+            if (config$1.abortEarly)
+              break;
+          }
+        }
+      } else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function optional(wrapped, default_) {
+  return _standardSchema({
+    kind: "schema",
+    type: "optional",
+    reference: optional,
+    expects: `(${wrapped.expects} | undefined)`,
+    async: false,
+    wrapped,
+    default: default_,
+    "~run"(dataset, config$1) {
+      if (dataset.value === undefined) {
+        if (this.default !== undefined)
+          dataset.value = /* @__PURE__ */ getDefault(this, dataset, config$1);
+        if (dataset.value === undefined) {
+          dataset.typed = true;
+          return dataset;
+        }
+      }
+      return this.wrapped["~run"](dataset, config$1);
+    }
+  });
+}
+function picklist(options, message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "picklist",
+    reference: picklist,
+    expects: /* @__PURE__ */ _joinExpects(options.map(_stringify), "|"),
+    async: false,
+    options,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (this.options.includes(dataset.value))
+        dataset.typed = true;
+      else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function record(key, value$1, message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "record",
+    reference: record,
+    expects: "Object",
+    async: false,
+    key,
+    value: value$1,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      const input = dataset.value;
+      if (input && typeof input === "object") {
+        dataset.typed = true;
+        dataset.value = {};
+        for (const entryKey in input)
+          if (/* @__PURE__ */ _isValidObjectKey(input, entryKey)) {
+            const entryValue = input[entryKey];
+            const keyDataset = this.key["~run"]({ value: entryKey }, config$1);
+            if (keyDataset.issues) {
+              const pathItem = {
+                type: "object",
+                origin: "key",
+                input,
+                key: entryKey,
+                value: entryValue
+              };
+              for (const issue of keyDataset.issues) {
+                issue.path = [pathItem];
+                dataset.issues?.push(issue);
+              }
+              if (!dataset.issues)
+                dataset.issues = keyDataset.issues;
+              if (config$1.abortEarly) {
+                dataset.typed = false;
+                break;
+              }
+            }
+            const valueDataset = this.value["~run"]({ value: entryValue }, config$1);
+            if (valueDataset.issues) {
+              const pathItem = {
+                type: "object",
+                origin: "value",
+                input,
+                key: entryKey,
+                value: entryValue
+              };
+              for (const issue of valueDataset.issues) {
+                if (issue.path)
+                  issue.path.unshift(pathItem);
+                else
+                  issue.path = [pathItem];
+                dataset.issues?.push(issue);
+              }
+              if (!dataset.issues)
+                dataset.issues = valueDataset.issues;
+              if (config$1.abortEarly) {
+                dataset.typed = false;
+                break;
+              }
+            }
+            if (!keyDataset.typed || !valueDataset.typed)
+              dataset.typed = false;
+            if (keyDataset.typed)
+              dataset.value[keyDataset.value] = valueDataset.value;
+          }
+      } else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function string(message$1) {
+  return _standardSchema({
+    kind: "schema",
+    type: "string",
+    reference: string,
+    expects: "string",
+    async: false,
+    message: message$1,
+    "~run"(dataset, config$1) {
+      if (typeof dataset.value === "string")
+        dataset.typed = true;
+      else
+        _addIssue(this, "type", dataset, config$1);
+      return dataset;
+    }
+  });
+}
+function pipe(...pipe$1) {
+  return _standardSchema({
+    ...pipe$1[0],
+    pipe: pipe$1,
+    "~run"(dataset, config$1) {
+      for (const item of pipe$1)
+        if (item.kind !== "metadata") {
+          if (dataset.issues && (item.kind === "schema" || item.kind === "transformation")) {
+            dataset.typed = false;
+            break;
+          }
+          if (!dataset.issues || !config$1.abortEarly && !config$1.abortPipeEarly)
+            dataset = item["~run"](dataset, config$1);
+        }
+      return dataset;
+    }
+  });
+}
+function safeParse(schema, input, config$1) {
+  const dataset = schema["~run"]({ value: input }, /* @__PURE__ */ getGlobalConfig(config$1));
+  return {
+    typed: dataset.typed,
+    success: !dataset.issues,
+    output: dataset.value,
+    issues: dataset.issues
+  };
+}
+var store$4, DEFAULT_CONFIG, store$3, store$2, store$1;
+var init_dist = __esm(() => {
+  DEFAULT_CONFIG = {
+    lang: undefined,
+    message: undefined,
+    abortEarly: undefined,
+    abortPipeEarly: undefined
+  };
+});
+
+// src/lib/progress/exportImport.ts
+function parseProgress(text) {
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new Error("Invalid progress file: (root) \u2014 not valid JSON: " + (err instanceof Error ? err.message : String(err)));
+  }
+  const result = safeParse(progressExportSchema, raw);
+  if (!result.success) {
+    const issue = result.issues[0];
+    if (issue) {
+      const path = issue.path?.map((p) => String(p.key)).join(".") || "(root)";
+      throw new Error("Invalid progress file: " + path + " \u2014 " + issue.message);
+    }
+    throw new Error("Invalid progress file: (root) \u2014 wrong shape");
+  }
+  return result.output;
+}
+function progressCounts(data) {
+  return {
+    finished: Object.keys(data.finished).length,
+    answers: Object.keys(data.answers).length
+  };
+}
+function stampTime(stamp, fallback) {
+  const value = Date.parse(stamp ?? fallback);
+  return Number.isNaN(value) ? 0 : value;
+}
+function pickLater(currentValue, currentStamp, currentExportedAt, incomingValue, incomingStamp, incomingExportedAt) {
+  if (currentValue === undefined)
+    return incomingValue;
+  if (incomingValue === undefined)
+    return currentValue;
+  return stampTime(incomingStamp, incomingExportedAt) >= stampTime(currentStamp, currentExportedAt) ? incomingValue : currentValue;
+}
+function mergeProgress(current, incoming) {
+  const finished = {};
+  for (const id of new Set([...Object.keys(current.finished), ...Object.keys(incoming.finished)])) {
+    const value = pickLater(current.finished[id], current.finished[id]?.finishedAt, current.exportedAt, incoming.finished[id], incoming.finished[id]?.finishedAt, incoming.exportedAt);
+    if (value !== undefined)
+      finished[id] = value;
+  }
+  const answers = {};
+  for (const id of new Set([...Object.keys(current.answers), ...Object.keys(incoming.answers)])) {
+    const value = pickLater(current.answers[id], current.answers[id]?.updatedAt, current.exportedAt, incoming.answers[id], incoming.answers[id]?.updatedAt, incoming.exportedAt);
+    if (value !== undefined)
+      answers[id] = value;
+  }
+  const settings = {};
+  const reducedMotion = current.settings.reducedMotion ?? incoming.settings.reducedMotion;
+  if (reducedMotion !== undefined)
+    settings.reducedMotion = reducedMotion;
+  return {
+    schema: 1,
+    exportedAt: new Date().toISOString(),
+    finished,
+    answers,
+    settings
+  };
+}
+var isoString, stepIndex, finishedValueSchema, projectFilesSchema, runArgvSchema, runStdinSchema, answerValueSchema, progressExportSchema;
+var init_exportImport = __esm(() => {
+  init_dist();
+  isoString = pipe(string(), check((s) => !Number.isNaN(Date.parse(s)), "expected an ISO timestamp string"));
+  stepIndex = pipe(number(), integer(), minValue(0));
+  finishedValueSchema = object({
+    finishedAt: isoString,
+    skipped: pipe(array(stepIndex), maxLength(1000)),
+    attested: pipe(array(stepIndex), maxLength(1000)),
+    verified: pipe(array(stepIndex), maxLength(1000))
+  });
+  projectFilesSchema = optional(pipe(record(string(), pipe(string(), maxLength(1024 * 1024))), check((files) => Object.keys(files).length <= 50 && Object.keys(files).every((k) => k.length > 0), "at most 50 project files with non-empty paths")));
+  runArgvSchema = optional(pipe(array(pipe(string(), maxLength(4096))), maxLength(8)));
+  runStdinSchema = optional(pipe(string(), maxLength(10 * 1024)));
+  answerValueSchema = object({
+    picked: optional(stepIndex),
+    fill: optional(record(string(), stepIndex)),
+    editorText: optional(pipe(string(), maxLength(1024 * 1024))),
+    runArgv: runArgvSchema,
+    runStdin: runStdinSchema,
+    files: projectFilesSchema,
+    order: optional(array(pipe(string(), minLength(1), maxLength(80)))),
+    pairs: optional(record(string(), string())),
+    spotLine: optional(stepIndex),
+    recallChoice: optional(record(string(), stepIndex)),
+    recallText: optional(record(string(), pipe(string(), maxLength(1e4)))),
+    revealed: optional(boolean()),
+    skipped: optional(boolean()),
+    checked: optional(boolean()),
+    attested: optional(boolean()),
+    verified: optional(boolean()),
+    attestedText: optional(pipe(string(), maxLength(1024 * 1024))),
+    verifiedText: optional(pipe(string(), maxLength(1024 * 1024))),
+    examFirstAttempt: optional(boolean()),
+    examDeadlineEpochMs: optional(pipe(number(), integer(), minValue(0))),
+    updatedAt: isoString
+  });
+  progressExportSchema = object({
+    schema: literal(1),
+    exportedAt: isoString,
+    finished: pipe(record(pipe(string(), regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/, "expected a lesson key like go/01-hello")), finishedValueSchema), check((rec) => Object.keys(rec).length <= 5000, "at most 5000 finished lessons")),
+    answers: pipe(record(pipe(string(), regex(/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*#\d+$/, "expected an answer key like go/01-hello#2")), answerValueSchema), check((rec) => Object.keys(rec).length <= 1e4, "at most 10000 answers")),
+    settings: object({
+      reducedMotion: optional(picklist(["system", "reduce", "full"]))
+    })
+  });
+});
+
 // companion/index.ts
 import { randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
-import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, stat, writeFile as writeFile2 } from "fs/promises";
+import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, rename, stat, unlink, writeFile as writeFile2 } from "fs/promises";
 import { homedir, networkInterfaces } from "os";
 import { dirname as dirname3, join as join2, resolve as resolve2 } from "path";
 
@@ -32,6 +670,9 @@ async function writeTargetEscapesRoot(rootReal, targetAbs) {
   } catch {}
   return false;
 }
+
+// companion/index.ts
+init_exportImport();
 
 // src/lib/runner/profiles.ts
 import { createHash } from "crypto";
@@ -601,6 +1242,47 @@ if (config.token.length < 16) {
 var port = envPort() ?? config.port;
 var allowedOrigins = config.allowedOrigins;
 var contentRoot = resolve2(process.env.STEPWISE_CONTENT_ROOT ?? join2(process.cwd(), "content"));
+var syncStorePath = join2(dirname3(configFile), "progress-sync.json");
+function emptyProgressExport() {
+  return { schema: 1, exportedAt: new Date().toISOString(), finished: {}, answers: {}, settings: {} };
+}
+async function readSyncStore() {
+  let text;
+  try {
+    text = await readFile(syncStorePath, "utf8");
+  } catch (err) {
+    if (err.code === "ENOENT")
+      return emptyProgressExport();
+    throw err;
+  }
+  try {
+    return parseProgress(text);
+  } catch (err) {
+    const backupPath = syncStorePath + ".bak";
+    console.error("Warning: progress sync store " + syncStorePath + " is unreadable (" + (err instanceof Error ? err.message : String(err)) + "). Backing it up to " + backupPath + " and starting empty.");
+    await rename(syncStorePath, backupPath);
+    return emptyProgressExport();
+  }
+}
+async function writeSyncStore(data) {
+  const dir = dirname3(syncStorePath);
+  await mkdir2(dir, { recursive: true, mode: 448 });
+  const tempPath = join2(dir, ".progress-sync-" + randomBytes(6).toString("hex") + ".tmp");
+  try {
+    await writeFile2(tempPath, JSON.stringify(data, null, 2) + `
+`, { mode: 384 });
+    await rename(tempPath, syncStorePath);
+  } catch (err) {
+    await unlink(tempPath).catch(() => {});
+    throw err;
+  }
+}
+var syncQueue = Promise.resolve();
+function withSyncLock(fn) {
+  const run = syncQueue.then(fn, fn);
+  syncQueue = run.catch(() => {});
+  return run;
+}
 function isImplicitLoopbackActive() {
   return allowedOrigins.length === 0 && isLoopbackHost(boundHost);
 }
@@ -772,6 +1454,54 @@ try {
           }
         }
         return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
+      }
+      if (url.pathname === "/sync" && req.method === "POST") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        const MAX_SYNC_BODY = 5 * 1024 * 1024;
+        const declaredLength = Number.parseInt(req.headers.get("content-length") ?? "", 10);
+        if (Number.isFinite(declaredLength) && declaredLength > MAX_SYNC_BODY) {
+          return jsonResponse({ error: "progress-too-large", message: "Progress file is too large." }, 413, origin);
+        }
+        let rawText;
+        try {
+          rawText = await req.text();
+        } catch {
+          return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
+        }
+        if (rawText.length > MAX_SYNC_BODY) {
+          return jsonResponse({ error: "progress-too-large", message: "Progress file is too large." }, 413, origin);
+        }
+        let body;
+        try {
+          body = JSON.parse(rawText);
+        } catch {
+          return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
+        }
+        if (typeof body !== "object" || body === null || typeof body.progress !== "object" || body.progress === null) {
+          return jsonResponse({ error: "invalid-request", message: "Body needs {progress: ProgressExport}." }, 400, origin);
+        }
+        let incoming;
+        try {
+          incoming = parseProgress(JSON.stringify(body.progress));
+        } catch (err) {
+          return jsonResponse({ error: "invalid-progress", message: "Progress body is not a valid progress export. " + (err instanceof Error ? err.message : String(err)) }, 400, origin);
+        }
+        try {
+          const result = await withSyncLock(async () => {
+            const merged = mergeProgress(await readSyncStore(), incoming);
+            await writeSyncStore(merged);
+            return { merged, counts: progressCounts(merged) };
+          });
+          return jsonResponse({ ok: true, merged: result.merged, counts: result.counts }, 200, origin);
+        } catch (err) {
+          console.error("Progress sync failed: " + (err instanceof Error ? err.message : String(err)));
+          return jsonResponse({ error: "sync-failed", message: "Could not save synced progress." }, 500, origin);
+        }
       }
       return jsonResponse({ error: "not-found", message: "Unknown route: " + req.method + " " + url.pathname }, 404, origin);
     }

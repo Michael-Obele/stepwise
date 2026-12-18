@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -50,6 +50,22 @@ function httpCall(
 		if (options?.body !== undefined) req.write(JSON.stringify(options.body));
 		req.end();
 	});
+}
+
+const ISO = '2026-01-02T03:04:05.000Z';
+
+function progressPayload() {
+	return {
+		schema: 1 as const,
+		exportedAt: ISO,
+		finished: {
+			'go/01-hello': { finishedAt: ISO, skipped: [], attested: [0], verified: [1] },
+		} as Record<string, { finishedAt: string; skipped: number[]; attested: number[]; verified: number[] }>,
+		answers: {
+			'go/01-hello#0': { picked: 2, updatedAt: ISO },
+		} as Record<string, { picked?: number; updatedAt: string }>,
+		settings: {},
+	};
 }
 
 async function pollHealth(): Promise<HttpResult> {
@@ -291,6 +307,143 @@ describe('companion routes', () => {
 				try { lanProc.kill('SIGKILL'); } catch { /* already gone */ }
 				lanProc.exited?.catch?.(() => {});
 			}
+		}
+	});
+
+	test('POST /sync without token gets 401', async () => {
+		const result = await httpCall('POST', '/sync', { body: { progress: progressPayload() } });
+		expect(result.status).toBe(401);
+		expect(result.body.error).toBe('unauthorized');
+	});
+
+	test('POST /sync with wrong token gets 401', async () => {
+		const result = await httpCall('POST', '/sync', {
+			token: 'wrong-token-wrong-token-wrong',
+			body: { progress: progressPayload() },
+		});
+		expect(result.status).toBe(401);
+		expect(result.body.error).toBe('unauthorized');
+	});
+
+	test('POST /sync from a disallowed Origin gets the generic 403', async () => {
+		const result = await httpCall('POST', '/sync', {
+			origin: 'https://evil.example',
+			token,
+			body: { progress: progressPayload() },
+		});
+		expect(result.status).toBe(403);
+		expect(result.body.error).toBe('origin-not-allowed');
+		expect(result.headers['access-control-allow-origin']).toBeUndefined();
+	});
+
+	test('POST /sync with an invalid body gets 400 and a plain message', async () => {
+		const result = await httpCall('POST', '/sync', {
+			token,
+			body: { progress: { schema: 2, finished: 'nope' } },
+		});
+		expect(result.status).toBe(400);
+		expect(result.body.error).toBe('invalid-progress');
+		expect(typeof result.body.message).toBe('string');
+		expect(result.body.message).toContain('not a valid progress export');
+	});
+
+	test('POST /sync merges into the companion store, reflects Origin, and is idempotent', async () => {
+		const syncPath = join(tmpRoot, 'progress-sync.json');
+		const payload = progressPayload();
+		const first = await httpCall('POST', '/sync', {
+			origin: 'http://localhost:5173',
+			token,
+			body: { progress: payload },
+		});
+		expect(first.status).toBe(200);
+		expect(first.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+		expect(first.body.ok).toBe(true);
+		expect(first.body.counts).toEqual({ finished: 1, answers: 1 });
+		expect(first.body.merged.finished['go/01-hello']).toBeDefined();
+		const stored = JSON.parse(await readFile(syncPath, 'utf8'));
+		expect(stored.finished['go/01-hello']).toBeDefined();
+		expect((await stat(syncPath)).mode & 0o777).toBe(0o600);
+
+		const second = await httpCall('POST', '/sync', {
+			origin: 'http://localhost:5173',
+			token,
+			body: { progress: payload },
+		});
+		expect(second.status).toBe(200);
+		expect(second.body.counts).toEqual({ finished: 1, answers: 1 });
+		const storedAgain = JSON.parse(await readFile(syncPath, 'utf8'));
+		expect(storedAgain.finished).toEqual(stored.finished);
+		expect(storedAgain.answers).toEqual(stored.answers);
+	});
+
+	test('POST /sync keeps records from both sides', async () => {
+		const base = progressPayload();
+		const other: typeof base = {
+			...base,
+			finished: { 'rust/02-two': base.finished['go/01-hello']! },
+			answers: {},
+		};
+		const result = await httpCall('POST', '/sync', { token, body: { progress: other } });
+		expect(result.status).toBe(200);
+		expect(result.body.merged.finished['go/01-hello']).toBeDefined();
+		expect(result.body.merged.finished['rust/02-two']).toBeDefined();
+		expect(result.body.counts).toEqual({ finished: 2, answers: 1 });
+	});
+
+	test('POST /sync rejects an oversized body before parsing', async () => {
+		const huge = {
+			progress: {
+				...progressPayload(),
+				padding: 'x'.repeat(5 * 1024 * 1024),
+			},
+		};
+		const result = await httpCall('POST', '/sync', { token, body: huge });
+		expect(result.status).toBe(413);
+		expect(result.body.error).toBe('progress-too-large');
+		expect(result.body.message).toBe('Progress file is too large.');
+	});
+
+	test('POST /sync concurrent posts keep both records (no lost update)', async () => {
+		const syncPath = join(tmpRoot, 'progress-sync.json');
+		const base = progressPayload();
+		const a = { ...base, finished: { 'go/conc-a': base.finished['go/01-hello']! }, answers: {} };
+		const b = { ...base, finished: { 'go/conc-b': base.finished['go/01-hello']! }, answers: {} };
+		const [first, second] = await Promise.all([
+			httpCall('POST', '/sync', { token, body: { progress: a } }),
+			httpCall('POST', '/sync', { token, body: { progress: b } }),
+		]);
+		expect(first.status).toBe(200);
+		expect(second.status).toBe(200);
+		const stored = JSON.parse(await readFile(syncPath, 'utf8'));
+		expect(stored.finished['go/conc-a']).toBeDefined();
+		expect(stored.finished['go/conc-b']).toBeDefined();
+	});
+
+	test('POST /sync backs up a corrupt store to .bak and starts empty', async () => {
+		const syncPath = join(tmpRoot, 'progress-sync.json');
+		await writeFile(syncPath, 'this is not a progress export', 'utf8');
+		const result = await httpCall('POST', '/sync', { token, body: { progress: progressPayload() } });
+		expect(result.status).toBe(200);
+		expect(result.body.counts).toEqual({ finished: 1, answers: 1 });
+		expect(await readFile(syncPath + '.bak', 'utf8')).toBe('this is not a progress export');
+		const stored = JSON.parse(await readFile(syncPath, 'utf8'));
+		expect(Object.keys(stored.finished)).toEqual(['go/01-hello']);
+	});
+
+	test('POST /sync write failure gets a generic 500 with no path in the body', async () => {
+		const syncPath = join(tmpRoot, 'progress-sync.json');
+		await rm(syncPath, { force: true });
+		await mkdir(syncPath);
+		try {
+			const result = await httpCall('POST', '/sync', { token, body: { progress: progressPayload() } });
+			expect(result.status).toBe(500);
+			expect(result.body.error).toBe('sync-failed');
+			expect(result.body.message).toBe('Could not save synced progress.');
+			expect(result.text).not.toContain(tmpRoot);
+			expect(result.text).not.toContain(configPath);
+			expect(result.text).not.toContain(syncPath);
+		} finally {
+			await rm(syncPath, { recursive: true, force: true });
 		}
 	});
 

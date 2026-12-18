@@ -1,9 +1,11 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { writeTargetEscapesRoot } from '../src/lib/content/pathSafety';
+import { mergeProgress, parseProgress, progressCounts } from '../src/lib/progress/exportImport';
+import type { ProgressExport } from '../src/lib/progress/exportImport';
 import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '../src/lib/runner/profiles';
 import type { ProfileName } from '../src/lib/runner/profiles';
 
@@ -132,6 +134,59 @@ if (config.token.length < 16) {
 const port = envPort() ?? config.port;
 const allowedOrigins = config.allowedOrigins;
 const contentRoot = resolve(process.env.STEPWISE_CONTENT_ROOT ?? join(process.cwd(), 'content'));
+
+// Device-to-device progress sync store, kept next to companion.json (0600).
+// The companion is the shared meeting point: each browser posts its own
+// progress, gets the merged copy back, and merges that into its own storage.
+const syncStorePath = join(dirname(configFile), 'progress-sync.json');
+
+function emptyProgressExport(): ProgressExport {
+	return { schema: 1, exportedAt: new Date().toISOString(), finished: {}, answers: {}, settings: {} };
+}
+
+async function readSyncStore(): Promise<ProgressExport> {
+	let text: string;
+	try {
+		text = await readFile(syncStorePath, 'utf8');
+	} catch (err) {
+		if ((err as NodeJS.ErrnoException).code === 'ENOENT') return emptyProgressExport();
+		throw err;
+	}
+	try {
+		return parseProgress(text);
+	} catch (err) {
+		// A corrupt store must not wedge sync forever: keep the bad file as
+		// .bak for inspection, start empty, and say so on stderr only.
+		const backupPath = syncStorePath + '.bak';
+		console.error(
+			'Warning: progress sync store ' + syncStorePath + ' is unreadable (' + (err instanceof Error ? err.message : String(err)) + '). Backing it up to ' + backupPath + ' and starting empty.',
+		);
+		await rename(syncStorePath, backupPath);
+		return emptyProgressExport();
+	}
+}
+
+async function writeSyncStore(data: ProgressExport): Promise<void> {
+	const dir = dirname(syncStorePath);
+	await mkdir(dir, { recursive: true, mode: 0o700 });
+	const tempPath = join(dir, '.progress-sync-' + randomBytes(6).toString('hex') + '.tmp');
+	try {
+		await writeFile(tempPath, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
+		await rename(tempPath, syncStorePath);
+	} catch (err) {
+		// Never leave a half-written temp file behind; keep the original error.
+		await unlink(tempPath).catch(() => {});
+		throw err;
+	}
+}
+
+// Serialize read-merge-write so two syncs at once cannot lose one side's progress.
+let syncQueue: Promise<unknown> = Promise.resolve();
+function withSyncLock<T>(fn: () => Promise<T>): Promise<T> {
+	const run = syncQueue.then(fn, fn);
+	syncQueue = run.catch(() => {});
+	return run;
+}
 
 function isImplicitLoopbackActive(): boolean {
 	return allowedOrigins.length === 0 && isLoopbackHost(boundHost);
@@ -299,6 +354,62 @@ try {
 					}
 				}
 				return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
+			}
+			// POST /sync {progress: ProgressExport} merges one browser's progress
+			// into the companion's shared store and answers the merged copy plus
+			// counts. Same origin + token gates as /run. The store is next to
+			// companion.json (progress-sync.json, 0600) and is written atomically.
+			if (url.pathname === '/sync' && req.method === 'POST') {
+				const originProblem = originRejected(req);
+				if (originProblem) return originProblem;
+				const tokenProblem = tokenRejected(req);
+				if (tokenProblem) return tokenProblem;
+				// Reject an oversized body before buffering or parsing it. The
+				// declared length is the cheap check; the text check covers a
+				// missing or lying Content-Length. 5 MB is far above a real
+				// progress export. Other routes keep their own limits for now.
+				const MAX_SYNC_BODY = 5 * 1024 * 1024;
+				const declaredLength = Number.parseInt(req.headers.get('content-length') ?? '', 10);
+				if (Number.isFinite(declaredLength) && declaredLength > MAX_SYNC_BODY) {
+					return jsonResponse({ error: 'progress-too-large', message: 'Progress file is too large.' }, 413, origin);
+				}
+				let rawText: string;
+				try {
+					rawText = await req.text();
+				} catch {
+					return jsonResponse({ error: 'invalid-json', message: 'Request body must be JSON.' }, 400, origin);
+				}
+				if (rawText.length > MAX_SYNC_BODY) {
+					return jsonResponse({ error: 'progress-too-large', message: 'Progress file is too large.' }, 413, origin);
+				}
+				let body: { progress?: unknown };
+				try {
+					body = JSON.parse(rawText) as typeof body;
+				} catch {
+					return jsonResponse({ error: 'invalid-json', message: 'Request body must be JSON.' }, 400, origin);
+				}
+				if (typeof body !== 'object' || body === null || typeof body.progress !== 'object' || body.progress === null) {
+					return jsonResponse({ error: 'invalid-request', message: 'Body needs {progress: ProgressExport}.' }, 400, origin);
+				}
+				let incoming: ProgressExport;
+				try {
+					incoming = parseProgress(JSON.stringify(body.progress));
+				} catch (err) {
+					return jsonResponse({ error: 'invalid-progress', message: 'Progress body is not a valid progress export. ' + (err instanceof Error ? err.message : String(err)) }, 400, origin);
+				}
+				try {
+					const result = await withSyncLock(async () => {
+						const merged = mergeProgress(await readSyncStore(), incoming);
+						await writeSyncStore(merged);
+						return { merged, counts: progressCounts(merged) };
+					});
+					return jsonResponse({ ok: true, merged: result.merged, counts: result.counts }, 200, origin);
+				} catch (err) {
+					// The body stays generic: a raw error can carry absolute paths
+					// (the sync store, its temp file, or the config dir).
+					console.error('Progress sync failed: ' + (err instanceof Error ? err.message : String(err)));
+					return jsonResponse({ error: 'sync-failed', message: 'Could not save synced progress.' }, 500, origin);
+				}
 			}
 			return jsonResponse({ error: 'not-found', message: 'Unknown route: ' + req.method + ' ' + url.pathname }, 404, origin);
 		},

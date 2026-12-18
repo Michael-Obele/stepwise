@@ -142,6 +142,8 @@ All three controls are on the home page, in the Settings section at the bottom o
 
 Export first if you are not sure. Import merges with current progress by default and keeps the newer copy of each lesson and answer; choose Replace everything to make the file your only progress. A failed import leaves current progress untouched and shows the error in Settings.
 
+Sync progress: with the companion running, Setup and data → Sync progress on the dashboard merges this browser's progress with the companion's copy in `~/.config/stepwise/progress-sync.json`, so a phone and computer that point at the same companion match; phone progress stays device-local until it syncs.
+
 ## Exercise folders
 
 An edit step can give you a downloadable exercise folder. This is the manual path. It needs no server and no companion.

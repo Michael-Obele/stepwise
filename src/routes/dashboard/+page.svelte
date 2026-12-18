@@ -19,6 +19,7 @@
 	import { isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste, type PasteCatalog, type PasteSelectedModule } from '../../lib/content/pack';
 	import { createZipBlob } from '../../lib/content/zip';
 	import { companionBaseUrl, getCompanionToken } from '../../lib/runner/clientRun';
+	import { syncProgressWithCompanion } from '../../lib/runner/progressSync';
 	import { companionStatus, companionStatusDotClass, companionStatusPhrase, ensureCompanionStatusPolling, refreshCompanionStatus } from '../../lib/runner/companionStatus.svelte';
 	import { clearAiConfig, loadAiConfig, loadAiKey, mergeLoadedAiField, saveAiConfig, saveAiKey, testConnection, validateBaseUrl } from '../../lib/ai/explain';
 	import { toast } from 'svelte-sonner';
@@ -29,6 +30,9 @@
 	let mounted = $state(false);
 	let tokenSaved = $state(false);
 	let companionChecking = $state(false);
+	let syncing = $state(false);
+	let syncMessage = $state('');
+	let autoSyncRan = false;
 	let setupOpen = $state(false);
 	let openTracks = $state<Record<string, boolean>>({});
 	const SETUP_HASHES = ['your-data', 'companion-settings', 'runner-heading', 'import-curriculum', 'ai-settings', 'motion-heading'];
@@ -125,6 +129,49 @@
 			companionChecking = false;
 		}
 	}
+	// Device-to-device sync: this browser posts its progress to the companion,
+	// merges the merged copy that comes back, and refreshes the lists below.
+	// Auto-sync runs once per page load when the companion is connected and
+	// stays quiet; the button reports through toasts.
+	async function syncNow(options: { silent?: boolean } = {}): Promise<void> {
+		if (syncing) return;
+		const silent = options.silent === true;
+		syncing = true;
+		syncMessage = '';
+		const loadingId = silent ? undefined : toast.loading('Syncing progress...');
+		let synced = false;
+		try {
+			const result = await syncProgressWithCompanion();
+			if (result.kind === 'ok') {
+				synced = true;
+				syncMessage =
+					'Progress synced: ' +
+					result.counts.finished +
+					(result.counts.finished === 1 ? ' finished lesson, ' : ' finished lessons, ') +
+					result.counts.answers +
+					(result.counts.answers === 1 ? ' answer.' : ' answers.');
+				if (!silent) toast.success(syncMessage);
+			} else {
+				syncMessage = result.message;
+				if (!silent) toast.error(result.message);
+			}
+		} catch (err) {
+			syncMessage = 'Progress sync failed: ' + (err instanceof Error ? err.message : String(err));
+			if (!silent) toast.error(syncMessage);
+		} finally {
+			if (loadingId !== undefined) toast.dismiss(loadingId);
+			syncing = false;
+		}
+		if (!synced) return;
+		// The sync itself succeeded; a re-read failure is a page problem, not a
+		// sync failure, so say so plainly instead of blaming the sync.
+		try {
+			await refreshProgressAfterImport();
+		} catch {
+			syncMessage = 'Progress synced, but this page could not reload it. Refresh to see it.';
+		}
+	}
+
 	let finishedRecords = $state<FinishedRecord[]>([]);
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state('');
@@ -252,6 +299,17 @@
 		}
 		tokenSaved = !!getCompanionToken();
 		mounted = true;
+	});
+
+	// One automatic sync per page load, only once the companion reports
+	// connected. autoSyncRan is a plain flag (not $state), so later status
+	// polls cannot retrigger it.
+	$effect(() => {
+		if (!mounted || autoSyncRan) return;
+		if (companionStatus.kind !== 'ok') return;
+		if (!getCompanionToken()) return;
+		autoSyncRan = true;
+		void syncNow({ silent: true });
 	});
 
 	// Curriculum import: files are validated in the browser, then written by the
@@ -949,6 +1007,21 @@
 						<Button type="button" variant="outline" onclick={() => void retryCompanionCheck()} disabled={companionChecking} class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-white hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{companionChecking ? "Checking…" : "Retry check"}</Button>
 					</p>
 					<CompanionPairing onTokenSaved={() => { tokenSaved = !!getCompanionToken(); }} />
+					<div class="mt-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900">
+						<h4 class="font-medium">Sync progress</h4>
+						<p class="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Keep progress the same on your phone and this computer through your companion.</p>
+						{#if !mounted}
+							<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Checking companion…</p>
+						{:else if !tokenSaved}
+							<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">No companion token saved in this browser yet. <a href="/setup/run#companion" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Pair the companion</a> first, then sync here.</p>
+						{:else}
+							<div class="mt-2 flex flex-wrap items-center gap-3">
+								<Button type="button" variant="outline" onclick={() => void syncNow()} disabled={syncing || companionStatus.kind !== 'ok'} class="min-h-11 border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input">{syncing ? 'Syncing…' : 'Sync now'}</Button>
+								<p class="text-sm text-neutral-600 dark:text-neutral-400" aria-live="polite">{syncMessage}</p>
+							</div>
+						{/if}
+						<p class="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">Works when both devices point at the same companion (over Tailscale https or your LAN http) and each has progress in its own browser. Progress saved on your phone stays on your phone until it syncs.</p>
+					</div>
 					<h3 id="runner-heading" class="mt-8 scroll-mt-24 text-lg font-semibold">Code runners</h3>
 					<div class="mt-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900">
 						<RunnerStatus />
