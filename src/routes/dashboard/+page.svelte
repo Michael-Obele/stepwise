@@ -12,8 +12,8 @@
 	import { Label } from '../../lib/components/ui/label/index.js';
 	import CompanionPairing from '../../lib/components/player/CompanionPairing.svelte';
 	import { activityByLesson, pickContinueLesson, recentFinishedLessons, reviewDueLessons } from '../../lib/progress/logic';
-	import { clearProgress, loadProgress, putReducedMotion, replaceProgress } from '../../lib/progress/store';
-	import { downloadProgressExport, parseProgress, progressCounts } from '../../lib/progress/exportImport';
+	import { clearProgress, loadProgress, mergeProgressIntoDb, putReducedMotion, replaceProgress } from '../../lib/progress/store';
+	import { downloadProgressExport, parseProgress, progressCounts, progressExportText } from '../../lib/progress/exportImport';
 	import type { AnswerRecord, FinishedRecord, ProgressExport, ReducedMotion } from '../../lib/progress/exportImport';
 	import { lessonSchema, moduleSchema, trackSchema, v } from '../../lib/content/schema';
 	import { isPackJson, parsePack, parseSingleLessonPaste, parseSingleModulePaste, type PasteCatalog, type PasteSelectedModule } from '../../lib/content/pack';
@@ -131,9 +131,13 @@
 	// Progress file import/reset, moved from the landing Settings section.
 	// Prefixed state: plain importError already belongs to curriculum import below.
 	let progressImportPending = $state<ProgressExport | null>(null);
+	let progressImportMode = $state<'merge' | 'replace'>('merge');
 	let progressImportError = $state('');
 	let progressImportMessage = $state('');
 	let progressResetConfirm = $state(false);
+	let progressCopyState = $state<'idle' | 'copied'>('idle');
+	let progressCopyError = $state('');
+	let progressCopyTimer: ReturnType<typeof setTimeout> | undefined;
 	let reducedMotion = $state<ReducedMotion>('system');
 	const motionOptions: Array<{ value: ReducedMotion; label: string }> = [
 		{ value: 'system', label: 'System' },
@@ -726,6 +730,7 @@
 		input.value = '';
 		try {
 			progressImportPending = parseProgress(text);
+			progressImportMode = 'merge';
 			progressImportError = '';
 		} catch (err) {
 			progressImportPending = null;
@@ -733,20 +738,42 @@
 		}
 	}
 
+	async function copyProgressJson(): Promise<void> {
+		progressCopyError = '';
+		try {
+			await navigator.clipboard.writeText(await progressExportText());
+			progressCopyState = 'copied';
+			if (progressCopyTimer) clearTimeout(progressCopyTimer);
+			progressCopyTimer = setTimeout(() => (progressCopyState = 'idle'), 2500);
+		} catch (err) {
+			progressCopyState = 'idle';
+			progressCopyError =
+				'Could not copy progress JSON: ' + (err instanceof Error ? err.message : String(err));
+		}
+	}
+
 	async function confirmImport(): Promise<void> {
 		if (!progressImportPending) return;
-		const counts = progressCounts(progressImportPending);
+		// progressImportPending is $state: IndexedDB cannot clone reactive
+		// proxies, so save a plain snapshot (svelte-idb put throws otherwise).
+		const payload = $state.snapshot(progressImportPending);
+		progressImportError = '';
 		try {
-			// progressImportPending is $state: IndexedDB cannot clone reactive
-			// proxies, so save a plain snapshot (svelte-idb put throws otherwise).
-			await replaceProgress($state.snapshot(progressImportPending));
+			if (progressImportMode === 'merge') {
+				const { counts } = await mergeProgressIntoDb(payload);
+				progressImportMessage =
+					'Merged. ' + counts.finished + ' finished-lesson records and ' + counts.answers + ' answers are now saved.';
+			} else {
+				const counts = progressCounts(payload);
+				await replaceProgress(payload);
+				progressImportMessage =
+					counts.finished + ' finished-lesson records, ' + counts.answers + ' answers imported from the file.';
+			}
 		} catch (err) {
 			progressImportError = err instanceof Error ? err.message : String(err);
 			return;
 		}
 		progressImportPending = null;
-		progressImportMessage =
-			counts.finished + ' finished-lesson records, ' + counts.answers + ' answers imported from the file.';
 		try {
 			await refreshProgressAfterImport();
 		} catch {
@@ -930,8 +957,15 @@
 				<section id="your-data" aria-labelledby="your-data-heading" class="mt-8 scroll-mt-24">
 					<h3 id="your-data-heading" class="text-lg font-semibold">Your data</h3>
 					<div class="mt-4">
-						<Button type="button" variant="default" onclick={() => void downloadProgressExport()} class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Export progress</Button>
+						<div class="flex flex-wrap gap-2">
+							<Button type="button" variant="default" onclick={() => void downloadProgressExport()} class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100">Export progress</Button>
+							<Button type="button" variant="outline" onclick={() => void copyProgressJson()} class="min-h-11 border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input">{progressCopyState === 'copied' ? 'Copied' : 'Copy progress JSON'}</Button>
+						</div>
 						<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Clearing browser data deletes progress on this device.</p>
+						{#if progressCopyError}
+							<p class="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100" role="alert">{progressCopyError}</p>
+						{/if}
+						<p class="sr-only" aria-live="polite">{progressCopyState === 'copied' ? 'Progress JSON copied to the clipboard.' : ''}</p>
 					</div>
 
 					<div class="mt-6 border-t border-neutral-200 pt-6 dark:border-pine-800">
@@ -948,15 +982,30 @@
 						{#if progressImportMessage}
 							<p class="mt-3 text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">{progressImportMessage}</p>
 						{/if}
-						<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Confirm to replace current progress.' : ''}</p>
+						<p class="sr-only" aria-live="polite">{progressImportPending ? 'Import ready: ' + progressCounts(progressImportPending).finished + ' finished-lesson records, ' + progressCounts(progressImportPending).answers + ' answers in the file. Choose merge or replace, then confirm.' : ''}</p>
 						{#if progressImportPending}
 							{@const counts = progressCounts(progressImportPending)}
 							<div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
-								<p class="text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers? This replaces your current progress.</p>
-								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Demo pick and lesson positions also reset. They are not in the file.</p>
-								<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Theme choice, companion token, and port stay. Motion comes from the file, or resets to system if the file has none.</p>
+								<fieldset>
+									<legend class="text-sm font-medium text-amber-950 dark:text-amber-100">How should this file be applied?</legend>
+									<label class="mt-2 flex min-h-11 cursor-pointer items-start gap-2 text-sm text-amber-950 dark:text-amber-100">
+										<input type="radio" name="progress-import-mode" value="merge" bind:group={progressImportMode} class="mt-1 size-4 shrink-0 accent-emerald-700" />
+										<span><span class="font-medium">Merge with current progress</span> (recommended). Keeps the newer copy of each lesson and answer.</span>
+									</label>
+									<label class="mt-1 flex min-h-11 cursor-pointer items-start gap-2 text-sm text-amber-950 dark:text-amber-100">
+										<input type="radio" name="progress-import-mode" value="replace" bind:group={progressImportMode} class="mt-1 size-4 shrink-0 accent-emerald-700" />
+										<span><span class="font-medium">Replace everything</span>. The file becomes your progress.</span>
+									</label>
+								</fieldset>
+								{#if progressImportMode === 'merge'}
+									<p class="mt-2 text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers. Merge keeps the newer copy of each lesson and answer and keeps your lesson positions.</p>
+								{:else}
+									<p class="mt-2 text-sm text-amber-950 dark:text-amber-100">Import {counts.finished} finished-lesson records and {counts.answers} answers? This replaces your current progress.</p>
+									<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Demo pick and lesson positions also reset. They are not in the file.</p>
+									<p class="mt-1 text-sm text-amber-950 dark:text-amber-100">Theme choice, companion token, and port stay. Motion comes from the file, or resets to system if the file has none.</p>
+								{/if}
 								<div class="mt-2 flex flex-wrap gap-2">
-									<Button type="button" variant="default" onclick={() => void confirmImport()} class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Confirm import</Button>
+									<Button type="button" variant="default" onclick={() => void confirmImport()} class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{progressImportMode === 'merge' ? 'Merge import' : 'Replace import'}</Button>
 									<Button type="button" variant="outline" onclick={() => (progressImportPending = null)} class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent">Cancel</Button>
 								</div>
 							</div>

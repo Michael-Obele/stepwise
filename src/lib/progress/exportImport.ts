@@ -236,10 +236,13 @@ export function parseProgress(text: string): ProgressExport {
 	return result.output as ProgressExport;
 }
 
-export async function downloadProgressExport(): Promise<void> {
+export async function progressExportText(): Promise<string> {
 	const { loadProgress } = await import('./store');
-	const progress = await loadProgress();
-	const text = serializeProgress(progress);
+	return serializeProgress(await loadProgress());
+}
+
+export async function downloadProgressExport(): Promise<void> {
+	const text = await progressExportText();
 	const blob = new Blob([text], { type: 'application/json' });
 	const url = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');
@@ -255,5 +258,65 @@ export function progressCounts(data: ProgressExport): ProgressCounts {
 	return {
 		finished: Object.keys(data.finished).length,
 		answers: Object.keys(data.answers).length,
+	};
+}
+
+function stampTime(stamp: string | undefined, fallback: string): number {
+	const value = Date.parse(stamp ?? fallback);
+	return Number.isNaN(value) ? 0 : value;
+}
+
+// Newer timestamp wins; a missing timestamp falls back to that file's
+// exportedAt. Ties go to the incoming copy, so re-importing a file is stable.
+function pickLater<T>(
+	currentValue: T | undefined,
+	currentStamp: string | undefined,
+	currentExportedAt: string,
+	incomingValue: T | undefined,
+	incomingStamp: string | undefined,
+	incomingExportedAt: string,
+): T | undefined {
+	if (currentValue === undefined) return incomingValue;
+	if (incomingValue === undefined) return currentValue;
+	return stampTime(incomingStamp, incomingExportedAt) >= stampTime(currentStamp, currentExportedAt)
+		? incomingValue
+		: currentValue;
+}
+
+export function mergeProgress(current: ProgressExport, incoming: ProgressExport): ProgressExport {
+	const finished: Record<string, FinishedValue> = {};
+	for (const id of new Set([...Object.keys(current.finished), ...Object.keys(incoming.finished)])) {
+		const value = pickLater(
+			current.finished[id],
+			current.finished[id]?.finishedAt,
+			current.exportedAt,
+			incoming.finished[id],
+			incoming.finished[id]?.finishedAt,
+			incoming.exportedAt,
+		);
+		if (value !== undefined) finished[id] = value;
+	}
+	const answers: Record<string, AnswerValue> = {};
+	for (const id of new Set([...Object.keys(current.answers), ...Object.keys(incoming.answers)])) {
+		const value = pickLater(
+			current.answers[id],
+			current.answers[id]?.updatedAt,
+			current.exportedAt,
+			incoming.answers[id],
+			incoming.answers[id]?.updatedAt,
+			incoming.exportedAt,
+		);
+		if (value !== undefined) answers[id] = value;
+	}
+	// Settings carry no timestamp, so this device's choice wins when it has one.
+	const settings: ProgressExport['settings'] = {};
+	const reducedMotion = current.settings.reducedMotion ?? incoming.settings.reducedMotion;
+	if (reducedMotion !== undefined) settings.reducedMotion = reducedMotion;
+	return {
+		schema: 1,
+		exportedAt: new Date().toISOString(),
+		finished,
+		answers,
+		settings,
 	};
 }

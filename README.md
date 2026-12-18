@@ -119,6 +119,8 @@ First run creates `~/.config/stepwise/companion.json` and prints a pairing token
 
 Paste the token into the Companion section on a Run or edit step in the lesson player. Save it there, set the port if your config uses a port other than 18923, and check the connection. With a token saved, Run and Check try the companion first, then fall back to the app server.
 
+When the page itself is served over https, it cannot call the plain http companion, except loopback addresses that browsers treat as secure. Enter an https address for the companion instead, for example a tunnel URL from Tailscale, Cloudflare Tunnel, or ngrok. The port comes from that address. The setup page has tunnel steps.
+
 The companion only answers browser origins listed in `allowedOrigins` in `~/.config/stepwise/companion.json`. If a step says `origin-not-allowed`, add the exact origin of the page you opened, for example `http://127.0.0.1:5200`, to `allowedOrigins`, save the file, then restart the companion. Keep the token on your machine. It is the check that stops other pages on your machine from asking the companion to run code.
 
 ## Updating
@@ -135,10 +137,10 @@ All three controls are on the home page, in the Settings section at the bottom o
 | Control | Location | What it does |
 | --- | --- | --- |
 | Export progress | Home page, Settings, Progress file | Downloads one JSON file named `stepwise-progress.json` |
-| Import progress | Home page, Settings, Progress file | Reads one JSON file, shows finished and answer counts, then replaces current progress only after you choose Confirm import |
+| Import progress | Home page, Settings, Progress file | Reads one JSON file, shows finished and answer counts, then merges with or replaces current progress only after you confirm |
 | Reset | Home page, Settings, Reset | Two step confirm. Choose Reset progress, then Yes, reset progress, to delete all finished lessons, answers, and settings saved in this browser |
 
-Export first if you are not sure. Import replaces current progress. A failed import leaves current progress untouched and shows the error in Settings.
+Export first if you are not sure. Import merges with current progress by default and keeps the newer copy of each lesson and answer; choose Replace everything to make the file your only progress. A failed import leaves current progress untouched and shows the error in Settings.
 
 ## Exercise folders
 

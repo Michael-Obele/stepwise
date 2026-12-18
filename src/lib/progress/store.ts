@@ -1,8 +1,10 @@
 import { createDB } from 'svelte-idb';
 import type { Database } from 'svelte-idb';
+import { mergeProgress, progressCounts } from './exportImport';
 import type {
 	AnswerRecord,
 	FinishedRecord,
+	ProgressCounts,
 	ProgressExport,
 	ReducedMotion,
 	SettingsRecord,
@@ -229,4 +231,66 @@ export async function replaceProgress(data: ProgressExport): Promise<void> {
 		} catch { /* best-effort rollback failed too; original error still reported */ }
 		throw new Error('replaceProgress failed; attempted rollback to previous progress: ' + (err instanceof Error ? err.message : String(err)));
 	}
+}
+
+function toProgressExport(loaded: LoadedProgress): ProgressExport {
+	const finished: ProgressExport['finished'] = {};
+	for (const record of loaded.finished) {
+		const { id, ...value } = record;
+		finished[id] = value;
+	}
+	const answers: ProgressExport['answers'] = {};
+	for (const record of loaded.answers) {
+		const { id, ...value } = record;
+		answers[id] = value;
+	}
+	const settings: ProgressExport['settings'] = {};
+	const motion = loaded.settings.find((s) => s.id === REDUCED_MOTION_KEY)?.reducedMotion;
+	if (motion !== undefined) settings.reducedMotion = motion;
+	return {
+		schema: 1,
+		exportedAt: new Date().toISOString(),
+		finished,
+		answers,
+		settings,
+	};
+}
+
+export interface MergeProgressResult {
+	merged: ProgressExport;
+	counts: ProgressCounts;
+}
+
+// Union merge: newer finished/answer records from either side win, and only
+// those two stores plus reducedMotion are written. Demo pick and lesson
+// position records stay untouched. On a write failure, finished/answers are
+// restored from the snapshot and settings are put back unchanged.
+export async function mergeProgressIntoDb(incoming: ProgressExport): Promise<MergeProgressResult> {
+	const db = getDb();
+	const snapshot = await loadProgress();
+	const merged = mergeProgress(toProgressExport(snapshot), incoming);
+	const counts = progressCounts(merged);
+	if (!db) return { merged, counts };
+	try {
+		for (const [id, value] of Object.entries(merged.finished)) {
+			await putFinishedRecord({ id, ...value });
+		}
+		for (const [id, value] of Object.entries(merged.answers)) {
+			await putAnswerRecord({ id, ...value });
+		}
+		if (merged.settings.reducedMotion !== undefined) {
+			await putReducedMotion(merged.settings.reducedMotion);
+		}
+	} catch (err) {
+		try {
+			await db.finished.clear();
+			await db.answers.clear();
+			await writeSnapshot(snapshot);
+			if (!snapshot.settings.some((s) => s.id === REDUCED_MOTION_KEY)) {
+				await db.settings.delete(REDUCED_MOTION_KEY);
+			}
+		} catch { /* best-effort rollback failed too; original error still reported */ }
+		throw new Error('mergeProgressIntoDb failed; attempted rollback to previous progress: ' + (err instanceof Error ? err.message : String(err)));
+	}
+	return { merged, counts };
 }
