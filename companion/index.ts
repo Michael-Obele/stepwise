@@ -426,6 +426,17 @@ try {
 		console.error('Or run this one on another port:');
 		console.error('  Linux/macOS:  STEPWISE_COMPANION_PORT=<port> bun stepwise-companion.mjs');
 		console.error('  Windows:      set STEPWISE_COMPANION_PORT=<port> && bun stepwise-companion.mjs');
+		console.error('');
+		// Everything needed to pair with the copy that already owns the port,
+		// printed so it can be used without hunting for it or stopping it.
+		console.error('Info for the running copy:');
+		console.error('  Bundle: ' + (import.meta as ImportMeta & { path?: string }).path);
+		const launcher = [join(homedir(), '.local', 'bin', 'stepwise-companion'), join(homedir(), '.local', 'bin', 'stepwise-companion.cmd')].find((candidate) => existsSync(candidate));
+		if (launcher) console.error('  Launcher: ' + launcher);
+		console.error('  Config: ' + configFile);
+		console.error('  Port: ' + port);
+		console.error('  Pairing token: ' + config.token);
+		console.error('  Keep the token private: anyone with it can run code on this machine.');
 	} else {
 		console.error('The companion could not start: ' + (err instanceof Error ? err.message : String(err)));
 	}

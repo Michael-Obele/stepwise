@@ -12,6 +12,7 @@ var __esm = (fn, res, err) => () => {
 };
 
 // node_modules/valibot/dist/index.mjs
+// @__NO_SIDE_EFFECTS__
 function getGlobalConfig(config$1) {
   if (!config$1 && !store$4)
     return DEFAULT_CONFIG;
@@ -22,15 +23,19 @@ function getGlobalConfig(config$1) {
     abortPipeEarly: config$1?.abortPipeEarly ?? store$4?.abortPipeEarly
   };
 }
+// @__NO_SIDE_EFFECTS__
 function getGlobalMessage(lang) {
   return store$3?.get(lang);
 }
+// @__NO_SIDE_EFFECTS__
 function getSchemaMessage(lang) {
   return store$2?.get(lang);
 }
+// @__NO_SIDE_EFFECTS__
 function getSpecificMessage(reference, lang) {
   return store$1?.get(reference)?.get(lang);
 }
+// @__NO_SIDE_EFFECTS__
 function _stringify(input) {
   const type = typeof input;
   if (type === "string")
@@ -70,12 +75,15 @@ function _addIssue(context, label, dataset, config$1, other) {
   else
     dataset.issues = [issue];
 }
+// @__NO_SIDE_EFFECTS__
 function _isSameValueZero(value1, value2) {
   return value1 === value2 || Number.isNaN(value1) && Number.isNaN(value2);
 }
+// @__NO_SIDE_EFFECTS__
 function _isValidObjectKey(object$1, key) {
   return Object.prototype.hasOwnProperty.call(object$1, key) && key !== "__proto__" && key !== "prototype" && key !== "constructor";
 }
+// @__NO_SIDE_EFFECTS__
 function _joinExpects(values$1, separator) {
   const list = [...new Set(values$1)];
   if (list.length > 1)
@@ -90,6 +98,7 @@ function _standardSchema(schema) {
   };
   return schema;
 }
+// @__NO_SIDE_EFFECTS__
 function check(requirement, message$1) {
   return {
     kind: "validation",
@@ -106,6 +115,7 @@ function check(requirement, message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function integer(message$1) {
   return {
     kind: "validation",
@@ -122,6 +132,7 @@ function integer(message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function maxLength(requirement, message$1) {
   return {
     kind: "validation",
@@ -138,6 +149,7 @@ function maxLength(requirement, message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function minLength(requirement, message$1) {
   return {
     kind: "validation",
@@ -154,6 +166,7 @@ function minLength(requirement, message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function minValue(requirement, message$1) {
   return {
     kind: "validation",
@@ -170,6 +183,7 @@ function minValue(requirement, message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function regex(requirement, message$1) {
   return {
     kind: "validation",
@@ -186,12 +200,15 @@ function regex(requirement, message$1) {
     }
   };
 }
+// @__NO_SIDE_EFFECTS__
 function getFallback(schema, dataset, config$1) {
   return typeof schema.fallback === "function" ? schema.fallback(dataset, config$1) : schema.fallback;
 }
+// @__NO_SIDE_EFFECTS__
 function getDefault(schema, dataset, config$1) {
   return typeof schema.default === "function" ? schema.default(dataset, config$1) : schema.default;
 }
+// @__NO_SIDE_EFFECTS__
 function array(item, message$1) {
   return _standardSchema({
     kind: "schema",
@@ -241,6 +258,7 @@ function array(item, message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function boolean(message$1) {
   return _standardSchema({
     kind: "schema",
@@ -258,6 +276,7 @@ function boolean(message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function literal(literal_, message$1) {
   return _standardSchema({
     kind: "schema",
@@ -276,6 +295,7 @@ function literal(literal_, message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function number(message$1) {
   return _standardSchema({
     kind: "schema",
@@ -293,6 +313,7 @@ function number(message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function object(entries$1, message$1) {
   return _standardSchema({
     kind: "schema",
@@ -362,6 +383,7 @@ function object(entries$1, message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function optional(wrapped, default_) {
   return _standardSchema({
     kind: "schema",
@@ -384,6 +406,7 @@ function optional(wrapped, default_) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function picklist(options, message$1) {
   return _standardSchema({
     kind: "schema",
@@ -402,6 +425,7 @@ function picklist(options, message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function record(key, value$1, message$1) {
   return _standardSchema({
     kind: "schema",
@@ -474,6 +498,7 @@ function record(key, value$1, message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function string(message$1) {
   return _standardSchema({
     kind: "schema",
@@ -491,6 +516,7 @@ function string(message$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function pipe(...pipe$1) {
   return _standardSchema({
     ...pipe$1[0],
@@ -509,6 +535,7 @@ function pipe(...pipe$1) {
     }
   });
 }
+// @__NO_SIDE_EFFECTS__
 function safeParse(schema, input, config$1) {
   const dataset = schema["~run"]({ value: input }, /* @__PURE__ */ getGlobalConfig(config$1));
   return {
@@ -1518,6 +1545,16 @@ try {
     console.error("Or run this one on another port:");
     console.error("  Linux/macOS:  STEPWISE_COMPANION_PORT=<port> bun stepwise-companion.mjs");
     console.error("  Windows:      set STEPWISE_COMPANION_PORT=<port> && bun stepwise-companion.mjs");
+    console.error("");
+    console.error("Info for the running copy:");
+    console.error("  Bundle: " + import.meta.path);
+    const launcher = [join2(homedir(), ".local", "bin", "stepwise-companion"), join2(homedir(), ".local", "bin", "stepwise-companion.cmd")].find((candidate) => existsSync(candidate));
+    if (launcher)
+      console.error("  Launcher: " + launcher);
+    console.error("  Config: " + configFile);
+    console.error("  Port: " + port);
+    console.error("  Pairing token: " + config.token);
+    console.error("  Keep the token private: anyone with it can run code on this machine.");
   } else {
     console.error("The companion could not start: " + (err instanceof Error ? err.message : String(err)));
   }
