@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '#lib/runner/clientRun';
-	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, setCompanionStatusFromChecks } from '#lib/runner/companionStatus.svelte';
+	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealthAt, shouldWriteCompanionStatus, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '#lib/runner/clientRun';
+	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, mapCompanionStatusKind, setCompanionStatusFromChecks } from '#lib/runner/companionStatus.svelte';
 	import { toast } from 'svelte-sonner';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import EyeIcon from '@lucide/svelte/icons/eye';
@@ -36,6 +36,9 @@
 	const DRAFT_TOKEN_KEY = 'stepwise-companion-draft-token';
 	const DRAFT_HOST_KEY = 'stepwise-companion-draft-host';
 	const DRAFT_PORT_KEY = 'stepwise-companion-draft-port';
+	// A check against one address must not hang the pairing box or the
+	// shared status forever when a tunnel accepts /health but stalls.
+	const COMPANION_CHECK_TIMEOUT_MS = 4000;
 	let draftsLoaded = $state(false);
 	let draftAutosaveSuppressed = $state(false);
 	$effect(() => {
@@ -137,11 +140,19 @@
 		copyFailed = false;
 		const loadingId = announce ? toast.loading('Checking companion...') : undefined;
 		let connected = false;
-		const health = await companionHealth();
+		const address = companionBaseUrl();
+		const health = await companionHealthAt(address, COMPANION_CHECK_TIMEOUT_MS);
 		if (health.kind === 'ok') {
 			originProblem = null;
 			const verify = await verifyCompanionToken();
-			setCompanionStatusFromChecks(health.kind, verify.kind, health.demoMain);
+			if (
+				shouldWriteCompanionStatus(companionStatus, {
+					kind: mapCompanionStatusKind(health.kind, verify.kind, health.demoMain),
+					url: address,
+				})
+			) {
+				setCompanionStatusFromChecks(health.kind, verify.kind, health.demoMain);
+			}
 			if (verify.kind === 'ok') {
 				tokenProblem = false;
 				outdatedProblem = false;
@@ -170,13 +181,17 @@
 				status = 'Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.';
 			}
 		} else if (health.kind === 'origin-not-allowed') {
-			setCompanionStatusFromChecks(health.kind);
+			if (shouldWriteCompanionStatus(companionStatus, { kind: 'origin-not-allowed', url: address })) {
+				setCompanionStatusFromChecks(health.kind);
+			}
 			tokenProblem = false;
 			outdatedProblem = false;
 			originProblem = { origin: health.origin, configPath: health.configPath };
 			status = 'Companion refused this page origin.';
 		} else {
-			setCompanionStatusFromChecks(health.kind);
+			if (shouldWriteCompanionStatus(companionStatus, { kind: 'unreachable', url: address })) {
+				setCompanionStatusFromChecks(health.kind);
+			}
 			tokenProblem = false;
 			outdatedProblem = false;
 			originProblem = null;

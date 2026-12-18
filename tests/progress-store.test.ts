@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 import 'fake-indexeddb/auto';
 import { mergeProgress, parseProgress, serializeProgress } from '../src/lib/progress/exportImport';
 import type { ProgressExport } from '../src/lib/progress/exportImport';
@@ -10,7 +10,16 @@ import type { ProgressExport } from '../src/lib/progress/exportImport';
 (globalThis as unknown as Record<string, unknown>).window = globalThis;
 
 const store = await import('../src/lib/progress/store');
-const { syncProgressWithCompanion } = await import('../src/lib/runner/progressSync');
+// progressSync reads the shared companion status, which is a Svelte rune
+// module and cannot load under bun test. Mock it with a mutable plain object
+// so tests can set the resolved url the way a probe would.
+const mockCompanionStatus: { url: string | null } = { url: null };
+mock.module('../src/lib/runner/companionStatus.svelte', () => ({
+	companionStatus: mockCompanionStatus,
+}));
+const { resolveCompanionSyncBaseUrl, syncProgressWithCompanion } = await import(
+	'../src/lib/runner/progressSync'
+);
 const {
 	clearProgress,
 	getSettingValue,
@@ -39,6 +48,11 @@ function exportPayload(overrides: Partial<ProgressExport> = {}): ProgressExport 
 }
 
 afterAll(async () => {
+	// Bun 1.5 has mock.restore() but cannot evict an already cached ESM
+	// namespace, so reset the shared mock object as well: no live state is
+	// left behind for later test files.
+	mockCompanionStatus.url = null;
+	mock.restore();
 	await clearProgress().catch(() => undefined);
 	const g = globalThis as unknown as Record<string, unknown>;
 	delete g['window'];
@@ -330,6 +344,82 @@ function stopSyncServer(): void {
 }
 
 describe('syncProgressWithCompanion', () => {
+	beforeEach(() => {
+		mockCompanionStatus.url = null;
+	});
+
+	/** Stub saved companion host/port; returns a restore function. */
+	function stubSavedCompanion(host: string, port: string): () => void {
+		const store = new Map<string, string>([
+			['stepwise-companion-host', host],
+			['stepwise-companion-port', port],
+		]);
+		const g = globalThis as unknown as Record<string, unknown>;
+		const original = g['localStorage'];
+		g['localStorage'] = {
+			getItem: (k: string) => store.get(k) ?? null,
+			setItem: (k: string, v: string) => void store.set(k, String(v)),
+			removeItem: (k: string) => void store.delete(k),
+		};
+		return () => {
+			if (original === undefined) delete g['localStorage'];
+			else g['localStorage'] = original;
+		};
+	}
+
+	test('resolution order: explicit base wins, then resolved status url, then saved', () => {
+		expect(
+			resolveCompanionSyncBaseUrl('http://explicit:1', 'http://resolved:2', 'http://saved:3'),
+		).toBe('http://explicit:1');
+		expect(resolveCompanionSyncBaseUrl(undefined, 'http://resolved:2', 'http://saved:3')).toBe(
+			'http://resolved:2',
+		);
+		expect(resolveCompanionSyncBaseUrl('', null, 'http://saved:3')).toBe('http://saved:3');
+		expect(resolveCompanionSyncBaseUrl('  ', '  ', 'http://saved:3')).toBe('http://saved:3');
+	});
+
+	test('a resolved fallback url is used when no explicit base is given', async () => {
+		const base = startSyncServer();
+		const restore = stubSavedCompanion('127.0.0.1', '18977');
+		try {
+			await replaceProgress(exportPayload());
+			mockCompanionStatus.url = base;
+			const result = await syncProgressWithCompanion(undefined, SYNC_TOKEN);
+			expect(result.kind).toBe('ok');
+		} finally {
+			stopSyncServer();
+			restore();
+		}
+	});
+
+	test('an explicit baseUrl wins over the resolved status url', async () => {
+		const base = startSyncServer();
+		const restore = stubSavedCompanion('127.0.0.1', '18977');
+		try {
+			mockCompanionStatus.url = 'http://127.0.0.1:1';
+			const result = await syncProgressWithCompanion(base, SYNC_TOKEN);
+			expect(result.kind).toBe('ok');
+		} finally {
+			stopSyncServer();
+			restore();
+		}
+	});
+
+	test('unreachable names the resolved url and the saved address', async () => {
+		const restore = stubSavedCompanion('127.0.0.1', '18977');
+		try {
+			mockCompanionStatus.url = 'http://127.0.0.1:1';
+			const result = await syncProgressWithCompanion(undefined, SYNC_TOKEN);
+			expect(result.kind).toBe('unreachable');
+			if (result.kind === 'unreachable') {
+				expect(result.message).toContain('http://127.0.0.1:1');
+				expect(result.message).toContain('http://127.0.0.1:18977');
+			}
+		} finally {
+			restore();
+		}
+	});
+
 	test('success: sends local progress, merges the server copy back, and returns both counts', async () => {
 		const base = startSyncServer();
 		try {

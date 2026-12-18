@@ -1,7 +1,8 @@
 import { companionBaseUrl, getCompanionToken } from './clientRun';
-import { parseProgress, progressCounts, serializeProgress } from '../progress/exportImport';
-import type { ProgressCounts, ProgressExport } from '../progress/exportImport';
-import { loadProgress, mergeProgressIntoDb } from '../progress/store';
+import { companionStatus } from './companionStatus.svelte';
+import { parseProgress, progressCounts, serializeProgress } from '#lib/progress/exportImport';
+import type { ProgressCounts, ProgressExport } from '#lib/progress/exportImport';
+import { loadProgress, mergeProgressIntoDb } from '#lib/progress/store';
 
 // How long one sync may take before it is treated as unreachable. Generous
 // enough for a slow tailnet hop, short enough that the dashboard is not stuck.
@@ -29,13 +30,30 @@ async function responseMessage(response: Response, fallback: string): Promise<st
 }
 
 /**
+ * Base URL for one sync. An explicit address wins (tests and advanced
+ * callers), then the address the status probe resolved, then the saved
+ * address. The saved address is never rewritten.
+ */
+export function resolveCompanionSyncBaseUrl(
+	explicitBaseUrl?: string | null,
+	resolvedUrl?: string | null,
+	savedBaseUrl: string = companionBaseUrl(),
+): string {
+	const explicit = typeof explicitBaseUrl === 'string' ? explicitBaseUrl.trim() : '';
+	if (explicit.length > 0) return explicit;
+	const resolved = typeof resolvedUrl === 'string' ? resolvedUrl.trim() : '';
+	if (resolved.length > 0) return resolved;
+	return savedBaseUrl;
+}
+
+/**
  * Push this browser's progress to the companion's shared store, then merge
  * the merged copy it returns back into this browser. Both devices that point
  * at the same companion end up with the same union. Returns plain error kinds
  * for the dashboard rather than throwing.
  */
 export async function syncProgressWithCompanion(
-	baseUrl: string = companionBaseUrl(),
+	baseUrl?: string,
 	token: string | null = getCompanionToken(),
 ): Promise<ProgressSyncResult> {
 	const value = typeof token === 'string' ? token.trim() : '';
@@ -52,7 +70,11 @@ export async function syncProgressWithCompanion(
 			message: 'Could not read progress in this browser: ' + (err instanceof Error ? err.message : String(err)),
 		};
 	}
-	const base = baseUrl.replace(/\/+$/, '');
+	const savedBaseUrl = companionBaseUrl().replace(/\/+$/, '');
+	const base = resolveCompanionSyncBaseUrl(baseUrl, companionStatus.url, savedBaseUrl).replace(
+		/\/+$/,
+		'',
+	);
 	let response: Response;
 	try {
 		response = await fetch(base + '/sync', {
@@ -71,7 +93,12 @@ export async function syncProgressWithCompanion(
 		return {
 			kind: 'unreachable',
 			ok: false,
-			message: 'The companion did not answer at ' + base + '. Is it running?',
+			message:
+				'The companion did not answer at ' +
+				base +
+				'.' +
+				(base !== savedBaseUrl ? ' The saved address is ' + savedBaseUrl + '.' : '') +
+				' Is it running?',
 		};
 	}
 	if (response.status === 401) {

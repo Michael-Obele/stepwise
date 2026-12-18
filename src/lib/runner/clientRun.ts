@@ -237,9 +237,15 @@ export type CompanionHealthResult =
 	| { kind: 'origin-not-allowed'; ok: false; origin: string; configPath: string | null; message: string }
 	| { kind: 'unreachable'; ok: false };
 
-export async function companionHealth(): Promise<CompanionHealthResult> {
+export async function companionHealthAt(
+	baseUrl: string,
+	timeoutMs?: number,
+): Promise<CompanionHealthResult> {
 	try {
-		const response = await fetch(companionBaseUrl() + '/health');
+		const response = await fetch(
+			stripTrailingSlashes(baseUrl) + '/health',
+			timeoutMs === undefined ? undefined : { signal: AbortSignal.timeout(timeoutMs) },
+		);
 		if (!response.ok) {
 			if (response.status === 403) {
 				try {
@@ -275,6 +281,11 @@ export async function companionHealth(): Promise<CompanionHealthResult> {
 	}
 }
 
+/** Health check at the saved companion address. */
+export async function companionHealth(): Promise<CompanionHealthResult> {
+	return companionHealthAt(companionBaseUrl());
+}
+
 export type CompanionVerifyResult =
 	| { kind: 'ok'; ok: true; profiles: string[] }
 	| { kind: 'unauthorized'; ok: false }
@@ -295,17 +306,27 @@ export function classifyPairVerifyStatus(status: number): PairVerifyClassificati
 export async function verifyCompanionToken(
 	token: string | null = getCompanionToken(),
 	port?: string | number,
+	timeoutMs: number = 8000,
 ): Promise<CompanionVerifyResult> {
-	const value = typeof token === 'string' ? token.trim() : '';
-	if (value.length === 0) return { kind: 'no-token', ok: false };
 	const base =
 		port === undefined || port === null || String(port).trim().length === 0
 			? companionBaseUrl()
 			: buildCompanionBaseUrl(getCompanionHost(), port);
+	return verifyCompanionTokenAt(base, token, timeoutMs);
+}
+
+async function verifyCompanionTokenAt(
+	base: string,
+	token: string | null,
+	timeoutMs?: number,
+): Promise<CompanionVerifyResult> {
+	const value = typeof token === 'string' ? token.trim() : '';
+	if (value.length === 0) return { kind: 'no-token', ok: false };
 	try {
 		const response = await fetch(base + '/pair-verify', {
 			method: 'POST',
 			headers: { 'x-stepwise-token': value },
+			...(timeoutMs === undefined ? {} : { signal: AbortSignal.timeout(timeoutMs) }),
 		});
 		const classification = classifyPairVerifyStatus(response.status);
 		if (classification === 'ok') {
@@ -414,6 +435,207 @@ export function companionStatusDotClass(kind: CompanionStatusKind): string {
 	if (kind === 'ok') return 'bg-emerald-500';
 	if (kind === 'unknown') return 'bg-neutral-400';
 	return 'bg-amber-500';
+}
+
+function stripTrailingSlashes(value: string): string {
+	let url = value.trim();
+	while (url.endsWith('/')) url = url.slice(0, -1);
+	return url;
+}
+
+/**
+ * Ordered companion base URLs to probe for one page. The saved address goes
+ * first because it may be a tunnel or LAN address only that browser can
+ * reach. Loopback follows, then localhost when it differs, and a private LAN
+ * page hostname is added because a phone that opened the site at this PC's
+ * LAN address reaches the companion there. A public page hostname is never a
+ * candidate: the deployed site does not host the companion. Only the saved
+ * address may be https; tunnels are remote choices, never automatic.
+ */
+export function companionProbeCandidates(savedBaseUrl: string, pageHostname: string): string[] {
+	const candidates: string[] = [];
+	const seen = new Set<string>();
+	const add = (value: string | null | undefined) => {
+		if (typeof value !== 'string') return;
+		const url = stripTrailingSlashes(value);
+		if (url.length === 0) return;
+		const key = url.toLowerCase();
+		if (seen.has(key)) return;
+		seen.add(key);
+		candidates.push(url);
+	};
+	add(savedBaseUrl);
+	add('http://' + DEFAULT_COMPANION_HOST + ':' + DEFAULT_COMPANION_PORT);
+	add('http://localhost:' + DEFAULT_COMPANION_PORT);
+	const page = typeof pageHostname === 'string' ? pageHostname.trim().toLowerCase() : '';
+	if (isPrivateLanHost(page)) add('http://' + page + ':' + DEFAULT_COMPANION_PORT);
+	return candidates;
+}
+
+/** Result of probing every candidate for one page. */
+export interface CompanionProbeResult {
+	kind: CompanionStatusKind;
+	/** The candidate this result is about, or the saved address when none answered. */
+	url: string | null;
+	/** Page origin the companion refused, for origin-not-allowed. */
+	origin: string | null;
+	/** The address saved in this browser, so a detail can name it. */
+	savedUrl: string | null;
+	/** True when /health answered but the token check did not complete. */
+	answered?: boolean;
+}
+
+export interface CompanionProbeOptions {
+	savedBaseUrl?: string;
+	pageHostname?: string;
+	pageOrigin?: string;
+	token?: string | null;
+	timeoutMs?: number;
+}
+
+/**
+ * Probe the candidate addresses in order with a short timeout per candidate.
+ * The first reachable companion wins. An origin refusal stops the probe
+ * because the companion is running and only its config refuses this page.
+ * A rejected or missing token also stops, since another address would hit
+ * the same token. Only an unreachable candidate falls through to the next.
+ */
+export async function probeCompanionStatus(
+	options: CompanionProbeOptions = {},
+): Promise<CompanionProbeResult> {
+	const saved =
+		options.savedBaseUrl !== undefined
+			? stripTrailingSlashes(options.savedBaseUrl)
+			: stripTrailingSlashes(companionBaseUrl());
+	const pageHostname =
+		options.pageHostname !== undefined
+			? options.pageHostname
+			: typeof window !== 'undefined'
+				? window.location.hostname
+				: '';
+	const pageOrigin =
+		options.pageOrigin !== undefined
+			? options.pageOrigin
+			: typeof window !== 'undefined'
+				? window.location.origin
+				: '';
+	const token = options.token !== undefined ? options.token : getCompanionToken();
+	const timeoutMs = options.timeoutMs ?? 4000;
+	const candidates = companionProbeCandidates(saved, pageHostname);
+	const savedUrl = saved.length > 0 ? saved : (candidates[0] ?? null);
+	for (const url of candidates) {
+		const health = await companionHealthAt(url, timeoutMs);
+		if (health.kind === 'unreachable') continue;
+		if (health.kind === 'origin-not-allowed') {
+			return {
+				kind: 'origin-not-allowed',
+				url,
+				origin: health.origin || pageOrigin || null,
+				savedUrl,
+			};
+		}
+		let verifyKind: CompanionVerifyKind | null = null;
+		let origin: string | null = null;
+		if (health.demoMain) {
+			const verify = await verifyCompanionTokenAt(url, token, timeoutMs);
+			verifyKind = verify.kind;
+			if (verify.kind === 'origin-not-allowed') origin = verify.origin || pageOrigin || null;
+		}
+		if (verifyKind === 'origin-not-allowed') {
+			return { kind: 'origin-not-allowed', url, origin, savedUrl, answered: true };
+		}
+		return {
+			kind: mapCompanionStatusKind(health.kind, verifyKind, health.demoMain),
+			url,
+			origin: null,
+			savedUrl,
+			answered: true,
+		};
+	}
+	return { kind: 'unreachable', url: savedUrl, origin: null, savedUrl };
+}
+
+export interface CompanionStatusDetailInput {
+	kind: CompanionStatusKind;
+	url?: string | null;
+	origin?: string | null;
+	savedUrl?: string | null;
+	/** True when /health answered but the token check did not complete. */
+	answered?: boolean;
+}
+
+/**
+ * One plain sentence explaining a companion status: where it answered, where
+ * it did not, or which origin its config refused. No dash punctuation.
+ */
+export function companionStatusDetail(status: CompanionStatusDetailInput): string {
+	const url = status.url ?? null;
+	const saved = status.savedUrl ?? null;
+	const fallbackNote =
+		url !== null && saved !== null && url !== saved
+			? ' Your saved address ' + saved + ' did not answer.'
+			: '';
+	switch (status.kind) {
+		case 'ok':
+			return (url ? 'Connected at ' + url + '.' : 'Connected.') + fallbackNote;
+		case 'no-token':
+			return (
+				(url
+					? 'Companion answered at ' + url + ', but no token is saved. Pair it to run code.'
+					: 'No token saved. Pair the companion to run code.') + fallbackNote
+			);
+		case 'unreachable':
+			if (status.answered && url) {
+				return (
+					'The companion answered at ' +
+					url +
+					', but the token check failed there. Check the token and try again.'
+				);
+			}
+			return 'Not reachable at ' + (url ?? saved ?? 'the companion address') + '. Is it running?';
+		case 'origin-not-allowed': {
+			const at = url ?? 'the companion';
+			return (
+				(status.origin
+					? 'Origin ' + status.origin + ' is not allowed at ' + at + '.'
+					: 'Origin is not allowed at ' + at + '.') +
+				' Add it to allowedOrigins and restart.' +
+				fallbackNote
+			);
+		}
+		case 'outdated':
+			return (
+				(url ? 'Companion at ' + url + ' is an older build.' : 'Companion is an older build.') +
+				' Reinstall it with the setup command.' +
+				fallbackNote
+			);
+		case 'token-rejected':
+			return (
+				(url ? 'Token rejected at ' + url + '.' : 'Token rejected.') +
+				' Paste the token from the companion terminal again.' +
+				fallbackNote
+			);
+		case 'unknown':
+			return 'Checking the companion.';
+	}
+}
+
+/**
+ * Whether a check made against the saved address may replace the shared
+ * status. An ok result always wins. A failure is written only when the
+ * current status is not ok, or is about the same address: a probe-resolved
+ * working fallback must not be clobbered by a saved-only failure.
+ */
+export function shouldWriteCompanionStatus(
+	current: { kind: CompanionStatusKind; url?: string | null },
+	next: { kind: CompanionStatusKind; url?: string | null },
+): boolean {
+	if (next.kind === 'ok') return true;
+	if (current.kind !== 'ok') return true;
+	const currentUrl =
+		typeof current.url === 'string' ? stripTrailingSlashes(current.url).toLowerCase() : '';
+	const nextUrl = typeof next.url === 'string' ? stripTrailingSlashes(next.url).toLowerCase() : '';
+	return currentUrl.length > 0 && currentUrl === nextUrl;
 }
 
 /**

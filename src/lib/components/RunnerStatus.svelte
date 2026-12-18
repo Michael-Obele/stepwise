@@ -1,13 +1,47 @@
 <script lang="ts">
-    import { runnerStatus } from "../remote/index";
+    import { Button } from "#lib/components/ui/button/index.js";
+    import { runnerStatus } from "#lib/remote/index";
+    import {
+        companionStatus,
+        companionStatusDetail,
+        refreshCompanionStatus,
+    } from "#lib/runner/companionStatus.svelte";
 
     const runner = runnerStatus();
+    let companionChecking = $state(false);
+
+    async function checkCompanion() {
+        if (companionChecking) return;
+        companionChecking = true;
+        try {
+            await refreshCompanionStatus();
+        } finally {
+            companionChecking = false;
+        }
+    }
 </script>
 
 <p class="text-xs text-neutral-500 dark:text-neutral-400">
     This reports the machine serving this page, not your companion. Paired
     companion tools appear in lesson Companion sections.
 </p>
+<div class="mt-2 flex flex-wrap items-center gap-2">
+    <p
+        class="text-sm text-neutral-600 dark:text-neutral-400"
+        aria-live="polite"
+    >
+        {companionStatusDetail(companionStatus)}
+    </p>
+    <Button
+        type="button"
+        variant="outline"
+        class="min-h-11"
+        onclick={() => void checkCompanion()}
+        disabled={companionChecking}
+    >
+        {companionChecking ? "Checking…" : "Check again"}
+    </Button>
+</div>
 {#if runner.loading && !runner.current}
     <p
         role="status"
