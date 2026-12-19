@@ -87,6 +87,7 @@
 	// carries aria-current.
 	const learnActive = $derived(
 		landing ||
+			pathname === "/lessons" ||
 			pathname.startsWith("/learn/") ||
 			tracks.some(
 				(track) =>
@@ -356,6 +357,20 @@
 									Start a lesson
 								</Button>
 							</li>
+							<li>
+								<NavigationMenu.Link
+									href="/lessons"
+									aria-current={pathname === "/lessons"
+										? "page"
+										: undefined}
+									class={cn(
+										"w-full px-2 py-1.5",
+										pathname === "/lessons" && ACTIVE_PILL,
+									)}
+								>
+									All lessons
+								</NavigationMenu.Link>
+							</li>
 							<li
 								aria-hidden="true"
 								class="my-1 border-t border-neutral-200 dark:border-pine-800"
@@ -496,6 +511,14 @@
 							}}
 							class={`${sheetLinkClass(false)} w-full justify-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none`}
 						>Start a lesson</Button>
+						<a
+							href="/lessons"
+							aria-current={pathname === "/lessons" ? "page" : undefined}
+							onclick={() => (sheetOpen = false)}
+							class={sheetLinkClass(pathname === "/lessons")}
+						>
+							All lessons
+						</a>
 						{#each tracks as track (track.id)}
 							<a
 								href={"/" + track.id}

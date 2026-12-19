@@ -56,7 +56,7 @@
 </script>
 
 <main class="mx-auto w-full max-w-3xl px-4 py-10">
-	<a href="/" class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All tracks</a>
+	<a href="/lessons" class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">All lessons</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.track.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.track.languageVersion}</p>
 	{#if !mounted && storageOk}

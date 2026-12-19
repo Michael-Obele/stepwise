@@ -14,7 +14,13 @@
 		type PasteCatalog,
 	} from '#lib/content/pack';
 	import { createZipBlob } from '#lib/content/zip';
+	import { invalidateAll } from '$app/navigation';
 	import { companionBaseUrl, getCompanionToken } from '#lib/runner/clientRun';
+	import {
+		companionStatus,
+		ensureCompanionStatusPolling,
+		refreshCompanionStatus,
+	} from '#lib/runner/companionStatus.svelte';
 	import type { Module, Track } from '#lib/content/types';
 	import { formatImportSuccess, formatImportSummary } from './importSummary';
 
@@ -83,10 +89,12 @@
 	let preview = $state<{ files: PackFile[]; summary: ImportSummary } | null>(null);
 	let previewText = $state('');
 	let importResult = $state<CompanionImportResult | null>(null);
+	let importedTrack = $state<{ id: string; title: string } | null>(null);
 	let staged = $state<StagedFile[]>([]);
 
 	onMount(() => {
 		pasteLoaded = true;
+		ensureCompanionStatusPolling();
 	});
 
 	// Editing the reply after a check or failed save invalidates the old
@@ -148,20 +156,43 @@
 		| { kind: 'no-token' }
 		| { kind: 'error'; message: string };
 
+	// The saved address can be stale or point at another local tool while the
+	// companion is reachable on a probed fallback (loopback or LAN). Import uses
+	// the same resolved address the nav status reports as connected.
+	async function companionRequestBaseUrl(): Promise<string> {
+		if (companionStatus.kind === 'ok' && companionStatus.url) return companionStatus.url;
+		try {
+			const status = await refreshCompanionStatus();
+			if (status.url) return status.url;
+		} catch {
+			// Fall through to the saved address and its error text.
+		}
+		return companionBaseUrl();
+	}
+
 	async function postToCompanion(files: Record<string, string>): Promise<PostOutcome> {
 		const token = getCompanionToken();
 		if (!token) return { kind: 'no-token' };
 		importing = true;
+		let base = companionBaseUrl();
 		try {
-			const response = await fetch(companionBaseUrl() + '/import-curriculum', {
+			base = await companionRequestBaseUrl();
+			const response = await fetch(base + '/import-curriculum', {
 				method: 'POST',
 				headers: {
 					'content-type': 'application/json',
 					'x-stepwise-token': token,
 				},
 				body: JSON.stringify({ files }),
+				signal: AbortSignal.timeout(30_000),
 			});
 			if (!response.ok) {
+				if (response.status === 401) {
+					return {
+						kind: 'error',
+						message: 'Companion rejected the saved token. Paste the token from its terminal again.',
+					};
+				}
 				let message = 'Companion answered status ' + response.status + '.';
 				try {
 					const body = (await response.json()) as {
@@ -199,7 +230,7 @@
 				kind: 'error',
 				message:
 					'The companion did not answer at ' +
-					companionBaseUrl() +
+					base +
 					'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or download the files and unzip them into your content folder.',
 			};
 		} finally {
@@ -211,24 +242,30 @@
 		outcome: PostOutcome,
 		successMessage: string,
 		clearPaste: boolean,
-	): void {
+		submittedText = '',
+	): boolean {
 		if (outcome.kind === 'no-token') {
 			companionDown = true;
-			return;
+			return false;
 		}
 		if (outcome.kind === 'error') {
 			companionDown = true;
 			importError = outcome.message;
 			toast.error('Companion did not save the files. See below, or download them instead.');
-			return;
+			return false;
 		}
 		importResult = outcome.result;
+		if (outcome.result.written.length > 0) {
+			// Refresh route data so the nav, dashboard, and import catalog see the
+			// new track or lessons without a hard reload.
+			void invalidateAll().catch(() => {});
+		}
 		if (outcome.result.rejected.length > 0) {
 			toast.error('Some files were rejected. See below for the list.');
-			return;
+			return false;
 		}
 		toast.success(successMessage);
-		if (clearPaste) {
+		if (clearPaste && pasteText === submittedText) {
 			pasteText = '';
 			try {
 				localStorage.removeItem(IMPORT_PASTE_KEY);
@@ -237,13 +274,22 @@
 				// Storage unavailable: nothing to clear.
 			}
 		}
+		return true;
 	}
 
-	async function saveResolved(files: PackFile[], summary: ImportSummary): Promise<void> {
+	async function saveResolved(
+		files: PackFile[],
+		summary: ImportSummary,
+		submittedText: string,
+	): Promise<void> {
 		const record: Record<string, string> = {};
 		for (const f of files) record[f.path] = f.content;
+		importedTrack = null;
 		const outcome = await postToCompanion(record);
-		finishOutcome(outcome, formatImportSuccess(summary), true);
+		finishOutcome(outcome, formatImportSuccess(summary), true, submittedText);
+		if (outcome.kind === 'ok' && outcome.result.written.length > 0) {
+			importedTrack = { id: summary.trackId, title: summary.trackTitle };
+		}
 	}
 
 	async function importPasted(): Promise<void> {
@@ -252,15 +298,16 @@
 		importResult = null;
 		companionDown = false;
 		preview = null;
-		const resolved = resolveImport(pasteText, buildCatalog());
+		const submittedText = pasteText;
+		const resolved = resolveImport(submittedText, buildCatalog());
 		if (!resolved.ok) {
 			importError = resolved.error;
 			toast.error(shortError(resolved.error));
 			return;
 		}
 		preview = { files: resolved.files, summary: resolved.summary };
-		previewText = pasteText;
-		await saveResolved(resolved.files, resolved.summary);
+		previewText = submittedText;
+		await saveResolved(resolved.files, resolved.summary, submittedText);
 	}
 
 	function downloadRecord(files: Record<string, string>, filename: string): void {
@@ -441,6 +488,7 @@
 				outcome.result.written.length +
 				(outcome.result.written.length === 1 ? ' file.' : ' files.');
 		}
+		importedTrack = null;
 		finishOutcome(outcome, successMessage, false);
 		if (outcome.kind === 'ok' && outcome.result.rejected.length === 0) {
 			staged = [];
@@ -590,18 +638,26 @@
 				</div>
 			{/if}
 			<div class="mt-3 flex flex-wrap items-center gap-3">
-				<Button
-					type="button"
-					variant="outline"
-					onclick={() => location.reload()}
-					class="min-h-11 rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900"
+				<a
+					href={importedTrack ? '/' + importedTrack.id : '/lessons'}
+					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 				>
-					Reload to see new lessons
-				</Button>
+					{importedTrack ? 'Open ' + importedTrack.title : 'Open the lesson list'}
+				</a>
+				{#if importedTrack}
+					<a
+						href="/lessons"
+						class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900"
+					>
+						All lessons
+					</a>
+				{/if}
 			</div>
-			<p class="mt-2 text-sm text-emerald-900 dark:text-emerald-200">
-				If you built the site statically, rebuild it first.
-			</p>
+			{#if importResult.written.length > 0}
+				<p class="mt-2 text-sm text-emerald-900 dark:text-emerald-200">
+					New lessons are live in this copy. If you built the site statically, rebuild it first.
+				</p>
+			{/if}
 			{#if importResult.written.length > 0}
 				<Collapsible.Root class="mt-3">
 					<Collapsible.Trigger

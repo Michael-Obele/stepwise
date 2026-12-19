@@ -2,6 +2,7 @@
 	import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
 	import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 	import { onMount, tick } from "svelte";
+	import { invalidateAll } from "$app/navigation";
 	import RunnerStatus from "#lib/components/RunnerStatus.svelte";
 	import SavingStatus from "#lib/components/SavingStatus.svelte";
 	import * as Collapsible from "#lib/components/ui/collapsible/index.js";
@@ -118,6 +119,12 @@
 			});
 		}
 	}
+	// Re-read tracks, modules, and lessons on mount so newly imported content
+	// appears in this list without a full page reload.
+	onMount(() => {
+		void invalidateAll().catch(() => {});
+	});
+
 	onMount(() => {
 		hashCancelled = false;
 		void applyDashboardHash();

@@ -36,7 +36,7 @@
 			Start reading. Nothing to install. Most steps finish in the browser. Run and edit steps need a setup only when you want code to run or check.
 		</p>
 		<p class="mt-4">
-			<a href="/#curriculum" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Browse all lessons</a>
+			<a href="/lessons" class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 hover-invert">Browse all lessons</a>
 		</p>
 	</section>
 
