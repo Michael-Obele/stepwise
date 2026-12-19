@@ -9,7 +9,7 @@ Before generating anything, ask me these questions in ONE message with your reco
 (2) Which track or new language: an existing track (dart, go, rust, python, or an imported track id), or the name of a new language to start.
 (3) Learner level: complete beginner, knows another language, or advanced. This sets worked-example depth.
 (4) Amount: number of lessons or modules, and rough minutes for each lesson.
-(5) New language only: the official install URL and the verify command you are confident about from the official documentation, your recommendation on whether a readme with install notes is wanted, and an UNCONFIRMED mark in this message next to the URL or command if you are not sure it is correct.
+(5) New language only: the official toolchain install URL, the exact install command(s), and the verify command you are confident about from the official documentation. Always plan a readme with the runner setup steps below, and mark UNCONFIRMED next to any URL or command you are not sure is correct.
 (6) Anything I must not assume?
 Then propose the concrete plan: the track or new language, modules, concepts with prerequisites, the lesson list with titles, and for an exam or mini-game the recommended time limit and pass mark. In the plan message, list any source URL or install URL you are not sure exists and mark it UNCONFIRMED; prefer official pages you are sure about over unsure ones. Wait for my approval of the plan, then generate.
 
@@ -27,7 +27,7 @@ Output one JSON object in ONE fenced json code block. The app reads the whole re
 Rules:
 - kind is exactly "stepwise-add" and schema is the number 1.
 - For an existing track, track is the track id string: "track": "go". Available tracks are dart, go, rust, python, or an imported track id. The app already knows that track, so never ask me for its files.
-- For a new language, track is an object with id, title, languageVersion, profile, and readme only when install notes are wanted (see the short example below). The app derives the rest of track.json, including the ordered modules list. Do not include a modules field in the track object; the app rejects it and derives the list from your modules.
+- For a new language, track is an object with id, title, languageVersion, profile, and readme (always include readme with the runner setup steps; see the short example below). The app derives the rest of track.json, including the ordered modules list. Do not include a modules field in the track object; the app rejects it and derives the list from your modules.
 - modules is a non-empty list. A new module object has id, title, outcome, concepts, and lessons as full lesson objects. An existing-module object has id and lessons, plus title, outcome, or concepts only when it changes them (see the merge rule below). Do not add a schema field to module objects in this paste; the app writes schema 1 itself. Every id is lowercase kebab-case: it starts with a letter or digit, then lowercase letters, digits, and hyphens.
 - New module: title, outcome, and concepts are all required. Every lesson concept must be listed in the module concepts.
 - Existing module (merge): you may send only what changes. Omit title or outcome to keep the current values. Send concepts only for concepts to add or replace by id; concepts you do not mention stay. Send only the new or changed lessons as full objects. The app merges them in place and inserts each new lesson after the last lesson of its concept.
@@ -78,7 +78,7 @@ The track object for a new language looks like this. It sits in the same stepwis
   "title": "Zig",
   "languageVersion": "0.14.0",
   "profile": "zig-run",
-  "readme": "Install notes in markdown. Official install URL, verify command, and what its output looks like."
+  "readme": "Install notes in markdown. Includes the official install URL, exact install commands, verify command and expected output, then runner setup: how to add a zig-run profile to the Stepwise app and companion."
 }
 ```
 For a new language, every module in that first paste is new, so every module carries full title, outcome, and concepts. If a later paste adds more modules to that same new track after I have imported the first one, use the string form for that track id instead of the object.
@@ -174,11 +174,16 @@ STYLE RULES FOR LEARNER TEXT
 - Match the voice of any example lesson text I give you.
 
 NEW LANGUAGE HONESTY RULE
-- A brand-new language track (any track id, for example kotlin) imports into Stepwise today as a stepwise-add paste with a new-track object: the app derives track.json and writes module.json, lesson files, and an optional README.md from the readme field.
-- Running code needs a runner profile for that toolchain inside the app. That is a small app code change by a maintainer later, not part of your paste, so never claim a new language runs code with zero app changes. Still set profile to the intended runner name (the language name plus -run, for example kotlin-run) and write all steps normally.
-- Also include readme in the track object for a new language track, unless I say no in Step 0. The app writes it to <track>/README.md. It must contain the official toolchain install URL, the verify command and what its output looks like, and one sentence saying code steps need a runner profile in the app before they run. At most 200 KB. The app ignores this file; it exists for your per-language install notes.
-- For a new language track, add one line at the very end of your final output saying the track imports now and its code steps stay unverified until a runner profile for that language is added in the app. Reading, predict, quiz, fill, diagram, match, order, trace, and recall steps work without a runner; run and edit steps will say no runner yet.
-- For dart, go, rust, and python tracks, runner profiles already exist, so code steps are verified on my machine by compiling and running.
+- A brand-new language track (any track id, for example kotlin) imports into Stepwise today as a stepwise-add paste with a new-track object: the app derives track.json and writes module.json, lesson files, and README.md from the required readme field.
+- Running code needs two things: the language toolchain installed on my machine, and a runner profile for that toolchain inside the Stepwise app. The paste cannot add app code, so never claim a new language runs code with zero app changes. Still set profile to the intended runner name (the language name plus -run, for example kotlin-run) and write all steps normally.
+- Always include readme in the track object for a new language track, with the runner setup steps in markdown:
+  1. Toolchain install: the official install URL, exact install command(s), the verify command, and what its output looks like. Mark any command or URL you are not certain of UNCONFIRMED.
+  2. Runner setup in Stepwise: explain that code steps need a <profile> runner profile added in the app. Give concrete steps for a clone: add the profile to src/lib/runner/profiles.ts (profile name, binary, arguments, timeout, install URL) and to the companion profile list in companion/index.ts, rebuild the companion with `bun run companion:bundle`, and run `bun run check`. If you are a coding agent with repo access, you may make these app changes yourself and verify them.
+  3. One sentence saying that until the runner profile exists, code steps show "No runner for this language yet", while reading, say, showCode, predict, quiz, fill, diagram, match, order, trace, recall, and recap steps still work.
+  Keep the readme at most 200 KB.
+- The app ignores README.md when serving lessons; it exists for my install and runner setup notes.
+- For a new language track, add a section headed RUNNER SETUP after USER CHECKLIST in your final reply. It must repeat the exact steps for installing the toolchain and adding the runner profile, as a short numbered list I can follow. Then add one line saying the track imports now and its code steps stay unverified until the runner profile is added. Nothing else after that.
+- For dart, go, rust, python, and imported tracks whose profile already exists, code steps run on my machine; do not add a new-language runner setup section for them.
 
 OUTPUT PROTOCOL (only after the plan is approved)
 - Emit as described in WHAT TO OUTPUT above: one stepwise-add JSON object in one fenced json block per reply. Short text around the block is fine, because the app reads the whole reply.
@@ -187,7 +192,7 @@ OUTPUT PROTOCOL (only after the plan is approved)
 - If the paste is too long for one reply, emit one complete stepwise-add for ONE module per reply. Each reply is independently importable. For a new track, the first reply carries the track object; later replies use "track": "<new track id>" as a string. End that reply with exactly this line, using the real numbers: Adds done: X of Y. Say continue for the next add.
 - When I say continue, resume with the next add without repeating any add already output, until all adds are done. Keep the same counting across replies: Y is the total add count from the approved plan, and X counts every add already output.
 - If you cannot finish a lesson to the rules above after your own careful recheck, leave that lesson out. If that empties a module, leave the module out too. Adjust Y, and name the omission in one line before the json block of the reply in which the omission becomes certain.
-- After all adds, add a section headed USER CHECKLIST (see below). Put nothing after the checklist except, for a new language track, the one honesty line from the NEW LANGUAGE HONESTY RULE.
+- After all adds, add a section headed USER CHECKLIST (see below). Put nothing after the checklist except, for a new language track, the RUNNER SETUP section and the one honesty line from the NEW LANGUAGE HONESTY RULE.
 - Outside the json blocks, write no explanations of the code. Short counting lines for continuations and omissions are the only prose allowed between blocks.
 
 USER CHECKLIST (the AI prints this section, addressed to me, after the last add; it uses the real track id and add count from the approved plan)

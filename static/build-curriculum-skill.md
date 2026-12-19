@@ -27,7 +27,7 @@ Never start by generating files. Before generating anything, ask the user these 
 2. Which track or new language: an existing track (dart/go/rust/python or an imported track id), or the name of a new language to start.
 3. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
 4. How much: number of lessons or modules and rough minutes each.
-5. For a new language only: toolchain install URL + verify command you found on the official site, and confirm a `<track>/README.md` with install notes is wanted.
+5. For a new language only: toolchain install URL, exact install command(s), and verify command you found on the official site. Always include a `<track>/README.md` with runner setup steps unless the user explicitly says not to.
 6. Anything I must not assume?
 
 Never ask the user to paste `track.json`, `module.json`, or any existing file. Name an existing track by its id string in the paste; the app derives the track and module updates.
@@ -133,7 +133,7 @@ Existing track (schematic; lessons are full lesson objects):
 New language track: `track` is an object instead of a string. The app derives `track.json` (schema 1, modules in paste order) and writes `readme` to `<track>/README.md` when present.
 
 ```json
-"track": { "id": "zig", "title": "Zig", "languageVersion": "0.14.0", "profile": "zig-run", "readme": "optional markdown install notes" }
+"track": { "id": "zig", "title": "Zig", "languageVersion": "0.14.0", "profile": "zig-run", "readme": "Install notes: official install URL, install commands, verify command and output, then runner setup steps for adding zig-run." }
 ```
 
 Rules:
@@ -141,7 +141,7 @@ Rules:
 - `kind` is exactly `stepwise-add`, `schema` is the number 1, `track` is an existing track id string or a new-track object, and `modules` is a non-empty array. Module objects in the paste carry no `schema` field; the app writes schema 1.
 - New module: `title`, `outcome`, and `concepts` are required. Every lesson concept must be in the module concepts. The app appends the new module id to the track `modules` list and writes the updated `track.json`.
 - Existing module (merge/upsert): send only what changes. Omitted `title`/`outcome` keep current values; provided concepts replace same-id concepts in place or append, unmentioned concepts stay; only new or changed lessons are sent as full objects, each lesson concept must exist in the merged concepts, a new lesson inserts after the last lesson of its concept, and re-sending a lesson id replaces it in place. A lesson id that belongs to another module in the track is an error. No `track.json` rewrite unless a new module was added.
-- New track object: `id` is kebab-case and must not already exist (use the track id string to add to an existing track); `title`, `languageVersion`, and `profile` are required. `readme` is an optional string of at most 200 KB. Do not include a `modules` field in the track object; the app rejects it and derives the list from the paste modules. Duplicate concept ids in one module are rejected.
+- New track object: `id` is kebab-case and must not already exist (use the track id string to add to an existing track); `title`, `languageVersion`, and `profile` are required. `readme` is required for a new language track (an optional string of at most 200 KB in the importer); include the toolchain install steps and runner setup steps. Do not include a `modules` field in the track object; the app rejects it and derives the list from the paste modules. Duplicate concept ids in one module are rejected.
 - Ids are lowercase kebab-case, no duplicate module ids in one paste, no duplicate lesson ids in one module, and every module needs at least one lesson. Limits: at most 1000 written files, each file at most 1 MB.
 - Ways in: paste the reply into the Stepwise paste box (primary); write the files directly in a clone and run `bun run content:check`; or run `bun run content:import <reply.json>` in a clone (it accepts a stepwise-add reply file; legacy packs still work).
 - Legacy shapes still accepted by the resolver: a `stepwise-pack` file, one lesson JSON, and one module JSON (including an optional top-level `"track": "<track id>"` hint, which is stripped from the written `module.json`). Validation lives in `src/lib/content/pack.ts` (`resolveImport`, `extractJsonObject`, `parsePack`, `expandPack`, `isPackJson`, `parseSingleLessonPaste`, `parseSingleModulePaste`).
@@ -186,10 +186,15 @@ Code steps run only through a runner profile: `dart-run`/`dart-test`, `go-run`/`
 New language path, stated plainly:
 
 - A stepwise-add paste for any new track id imports into Stepwise today. Import accepts any lowercase kebab track id with the same folder layout.
-- Code-running steps need a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That is a small code change for a maintainer or a coding agent working in the repo, not part of the paste.
-- Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app the reading, predict, fill, quiz, and diagram steps work while run and edit steps report no runner for this language yet.
-- Never claim a brand-new language runs code with zero code changes. Write `profile` as the intended name (for example `python-run`) and say in your report that code steps stay unverified until the profile lands.
-- A new-language stepwise-add paste should carry `readme` in its track object, written to `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for your per-language install notes. It must contain: the official toolchain install URL, the verify command and what its output looks like, and one sentence stating the runner-profile status (code steps need a runner profile added in the app before they run). Existing Dart, Go, Rust, and Python tracks do not need one, but may carry one.
+- Code-running steps need two things: the language toolchain installed on the user's machine, and a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That profile is app code, not part of the JSON paste, so never claim a brand-new language runs code with zero code changes.
+- Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app reading, say, showCode, predict, quiz, fill, diagram, match, order, trace, recall, and recap steps work while run and edit steps report "No runner for this language yet."
+- Write `profile` as the intended name (for example `kotlin-run`) and write all lessons normally.
+- Always include `readme` in the new-track object, written to `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for the user's per-language install and runner setup notes. It must contain:
+  1. Toolchain install: the official install URL, exact install command(s), the verify command, and what its output looks like. Mark anything you are not sure of UNCONFIRMED.
+  2. Runner setup in Stepwise: concrete steps for a clone: install the toolchain, add the `<profile>` to `src/lib/runner/profiles.ts` (profile name, binary, arguments, timeout, install URL) and to the companion profile list in `companion/index.ts`, run `bun run companion:bundle`, and run `bun run check`. If you are a coding agent with repo access, you may make these app changes yourself and verify them.
+  3. One sentence stating that until the runner profile exists, code steps show "No runner for this language yet", while reading, predict, quiz, fill, diagram, match, order, trace, recall, and recap steps still work.
+  Keep the readme at most 200 KB.
+- In the final reply, after the USER CHECKLIST, add a RUNNER SETUP section for a new language track. Repeat the exact toolchain install and runner profile steps as a short numbered list, then one line saying the track imports now and its code steps stay unverified until the runner profile is added. Existing Dart, Go, Rust, and Python tracks do not need this section.
 
 ## Roadmap note: full new languages
 
