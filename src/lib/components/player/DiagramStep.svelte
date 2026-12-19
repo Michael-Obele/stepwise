@@ -26,6 +26,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 	const animateTransitions = $derived(step.animate === true && motionOk);
 
 	let playing = $state(false);
+	let zoom = $state(100);
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let stageRef = $state(0);
 	$effect(() => {
@@ -61,10 +62,9 @@ import { Label } from '#lib/components/ui/label/index.js';
 	}
 
 	type Node = DiagramStep['visual']['nodes'][number];
-	type Pos = { node: Node; x: number; y: number };
+	type Pos = { node: Node; x: number; y: number; w: number; h: number };
+	type NodeSize = { lines: string[]; sub: string; w: number; h: number };
 
-	const NW = 168;
-	const NH = 64;
 	const GAPX = 32;
 	const GAPY = 24;
 
@@ -84,22 +84,44 @@ import { Label } from '#lib/components/ui/label/index.js';
 			'.'
 	);
 
+	const sizeById = $derived.by(() => {
+		const sizes = new Map<string, NodeSize>();
+		for (const node of step.visual.nodes) {
+			const lines = wrapWidth(node.label, 216, 14);
+			const sub = node.sub ? truncateWidth(node.sub, 216, 12) : '';
+			let contentW = estWidth(sub, 12);
+			for (const line of lines) contentW = Math.max(contentW, estWidth(line, 14));
+			const totalLines = lines.length + (sub ? 1 : 0);
+			sizes.set(node.id, {
+				lines,
+				sub,
+				w: Math.min(300, Math.max(168, Math.ceil(contentW) + 28)),
+				h: Math.min(118, Math.max(64, totalLines * 17 + 24))
+			});
+		}
+		return sizes;
+	});
+
 	function layout(): Pos[] {
 		const kind = step.visual.kind;
 		const nodes = step.visual.nodes;
+		const cellW = nodes.reduce((max, node) => Math.max(max, sizeById.get(node.id)?.w ?? 168), 168);
+		const cellH = nodes.reduce((max, node) => Math.max(max, sizeById.get(node.id)?.h ?? 64), 64);
+		function sized(node: Node, x: number, y: number): Pos {
+			const size = sizeById.get(node.id);
+			return { node, x, y, w: size?.w ?? 168, h: size?.h ?? 64 };
+		}
 		if (kind === 'boxes') {
 			const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
-			return nodes.map((node, i) => ({
-				node,
-				x: 8 + (i % cols) * (NW + GAPX),
-				y: 8 + Math.floor(i / cols) * (NH + GAPY)
-			}));
+			return nodes.map((node, i) =>
+				sized(node, 8 + (i % cols) * (cellW + GAPX), 8 + Math.floor(i / cols) * (cellH + GAPY))
+			);
 		}
 		if (kind === 'stack') {
-			return nodes.map((node, i) => ({ node, x: 8, y: 8 + i * (NH + GAPY) }));
+			return nodes.map((node, i) => sized(node, 8, 8 + i * (cellH + GAPY)));
 		}
 		if (kind === 'timeline') {
-			return nodes.map((node, i) => ({ node, x: 8 + i * (NW + GAPX), y: 8 }));
+			return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
 		}
 		// flow: longest-path columns
 		const depth = new Map<string, number>(nodes.map((n) => [n.id, 0]));
@@ -110,83 +132,117 @@ import { Label } from '#lib/components/ui/label/index.js';
 				if (toDepth < fromDepth + 1) depth.set(edge.to, fromDepth + 1);
 			}
 		}
+		const colWidth = new Map<number, number>();
+		for (const node of nodes) {
+			const col = depth.get(node.id) ?? 0;
+			const w = sizeById.get(node.id)?.w ?? 168;
+			colWidth.set(col, Math.max(colWidth.get(col) ?? 0, w));
+		}
+		const colX = new Map<number, number>();
+		let nextX = 0;
+		for (const col of [...colWidth.keys()].sort((a, b) => a - b)) {
+			colX.set(col, nextX);
+			nextX += (colWidth.get(col) ?? 168) + 44;
+		}
 		const rowInColumn = new Map<number, number>();
 		return nodes.map((node) => {
 			const col = depth.get(node.id) ?? 0;
 			const row = rowInColumn.get(col) ?? 0;
 			rowInColumn.set(col, row + 1);
-			return { node, x: 8 + col * (NW + 44), y: 8 + row * (NH + GAPY) };
+			return sized(node, 8 + (colX.get(col) ?? 0), 8 + row * (cellH + GAPY));
 		});
 	}
 
 	const positions = $derived(layout());
 	const posById = $derived(new Map(positions.map((p) => [p.node.id, p])));
-	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + NW), 0) + 16);
-	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + NH), 0) + 16);
+	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + p.w), 0) + 16);
+	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
 
-	function wrap(text: string, maxChars: number): string[] {
+	function estWidth(text: string, fontSize: number): number {
+		let em = 0;
+		for (const ch of text) {
+			if (ch === ' ') em += 0.32;
+			else if ('ilI:;.,|!'.includes(ch)) em += 0.3;
+			else if ('mwMW@%'.includes(ch)) em += 0.98;
+			else if (ch >= 'A' && ch <= 'Z') em += 0.74;
+			else if (ch >= '0' && ch <= '9') em += 0.62;
+			else em += 0.58;
+		}
+		return em * fontSize * 1.08;
+	}
+	function truncateWidth(text: string, maxW: number, fontSize: number): string {
+		if (estWidth(text, fontSize) <= maxW) return text;
+		let prefix = '';
+		for (const ch of text) {
+			if (estWidth(prefix + ch + '…', fontSize) > maxW) break;
+			prefix += ch;
+		}
+		return prefix + '…';
+	}
+	function wrapWidth(text: string, maxW: number, fontSize: number): string[] {
 		const words = text.split(/\s+/).filter(Boolean);
+		if (words.length === 0) return [''];
+		const tokens: string[] = [];
+		for (const word of words) {
+			if (estWidth(word, fontSize) <= maxW) {
+				tokens.push(word);
+				continue;
+			}
+			let chunk = '';
+			for (const ch of word) {
+				if (chunk !== '' && estWidth(chunk + ch, fontSize) > maxW) {
+					tokens.push(chunk);
+					chunk = ch;
+				}
+				else chunk += ch;
+			}
+			if (chunk !== '') tokens.push(chunk);
+		}
 		const lines: string[] = [];
 		let current = '';
-		for (const word of words) {
-			if (current === '') {
-				current = word;
-			} else if ((current + ' ' + word).length <= maxChars) {
-				current = current + ' ' + word;
-			} else {
-				lines.push(current);
-				current = word;
-			}
-			if (lines.length >= 3) break;
+		for (const token of tokens) {
+			if (current === '') current = token;
+			else if (estWidth(current + ' ' + token, fontSize) <= maxW) current = current + ' ' + token;
+			else { lines.push(current); current = token; }
 		}
-		if (lines.length < 3 && current !== '') lines.push(current);
-		if (lines.length === 3 && words.length > 0) {
-			const joined = lines.join(' ');
-			const all = words.join(' ');
-			if (joined.length < all.length) lines[2] = lines[2].slice(0, Math.max(0, maxChars - 1)) + '…';
-		}
-		return lines.length > 0 ? lines : [''];
-	}
-
-	function labelLines(node: Node): string[] {
-		return wrap(node.label, 20);
-	}
-	function shortSub(sub: string | undefined): string {
-		if (!sub) return '';
-		return sub.length > 26 ? sub.slice(0, 25) + '…' : sub;
+		if (current !== '') lines.push(current);
+		if (lines.length <= 3) return lines;
+		return [...lines.slice(0, 2), truncateWidth(lines.slice(2).join(' '), maxW, fontSize)];
 	}
 	function centerY(pos: Pos, index: number, totalLines: number): number {
-		const blockTop = pos.y + NH / 2 - ((totalLines - 1) * 17) / 2;
+		const blockTop = pos.y + pos.h / 2 - ((totalLines - 1) * 17) / 2;
 		return blockTop + index * 17 + 4;
 	}
 	function edgeGeom(fromId: string, toId: string) {
 		const a = posById.get(fromId);
 		const b = posById.get(toId);
 		if (!a || !b) return null;
-		const ax = a.x + NW / 2;
-		const ay = a.y + NH / 2;
-		const bx = b.x + NW / 2;
-		const by = b.y + NH / 2;
+		const ax = a.x + a.w / 2;
+		const ay = a.y + a.h / 2;
+		const bx = b.x + b.w / 2;
+		const by = b.y + b.h / 2;
 		const dx = bx - ax;
 		const dy = by - ay;
 		const len = Math.hypot(dx, dy) || 1;
 		const ux = dx / len;
 		const uy = dy / len;
-		function trim(dirX: number, dirY: number): number {
+		function trim(w: number, h: number, dirX: number, dirY: number): number {
 			let t = 9999;
-			if (Math.abs(dirX) > 0.001) t = Math.min(t, NW / 2 / Math.abs(dirX));
-			if (Math.abs(dirY) > 0.001) t = Math.min(t, NH / 2 / Math.abs(dirY));
+			if (Math.abs(dirX) > 0.001) t = Math.min(t, w / 2 / Math.abs(dirX));
+			if (Math.abs(dirY) > 0.001) t = Math.min(t, h / 2 / Math.abs(dirY));
 			return t === 9999 ? 0 : t;
 		}
-		const ta = trim(ux, uy) + 2;
-		const tb = trim(ux, uy) + 4;
+		const trimA = trim(a.w, a.h, ux, uy) + 2;
+		const trimB = trim(b.w, b.h, ux, uy) + 4;
+		const maxLabelW = Math.max(24, len - (trimA + trimB) + 12);
 		return {
-			x1: ax + ux * ta,
-			y1: ay + uy * ta,
-			x2: bx - ux * tb,
-			y2: by - uy * tb,
+			x1: ax + ux * trimA,
+			y1: ay + uy * trimA,
+			x2: bx - ux * trimB,
+			y2: by - uy * trimB,
 			mx: (ax + bx) / 2,
-			my: (ay + by) / 2 - 4
+			my: (ay + by) / 2 - 4,
+			maxLabelW
 		};
 	}
 </script>
@@ -196,7 +252,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
 <div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
-	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class="h-auto w-full min-w-[640px]">
+	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: 640px`}>
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
 				<path d="M0,0 L8,4 L0,8 z" fill="var(--diagram-edge)"></path>
@@ -207,21 +263,23 @@ import { Label } from '#lib/components/ui/label/index.js';
 			{#if geom}
 				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" marker-end="url(#stepwise-arrow)" />
 				{#if edge.label}
-					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)">{edge.label}</text>
+					{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
+					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 				{/if}
 			{/if}
 		{/each}
 		{#each positions as pos}
 			{@const isHighlighted = currentSet.has(pos.node.id)}
-			{@const lines = labelLines(pos.node)}
-			{@const sub = shortSub(pos.node.sub)}
+			{@const size = sizeById.get(pos.node.id)}
+			{@const lines = size?.lines ?? wrapWidth(pos.node.label, 216, 14)}
+			{@const sub = size?.sub ?? (pos.node.sub ? truncateWidth(pos.node.sub, 216, 12) : '')}
 			{@const total = lines.length + (sub ? 1 : 0)}
 			<g>
 				<rect
 					x={pos.x}
 					y={pos.y}
-					width={NW}
-					height={NH}
+					width={pos.w}
+					height={pos.h}
 					rx="8"
 					fill={isHighlighted ? 'var(--diagram-highlight-bg)' : 'var(--diagram-node-bg)'}
 					stroke={isHighlighted ? 'var(--diagram-highlight)' : 'var(--diagram-node-stroke)'}
@@ -229,20 +287,45 @@ import { Label } from '#lib/components/ui/label/index.js';
 					style={animateTransitions ? 'transition: fill 0.45s ease, stroke 0.45s ease' : undefined}
 				></rect>
 				{#each lines as line, li}
-					<text x={pos.x + NW / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="14" font-weight={isHighlighted ? '700' : '400'} fill="var(--diagram-node-text)">{line}</text>
+					<text x={pos.x + pos.w / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="14" font-weight={isHighlighted ? '700' : '400'} fill="var(--diagram-node-text)" textLength={Math.min(estWidth(line, 14), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{line}</text>
 				{/each}
 				{#if sub}
-					<text x={pos.x + NW / 2} y={centerY(pos, lines.length, total)} text-anchor="middle" font-size="12" font-style="italic" fill="var(--diagram-node-text)">{sub}</text>
+					<text x={pos.x + pos.w / 2} y={centerY(pos, lines.length, total)} text-anchor="middle" font-size="12" font-style="italic" fill="var(--diagram-node-text)" textLength={Math.min(estWidth(sub, 12), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{sub}</text>
 				{/if}
 				{#if isHighlighted}
 					<g>
-						<circle cx={pos.x + NW - 2} cy={pos.y + 2} r="11" fill="var(--diagram-badge-bg)" stroke="var(--diagram-node-bg)" stroke-width="2"></circle>
-						<text x={pos.x + NW - 2} y={pos.y + 7} text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">{stage + 1}</text>
+						<circle cx={pos.x + pos.w - 2} cy={pos.y + 2} r="11" fill="var(--diagram-badge-bg)" stroke="var(--diagram-node-bg)" stroke-width="2"></circle>
+						<text x={pos.x + pos.w - 2} y={pos.y + 7} text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">{stage + 1}</text>
 					</g>
 				{/if}
 			</g>
 		{/each}
 	</svg>
+</div>
+
+<div class="mt-3 flex flex-wrap items-center gap-3">
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom <= 100}
+		onclick={() => (zoom -= 25)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Zoom out</Button>
+	<span aria-live="polite">{zoom}%</span>
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom >= 200}
+		onclick={() => (zoom += 25)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Zoom in</Button>
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom === 100}
+		onclick={() => (zoom = 100)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Reset zoom</Button>
 </div>
 
 <div class="mt-3 flex flex-wrap items-center gap-3">
