@@ -1,6 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getModule, listTracks } from '#lib/content/load.server';
+import { getTrackCatalog, listTracks } from '#lib/content/load.server';
+import type { LessonMeta } from '#lib/content/load.server';
+import type { Module } from '#lib/content/types';
 import type { TreeViewElement } from '#lib/components/magic/file-tree/index.js';
 
 type PackTreeFile = { name: string; id: string };
@@ -23,22 +25,12 @@ type PackTree = {
 
 export const load = async () => {
 	const tracks = await listTracks();
-	const packTracks: Array<{
-		id: string;
-		title: string;
-		modules: Array<{ id: string; title: string }>;
-	}> = [];
+	const catalogLessons: LessonMeta[] = [];
+	const modulesByTrack: Record<string, Module[]> = {};
 	for (const track of tracks) {
-		const modules: Array<{ id: string; title: string }> = [];
-		for (const moduleId of track.modules) {
-			try {
-				const mod = await getModule(track.id, moduleId);
-				modules.push({ id: mod.id, title: mod.title });
-			} catch {
-				// Module listed in track.json but missing on disk; skip its link.
-			}
-		}
-		packTracks.push({ id: track.id, title: track.title, modules });
+		const catalog = await getTrackCatalog(track.id);
+		catalogLessons.push(...catalog.lessons);
+		modulesByTrack[track.id] = catalog.modules;
 	}
 
 	// Real content tree for the setup page file tree: built from the
@@ -46,7 +38,7 @@ export const load = async () => {
 	// module folders of that track, and first 4 lessons under the first
 	// module. Every name/id below comes from a readdir entry.
 	let packTree: PackTree | null = null;
-	const trackId = packTracks[0]?.id;
+	const trackId = tracks[0]?.id;
 	if (trackId) {
 		try {
 			const contentRoot = join(process.cwd(), 'content');
@@ -121,5 +113,5 @@ export const load = async () => {
 			packTree = null;
 		}
 	}
-	return { packTracks, packTree };
+	return { tracks, catalogLessons, modulesByTrack, packTree };
 };

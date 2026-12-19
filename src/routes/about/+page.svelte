@@ -474,14 +474,9 @@
 						class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 					>
 						build curriculum skill
-					</a>; it drafts a pack in the same JSON shape to import on
-					your
-					<a
-						href="/dashboard#import-curriculum"
+					</a>; it drafts your lessons as one JSON reply to paste on the <a href="/setup/build#import"
 						class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-					>
-						dashboard
-					</a>. Reading steps work on import.
+					>Build your own lessons page</a>. Reading steps work on import.
 				</li>
 				<li>
 					<strong

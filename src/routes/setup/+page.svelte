@@ -51,7 +51,7 @@
 		<a href="/setup/build" class="group flex min-h-11 items-center gap-4 border-b border-neutral-200 py-4 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-pine-800">
 			<span class="min-w-0 flex-1">
 				<span class="block font-medium transition-colors group-hover:text-emerald-800 dark:group-hover:text-emerald-300">Build your own lessons</span>
-				<span class="mt-0.5 block text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Ask an AI for a lesson JSON, paste it, import packs, download the prompt.</span>
+				<span class="mt-0.5 block text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Copy the prompt, paste the AI's reply, done.</span>
 			</span>
 			<ArrowRight class="size-5 shrink-0 text-neutral-400 transition-colors group-hover:text-emerald-800 dark:group-hover:text-emerald-300" aria-hidden="true" />
 		</a>

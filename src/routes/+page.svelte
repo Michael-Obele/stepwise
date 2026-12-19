@@ -519,7 +519,7 @@
                 <p
                     class="text-xs font-semibold tracking-widest text-emerald-800 uppercase dark:text-emerald-300"
                 >
-                    New language packs
+                    New languages
                 </p>
                 <h2
                     id="any-language-heading"
@@ -530,7 +530,7 @@
                 <p
                     class="mt-2 max-w-2xl text-neutral-600 dark:text-neutral-400"
                 >
-                    The next language comes as a pack you make.
+                    Add any language with any AI. Paste one reply and the app sets up the track.
                 </p>
             </Reveal>
             <div
@@ -555,7 +555,7 @@
                         class="border-t border-neutral-200 py-5 dark:border-pine-800"
                     >
                         <h3 class="text-lg font-semibold sm:text-xl">
-                            New languages arrive as packs
+                            New languages from one reply
                         </h3>
                         <p
                             class="mt-1 max-w-xl leading-relaxed text-neutral-600 dark:text-neutral-400"
@@ -566,16 +566,11 @@
                                 class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
                                 download the skill file
-                            </a>, get one JSON file back, and paste it in the
+                            </a>, get one JSON reply back, and paste it on the
                             <a
-                                href="/dashboard#import-curriculum"
+                                href="/setup/build#import"
                                 class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                            >
-                                dashboard
-                            </a>. Paste one lesson or module JSON the same way
-                            to update or add it. A new lesson updates its module
-                            file; a new module paste also updates track.json. On
-                            a deployed copy, new packs appear after a rebuild.
+                            >Build your own lessons page</a>. The same works for new lessons or a whole module in an existing track: the app updates its module file, and a new module updates track.json too. On a deployed copy, new lessons appear after a rebuild.
                         </p>
                     </div>
                 </Reveal>
@@ -1136,12 +1131,10 @@
                     <p
                         class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
-                        Ask any AI for one lesson JSON, then paste it in the <a
-                            href="/dashboard#import-curriculum"
+                        Ask any AI for one lesson JSON, then paste it on the <a
+                            href="/setup/build#import"
                             class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-                        >
-                            dashboard paste box
-                        </a>.
+                        >Build your own lessons page</a>.
                     </p>
                     <p
                         class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"

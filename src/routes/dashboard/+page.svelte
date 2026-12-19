@@ -1,14 +1,11 @@
 <script lang="ts">
 	import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
 	import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-	import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 	import { onMount, tick } from "svelte";
 	import RunnerStatus from "#lib/components/RunnerStatus.svelte";
 	import SavingStatus from "#lib/components/SavingStatus.svelte";
 	import * as Collapsible from "#lib/components/ui/collapsible/index.js";
 	import * as Table from "#lib/components/ui/table/index.js";
-	import * as Tabs from "#lib/components/ui/tabs/index.js";
-	import * as Select from "#lib/components/ui/select/index.js";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { Input } from "#lib/components/ui/input/index.js";
 	import { Textarea } from "#lib/components/ui/textarea/index.js";
@@ -39,22 +36,7 @@
 		ProgressExport,
 		ReducedMotion,
 	} from "#lib/progress/exportImport";
-	import {
-		lessonSchema,
-		moduleSchema,
-		trackSchema,
-		v,
-	} from "#lib/content/schema";
-	import {
-		isPackJson,
-		parsePack,
-		parseSingleLessonPaste,
-		parseSingleModulePaste,
-		type PasteCatalog,
-		type PasteSelectedModule,
-	} from "#lib/content/pack";
-	import { createZipBlob } from "#lib/content/zip";
-	import { companionBaseUrl, getCompanionToken } from "#lib/runner/clientRun";
+	import { getCompanionToken } from "#lib/runner/clientRun";
 	import { syncProgressWithCompanion } from "#lib/runner/progressSync";
 	import {
 		companionStatus,
@@ -90,7 +72,6 @@
 		"your-data",
 		"companion-settings",
 		"runner-heading",
-		"import-curriculum",
 		"ai-settings",
 		"motion-heading",
 	];
@@ -254,15 +235,10 @@
 	let answerRecords = $state<AnswerRecord[]>([]);
 	let storageError = $state("");
 	// Progress file import/reset, moved from the landing Settings section.
-	// Prefixed state: plain importError already belongs to curriculum import below.
 	let progressImportPending = $state<ProgressExport | null>(null);
 	let progressImportMode = $state<"merge" | "replace">("merge");
 	let progressImportError = $state("");
-	let progressImportMessage = $state("");
 	let progressResetConfirm = $state(false);
-	let progressCopyState = $state<"idle" | "copied">("idle");
-	let progressCopyError = $state("");
-	let progressCopyTimer: ReturnType<typeof setTimeout> | undefined;
 	let reducedMotion = $state<ReducedMotion>("system");
 	const motionOptions: Array<{ value: ReducedMotion; label: string }> = [
 		{ value: "system", label: "System" },
@@ -274,18 +250,11 @@
 	let aiKey = $state("");
 	let aiInstructions = $state("");
 	let aiError = $state("");
-	let aiStatus = $state("");
 	let aiTesting = $state(false);
 	let aiKeyVisible = $state(false);
 	// AI settings load synchronously in onMount (before any await) so typed
 	// values are never overwritten; dirtied fields keep the user's typing.
 	let aiLoaded = $state(false);
-	// Paste-text autosave gate: pasteText itself loads synchronously at its
-	// declaration below (guarded localStorage read), so no typing can be
-	// clobbered by a late load; this flag only keeps the autosave effect
-	// from running before onMount has opened the gate.
-	let pasteLoaded = $state(false);
-	const DASHBOARD_PASTE_KEY = "stepwise:dashboard-paste";
 	let aiDirty = $state({
 		baseUrl: false,
 		model: false,
@@ -377,7 +346,6 @@
 	});
 
 	onMount(async () => {
-		pasteLoaded = true;
 		// Load saved AI settings FIRST, synchronously, before any await, so
 		// nothing typed in the meantime is overwritten (per-field dirty guard).
 		const savedAi = loadAiConfig();
@@ -436,452 +404,8 @@
 		void syncNow({ silent: true });
 	});
 
-	// Curriculum import: files are validated in the browser, then written by the
-	// loopback companion into the local ./content folder. Nothing reaches a server.
-	interface StagedFile {
-		rawPath: string;
-		path: string;
-		text: string;
-		ok: boolean;
-		reason: string;
-	}
-	interface ImportResult {
-		written: string[];
-		rejected: Array<{ path: string; reason: string }>;
-		targetDir?: string;
-	}
-
-	const CURRICULUM_PATH =
-		/^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
-
-	let staged = $state<StagedFile[]>([]);
-	let importing = $state(false);
-	let importError = $state("");
-	let companionDown = $state(false);
-	let importResult = $state<ImportResult | null>(null);
-	let pasteText = $state(
-		(() => {
-			try {
-				return typeof localStorage === "undefined"
-					? ""
-					: (localStorage.getItem(DASHBOARD_PASTE_KEY) ?? "");
-			} catch {
-				return "";
-			}
-		})(),
-	);
-	// Debounced autosave of the paste box only. Staged files are deliberately
-	// NOT persisted: their contents can exceed storage limits.
-	$effect(() => {
-		const text = pasteText;
-		if (!pasteLoaded) return;
-		const timer = setTimeout(() => {
-			try {
-				if (text.length > 0)
-					localStorage.setItem(DASHBOARD_PASTE_KEY, text);
-				else localStorage.removeItem(DASHBOARD_PASTE_KEY);
-			} catch {
-				// Storage unavailable: the paste simply does not persist.
-			}
-		}, 400);
-		return () => clearTimeout(timer);
-	});
-	let pasteError = $state("");
-	let pasteTrackId = $state("");
-	let pasteModuleId = $state("");
-	let importTab = $state<"paste" | "files">("paste");
-	const pasteTrackItems = $derived([
-		{ value: "", label: "Auto (only track)" },
-		...data.tracks.map((track) => ({
-			value: track.id,
-			label: track.title,
-		})),
-	]);
-	const pasteModuleItems = $derived.by(() => {
-		const autoItem = {
-			value: "",
-			label: "Auto (from concept or existing id)",
-		};
-		const newItem = { value: "__new__", label: "Add new module…" };
-		if (pasteTrackId) {
-			return [
-				autoItem,
-				...(data.modulesByTrack[pasteTrackId] ?? []).map((mod) => ({
-					value: `${pasteTrackId}/${mod.id}`,
-					label: mod.title,
-				})),
-				newItem,
-			];
-		}
-		return [
-			autoItem,
-			...data.tracks.flatMap((track) =>
-				(data.modulesByTrack[track.id] ?? []).map((mod) => ({
-					value: `${track.id}/${mod.id}`,
-					label: mod.title,
-				})),
-			),
-			newItem,
-		];
-	});
-
-	function normalizePath(raw: string): string {
-		return raw
-			.replace(/\\/g, "/")
-			.replace(/^\.\//, "")
-			.replace(/^content\//, "");
-	}
-
-	function validateStaged(rawPath: string, text: string): StagedFile {
-		const path = normalizePath(rawPath);
-		const base: StagedFile = { rawPath, path, text, ok: true, reason: "" };
-		if (text.length > 1024 * 1024) {
-			return { ...base, ok: false, reason: "File is over 1 MB." };
-		}
-		if (!CURRICULUM_PATH.test(path)) {
-			return {
-				...base,
-				ok: false,
-				reason: "Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json.",
-			};
-		}
-		if (path.endsWith("/README.md")) {
-			return base;
-		}
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(text);
-		} catch (err) {
-			return {
-				...base,
-				ok: false,
-				reason:
-					"Not valid JSON: " +
-					(err instanceof Error ? err.message : String(err)),
-			};
-		}
-		const schema = path.endsWith("/track.json")
-			? trackSchema
-			: path.endsWith("/module.json")
-				? moduleSchema
-				: lessonSchema;
-		const result = v.safeParse(schema, parsed);
-		if (!result.success) {
-			const issue = result.issues[0];
-			const at =
-				issue?.path?.map((p) => String(p.key)).join(".") || "(root)";
-			return {
-				...base,
-				ok: false,
-				reason:
-					"Schema: " + at + " " + (issue?.message ?? "wrong shape"),
-			};
-		}
-		return base;
-	}
-
-	async function stageFiles(list: FileList | File[] | null): Promise<void> {
-		if (!list || list.length === 0) return;
-		importResult = null;
-		importError = "";
-		companionDown = false;
-		const next: StagedFile[] = [];
-		for (const file of Array.from(list)) {
-			const rel =
-				file.webkitRelativePath && file.webkitRelativePath.length > 0
-					? file.webkitRelativePath
-					: file.name;
-			if (staged.length + next.length >= 1000) {
-				next.push({
-					rawPath: rel,
-					path: normalizePath(rel),
-					text: "",
-					ok: false,
-					reason: "Batch limit is 1000 files; this file was not staged.",
-				});
-				continue;
-			}
-			const text = await file.text();
-			if (isPackJson(text)) {
-				const parsed = parsePack(text);
-				if (!parsed.ok) {
-					next.push({
-						rawPath: rel,
-						path: normalizePath(rel),
-						text,
-						ok: false,
-						reason: parsed.error,
-					});
-					continue;
-				}
-				for (const expanded of parsed.files) {
-					if (staged.length + next.length >= 1000) {
-						next.push({
-							rawPath: rel,
-							path: expanded.path,
-							text: "",
-							ok: false,
-							reason: "Batch limit is 1000 files; this file was not staged.",
-						});
-						continue;
-					}
-					next.push(validateStaged(expanded.path, expanded.content));
-				}
-				continue;
-			}
-			next.push(validateStaged(rel, text));
-		}
-		staged = [...staged, ...next];
-	}
-
-	function folderAttr(node: HTMLInputElement) {
-		node.setAttribute("webkitdirectory", "");
-	}
-
-	const okCount = $derived(staged.filter((f) => f.ok).length);
-
-	// Paste import reuses the same staged pipeline as a picked pack file:
-	// a full pack expands via parsePack, then validateStaged per expanded
-	// file with the same batch cap and reasons. A single lesson or module
-	// paste resolves to the file or files it derives (a new lesson also
-	// stages its updated module file; a new module also stages its lesson
-	// files and the updated track file). The pasted text stays in
-	// the box after a successful staging so it can be edited and staged again.
-	function parsePastedPack(): void {
-		const text = pasteText.trim();
-		if (!text) {
-			pasteError = "Paste pack JSON first.";
-			return;
-		}
-		if (!isPackJson(text)) {
-			const pasteCatalog: PasteCatalog = {
-				lessons: data.catalogLessons,
-				modules: Object.entries(data.modulesByTrack).flatMap(
-					([trackId, mods]) =>
-						mods.map((m) => ({
-							trackId,
-							moduleId: m.id,
-							conceptIds: m.concepts.map((c) => c.id),
-							lessonIds: m.lessons,
-							module: m,
-						})),
-				),
-				tracks: data.tracks.map((t) => ({
-					trackId: t.id,
-					moduleIds: t.modules,
-					trackFile: t,
-				})),
-			};
-			const selectedParts = pasteModuleId ? pasteModuleId.split("/") : [];
-			const selectedModule: PasteSelectedModule =
-				pasteModuleId === "__new__"
-					? "new-module"
-					: selectedParts.length === 2
-						? {
-								trackId: selectedParts[0] ?? "",
-								moduleId: selectedParts[1] ?? "",
-							}
-						: null;
-			let peek: unknown;
-			try {
-				peek = JSON.parse(text);
-			} catch {
-				// Let the lesson resolver produce the canonical not-JSON error.
-				const resolved = parseSingleLessonPaste(
-					text,
-					pasteCatalog,
-					pasteTrackId || null,
-					selectedModule,
-				);
-				pasteError = resolved.ok
-					? "That does not look like a pack, one lesson, or one module. Paste stepwise-pack JSON, one lesson JSON, or one module.json."
-					: resolved.error;
-				return;
-			}
-			const record =
-				typeof peek === "object" &&
-				peek !== null &&
-				!Array.isArray(peek)
-					? (peek as Record<string, unknown>)
-					: null;
-			const resolved =
-				record && Array.isArray(record.steps)
-					? parseSingleLessonPaste(
-							text,
-							pasteCatalog,
-							pasteTrackId || null,
-							selectedModule,
-						)
-					: record &&
-						  Array.isArray(record.concepts) &&
-						  Array.isArray(record.lessons)
-						? parseSingleModulePaste(
-								text,
-								pasteCatalog,
-								pasteTrackId || null,
-								selectedModule,
-							)
-						: null;
-			if (!resolved) {
-				pasteError =
-					"That does not look like a pack, one lesson, or one module. Paste stepwise-pack JSON, one lesson JSON, or one module.json.";
-				return;
-			}
-			if (!resolved.ok) {
-				pasteError = resolved.error;
-				return;
-			}
-			pasteError = "";
-			importResult = null;
-			importError = "";
-			companionDown = false;
-			const next: StagedFile[] = [];
-			for (const f of resolved.files) {
-				if (staged.length + next.length >= 1000) {
-					next.push({
-						rawPath: "pasted pack",
-						path: f.path,
-						text: "",
-						ok: false,
-						reason: "Batch limit is 1000 files; this file was not staged.",
-					});
-					continue;
-				}
-				next.push(validateStaged(f.path, f.content));
-			}
-			staged = [...staged, ...next];
-			return;
-		}
-		const parsed = parsePack(text);
-		if (!parsed.ok) {
-			pasteError = parsed.error;
-			return;
-		}
-		pasteError = "";
-		importResult = null;
-		importError = "";
-		companionDown = false;
-		const next: StagedFile[] = [];
-		for (const expanded of parsed.files) {
-			if (staged.length + next.length >= 1000) {
-				next.push({
-					rawPath: "pasted pack",
-					path: expanded.path,
-					text: "",
-					ok: false,
-					reason: "Batch limit is 1000 files; this file was not staged.",
-				});
-				continue;
-			}
-			next.push(validateStaged(expanded.path, expanded.content));
-		}
-		staged = [...staged, ...next];
-	}
-
-	// Zip fallback for when no companion can take the staged files (no token
-	// saved, or the last import attempt failed unreachable/origin). Shown
-	// whenever ready staged files exist; entries are the staged paths.
-	function downloadStagedZip(): void {
-		const files: Record<string, string> = {};
-		for (const f of staged.filter((file) => file.ok))
-			files[f.path] = f.text;
-		const blob = createZipBlob(files);
-		const url = URL.createObjectURL(blob);
-		const anchor = document.createElement("a");
-		anchor.href = url;
-		anchor.download = "stepwise-pack-files.zip";
-		document.body.appendChild(anchor);
-		anchor.click();
-		anchor.remove();
-		URL.revokeObjectURL(url);
-	}
-
-	async function doImport(): Promise<void> {
-		const ready = staged.filter((f) => f.ok);
-		if (ready.length === 0) return;
-		importError = "";
-		importResult = null;
-		companionDown = false;
-		const token = getCompanionToken();
-		if (!token) {
-			companionDown = true;
-			importError =
-				"No companion token is saved in this browser yet. Pair the companion first in any lesson Companion section (see the setup companion section), or copy the files by hand using the steps below.";
-			return;
-		}
-		const files: Record<string, string> = {};
-		for (const f of ready) files[f.path] = f.text;
-		importing = true;
-		try {
-			const response = await fetch(
-				companionBaseUrl() + "/import-curriculum",
-				{
-					method: "POST",
-					headers: {
-						"content-type": "application/json",
-						"x-stepwise-token": token,
-					},
-					body: JSON.stringify({ files }),
-				},
-			);
-			if (!response.ok) {
-				let message =
-					"Companion answered status " + response.status + ".";
-				try {
-					const body = (await response.json()) as {
-						message?: string;
-						error?: string;
-						origin?: string;
-						configPath?: string;
-					};
-					if (body.message) message = body.message;
-					if (
-						body.error === "origin-not-allowed" ||
-						message.includes("not in allowedOrigins")
-					) {
-						let origin =
-							typeof body.origin === "string" ? body.origin : "";
-						let configPath =
-							typeof body.configPath === "string"
-								? body.configPath
-								: "";
-						if (!origin || !configPath) {
-							const match = message.match(
-								/^Origin (.+?) is not in allowedOrigins in (.+)$/,
-							);
-							if (match) {
-								origin = origin || match[1];
-								configPath = configPath || match[2];
-							}
-						}
-						message +=
-							' Add "' +
-							(origin || "(unknown origin)") +
-							'" to allowedOrigins in ' +
-							(configPath || "the companion config file") +
-							", save the config, and restart the companion.";
-					}
-				} catch {
-					// keep the status message
-				}
-				importError = message;
-				return;
-			}
-			importResult = (await response.json()) as ImportResult;
-		} catch {
-			companionDown = true;
-			importError =
-				"The companion did not answer at " +
-				companionBaseUrl() +
-				". Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or copy the files by hand using the steps below.";
-		} finally {
-			importing = false;
-		}
-	}
-
 	function saveAiSettings(): void {
 		aiError = "";
-		aiStatus = "";
 		let normalized: string;
 		try {
 			normalized = validateBaseUrl(aiBaseUrl);
@@ -900,7 +424,6 @@
 		});
 		const keySaved = saveAiKey(aiKey.trim());
 		if (configSaved && keySaved) {
-			aiStatus = "Saved in this browser only.";
 			toast.success("Saved in this browser only.");
 		} else {
 			aiError =
@@ -913,7 +436,6 @@
 
 	async function testAiConnection(): Promise<void> {
 		aiError = "";
-		aiStatus = "";
 		let normalized: string;
 		try {
 			normalized = validateBaseUrl(aiBaseUrl);
@@ -938,7 +460,6 @@
 				key: aiKey.trim(),
 				signal: controller.signal,
 			});
-			aiStatus = "Connected. Your AI replied.";
 			toast.dismiss(loadingId);
 			toast.success("Connected. Your AI replied.");
 		} catch (err) {
@@ -968,9 +489,7 @@
 		aiKey = "";
 		aiInstructions = "";
 		aiError = "";
-		aiStatus = "";
 		if (removed) {
-			aiStatus = "Saved key and settings removed from this browser.";
 			toast.success("Saved key and settings removed from this browser.");
 		} else {
 			aiError =
@@ -1008,7 +527,6 @@
 	async function handleImportFile(event: Event): Promise<void> {
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
-		progressImportMessage = "";
 		if (!file) return;
 		if (file.size > 2_000_000) {
 			progressImportPending = null;
@@ -1031,20 +549,26 @@
 	}
 
 	async function copyProgressJson(): Promise<void> {
-		progressCopyError = "";
 		try {
 			await navigator.clipboard.writeText(await progressExportText());
-			progressCopyState = "copied";
-			if (progressCopyTimer) clearTimeout(progressCopyTimer);
-			progressCopyTimer = setTimeout(
-				() => (progressCopyState = "idle"),
-				2500,
-			);
+			toast.success("Progress JSON copied.");
 		} catch (err) {
-			progressCopyState = "idle";
-			progressCopyError =
+			toast.error(
 				"Could not copy progress JSON: " +
-				(err instanceof Error ? err.message : String(err));
+					(err instanceof Error ? err.message : String(err)),
+			);
+		}
+	}
+
+	async function exportProgress(): Promise<void> {
+		try {
+			await downloadProgressExport();
+			toast.success("Progress exported.");
+		} catch (err) {
+			toast.error(
+				"Could not export progress: " +
+					(err instanceof Error ? err.message : String(err)),
+			);
 		}
 	}
 
@@ -1054,10 +578,11 @@
 		// proxies, so save a plain snapshot (svelte-idb put throws otherwise).
 		const payload = $state.snapshot(progressImportPending);
 		progressImportError = "";
+		let successMessage = "";
 		try {
 			if (progressImportMode === "merge") {
 				const { counts } = await mergeProgressIntoDb(payload);
-				progressImportMessage =
+				successMessage =
 					"Merged. " +
 					counts.finished +
 					" finished-lesson records and " +
@@ -1066,7 +591,7 @@
 			} else {
 				const counts = progressCounts(payload);
 				await replaceProgress(payload);
-				progressImportMessage =
+				successMessage =
 					counts.finished +
 					" finished-lesson records, " +
 					counts.answers +
@@ -1075,8 +600,10 @@
 		} catch (err) {
 			progressImportError =
 				err instanceof Error ? err.message : String(err);
+			toast.error(progressImportError);
 			return;
 		}
+		toast.success(successMessage);
 		progressImportPending = null;
 		try {
 			await refreshProgressAfterImport();
@@ -1085,7 +612,6 @@
 				"Progress was written but could not be re-read in this browser.";
 		}
 	}
-
 	async function confirmReset(): Promise<void> {
 		await clearProgress();
 		window.location.reload();
@@ -1454,7 +980,7 @@
 				<p
 					class="max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
 				>
-					Companion, code runners, your data, import, AI help, and
+					Companion, code runners, your data, AI help, and
 					motion.
 				</p>
 
@@ -1589,7 +1115,7 @@
 							<Button
 								type="button"
 								variant="default"
-								onclick={() => void downloadProgressExport()}
+								onclick={() => void exportProgress()}
 								class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 							>
 								Export progress
@@ -1600,9 +1126,7 @@
 								onclick={() => void copyProgressJson()}
 								class="min-h-11 border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
 							>
-								{progressCopyState === "copied"
-									? "Copied"
-									: "Copy progress JSON"}
+								Copy progress JSON
 							</Button>
 						</div>
 						<p
@@ -1610,19 +1134,6 @@
 						>
 							Clearing browser data deletes progress on this
 							device.
-						</p>
-						{#if progressCopyError}
-							<p
-								class="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-								role="alert"
-							>
-								{progressCopyError}
-							</p>
-						{/if}
-						<p class="sr-only" aria-live="polite">
-							{progressCopyState === "copied"
-								? "Progress JSON copied to the clipboard."
-								: ""}
 						</p>
 					</div>
 
@@ -1649,14 +1160,6 @@
 								role="alert"
 							>
 								{progressImportError} Your current progress is untouched.
-							</p>
-						{/if}
-						{#if progressImportMessage}
-							<p
-								class="mt-3 text-sm text-emerald-800 dark:text-emerald-300"
-								aria-live="polite"
-							>
-								{progressImportMessage}
 							</p>
 						{/if}
 						<p class="sr-only" aria-live="polite">
@@ -1829,493 +1332,14 @@
 						{/if}
 					</div>
 				</section>
-				<section
-					id="import-curriculum"
-					aria-labelledby="import-heading"
-					class="mt-8 scroll-mt-24"
-				>
-					<Collapsible.Root
-						class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
-					>
-						<h3 id="import-heading" class="text-lg font-semibold">
-							Import a curriculum pack
-						</h3>
-						<Collapsible.Trigger
-							class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
-						>
-							How import works<ChevronDownIcon
-								class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180"
-								aria-hidden="true"
-							/>
-						</Collapsible.Trigger>
-						<Collapsible.Content class="basis-full w-full">
-							<div
-								class="mt-1 max-w-2xl space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
-							>
-								<p>
-									Pick a pack file, lesson files, or a folder.
-									Files are checked in this browser first. The
-									companion then writes them to <code
-										class="font-mono"
-									>
-										./content
-									</code> on this computer. Nothing goes to a Stepwise
-									server. Importing the same path again replaces
-									that file. A new lesson file needs its updated
-									module file too.
-								</p>
-								<p>
-									Run the companion from the folder with your
-									content folder, or set <code
-										class="font-mono"
-									>
-										STEPWISE_CONTENT_ROOT
-									</code>
-									to that folder. Limit: 1000 files, 1 MB each.
-									New to this? Read
-									<a
-										href="/setup/build#build-with-ai"
-										class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
-									>
-										build lessons with AI
-									</a> on the setup page.
-								</p>
-								<p>
-									You can also pick a module for a new lesson,
-									or choose Add new module when pasting a
-									module with lessons.
-								</p>
-							</div>
-						</Collapsible.Content>
-					</Collapsible.Root>
-					<Tabs.Root bind:value={importTab} class="mt-3">
-						<Tabs.List
-							class="h-auto w-full group-data-horizontal/tabs:h-auto"
-						>
-							<Tabs.Trigger
-								value="paste"
-								class="h-auto min-h-11 flex-1"
-							>
-								Paste JSON
-							</Tabs.Trigger>
-							<Tabs.Trigger
-								value="files"
-								class="h-auto min-h-11 flex-1"
-							>
-								Files or folder
-							</Tabs.Trigger>
-						</Tabs.List>
-						<Tabs.Content value="paste" class="mt-3">
-							<div class="grid gap-3 sm:grid-cols-2">
-								<div>
-									<Label
-										for="paste-track"
-										class="leading-5 font-medium"
-									>
-										Track for single lesson or module paste
-									</Label>
-									<Select.Root
-										type="single"
-										bind:value={pasteTrackId}
-										items={pasteTrackItems}
-										onValueChange={() => {
-											pasteModuleId = "";
-										}}
-									>
-										<Select.Trigger
-											id="paste-track"
-											aria-label="Track for single lesson or module paste"
-											class="mt-1 min-h-11 w-full border-neutral-300 bg-white hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
-										>
-											<Select.Value
-												placeholder="Auto (only track)"
-											/>
-										</Select.Trigger>
-										<Select.Content>
-											<Select.Item
-												value=""
-												label="Auto (only track)"
-											>
-												Auto (only track)
-											</Select.Item>
-											{#each data.tracks as track (track.id)}<Select.Item
-													value={track.id}
-													label={track.title}
-												>
-													{track.title}
-												</Select.Item>{/each}
-										</Select.Content>
-									</Select.Root>
-								</div>
-								<div>
-									<Label
-										for="paste-module"
-										class="leading-5 font-medium"
-									>
-										Module for single lesson or module paste
-									</Label>
-									<Select.Root
-										type="single"
-										bind:value={pasteModuleId}
-										items={pasteModuleItems}
-									>
-										<Select.Trigger
-											id="paste-module"
-											aria-label="Module for single lesson or module paste"
-											class="mt-1 min-h-11 w-full border-neutral-300 bg-white hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
-										>
-											<Select.Value
-												placeholder="Auto (from concept or existing id)"
-											/>
-										</Select.Trigger>
-										<Select.Content>
-											<Select.Item
-												value=""
-												label="Auto (from concept or existing id)"
-											>
-												Auto (from concept or existing
-												id)
-											</Select.Item>
-											{#if pasteTrackId}
-												{#each data.modulesByTrack[pasteTrackId] ?? [] as mod (mod.id)}<Select.Item
-														value={`${pasteTrackId}/${mod.id}`}
-														label={mod.title}
-													>
-														{mod.title}
-													</Select.Item>{/each}
-											{:else}
-												{#each data.tracks as track (track.id)}<Select.Group>
-														<Select.GroupHeading>
-															{track.title}
-														</Select.GroupHeading>{#each data.modulesByTrack[track.id] ?? [] as mod (mod.id)}<Select.Item
-																value={`${track.id}/${mod.id}`}
-																label={mod.title}
-															>
-																{mod.title}
-															</Select.Item>{/each}
-													</Select.Group>{/each}
-											{/if}
-											<Select.Item
-												value="__new__"
-												label="Add new module…"
-											>
-												Add new module…
-											</Select.Item>
-										</Select.Content>
-									</Select.Root>
-								</div>
-							</div>
-							<Label
-								for="paste-pack"
-								class="mt-3 leading-5 font-medium"
-							>
-								Paste a pack file
-							</Label>
-							<Textarea
-								id="paste-pack"
-								bind:value={pasteText}
-								rows={4}
-								aria-label="Paste a pack file"
-								placeholder="Paste stepwise-pack JSON here"
-								class="field-sizing-fixed mt-1 border-neutral-300 bg-white p-2 font-mono text-xs whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 md:text-xs"
-							/>
-							<div class="mt-2 flex flex-wrap items-center gap-3">
-								<p
-									class="min-w-0 flex-1 text-xs text-neutral-500 dark:text-neutral-400"
-								>
-									Paste a full pack, one lesson, or one
-									module. Draft saves in this browser
-									automatically.
-								</p>
-								<Button
-									type="button"
-									variant="default"
-									onclick={parsePastedPack}
-									class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
-								>
-									Parse pasted pack
-								</Button>
-							</div>
-							{#if pasteError}<p
-									class="mt-2 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-									role="alert"
-								>
-									{pasteError}
-								</p>{/if}
-						</Tabs.Content>
-						<Tabs.Content value="files" class="mt-3">
-							<div class="flex flex-wrap gap-2">
-								<label
-									class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-input"
-								>
-									Choose lesson files
-									<input
-										type="file"
-										accept=".json,.md"
-										multiple
-										class="sr-only"
-										onchange={(e) =>
-											void stageFiles(
-												(
-													e.currentTarget as HTMLInputElement
-												).files,
-											)}
-									/>
-								</label>
-								<label
-									class="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-neutral-300 px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-700 dark:border-input"
-								>
-									Choose a folder
-									<input
-										type="file"
-										accept=".json,.md"
-										multiple
-										use:folderAttr
-										class="sr-only"
-										onchange={(e) =>
-											void stageFiles(
-												(
-													e.currentTarget as HTMLInputElement
-												).files,
-											)}
-									/>
-								</label>
-								{#if staged.length > 0}
-									<Button
-										type="button"
-										variant="outline"
-										onclick={() => {
-											staged = [];
-											importResult = null;
-											importError = "";
-										}}
-										class="min-h-11 border-neutral-300 px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent"
-									>
-										Clear list
-									</Button>
-								{/if}
-							</div>
-							<p
-								class="mt-2 text-xs text-neutral-500 dark:text-neutral-400"
-							>
-								Folder choice works in Chromium browsers.
-								Elsewhere, pick the JSON files and keep paths
-								like go/modules/01-basics/lessons/01-hello.json.
-							</p>
-						</Tabs.Content>
-					</Tabs.Root>
-					<p class="sr-only" aria-live="polite">
-						{staged.length > 0
-							? okCount +
-								" of " +
-								staged.length +
-								" files ready to import."
-							: ""}
+				<div class="mt-8">
+					<h3 id="build-lessons-heading" class="scroll-mt-24 text-lg font-semibold">
+						Build your own lessons
+					</h3>
+					<p class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+						Copy the prompt, paste the AI reply, and the app adds the lessons. Start on the <a href="/setup/build" class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200">Build your own lessons</a> page.
 					</p>
-					{#if staged.length > 0}
-						<p
-							class="mt-3 text-xs text-neutral-500 dark:text-neutral-400"
-						>
-							Staged files are not kept after reload. Import or
-							remove them before leaving this page.
-						</p>
-						<ul
-							aria-label="Files ready to import"
-							class="mt-3 flex flex-col gap-2"
-						>
-							{#each staged as file (file.rawPath + "|" + file.path)}
-								<li
-									class="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white p-3 text-sm dark:border-pine-800 dark:bg-pine-900"
-								>
-									{#if file.ok}
-										<span
-											class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white"
-										>
-											Ready
-										</span>
-									{:else}
-										<span
-											class="rounded-md bg-red-700 px-2 py-0.5 text-xs font-bold text-white"
-										>
-											Rejected
-										</span>
-									{/if}
-									<span class="font-mono text-xs break-all">
-										{file.path}
-									</span>
-									{#if !file.ok}<span
-											class="w-full text-xs text-red-800 dark:text-red-300"
-										>
-											{file.reason}
-										</span>{/if}
-								</li>
-							{/each}
-						</ul>
-						<div class="mt-3 flex flex-wrap items-center gap-3">
-							<Button
-								type="button"
-								variant="default"
-								disabled={okCount === 0 || importing}
-								onclick={() => void doImport()}
-								class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
-							>
-								{importing
-									? "Importing…"
-									: "Import " + okCount + " files"}
-							</Button>
-							<p
-								class="text-sm text-neutral-600 dark:text-neutral-400"
-							>
-								Files above marked Ready are checked in this
-								browser. The companion checks paths again before
-								writing.
-							</p>
-						</div>
-						<div class="mt-3">
-							<Button
-								type="button"
-								variant="outline"
-								onclick={downloadStagedZip}
-								class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
-							>
-								Download expanded files (.zip)
-							</Button>
-							<p
-								class="mt-1 text-sm text-neutral-600 dark:text-neutral-400"
-							>
-								Unzip into your Stepwise copy's content folder,
-								then run <code class="font-mono">
-									bun run content:check
-								</code>.
-							</p>
-						</div>
-					{/if}
-					{#if importError}
-						<p
-							class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
-							role="alert"
-						>
-							{importError}
-						</p>
-					{/if}
-
-					{#if importResult}
-						<div
-							class="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-800 dark:bg-emerald-950"
-							aria-live="polite"
-						>
-							{#if importResult.targetDir}
-								<p
-									class="text-sm text-emerald-950 dark:text-emerald-100"
-								>
-									Wrote {importResult.written.length} files to
-									<span class="font-mono break-all">
-										{importResult.targetDir}
-									</span>
-								</p>
-							{/if}
-							{#if importResult.written.length > 0}
-								<p
-									class="text-sm font-medium text-emerald-950 dark:text-emerald-100"
-								>
-									Written locally:
-								</p>
-								<ul
-									class="mt-1 list-disc pl-5 font-mono text-xs text-emerald-950 dark:text-emerald-100"
-								>
-									{#each importResult.written as path (path)}<li>
-											{path}
-										</li>{/each}
-								</ul>
-							{:else}
-								<p
-									class="text-sm text-emerald-950 dark:text-emerald-100"
-								>
-									No files were written.
-								</p>
-							{/if}
-							{#if importResult.rejected.length > 0}
-								<p
-									class="mt-3 text-sm font-medium text-red-900 dark:text-red-100"
-								>
-									Rejected by the companion:
-								</p>
-								<ul
-									class="mt-1 list-disc pl-5 text-xs text-red-900 dark:text-red-100"
-								>
-									{#each importResult.rejected as item (item.path)}<li>
-											<span class="font-mono">
-												{item.path}
-											</span>: {item.reason}
-										</li>{/each}
-								</ul>
-							{/if}
-							<p
-								class="mt-3 text-sm text-emerald-950 dark:text-emerald-100"
-							>
-								Reload the app to see new lessons served
-								locally; if you built the site statically,
-								rebuild it.
-							</p>
-						</div>
-					{/if}
-
-					<details
-						class="group mt-4 rounded-xl border border-neutral-200 p-4 dark:border-pine-800"
-						open={companionDown || undefined}
-					>
-						<summary
-							class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
-						>
-							No companion? Import by hand <ChevronRightIcon
-								class="size-4 shrink-0 transition-transform group-open:rotate-90"
-								aria-hidden="true"
-							/>
-						</summary>
-						<p
-							class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
-						>
-							This path needs a Stepwise clone served locally.
-							Copy the files into that clone's <code
-								class="font-mono"
-							>
-								./content
-							</code>
-							folder (see the
-							<a
-								href="/setup/run#clone"
-								class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
-							>
-								setup clone section
-							</a>), then reload that local copy.
-						</p>
-						<ol
-							class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
-						>
-							<li>
-								Copy each JSON file into the matching path under <code
-									class="font-mono"
-								>
-									./content
-								</code>
-								in the repo folder (for example
-								<code class="font-mono">
-									content/go/modules/01-basics/lessons/01-hello.json
-								</code>).
-							</li>
-							<li>
-								Run <code class="font-mono">
-									bun run content:check
-								</code> in the repo folder and fix anything it reports.
-							</li>
-							<li>
-								Restart the dev server (<code class="font-mono">
-									bun run dev
-								</code>), then reload this page.
-							</li>
-						</ol>
-					</details>
-				</section>
+				</div>
 				<section
 					id="ai-settings"
 					aria-labelledby="ai-settings-heading"
@@ -2445,12 +1469,6 @@
 							role="alert"
 						>
 							{aiError}
-						</p>{/if}
-					{#if aiStatus}<p
-							class="mt-3 text-sm text-emerald-900 dark:text-emerald-100"
-							role="status"
-						>
-							{aiStatus}
 						</p>{/if}
 				</section>
 				<section aria-labelledby="motion-heading" class="mt-8">

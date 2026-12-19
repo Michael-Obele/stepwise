@@ -166,7 +166,7 @@
 				<Accordion.Trigger class="min-h-11 px-4 text-base">Import rejected a file</Accordion.Trigger>
 				<Accordion.Content class="px-4">
 					<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-						The dashboard marks rejected files and lists the reason under each one. The companion result lists "Rejected by the companion" per path. Fix the named file (run <code class="font-mono">bun run content:check</code> in a clone, or ask the AI to reissue that file complete). Import again.
+						On the <a href="/setup/build#import" class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build your own lessons</a> page, rejected files are marked with the reason under each one. The companion result lists rejected files per path. Fix the named file (run <code class="font-mono">bun run content:check</code> in a clone, or ask the AI to reissue that file complete). Import again.
 					</p>
 				</Accordion.Content>
 			</Accordion.Item>
