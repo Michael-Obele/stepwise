@@ -6,6 +6,7 @@
         companionStatusDetail,
         refreshCompanionStatus,
     } from "#lib/runner/companionStatus.svelte";
+    import { toast } from "svelte-sonner";
 
     const runner = runnerStatus();
     let companionChecking = $state(false);
@@ -14,7 +15,11 @@
         if (companionChecking) return;
         companionChecking = true;
         try {
-            await refreshCompanionStatus();
+            const result = await refreshCompanionStatus();
+            const detail = companionStatusDetail(result);
+            if (result.kind === "ok") toast.success(detail);
+            else if (result.kind === "unknown") toast.message(detail);
+            else toast.error(detail);
         } finally {
             companionChecking = false;
         }

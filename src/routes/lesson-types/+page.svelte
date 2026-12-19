@@ -4,6 +4,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Accordion from '#lib/components/ui/accordion/index.js';
 	import type { PageProps } from './$types';
+	import { toast } from 'svelte-sonner';
 
 	let { data }: PageProps = $props();
 	const entries = $derived(data.entries);
@@ -25,8 +26,6 @@
 
 	let panelEl = $state<HTMLElement | null>(null);
 	let headingEl = $state<HTMLHeadingElement | null>(null);
-	let copied = $state(false);
-	let copyFailed = $state(false);
 
 	function validId(raw: string | null | undefined): string | null {
 		if (!raw) return null;
@@ -47,8 +46,6 @@
 	function selectType(id: string, opts: { scroll?: boolean; updateUrl?: boolean; focus?: boolean } = {}): void {
 		if (!entries.some((e) => e.id === id)) return;
 		selectedId = id;
-		copied = false;
-		copyFailed = false;
 		if (opts.updateUrl !== false) {
 			history.replaceState(null, '', '#' + id);
 		}
@@ -65,8 +62,6 @@
 			const id = idFromLocation();
 			if (id) {
 				selectedId = id;
-				copied = false;
-				copyFailed = false;
 				void revealPanel(true);
 			}
 		};
@@ -85,11 +80,9 @@
 		const text = 'In my next lesson, ' + lowered;
 		try {
 			await navigator.clipboard.writeText(text);
-			copied = true;
-			copyFailed = false;
+			toast.success('Copied. Paste it into your AI chat.');
 		} catch {
-			copied = false;
-			copyFailed = true;
+			toast.error('Copy failed. Select the text and copy it by hand.');
 		}
 	}
 </script>
@@ -159,12 +152,8 @@
 						onclick={() => void copyAskHint()}
 						class="min-h-11 rounded-md border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 					>
-						{copied ? 'Copied' : 'Copy prompt line'}
+						Copy prompt line
 					</Button>
-					<span class="sr-only" aria-live="polite">{copied ? 'Prompt line copied.' : ''}</span>
-					{#if copyFailed}
-						<p role="alert" class="w-full text-sm text-red-700 dark:text-red-300">Copy did not work here. Copy the sentence above by hand.</p>
-					{/if}
 				</div>
 
 				<div class="mt-4 min-w-0 max-w-3xl overflow-hidden rounded-xl border border-neutral-200 dark:border-pine-800">

@@ -54,8 +54,6 @@
 	let tokenProblem = $state(false);
 	let outdatedProblem = $state(false);
 	let currentOrigin = $state("");
-	let siteCopied = $state(false);
-	let copyFailed = $state(false);
 	// An https address (a tunnel in front of the companion) carries its own
 	// port, so the separate port field only applies to an http address.
 	let httpsHost = $derived(
@@ -104,11 +102,9 @@
 	async function copyText(text: string): Promise<void> {
 		try {
 			await navigator.clipboard.writeText(text);
-			copyFailed = false;
-			siteCopied = true;
+			toast.success("Site address copied.");
 		} catch {
-			siteCopied = false;
-			copyFailed = true;
+			toast.error("Copy failed. Select the text and copy it by hand.");
 		}
 	}
 	onMount(async () => {
@@ -186,8 +182,6 @@
 		);
 	}
 	async function checkConnection(announce = false) {
-		siteCopied = false;
-		copyFailed = false;
 		const loadingId = announce
 			? toast.loading("Checking companion...")
 			: undefined;
@@ -557,16 +551,9 @@
 					onclick={() => void copyText(window.location.origin)}
 					class="min-h-11 rounded-md border-neutral-300 bg-white px-3 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 				>
-					{siteCopied ? "Copied" : "Copy site address"}
+					Copy site address
 				</Button>
 			</div>
-			<span aria-live="polite" class="sr-only">
-				{siteCopied ? "Copied." : ""}
-			</span>
-			{#if copyFailed}<p class="mt-2" role="alert">
-					Copy did not work in this browser. Select the site address
-					above and copy it manually.
-				</p>{/if}
 			<p class="mt-2">
 				<a
 					href="/setup/help#troubleshooting"

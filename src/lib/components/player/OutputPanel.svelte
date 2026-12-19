@@ -2,6 +2,7 @@
 	import type { RunResult } from '#lib/runner/profiles';
 import { Button } from '#lib/components/ui/button/index.js';
 	import { extractRustErrorCodes } from '#lib/runner/errorcodes';
+	import { toast } from 'svelte-sonner';
 	let {
 		title = 'Output',
 		output,
@@ -91,23 +92,13 @@ import { Button } from '#lib/components/ui/button/index.js';
 			!!result &&
 			(result.kind === 'tests-failed' || (result.kind === 'ran' && result.stderr.trim().length > 0))
 	);
-	let fixCopied = $state(false);
-	let fixCopyFailed = $state(false);
-	$effect(() => {
-		void fixPrompt;
-		void result;
-		fixCopied = false;
-		fixCopyFailed = false;
-	});
 	async function copyFixPrompt() {
 		if (!fixPrompt) return;
 		try {
 			await navigator.clipboard.writeText(fixPrompt);
-			fixCopied = true;
-			fixCopyFailed = false;
+			toast.success('Fix prompt copied. Paste it into your AI chat.');
 		} catch {
-			fixCopied = false;
-			fixCopyFailed = true;
+			toast.error('Copy failed. Select the output text and copy it by hand.');
 		}
 	}
 </script>
@@ -170,9 +161,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 	{/if}
 	{#if showFixPrompt}
 		<div class="mt-3">
-			<Button variant="outline" type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">{fixCopied ? 'Copied fix prompt' : 'Copy fix prompt for AI'}</Button>
-			<span class="sr-only" aria-live="polite">{fixCopied ? 'Copied fix prompt' : ''}</span>
-			{#if fixCopyFailed}<p role="alert" class="mt-2 text-sm text-red-800 dark:text-red-300">Copy did not work here. Select the output text and copy it manually.</p>{/if}
+			<Button variant="outline" type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Copy fix prompt for AI</Button>
 		</div>
 	{/if}
 	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}
