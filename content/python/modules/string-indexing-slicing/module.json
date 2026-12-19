@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "string-indexing-slicing",
+  "title": "String indexing and slicing",
+  "outcome": "You can index and slice a Python string and build text with an f-string.",
+  "concepts": [
+    {
+      "id": "index-slice-f-strings",
+      "title": "Index, slice, and format strings",
+      "prerequisites": []
+    }
+  ],
+  "lessons": [
+    "01-index-slice-and-f-strings"
+  ]
+}

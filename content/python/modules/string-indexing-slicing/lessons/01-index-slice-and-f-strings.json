@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "01-index-slice-and-f-strings",
+  "title": "Index, slice, and format a string",
+  "concept": "index-slice-f-strings",
+  "prerequisites": [],
+  "minutes": 8,
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#strings",
+    "https://docs.python.org/3/reference/lexical_analysis.html#f-strings",
+    "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "You know variables and functions. Here you will index a string for one character, slice it for a part, and build text with an f-string."
+    },
+    {
+      "type": "showCode",
+      "say": "A number in brackets is an index. Index `0` means first character, `-1` means last character, and a colon slice starts at one position and stops before the end position.",
+      "lang": "python",
+      "code": "name = \"Python\"\nprint(name[0])\nprint(name[-1])\nprint(name[1:4])\nprint(name[:3])\nprint(name[3:])",
+      "expectedOutput": "P\nn\nyth\nPyt\nhon",
+      "focus": [
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "goal": "Store the string value",
+          "note": "`name` holds six characters, in order."
+        },
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "goal": "Pick single characters",
+          "note": "`[0]` is first and `[-1]` is last, counting from the end."
+        },
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "goal": "Slice a character range",
+          "note": "`[1:4]` starts at 1 and stops before 4. An omitted start or end uses the string end."
+        }
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the output. Which letters does `word[2:5]` take, and which letters does `word[-2:]` take?",
+      "lang": "python",
+      "code": "word = \"stepwise\"\nprint(word[2:5])\nprint(word[-2:])",
+      "question": "What does this program print?",
+      "choices": [
+        "epw\nse",
+        "epw\ne",
+        "step\nse"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "`[2:5]` takes indexes 2, 3, and 4 to spell `epw`, and `[-2:]` takes the last two letters to spell `se`. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)",
+      "whyOthers": [
+        "`[-2:]` takes two letters from the end, not one final letter. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)",
+        "`[2:5]` takes only three letters, so it cannot spell `step`. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)"
+      ]
+    },
+    {
+      "type": "showCode",
+      "say": "An f-string letter `f` before the quote marks the string for building. Fixed text stays, and the parts in braces are replaced by their values.",
+      "lang": "python",
+      "code": "name = \"Ada\"\nscore = 7\nprint(f\"{name} scored {score}\")\nprint(f\"First letter: {name[0]}\")",
+      "expectedOutput": "Ada scored 7\nFirst letter: A",
+      "focus": [
+        {
+          "lines": [
+            1,
+            2
+          ],
+          "goal": "Store values for building",
+          "note": "`name` holds text and `score` holds the number 7."
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "goal": "Build a formatted string",
+          "note": "The `f` prefix marks building, and the braces insert `name` and `score`."
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "goal": "Index inside an expression",
+          "note": "`name[0]` inside braces gives the first letter, `A`."
+        }
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the program. Choose the variable for the topic word, then the index for the first letter of `name`.",
+      "code": "name = \"Maya\"\ntopic = \"slicing\"\nprint(name + \" is practicing \" + {{blank1}})\nprint(name[{{blank2}}] + name[-1])",
+      "expectedOutput": "Maya is practicing slicing\nMa",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "topic",
+            "name",
+            "practicing"
+          ],
+          "answerIndex": 0,
+          "why": "`topic` supplies the missing topic word, `name` repeats Maya instead of the topic, and `practicing` repeats a word already printed. [Python Reference: F-strings](https://docs.python.org/3/reference/lexical_analysis.html#f-strings)"
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "0",
+            "1",
+            "-1"
+          ],
+          "answerIndex": 0,
+          "why": "`0` gives the first letter M, `1` gives the second letter a as the first letter, and `-1` gives the last letter a in the first position. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)"
+        }
+      ]
+    },
+    {
+      "type": "recall",
+      "say": "Recall the slice rule. Which slice starts at its first index and stops before its end index?",
+      "mode": "choice",
+      "template": "Slice `{{blank1}}` includes its start index and stops before its end index.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "[1:3]",
+            "[3:1]",
+            "[-1:0]"
+          ],
+          "answerIndex": 0,
+          "why": "`[1:3]` starts at 1 and stops before 3, `[3:1]` starts after its stop, and `[-1:0]` starts at the last character and stops at the first position. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)"
+        }
+      ],
+      "nextConcept": null
+    },
+    {
+      "type": "recap",
+      "say": "Keep three ideas. Index picks one character, a slice picks a range, and an f-string builds text from values.",
+      "bullets": [
+        "`[0]` gives the first character and `[-1]` gives the last character.",
+        "`name[1:4]` starts at index 1 and stops before index 4.",
+        "Omitted slice parts use the string ends, as in `name[:3]` and `name[3:]`.",
+        "An f-string builds text by replacing each part in braces with its value."
+      ],
+      "nextConcept": null
+    }
+  ]
+}
