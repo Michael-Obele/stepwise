@@ -374,7 +374,12 @@ try {
 					return jsonResponse({ error: 'invalid-request', message: 'Body needs {track: string} with a lowercase kebab track id.' }, 400, origin);
 				}
 				const trackId = body.track;
-				const rootReal = await realpath(contentRoot);
+				let rootReal: string;
+				try {
+					rootReal = await realpath(contentRoot);
+				} catch {
+					return jsonResponse({ error: 'delete-failed', message: 'Content folder could not be read.' }, 500, origin);
+				}
 				const target = join(contentRoot, trackId);
 				let targetReal: string;
 				try {
