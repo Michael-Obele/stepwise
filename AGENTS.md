@@ -5,6 +5,14 @@ runs on the learner's own machine, never on a Stepwise server.
 
 - Stack: Bun, SvelteKit with Svelte 5 runes, TypeScript, Tailwind CSS v4,
   shadcn-svelte components.
+- UI rule: use shadcn-svelte components to the max. Prefer shadcn-svelte and
+  Bits UI primitives over hand-rolled HTML controls. Verify names, props, and
+  install commands with the shadcn-svelte MCP, and add missing components with
+  the CLI (`bunx shadcn-svelte@latest add <name>`), never hand-write upstream
+  source.
+- Prompt skill: run the prompt-improver skill every time: look up facts in the
+  repo and memory, choose sensible defaults, act in the same turn, and only
+  ask one batched question for genuine owner forks.
 - Commands: `bun run check` (sync and type check), `bun test`,
   `bun run content:check` (lesson checker). Ask which port to use before
   starting a dev server; never restart a server someone else is running.

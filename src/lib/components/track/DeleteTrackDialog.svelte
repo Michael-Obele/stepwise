@@ -11,6 +11,7 @@
 		trackTitle,
 		lessonCount,
 		label = 'Delete track',
+		ariaLabel,
 		triggerClass = '',
 		refreshOnDelete = true,
 		onDeleted,
@@ -19,11 +20,13 @@
 		trackTitle: string;
 		lessonCount: number;
 		label?: string;
+		ariaLabel?: string;
 		triggerClass?: string;
 		refreshOnDelete?: boolean;
 		onDeleted?: () => void | Promise<void>;
 	} = $props();
 
+	const accessibleName = $derived(ariaLabel ?? 'Delete ' + trackTitle);
 	let open = $state(false);
 	let deleting = $state(false);
 	let error = $state('');
@@ -108,6 +111,7 @@
 <Button
 	type="button"
 	variant="outline"
+	aria-label={accessibleName}
 	onclick={openDialog}
 	class="min-h-11 rounded-md border-red-300 px-4 py-2 font-medium text-red-800 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950 {triggerClass}"
 >
@@ -121,7 +125,8 @@
 			<Dialog.Description>
 				This permanently removes its {lessonCount}
 				{lessonCount === 1 ? 'lesson' : 'lessons'} and track files from content/{trackId} on this
-				computer. You can paste a reply again to re-import it.
+				computer. Re-import an added track by pasting its reply again; built-in tracks can be
+				restored from the repo.
 			</Dialog.Description>
 		</Dialog.Header>
 		{#if error}

@@ -1,5 +1,5 @@
 import { getTrackCatalog, listTracks } from '#lib/content/load.server';
-import type { LessonMeta } from '#lib/content/load.server';
+import type { ConceptMeta, LessonMeta } from '#lib/content/load.server';
 import type { Module, Track } from '#lib/content/types';
 import type { PageServerLoad } from './$types';
 
@@ -7,6 +7,7 @@ export interface LessonListTrack {
 	track: Track;
 	modules: Module[];
 	lessons: LessonMeta[];
+	concepts: ConceptMeta[];
 	error: string | null;
 }
 
@@ -22,6 +23,7 @@ export const load: PageServerLoad = async () => {
 				track: catalog.track,
 				modules: catalog.modules,
 				lessons: catalog.lessons,
+				concepts: catalog.concepts,
 				error: null
 			});
 		} catch (err) {
@@ -29,6 +31,7 @@ export const load: PageServerLoad = async () => {
 				track,
 				modules: [],
 				lessons: [],
+				concepts: [],
 				error: err instanceof Error ? err.message : String(err)
 			});
 		}
