@@ -17,9 +17,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import { companionBaseUrl, getCompanionToken } from '#lib/runner/clientRun';
 	import {
-		companionStatus,
 		ensureCompanionStatusPolling,
-		refreshCompanionStatus,
+		resolveCompanionRequestBaseUrl,
 	} from '#lib/runner/companionStatus.svelte';
 	import type { Module, Track } from '#lib/content/types';
 	import { formatImportSuccess, formatImportSummary } from './importSummary';
@@ -156,27 +155,13 @@
 		| { kind: 'no-token' }
 		| { kind: 'error'; message: string };
 
-	// The saved address can be stale or point at another local tool while the
-	// companion is reachable on a probed fallback (loopback or LAN). Import uses
-	// the same resolved address the nav status reports as connected.
-	async function companionRequestBaseUrl(): Promise<string> {
-		if (companionStatus.kind === 'ok' && companionStatus.url) return companionStatus.url;
-		try {
-			const status = await refreshCompanionStatus();
-			if (status.url) return status.url;
-		} catch {
-			// Fall through to the saved address and its error text.
-		}
-		return companionBaseUrl();
-	}
-
 	async function postToCompanion(files: Record<string, string>): Promise<PostOutcome> {
 		const token = getCompanionToken();
 		if (!token) return { kind: 'no-token' };
 		importing = true;
 		let base = companionBaseUrl();
 		try {
-			base = await companionRequestBaseUrl();
+			base = await resolveCompanionRequestBaseUrl();
 			const response = await fetch(base + '/import-curriculum', {
 				method: 'POST',
 				headers: {

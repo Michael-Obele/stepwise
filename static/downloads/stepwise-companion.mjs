@@ -667,7 +667,7 @@ var init_exportImport = __esm(() => {
 // companion/index.ts
 import { randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
-import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, rename, stat, unlink, writeFile as writeFile2 } from "fs/promises";
+import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, rename, rm as rm2, stat, unlink, writeFile as writeFile2 } from "fs/promises";
 import { homedir, networkInterfaces } from "os";
 import { dirname as dirname3, join as join2, resolve as resolve2 } from "path";
 
@@ -1481,6 +1481,46 @@ try {
           }
         }
         return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
+      }
+      if (url.pathname === "/delete-track" && req.method === "POST") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        let body;
+        try {
+          body = await req.json();
+        } catch {
+          return jsonResponse({ error: "invalid-json", message: "Request body must be JSON." }, 400, origin);
+        }
+        if (typeof body.track !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(body.track)) {
+          return jsonResponse({ error: "invalid-request", message: "Body needs {track: string} with a lowercase kebab track id." }, 400, origin);
+        }
+        const trackId = body.track;
+        const rootReal = await realpath2(contentRoot);
+        const target = join2(contentRoot, trackId);
+        let targetReal;
+        try {
+          targetReal = await realpath2(target);
+        } catch {
+          return jsonResponse({ error: "not-found", message: 'Track "' + trackId + '" is not in the content folder.' }, 404, origin);
+        }
+        if (targetReal === rootReal || !isInsideRootRealpath(rootReal, targetReal)) {
+          return jsonResponse({ error: "invalid-request", message: "Track path escapes the content folder." }, 400, origin);
+        }
+        const targetStat = await stat(target).catch(() => null);
+        if (targetStat && !targetStat.isDirectory()) {
+          return jsonResponse({ error: "invalid-request", message: "Track path is not a folder." }, 400, origin);
+        }
+        try {
+          await rm2(target, { recursive: true, force: false });
+        } catch (err) {
+          console.error("Delete track failed: " + (err instanceof Error ? err.message : String(err)));
+          return jsonResponse({ error: "delete-failed", message: "Could not delete the track folder." }, 500, origin);
+        }
+        return jsonResponse({ ok: true, deleted: trackId }, 200, origin);
       }
       if (url.pathname === "/sync" && req.method === "POST") {
         const originProblem = originRejected(req);

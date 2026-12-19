@@ -1,9 +1,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { writeTargetEscapesRoot } from '#lib/content/pathSafety';
+import { isInsideRootRealpath, writeTargetEscapesRoot } from '#lib/content/pathSafety';
 import { mergeProgress, parseProgress, progressCounts } from '#lib/progress/exportImport';
 import type { ProgressExport } from '#lib/progress/exportImport';
 import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '#lib/runner/profiles';
@@ -354,6 +354,48 @@ try {
 					}
 				}
 				return jsonResponse({ written, rejected, targetDir: contentRoot }, 200, origin);
+			}
+			// POST /delete-track {track: string} removes one installed track folder under
+			// the local content root. Same origin + token gates as /run. The id is checked
+			// as a single kebab-case folder name, and its realpath must stay inside the
+			// content root, so traversal and symlink escapes are refused.
+			if (url.pathname === '/delete-track' && req.method === 'POST') {
+				const originProblem = originRejected(req);
+				if (originProblem) return originProblem;
+				const tokenProblem = tokenRejected(req);
+				if (tokenProblem) return tokenProblem;
+				let body: { track?: unknown };
+				try {
+					body = (await req.json()) as typeof body;
+				} catch {
+					return jsonResponse({ error: 'invalid-json', message: 'Request body must be JSON.' }, 400, origin);
+				}
+				if (typeof body.track !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(body.track)) {
+					return jsonResponse({ error: 'invalid-request', message: 'Body needs {track: string} with a lowercase kebab track id.' }, 400, origin);
+				}
+				const trackId = body.track;
+				const rootReal = await realpath(contentRoot);
+				const target = join(contentRoot, trackId);
+				let targetReal: string;
+				try {
+					targetReal = await realpath(target);
+				} catch {
+					return jsonResponse({ error: 'not-found', message: 'Track "' + trackId + '" is not in the content folder.' }, 404, origin);
+				}
+				if (targetReal === rootReal || !isInsideRootRealpath(rootReal, targetReal)) {
+					return jsonResponse({ error: 'invalid-request', message: 'Track path escapes the content folder.' }, 400, origin);
+				}
+				const targetStat = await stat(target).catch(() => null);
+				if (targetStat && !targetStat.isDirectory()) {
+					return jsonResponse({ error: 'invalid-request', message: 'Track path is not a folder.' }, 400, origin);
+				}
+				try {
+					await rm(target, { recursive: true, force: false });
+				} catch (err) {
+					console.error('Delete track failed: ' + (err instanceof Error ? err.message : String(err)));
+					return jsonResponse({ error: 'delete-failed', message: 'Could not delete the track folder.' }, 500, origin);
+				}
+				return jsonResponse({ ok: true, deleted: trackId }, 200, origin);
 			}
 			// POST /sync {progress: ProgressExport} merges one browser's progress
 			// into the companion's shared store and answers the merged copy plus

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto, invalidateAll } from '$app/navigation';
+	import DeleteTrackDialog from '#lib/components/track/DeleteTrackDialog.svelte';
 	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '#lib/progress/logic';
 	import { loadProgress } from '#lib/progress/store';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -166,4 +168,28 @@
 			</section>
 		{/each}
 	</div>
+
+	<section
+		aria-labelledby="delete-track-heading"
+		class="mt-10 rounded-xl border border-red-200 bg-red-50/40 p-5 dark:border-red-900 dark:bg-red-950/30"
+	>
+		<h2 id="delete-track-heading" class="text-lg font-semibold">Delete this language</h2>
+		<p class="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Remove this track and its lessons from this copy. Use this to test importing the track
+			again.
+		</p>
+		<div class="mt-3">
+			<DeleteTrackDialog
+				trackId={data.track.id}
+				trackTitle={data.track.title}
+				lessonCount={data.lessons.length}
+				label={`Delete ${data.track.title}`}
+				refreshOnDelete={false}
+				onDeleted={async () => {
+					await goto('/lessons');
+					await invalidateAll().catch(() => {});
+				}}
+			/>
+		</div>
+	</section>
 </main>

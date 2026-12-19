@@ -447,6 +447,47 @@ describe('companion routes', () => {
 		}
 	});
 
+	test('POST /delete-track without token gets 401', async () => {
+		const result = await httpCall('POST', '/delete-track', { body: { track: 'demo-track' } });
+		expect(result.status).toBe(401);
+	});
+
+	test('POST /delete-track removes only the named track folder', async () => {
+		const doomed = join(contentRoot, 'deleteme');
+		const kept = join(contentRoot, 'keepme');
+		await mkdir(join(doomed, 'modules', '01-basics', 'lessons'), { recursive: true });
+		await writeFile(join(doomed, 'track.json'), '{"id":"deleteme"}\n', 'utf8');
+		await mkdir(kept, { recursive: true });
+		await writeFile(join(kept, 'track.json'), '{"id":"keepme"}\n', 'utf8');
+		const result = await httpCall('POST', '/delete-track', {
+			origin: 'http://localhost:5173',
+			token,
+			body: { track: 'deleteme' },
+		});
+		expect(result.status).toBe(200);
+		expect(result.body).toEqual({ ok: true, deleted: 'deleteme' });
+		await expect(stat(doomed)).rejects.toThrow();
+		expect(await readFile(join(kept, 'track.json'), 'utf8')).toBe('{"id":"keepme"}\n');
+	});
+
+	test('POST /delete-track rejects traversal and symlink escapes', async () => {
+		const outside = join(tmpRoot, 'outside-delete-track');
+		await mkdir(outside, { recursive: true });
+		await writeFile(join(outside, 'track.json'), '{"id":"outside"}\n', 'utf8');
+		await symlink(outside, join(contentRoot, 'linked-track'));
+		for (const track of ['../outside-delete-track', 'linked-track', '../outside-delete-track/', '.']) {
+			const result = await httpCall('POST', '/delete-track', { token, body: { track } });
+			expect(result.status).toBe(400);
+			expect(await readFile(join(outside, 'track.json'), 'utf8')).toBe('{"id":"outside"}\n');
+		}
+	});
+
+	test('POST /delete-track returns 404 for a missing track', async () => {
+		const result = await httpCall('POST', '/delete-track', { token, body: { track: 'never-existed' } });
+		expect(result.status).toBe(404);
+		expect(result.body.error).toBe('not-found');
+	});
+
 	test('GET /nope gets 404', async () => {
 		const result = await httpCall('GET', '/nope');
 		expect(result.status).toBe(404);

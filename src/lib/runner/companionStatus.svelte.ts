@@ -78,6 +78,22 @@ export function setCompanionStatusFromChecks(
 }
 
 /**
+ * Base URL for companion requests: the resolved reachable companion address
+ * when known, otherwise probe and use the first answering candidate, else
+ * fall back to the saved address.
+ */
+export async function resolveCompanionRequestBaseUrl(): Promise<string> {
+	if (companionStatus.kind === 'ok' && companionStatus.url) return companionStatus.url;
+	try {
+		const status = await refreshCompanionStatus();
+		if (status.url) return status.url;
+	} catch {
+		// Fall through to the saved address and its error text.
+	}
+	return companionBaseUrl();
+}
+
+/**
  * Probe the saved address, then loopback and a private LAN fallback, and
  * store the mapped status with the address that answered. The saved address
  * is never rewritten. Concurrent calls share the in-flight check. No-op on
