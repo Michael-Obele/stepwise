@@ -123,7 +123,6 @@ import { Label } from '#lib/components/ui/label/index.js';
 	const posById = $derived(new Map(positions.map((p) => [p.node.id, p])));
 	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + NW), 0) + 16);
 	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + NH), 0) + 16);
-	const isTimeline = $derived(step.visual.kind === 'timeline');
 
 	function wrap(text: string, maxChars: number): string[] {
 		const words = text.split(/\s+/).filter(Boolean);
@@ -157,8 +156,8 @@ import { Label } from '#lib/components/ui/label/index.js';
 		return sub.length > 26 ? sub.slice(0, 25) + '…' : sub;
 	}
 	function centerY(pos: Pos, index: number, totalLines: number): number {
-		const blockTop = pos.y + NH / 2 - ((totalLines - 1) * 15) / 2;
-		return blockTop + index * 15 + 4;
+		const blockTop = pos.y + NH / 2 - ((totalLines - 1) * 17) / 2;
+		return blockTop + index * 17 + 4;
 	}
 	function edgeGeom(fromId: string, toId: string) {
 		const a = posById.get(fromId);
@@ -197,7 +196,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
 <div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
-	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class={isTimeline ? 'h-auto w-full min-w-[560px]' : 'h-auto max-w-none'}>
+	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class="h-auto w-full min-w-[640px]">
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
 				<path d="M0,0 L8,4 L0,8 z" fill="var(--diagram-edge)"></path>
@@ -208,7 +207,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 			{#if geom}
 				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" marker-end="url(#stepwise-arrow)" />
 				{#if edge.label}
-					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="10" fill="var(--diagram-edge)">{edge.label}</text>
+					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)">{edge.label}</text>
 				{/if}
 			{/if}
 		{/each}
@@ -230,15 +229,15 @@ import { Label } from '#lib/components/ui/label/index.js';
 					style={animateTransitions ? 'transition: fill 0.45s ease, stroke 0.45s ease' : undefined}
 				></rect>
 				{#each lines as line, li}
-					<text x={pos.x + NW / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="12" font-weight={isHighlighted ? '700' : '400'} fill="var(--diagram-node-text)">{line}</text>
+					<text x={pos.x + NW / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="14" font-weight={isHighlighted ? '700' : '400'} fill="var(--diagram-node-text)">{line}</text>
 				{/each}
 				{#if sub}
-					<text x={pos.x + NW / 2} y={centerY(pos, lines.length, total)} text-anchor="middle" font-size="10" font-style="italic" fill="var(--diagram-node-text)">{sub}</text>
+					<text x={pos.x + NW / 2} y={centerY(pos, lines.length, total)} text-anchor="middle" font-size="12" font-style="italic" fill="var(--diagram-node-text)">{sub}</text>
 				{/if}
 				{#if isHighlighted}
 					<g>
 						<circle cx={pos.x + NW - 2} cy={pos.y + 2} r="11" fill="var(--diagram-badge-bg)" stroke="var(--diagram-node-bg)" stroke-width="2"></circle>
-						<text x={pos.x + NW - 2} y={pos.y + 7} text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">{stage + 1}</text>
+						<text x={pos.x + NW - 2} y={pos.y + 7} text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">{stage + 1}</text>
 					</g>
 				{/if}
 			</g>

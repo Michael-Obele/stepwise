@@ -106,7 +106,7 @@
 	</p>
 
 	<div class="mt-8 grid min-w-0 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-		<nav aria-label="Lesson types" class="min-w-0 lg:sticky lg:top-20 lg:self-start">
+		<nav aria-label="Lesson types" class="min-w-0 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pb-2 lg:pr-1">
 			{#each groups as group (group.name)}
 				<div role="group" aria-labelledby={group.id} class={group.name === groups[0]?.name ? '' : 'mt-5'}>
 					<h2 id={group.id} class="text-xs font-bold tracking-wide text-neutral-600 uppercase dark:text-neutral-400">{group.name}</h2>
