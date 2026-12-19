@@ -172,6 +172,7 @@
 				tracks={data.tracks}
 				modulesByTrack={data.modulesByTrack}
 				catalogLessons={data.catalogLessons}
+				heading=""
 			/>
 		</div>
 	</section>
