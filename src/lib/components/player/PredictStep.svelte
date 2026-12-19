@@ -65,7 +65,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 <ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} {onShowAnswer} />
 {#if picked === undefined}<p class="mt-4 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Pick an answer to continue.' : 'Pick an answer first. Run appears after you choose.'}</p>{/if}
 {#if picked !== undefined && !examMode && noRunner}
-	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} /></div>
+	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} trackId={step.lang} /></div>
 {:else if picked !== undefined && !examMode}
 	<div class="mt-4">
 		<div class="flex flex-col items-start gap-1">

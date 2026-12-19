@@ -181,7 +181,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 	</div>
 	<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 	{#if noRunner}
-		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This example cannot run here.' }} /></div>
+		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This example cannot run here.' }} trackId={step.lang} /></div>
 	{:else if result}
 		<div class="mt-3"><OutputPanel title="Output" {result} {via} pairingBelow onRetry={() => void execute()} /></div>
 	{/if}

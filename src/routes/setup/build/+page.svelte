@@ -158,6 +158,9 @@
 					</Button>
 				</div>
 			{/if}
+			<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+				In the AI chat, reply <strong>go</strong> to accept its recommendations, or answer its questions. If it shows a plan for a new language, approve it. Paste its <strong>final</strong> reply (the one with the JSON block) in Step 2 below — its first questions-only reply will not import. A track is one language course; a module is a section of lessons inside it.
+			</p>
 			<p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 				Not sure which step type to ask for?
 				<a href="/lesson-types" class="inline-flex min-h-11 items-center rounded-md px-1 font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">See every lesson type with live examples</a>.
@@ -167,6 +170,9 @@
 
 	<section id="import" aria-labelledby="import-heading" class="mt-12 scroll-mt-32">
 		<h2 id="import-heading" class="text-2xl font-semibold">Step 2: Paste the reply</h2>
+		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
+			Paste the final reply only. Saving writes files into this copy of Stepwise through the companion helper app; without it, Import only checks the reply and offers a zip for a repo clone.
+		</p>
 		<div class="mt-4">
 			<CurriculumImport
 				tracks={data.tracks}
@@ -178,7 +184,7 @@
 	</section>
 
 	<section id="downloads" aria-labelledby="downloads-heading" class="mt-12 scroll-mt-32">
-		<h2 id="downloads-heading" class="text-2xl font-semibold">Downloads and checks</h2>
+		<h2 id="downloads-heading" class="text-2xl font-semibold">Downloads and checks (for developers)</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 			What you can add: new lessons in any track, a whole new module, or a whole new language track. Run <code class="font-mono">bun run content:check</code> in a clone to prove code samples compile.
 		</p>

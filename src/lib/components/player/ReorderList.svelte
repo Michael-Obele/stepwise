@@ -401,7 +401,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 
 {#if !examMode && lang !== undefined && allSolutionPlaced}
 	{#if profile === null}
-		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This code cannot run here.' }} /></div>
+		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This code cannot run here.' }} trackId={lang} /></div>
 	{:else}
 		<form {...runCode} class="hidden" aria-hidden="true">
 			<input {...runCode.fields.profile.as('text', 'go-run')} />

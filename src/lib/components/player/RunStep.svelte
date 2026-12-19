@@ -172,7 +172,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 <DocsLine {sources} />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 {#if noRunner}
-	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} /></div>
+	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} trackId={step.lang} /></div>
 {:else}
 <form {...runCode} class="hidden" aria-hidden="true">
 	<input {...runCode.fields.profile.as('text', 'go-run')} />

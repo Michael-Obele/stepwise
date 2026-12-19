@@ -457,6 +457,21 @@
 
 	const okCount = $derived(staged.filter((f) => f.ok).length);
 
+	const importedLesson = $derived.by(
+		(): { trackId: string; lessonId: string } | null => {
+			if (!importResult) return null;
+			const lessonPattern = /^([^/]+)\/modules\/[^/]+\/lessons\/([^/]+)\.json$/;
+			const lessons: Array<{ trackId: string; lessonId: string }> = [];
+			for (const writtenPath of importResult.written) {
+				const match = lessonPattern.exec(writtenPath.replace(/\\/g, '/'));
+				const trackId = match?.[1];
+				const lessonId = match?.[2];
+				if (trackId && lessonId) lessons.push({ trackId, lessonId });
+			}
+			return lessons.length === 1 ? (lessons[0] ?? null) : null;
+		},
+	);
+
 	async function importStaged(): Promise<void> {
 		const ready = staged.filter((f) => f.ok);
 		if (ready.length === 0 || importing) return;
@@ -502,13 +517,31 @@
 		<Textarea
 			id="import-paste"
 			bind:value={pasteText}
-			rows={6}
+			rows={10}
 			placeholder="Paste the JSON reply here"
-			class="field-sizing-fixed mt-1 w-full border-neutral-300 bg-white p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 md:text-xs"
+			class="field-sizing-fixed mt-1 w-full border-neutral-300 bg-white p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 md:text-sm"
 		/>
-		<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-			Your draft saves in this browser while you type.
-		</p>
+		<div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-neutral-500 dark:text-neutral-400">
+			<p>Your draft saves in this browser while you type.</p>
+			{#if pasteText}
+				<p>{pasteText.length} characters</p>
+			{/if}
+			<Button
+				type="button"
+				variant="outline"
+				onclick={async () => {
+					try {
+						const t = await navigator.clipboard.readText();
+						if (t) pasteText = t;
+					} catch {
+						toast.error('Clipboard read was blocked. Long-press the box and paste instead.');
+					}
+				}}
+				class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+			>
+				Paste from clipboard
+			</Button>
+		</div>
 	</div>
 
 	<div class="mt-3 flex flex-wrap items-center gap-3">
@@ -529,6 +562,9 @@
 			class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100"
 		>
 			{importError}
+			{#if importError.includes('JSON') || importError.includes('Stepwise')}
+				<span class="mt-1 block">Tip: paste the AI's final reply (the one with the JSON block) after you approve its plan. The first questions-only reply has no lesson JSON to import.</span>
+			{/if}
 		</p>
 	{/if}
 
@@ -564,8 +600,7 @@
 			aria-live="polite"
 		>
 			<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				To save directly, pair the companion. Or download the files and unzip them into your
-				content folder.
+				Import checked your reply, but saving into Stepwise needs the companion helper app — it writes the files and runs code on your machine. Pair it once, then import again. The zip download is for people running Stepwise from a repo clone.
 			</p>
 			<div class="mt-2 flex flex-wrap items-center gap-3">
 				<a
@@ -582,7 +617,7 @@
 						onclick={downloadPreviewZip}
 						class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 					>
-						Download lessons (.zip)
+						Download lessons (.zip, for a clone)
 					</Button>
 				{/if}
 				{#if staged.length > 0}
@@ -623,6 +658,14 @@
 				</div>
 			{/if}
 			<div class="mt-3 flex flex-wrap items-center gap-3">
+				{#if importedLesson}
+					<a
+						href={'/learn/' + importedLesson.trackId + '/' + importedLesson.lessonId}
+						class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+					>
+						Open my lesson
+					</a>
+				{/if}
 				<a
 					href={importedTrack ? '/' + importedTrack.id : '/lessons'}
 					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"

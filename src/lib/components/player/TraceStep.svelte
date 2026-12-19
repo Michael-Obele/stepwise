@@ -138,7 +138,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 
 	{#if runAvailable}
 		{#if noRunner}
-			<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This code cannot run here yet.' }} /></div>
+			<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This code cannot run here yet.' }} trackId={step.lang} /></div>
 		{:else}
 			<form {...runCode} class="hidden" aria-hidden="true">
 				<input {...runCode.fields.profile.as('text', 'go-run')} />

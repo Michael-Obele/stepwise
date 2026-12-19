@@ -350,7 +350,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 </form>
 
 {#if noRunner}
-	<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Download the exercise folder below, run its tests yourself, and submit as learner-attested.' }} /></div>
+	<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Download the exercise folder below, run its tests yourself, and submit as learner-attested.' }} trackId={step.lang} /></div>
 {:else if result}
 	<div class="mt-3"><OutputPanel title="Output" {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute(testProfileName, mergedTests)} /></div>
 {/if}

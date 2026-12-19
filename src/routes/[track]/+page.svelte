@@ -82,7 +82,7 @@
 		<p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">All lessons in this track are finished.</p>
 	{/if}
 	{#if data.readme}
-		<section aria-labelledby="track-readme-heading" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
+		<section id="install-and-runner-setup" aria-labelledby="track-readme-heading" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm scroll-mt-32">
 			<h2 id="track-readme-heading" class="text-lg font-semibold">Install and runner setup</h2>
 			<MarkdownText text={data.readme} class="mt-3" />
 		</section>

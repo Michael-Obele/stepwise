@@ -9,6 +9,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		note,
 		result,
 		via,
+		trackId,
 		onRetry,
 		fixPrompt,
 		pairingBelow = false
@@ -18,6 +19,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		note?: string;
 		result?: RunResult;
 		via?: string;
+		trackId?: string;
 		onRetry?: () => void;
 		fixPrompt?: string;
 		pairingBelow?: boolean;
@@ -31,6 +33,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		const key = result.profile.replace(/-(run|test)$/, '').toLowerCase();
 		return TOOL_NAMES[key] ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : result.profile);
 	});
+	const effectiveTrack = $derived.by(() => (trackId ?? (result?.kind === 'tool-missing' ? result.profile : '')).replace(/-(run|test)$/, ''));
 	// Stderr classification for a ran step: error-shaped text (an "error[..]" or
 	// "error:.." marker, or a line starting with "error") gets the error
 	// treatment; warning-only text (contains "warning", no error shape) gets
@@ -138,11 +141,13 @@ import { Button } from '#lib/components/ui/button/index.js';
 					<p class="mt-1 text-sm"><a class="underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none" href={result.installUrl} target="_blank" rel="noreferrer">Install instructions</a></p>
 				{:else}
 					<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">No runner for this language yet.</span> Profile {result.profile} has no runner in this app, so this code step cannot run here. Reading, predict, fill, and quiz steps still work.</p>
+					{#if effectiveTrack}<p class="mt-1 text-sm"><a href={'/' + effectiveTrack + '#install-and-runner-setup'} class="font-medium text-emerald-800 underline underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install and runner setup for this track</a></p>{/if}
 				{/if}
 				{#if pairingBelow}<p class="mt-1 text-sm text-neutral-900 dark:text-neutral-100">Pair the companion below to run code here.</p>{/if}
 				{@render retryButton()}
 			{:else}
 				<p class="text-sm text-neutral-900 dark:text-neutral-100"><span class="font-bold">Not run.</span> {result.reason}</p>
+				{#if result.kind === 'skipped' && result.reason.includes('No runner for this language yet') && trackId}<p class="mt-1 text-sm"><a href={'/' + trackId + '#install-and-runner-setup'} class="font-medium text-emerald-800 underline underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Install and runner setup for this track</a></p>{/if}
 				{#if pairingBelow}<p class="mt-1 text-sm text-neutral-900 dark:text-neutral-100">Pair the companion below to run code here.</p>{/if}
 				{@render retryButton()}
 			{/if}

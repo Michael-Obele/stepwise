@@ -363,6 +363,14 @@
                                 Start learning
                             </Button>
                         {/if}
+                        <Button
+                            href="/setup/build"
+                            variant="outline"
+                            type="button"
+                            class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover-edge transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
+                        >
+                            Make your own lesson
+                        </Button>
                         <a
                             href="#install"
                             class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover-edge transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
@@ -568,7 +576,7 @@
                                 download the skill file
                             </a>, get one JSON reply back, and paste it on the
                             <a
-                                href="/setup/build#import"
+                                href="/setup/build"
                                 class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >Build your own lessons page</a>. The same works for new lessons or a whole module in an existing track: the app updates its module file, and a new module updates track.json too. On a deployed copy, new lessons appear after a rebuild.
                         </p>
@@ -586,7 +594,7 @@
                         >
                             Code steps need a runner profile for that toolchain.
                             Reading steps work until then. See the <a
-                                href="/setup/build#import"
+                                href="/setup/build"
                                 class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                             >
                                 setup
@@ -1132,7 +1140,7 @@
                         class="mt-2 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
                     >
                         Ask any AI for one lesson JSON, then paste it on the <a
-                            href="/setup/build#import"
+                            href="/setup/build"
                             class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
                         >Build your own lessons page</a>.
                     </p>
