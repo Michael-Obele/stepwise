@@ -187,12 +187,16 @@ New language path, stated plainly:
 
 - A stepwise-add paste for any new track id imports into Stepwise today. Import accepts any lowercase kebab track id with the same folder layout.
 - Code-running steps need two things: the language toolchain installed on the user's machine, and a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That profile is app code, not part of the JSON paste, so never claim a brand-new language runs code with zero code changes.
-- Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app reading, say, showCode, predict, quiz, fill, diagram, match, order, trace, recall, and recap steps work while run and edit steps report "No runner for this language yet."
+- Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app code-executing steps report "No runner for this language yet" while reading, say, showCode, predict, quiz, fill, diagram, parsons, order, match, trace, spotbug, recall, and recap steps still display.
 - Write `profile` as the intended name (for example `kotlin-run`) and write all lessons normally.
 - Always include `readme` in the new-track object, written to `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for the user's per-language install and runner setup notes. It must contain:
   1. Toolchain install: the official install URL, exact install command(s), the verify command, and what its output looks like. Mark anything you are not sure of UNCONFIRMED.
-  2. Runner setup in Stepwise: concrete steps for a clone: install the toolchain, add the `<profile>` to `src/lib/runner/profiles.ts` (profile name, binary, arguments, timeout, install URL) and to the companion profile list in `companion/index.ts`, run `bun run companion:bundle`, and run `bun run check`. If you are a coding agent with repo access, you may make these app changes yourself and verify them.
-  3. One sentence stating that until the runner profile exists, code steps show "No runner for this language yet", while reading, predict, quiz, fill, diagram, match, order, trace, recall, and recap steps still work.
+  2. Runner setup in Stepwise: concrete steps for a clone:
+     - in `src/lib/runner/profiles.ts` add `<profile>` (and `<lang>-test` if needed) to the `ProfileName` union, `INSTALL_URLS`, `BINARIES`, `TIMEOUTS`, `KNOWN_PROFILES`, and `RUNNER_LANGUAGES`;
+     - add an explicit `runProfileInner` branch with the language's compile and run commands (never rely on the existing final else branch, which is Dart), plus a `profileForTest` mapping from `<profile>` to `<lang>-test` when edit tests are supported;
+     - in `src/lib/runner/clientRun.ts` add `runProfileForLang` and `testProfileFor` mappings from the step lang to `<profile>` and `<lang>-test`;
+     - add the profile names to the `PROFILES` list in `companion/index.ts`, rebuild with `bun run companion:bundle`, run `bun run check`, and verify one run step and one edit step in the app. If you are a coding agent with repo access, you may make these app changes yourself.
+  3. One sentence stating that until the runner profile exists, code-executing steps show "No runner for this language yet", while reading, say, showCode, predict, quiz, fill, diagram, parsons, order, match, trace, spotbug, recall, and recap steps still display.
   Keep the readme at most 200 KB.
 - In the final reply, after the USER CHECKLIST, add a RUNNER SETUP section for a new language track. Repeat the exact toolchain install and runner profile steps as a short numbered list, then one line saying the track imports now and its code steps stay unverified until the runner profile is added. Existing Dart, Go, Rust, and Python tracks do not need this section.
 
