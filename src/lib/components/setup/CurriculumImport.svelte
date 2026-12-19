@@ -501,6 +501,28 @@
 		importError = '';
 		companionDown = false;
 	}
+
+	async function pasteFromClipboard(): Promise<void> {
+		const box = document.getElementById('import-paste');
+		if (!navigator.clipboard?.readText) {
+			toast.error('This browser cannot read the clipboard here. Tap the box and paste instead.');
+			box?.focus();
+			return;
+		}
+		try {
+			const t = await navigator.clipboard.readText();
+			if (t) {
+				pasteText = t;
+				toast.success('Pasted from clipboard.');
+			} else {
+				toast.error('Clipboard is empty. Copy the AI reply first, then try again.');
+				box?.focus();
+			}
+		} catch {
+			toast.error('Clipboard read was blocked by the browser. Tap the box and paste instead.');
+			box?.focus();
+		}
+	}
 </script>
 
 <div id={id} class="w-full min-w-0">
@@ -529,14 +551,7 @@
 			<Button
 				type="button"
 				variant="outline"
-				onclick={async () => {
-					try {
-						const t = await navigator.clipboard.readText();
-						if (t) pasteText = t;
-					} catch {
-						toast.error('Clipboard read was blocked. Long-press the box and paste instead.');
-					}
-				}}
+				onclick={() => void pasteFromClipboard()}
 				class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 			>
 				Paste from clipboard
