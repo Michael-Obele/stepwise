@@ -26,7 +26,7 @@ Never start by generating files. Before generating anything, ask the user these 
 2. Which track or new language: an existing track (dart/go/rust/python or an imported track id), or the name of a new language to start.
 3. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
 4. How much: number of lessons or modules and rough minutes each.
-5. For a new language only: toolchain install URL, exact install command(s), and verify command you found on the official site. Always include a `<track>/README.md` with runner setup steps unless the user explicitly says not to.
+5. Toolchain install, whenever lessons will run code: toolchain install URL, exact install command(s), and verify command you found on the official site. Mandatory for a new language, where you always include a `<track>/README.md` with runner setup steps unless the user explicitly says not to. For an existing or imported track, ask only if its toolchain may not be installed yet or is not Dart, Go, Rust, or Python (Setup > Run code > Toolchains at /setup/run#toolchains already covers those four); skip it if the user says the toolchain is already installed.
 6. Anything I must not assume?
 
 Never ask the user to paste `track.json`, `module.json`, or any existing file. Name an existing track by its id string in the paste; the app derives the track and module updates.
@@ -188,7 +188,7 @@ New language path, stated plainly:
 - Code-running steps need two things: the language toolchain installed on the user's machine, and a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That profile is app code, not part of the JSON paste, so never claim a brand-new language runs code with zero code changes.
 - Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app code-executing steps report "No runner for this language yet" while reading, say, showCode, predict, quiz, fill, diagram, parsons, order, match, trace, spotbug, recall, and recap steps still display.
 - Write `profile` as the intended name (for example `kotlin-run`) and write all lessons normally.
-- Always include `readme` in the new-track object, written to `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for the user's per-language install and runner setup notes. It must contain:
+- Always include `readme` in the new-track object, written to `<track>/README.md` at the track root. The import writes it to disk and Stepwise shows it on the track page under Install and runner setup (never in the lesson player); it exists for the user's per-language install and runner setup notes. It must contain:
   1. Toolchain install: the official install URL, exact install command(s), the verify command, and what its output looks like. Mark anything you are not sure of UNCONFIRMED.
   2. Runner setup in Stepwise: concrete steps for a clone:
      - in `src/lib/runner/profiles.ts` add `<profile>` (and `<lang>-test` if needed) to the `ProfileName` union, `INSTALL_URLS`, `BINARIES`, `TIMEOUTS`, `KNOWN_PROFILES`, and `RUNNER_LANGUAGES`;
@@ -197,7 +197,7 @@ New language path, stated plainly:
      - add the profile names to the `PROFILES` list in `companion/index.ts`, rebuild with `bun run companion:bundle`, run `bun run check`, and verify one run step and one edit step in the app. If you are a coding agent with repo access, you may make these app changes yourself.
   3. One sentence stating that until the runner profile exists, code-executing steps show "No runner for this language yet", while reading, say, showCode, predict, quiz, fill, diagram, parsons, order, match, trace, spotbug, recall, and recap steps still display.
   Keep the readme at most 200 KB.
-- In the final reply, after the USER CHECKLIST, add a RUNNER SETUP section for a new language track. Repeat the exact toolchain install and runner profile steps as a short numbered list, then one line saying the track imports now and its code steps stay unverified until the runner profile is added. Existing Dart, Go, Rust, and Python tracks do not need this section.
+- In the final reply, after the USER CHECKLIST, add a RUNNER SETUP section for a new language track. Repeat the exact toolchain install and runner profile steps as a short numbered list, then one line saying the track imports now and its code steps stay unverified until the runner profile is added. Existing Dart, Go, Rust, and Python tracks do not need that section, but a profile existing in the app does not mean the toolchain is installed on the learner's machine: unless the user said it is already installed, name the toolchain in the plan and add its official install URL and verify command as the last numbered item of the USER CHECKLIST (for Dart, Go, Rust, and Python, pointing to Stepwise Setup > Run code > Toolchains at /setup/run#toolchains is enough). Stepwise displays the track readme on the track page under Install and runner setup, but never in the lesson player, so install guidance the learner must see before starting also belongs in the plan and final reply, not only in the readme.
 
 ## Roadmap note: full new languages
 

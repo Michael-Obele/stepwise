@@ -49,6 +49,21 @@ export function getTrack(id: string): Promise<Track> {
 	return readJson<Track>(join(root(), id, 'track.json'));
 }
 
+// Track README (imported install and runner notes) shown on the track page
+// under "Install and runner setup". Missing, empty, or unreadable means no
+// card, never a page error. Capped at the same 200 KB the importer accepts.
+export async function getTrackReadme(id: string): Promise<string | null> {
+	assertValidId(id, 'track');
+	try {
+		const path = join(root(), id, 'README.md');
+		await assertInsideContentRoot(path);
+		const text = await readFile(path, 'utf8');
+		return text.trim() ? text.slice(0, 200 * 1024) : null;
+	} catch {
+		return null;
+	}
+}
+
 export function getModule(trackId: string, moduleId: string): Promise<Module> {
 	assertValidId(trackId, 'track');
 	assertValidId(moduleId, 'module');
@@ -156,7 +171,7 @@ export async function listAllLessons(prelistedTracks?: Track[]): Promise<Array<{
 
 export async function getTrackCatalog(
 	trackId: string
-): Promise<{ track: Track; modules: Module[]; lessons: LessonMeta[]; concepts: ConceptMeta[] }> {
+): Promise<{ track: Track; modules: Module[]; lessons: LessonMeta[]; concepts: ConceptMeta[]; readme: string | null }> {
 	assertValidId(trackId, 'track');
 	const track = await getTrack(trackId);
 	const modules: Module[] = [];
@@ -182,7 +197,7 @@ export async function getTrackCatalog(
 			});
 		}
 	}
-	return { track, modules, lessons, concepts };
+	return { track, modules, lessons, concepts, readme: await getTrackReadme(trackId) };
 }
 
 export async function getConceptData(

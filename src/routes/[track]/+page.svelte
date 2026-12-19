@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import DeleteTrackDialog from '#lib/components/track/DeleteTrackDialog.svelte';
+	import MarkdownText from '#lib/components/player/MarkdownText.svelte';
 	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '#lib/progress/logic';
 	import { loadProgress } from '#lib/progress/store';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -79,6 +80,12 @@
 		</section>
 	{:else if mounted && storageOk && data.lessons.length > 0 && finishedCount > 0 && finishedCount === data.lessons.length}
 		<p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">All lessons in this track are finished.</p>
+	{/if}
+	{#if data.readme}
+		<section aria-labelledby="track-readme-heading" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
+			<h2 id="track-readme-heading" class="text-lg font-semibold">Install and runner setup</h2>
+			<MarkdownText text={data.readme} class="mt-3" />
+		</section>
 	{/if}
 	<div class="mt-8 flex flex-col gap-4">
 		{#if data.lessons.length > 0}

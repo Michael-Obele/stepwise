@@ -9,7 +9,7 @@ Before generating anything, ask me these questions in ONE message with your reco
 (2) Which track or new language: an existing track (dart, go, rust, python, or an imported track id), or the name of a new language to start.
 (3) Learner level: complete beginner, knows another language, or advanced. This sets worked-example depth.
 (4) Amount: number of lessons or modules, and rough minutes for each lesson.
-(5) New language only: the official toolchain install URL, the exact install command(s), and the verify command you are confident about from the official documentation. Always plan a readme with the runner setup steps below, and mark UNCONFIRMED next to any URL or command you are not sure is correct.
+(5) Toolchain install, whenever the lessons will run code: the official toolchain install URL, the exact install command(s), and the verify command you are confident about from the official documentation. For a new language this is mandatory, and you always plan a readme with the runner setup steps below. For an existing or imported track, ask only if its toolchain may not be installed yet or is not one of dart, go, rust, python (Stepwise Setup > Run code > Toolchains at /setup/run#toolchains already covers those four); if the user says the toolchain is already installed, do not ask again. Mark UNCONFIRMED next to any URL or command you are not sure is correct.
 (6) Anything I must not assume?
 Then propose the concrete plan: the track or new language, modules, concepts with prerequisites, the lesson list with titles, and for an exam or mini-game the recommended time limit and pass mark. In the plan message, list any source URL or install URL you are not sure exists and mark it UNCONFIRMED; prefer official pages you are sure about over unsure ones. Wait for my approval of the plan, then generate.
 
@@ -186,9 +186,9 @@ NEW LANGUAGE HONESTY RULE
      - run `bun run check` and verify one run step and one edit step in the app. If you are a coding agent with repo access, you may make these app changes yourself.
   3. One sentence saying that until the runner profile exists, code-executing steps show "No runner for this language yet", while reading, say, showCode, predict, quiz, fill, diagram, parsons, order, match, trace, spotbug, recall, and recap steps still display.
   Keep the readme at most 200 KB.
-- The app ignores README.md when serving lessons; it exists for my install and runner setup notes.
+- Stepwise displays README.md on the track page under Install and runner setup, but the lesson player never shows it; it exists for my install and runner setup notes. Install guidance the learner must see before starting therefore belongs in your plan and final reply as well, not only in the readme.
 - For a new language track, add a section headed RUNNER SETUP after USER CHECKLIST in your final reply. It must repeat the exact steps for installing the toolchain and adding the runner profile, as a short numbered list I can follow. Then add one line saying the track imports now and its code steps stay unverified until the runner profile is added. Nothing else after that.
-- For dart, go, rust, python, and imported tracks whose profile already exists, code steps run on my machine; do not add a new-language runner setup section for them.
+- For dart, go, rust, python, and imported tracks whose profile already exists, do not add a new-language runner setup section: no clone steps to add a profile are needed. But a profile existing in the app does not mean the toolchain is installed on the learner's machine. Unless the user said it is already installed, name the toolchain to install in the plan, and add its official install URL and verify command as the last numbered item of USER CHECKLIST in the final reply. For dart, go, rust, and python that item may instead point to Stepwise Setup > Run code > Toolchains (/setup/run#toolchains), which already lists those four.
 
 OUTPUT PROTOCOL (only after the plan is approved)
 - Emit as described in WHAT TO OUTPUT above: one stepwise-add JSON object in one fenced json block per reply. Short text around the block is fine, because the app reads the whole reply.
