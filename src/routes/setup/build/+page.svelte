@@ -6,6 +6,9 @@
 	import * as Collapsible from '#lib/components/ui/collapsible/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Label } from '#lib/components/ui/label/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { buildCatalogOverview, trackLessonCount, NEW_TRACK_SELECTION } from './catalogOverview';
 	import { toast } from 'svelte-sonner';
 	import { useHighlightedCode } from '#lib/components/hooks/use-highlighted-code.svelte.js';
 	import type { PageProps } from './$types';
@@ -28,6 +31,10 @@
 	let promptError = $state(false);
 	let promptOpen = $state(false);
 	let promptPromise: Promise<string> | undefined;
+	let selectedTrack = $state('');
+	const catalogOverview = $derived(buildCatalogOverview(selectedTrack, data.tracks, data.modulesByTrack, data.catalogLessons));
+	const copyText = $derived(catalogOverview ? buildPrompt + '\n\n' + catalogOverview : buildPrompt);
+	const selectedTrackTitle = $derived(data.tracks.find((t) => t.id === selectedTrack)?.title ?? null);
 
 	async function loadPrompt(): Promise<string> {
 		if (!promptPromise) {
@@ -56,10 +63,10 @@
 
 	async function copyPrompt(): Promise<void> {
 		try {
-			const text = await loadPrompt();
-			if (!text) throw new Error('prompt unavailable');
-			await navigator.clipboard.writeText(text);
-			toast.success('Prompt copied. Paste it into any AI chat or coding agent.');
+			await loadPrompt();
+			if (!copyText) throw new Error('prompt unavailable');
+			await navigator.clipboard.writeText(copyText);
+			toast.success(catalogOverview ? 'Prompt copied with your catalog attached. Paste it into any AI chat or coding agent.' : 'Prompt copied. Paste it into any AI chat or coding agent.');
 		} catch {
 			toast.error('Copy failed. Open the prompt and copy it by hand.');
 			promptOpen = true;
@@ -110,6 +117,27 @@
 			<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
 				The prompt tells the AI to ask a few questions, then reply with one JSON block. It never asks for your files.
 			</p>
+			<div class="mt-4">
+				<Label for="catalog-track" class="leading-5 font-medium">Your lesson continues</Label>
+				<Select.Root type="single" value={selectedTrack} onValueChange={(v) => (selectedTrack = v)} items={[...data.tracks.map((t) => ({ value: t.id, label: t.title + ' (' + t.id + ') — ' + trackLessonCount(t.id, data.catalogLessons) + ' lessons' })), { value: NEW_TRACK_SELECTION, label: 'A new language (not listed yet)' }]}>
+					<Select.Trigger id="catalog-track" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 font-medium dark:border-input dark:bg-pine-800 sm:w-96">
+						<Select.Value placeholder="Choose a language (optional)" />
+					</Select.Trigger>
+					<Select.Content>
+						{#each data.tracks as t (t.id)}<Select.Item value={t.id} label={t.title + ' (' + t.id + ') — ' + trackLessonCount(t.id, data.catalogLessons) + ' lessons'}>{t.title} ({t.id}) — {trackLessonCount(t.id, data.catalogLessons)} lessons</Select.Item>{/each}
+						<Select.Item value={NEW_TRACK_SELECTION} label="A new language (not listed yet)">A new language (not listed yet)</Select.Item>
+					</Select.Content>
+				</Select.Root>
+				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+					{#if selectedTrack === NEW_TRACK_SELECTION}
+						New language: the copied prompt will say this track is brand-new, so the AI starts it from Step 0.
+					{:else if selectedTrackTitle}
+						{selectedTrackTitle} selected: its modules, concepts and lessons will be attached to the copied prompt so the AI continues from them instead of guessing.
+					{:else}
+						Optional: pick the language your lesson belongs to so the AI sees your existing lessons and continues from them. Leave unchosen to copy the plain prompt.
+					{/if}
+				</p>
+			</div>
 			<div class="mt-3 flex flex-wrap items-center gap-3">
 				<Button
 					type="button"
@@ -303,7 +331,7 @@
 		{#if promptError}
 			<p role="alert" class="text-sm text-red-700 dark:text-red-300">The prompt could not be loaded from this site.</p>
 		{:else}
-			<pre class="max-h-[60vh] overflow-auto rounded-md border border-neutral-200 bg-white p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-900">{buildPrompt || 'Loading the prompt...'}</pre>
+			<pre class="max-h-[60vh] overflow-auto rounded-md border border-neutral-200 bg-white p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap dark:border-pine-800 dark:bg-pine-900">{copyText || 'Loading the prompt...'}</pre>
 		{/if}
 		<Dialog.Footer>
 			<Button
