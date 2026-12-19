@@ -306,7 +306,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 				aria-controls="edit-file-panel"
 				disabled={busy}
 				onclick={() => void selectFile(path)}
-				class="inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white hover:bg-emerald-700' : 'border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100'}"
+				class="inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white hover-accent' : 'border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100'}"
 			>{path}</Button>
 		{/each}
 	</div>
@@ -413,7 +413,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 			disabled={busy || !runnable}
 			aria-describedby={!runnable || step.demo ? 'edit-run-hint' : undefined}
 			onclick={() => void execute(runProfileName)}
-			class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+			class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
 		>{busy ? 'Running…' : 'Run'}</Button>
 		{#if !runnable || step.demo}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">{step.demo ? 'Run uses your test values above.' : 'No main function to run in this lesson. Check runs the tests for this code.'}</p>{/if}
 	</div>
@@ -422,7 +422,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 		data-primary-action="check"
 		disabled={busy}
 		onclick={() => void doCheck()}
-		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
 	>{busy ? 'Checking…' : 'Check'}</Button>{/if}
 	<Button variant="outline"
 		type="button"

@@ -287,7 +287,7 @@
 			variant="default"
 			disabled={asking}
 			onclick={() => void ask()}
-			class="mt-3 min-h-11 rounded-md bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			class="mt-3 min-h-11 rounded-md bg-emerald-700 px-4 py-2 text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>{asking ? 'Asking your AI...' : 'Ask AI'}</Button>
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Sent to the AI address you saved. Your key never leaves this browser except to that address.</p>
 
@@ -299,7 +299,7 @@
 				type="button"
 				variant="ghost"
 				onclick={clearConversation}
-				class="mt-1 min-h-11 text-neutral-600 underline hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-400"
+				class="mt-1 min-h-11 text-neutral-600 underline hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400"
 			>Clear conversation</Button>
 		{/if}
 	{/if}

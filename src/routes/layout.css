@@ -213,3 +213,68 @@ html[data-motion="reduce"] * {
 	background-color: #5f8a77;
 }
 
+
+/* Hover intents ------------------------------------------------------------
+   Buttons used to spell out a light/dark hover pair on every element. These
+   carry the pair once, named by what the hover does, in light and dark.
+   The doubled :hover keeps them ahead of a component variant's own hover:bg-*
+   utility, which Tailwind emits later in the same layer. */
+@utility hover-invert {
+	@media (hover: hover) {
+		&:hover:hover {
+			background-color: var(--color-neutral-800);
+		}
+		&:where(.dark, .dark *):hover:hover {
+			background-color: var(--color-neutral-200);
+		}
+	}
+}
+
+@utility hover-accent {
+	@media (hover: hover) {
+		&:hover:hover {
+			background-color: var(--color-emerald-800);
+		}
+	}
+}
+
+@utility hover-link {
+	@media (hover: hover) {
+		&:hover:hover {
+			color: var(--color-emerald-800);
+		}
+		&:where(.dark, .dark *):hover:hover {
+			color: var(--color-emerald-300);
+		}
+	}
+}
+
+@utility hover-edge {
+	@media (hover: hover) {
+		&:hover:hover {
+			border-color: var(--color-emerald-600);
+		}
+		&:where(.dark, .dark *):hover:hover {
+			border-color: var(--color-emerald-500);
+		}
+	}
+}
+
+@utility hover-quiet {
+	@media (hover: hover) {
+		&:hover:hover {
+			background-color: transparent;
+		}
+	}
+}
+
+@utility hover-surface {
+	@media (hover: hover) {
+		&:hover:hover {
+			background-color: var(--color-muted);
+		}
+		&:where(.dark, .dark *):hover:hover {
+			background-color: color-mix(in oklab, var(--color-muted) 50%, transparent);
+		}
+	}
+}

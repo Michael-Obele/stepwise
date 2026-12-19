@@ -1,6 +1,5 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { assertValidId, getModule, getTrack, listTracks } from '#lib/content/load.server';
 
@@ -15,7 +14,7 @@ async function assertInsideContentRoot(path: string): Promise<void> {
 }
 
 function notFound(): Response {
-	return json({ error: 'not found' }, { status: 404 });
+	return Response.json({ error: 'not found' }, { status: 404 });
 }
 
 export const GET: RequestHandler = async ({ params }) => {

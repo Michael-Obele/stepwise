@@ -167,7 +167,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'showcode-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
 				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="showcode-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>

@@ -1,41 +1,74 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { COMPANION_HOST_KEY, COMPANION_PORT_KEY, companionBaseUrl, companionHealthAt, shouldWriteCompanionStatus, defaultCompanionHost, getCompanionHost, isPrivateLanHost, getCompanionPort, getCompanionToken, normalizeCompanionHost, saveCompanionHost, saveCompanionPort, saveCompanionToken, splitCompanionAddress, verifyCompanionToken } from '#lib/runner/clientRun';
-	import { companionStatus, companionStatusPhrase, ensureCompanionStatusPolling, mapCompanionStatusKind, setCompanionStatusFromChecks } from '#lib/runner/companionStatus.svelte';
-	import { toast } from 'svelte-sonner';
-	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-	import EyeIcon from '@lucide/svelte/icons/eye';
-	import EyeOffIcon from '@lucide/svelte/icons/eye-off';
-	import * as CodeBlock from '#lib/components/ui/code-block/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
-	import { Label } from '#lib/components/ui/label/index.js';
-	let { onTokenSaved, forceOpen = false }: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
-	let draft = $state('');
+	import { onMount } from "svelte";
+	import {
+		COMPANION_HOST_KEY,
+		COMPANION_PORT_KEY,
+		companionBaseUrl,
+		companionHealthAt,
+		shouldWriteCompanionStatus,
+		defaultCompanionHost,
+		getCompanionHost,
+		isPrivateLanHost,
+		getCompanionPort,
+		getCompanionToken,
+		normalizeCompanionHost,
+		saveCompanionHost,
+		saveCompanionPort,
+		saveCompanionToken,
+		splitCompanionAddress,
+		verifyCompanionToken,
+	} from "#lib/runner/clientRun";
+	import {
+		companionStatus,
+		companionStatusPhrase,
+		ensureCompanionStatusPolling,
+		mapCompanionStatusKind,
+		setCompanionStatusFromChecks,
+	} from "#lib/runner/companionStatus.svelte";
+	import { toast } from "svelte-sonner";
+	import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+	import EyeIcon from "@lucide/svelte/icons/eye";
+	import EyeOffIcon from "@lucide/svelte/icons/eye-off";
+	import * as CodeBlock from "#lib/components/ui/code-block/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Input } from "#lib/components/ui/input/index.js";
+	import { Label } from "#lib/components/ui/label/index.js";
+	let {
+		onTokenSaved,
+		forceOpen = false,
+	}: { onTokenSaved?: () => void; forceOpen?: boolean } = $props();
+	let draft = $state("");
 	let showToken = $state(false);
 	let draftHost = $state(
-		typeof window !== 'undefined' ? defaultCompanionHost(window.location.hostname) : '127.0.0.1',
+		typeof window !== "undefined"
+			? defaultCompanionHost(window.location.hostname)
+			: "127.0.0.1",
 	);
-	let hostProblem = $state('');
+	let hostProblem = $state("");
 	let draftPort = $state<number>(18923);
-	let status = $state('No companion token saved in this browser yet.');
-	let originProblem = $state<{ origin: string; configPath: string | null } | null>(null);
+	let status = $state("No companion token saved in this browser yet.");
+	let originProblem = $state<{
+		origin: string;
+		configPath: string | null;
+	} | null>(null);
 	let tokenProblem = $state(false);
 	let outdatedProblem = $state(false);
-	let currentOrigin = $state('');
+	let currentOrigin = $state("");
 	let siteCopied = $state(false);
 	let copyFailed = $state(false);
 	// An https address (a tunnel in front of the companion) carries its own
 	// port, so the separate port field only applies to an http address.
-	let httpsHost = $derived((normalizeCompanionHost(draftHost) ?? '').startsWith('https://'));
+	let httpsHost = $derived(
+		(normalizeCompanionHost(draftHost) ?? "").startsWith("https://"),
+	);
 	// Unsaved pairing drafts survive navigation in localStorage (same
 	// posture as the saved token). Precedence per field on load: saved
 	// endpoint value > draft > smart/initial default. The autosave effect
 	// is gated until drafts have loaded, and suppressed after a successful
 	// Save (which clears the draft keys) until the next user edit.
-	const DRAFT_TOKEN_KEY = 'stepwise-companion-draft-token';
-	const DRAFT_HOST_KEY = 'stepwise-companion-draft-host';
-	const DRAFT_PORT_KEY = 'stepwise-companion-draft-port';
+	const DRAFT_TOKEN_KEY = "stepwise-companion-draft-token";
+	const DRAFT_HOST_KEY = "stepwise-companion-draft-host";
+	const DRAFT_PORT_KEY = "stepwise-companion-draft-port";
 	// A check against one address must not hang the pairing box or the
 	// shared status forever when a tunnel accepts /health but stalls.
 	const COMPANION_CHECK_TIMEOUT_MS = 4000;
@@ -48,11 +81,14 @@
 		if (!draftsLoaded || draftAutosaveSuppressed) return;
 		const timer = setTimeout(() => {
 			try {
-				if (token.trim().length > 0) localStorage.setItem(DRAFT_TOKEN_KEY, token);
+				if (token.trim().length > 0)
+					localStorage.setItem(DRAFT_TOKEN_KEY, token);
 				else localStorage.removeItem(DRAFT_TOKEN_KEY);
-				if (host.trim().length > 0) localStorage.setItem(DRAFT_HOST_KEY, host);
+				if (host.trim().length > 0)
+					localStorage.setItem(DRAFT_HOST_KEY, host);
 				else localStorage.removeItem(DRAFT_HOST_KEY);
-				if (Number.isFinite(port)) localStorage.setItem(DRAFT_PORT_KEY, String(port));
+				if (Number.isFinite(port))
+					localStorage.setItem(DRAFT_PORT_KEY, String(port));
 				else localStorage.removeItem(DRAFT_PORT_KEY);
 			} catch {
 				// Storage unavailable (private mode, quota): drafts simply do not persist.
@@ -60,7 +96,11 @@
 		}, 400);
 		return () => clearTimeout(timer);
 	});
-	const allowedOriginsSnippet = $derived('"allowedOrigins": ["' + (currentOrigin || originProblem?.origin || '') + '"]');
+	const allowedOriginsSnippet = $derived(
+		'"allowedOrigins": ["' +
+			(currentOrigin || originProblem?.origin || "") +
+			'"]',
+	);
 	async function copyText(text: string): Promise<void> {
 		try {
 			await navigator.clipboard.writeText(text);
@@ -76,7 +116,8 @@
 		// A saved host wins; otherwise prefill from this page's hostname so a
 		// phone that opened the site via this PC's LAN address defaults to it.
 		const savedHost =
-			typeof localStorage !== 'undefined' && localStorage.getItem(COMPANION_HOST_KEY) !== null
+			typeof localStorage !== "undefined" &&
+			localStorage.getItem(COMPANION_HOST_KEY) !== null
 				? getCompanionHost()
 				: null;
 		// A saved loopback address is certainly wrong when this page itself was
@@ -87,7 +128,9 @@
 		// only to the saved value, never to a draft.
 		const readDraft = (key: string): string | null => {
 			try {
-				return typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
+				return typeof localStorage === "undefined"
+					? null
+					: localStorage.getItem(key);
 			} catch {
 				return null;
 			}
@@ -95,11 +138,14 @@
 		const draftHostSaved = readDraft(DRAFT_HOST_KEY);
 		const savedHostDemoted =
 			savedHost !== null &&
-			savedHost === '127.0.0.1' &&
+			savedHost === "127.0.0.1" &&
 			isPrivateLanHost(window.location.hostname);
 		if (savedHost !== null && !savedHostDemoted) {
 			draftHost = savedHost;
-		} else if (draftHostSaved !== null && draftHostSaved.trim().length > 0) {
+		} else if (
+			draftHostSaved !== null &&
+			draftHostSaved.trim().length > 0
+		) {
 			draftHost = draftHostSaved;
 		} else {
 			draftHost = defaultCompanionHost(window.location.hostname);
@@ -115,81 +161,120 @@
 				: Number.NaN;
 		draftPort =
 			hasSavedPort ||
-			!(Number.isInteger(parsedDraftPort) && parsedDraftPort >= 1 && parsedDraftPort <= 65535)
+			!(
+				Number.isInteger(parsedDraftPort) &&
+				parsedDraftPort >= 1 &&
+				parsedDraftPort <= 65535
+			)
 				? Number.parseInt(getCompanionPort(), 10)
 				: parsedDraftPort;
 		// Token: saved token wins; otherwise the unsaved draft token.
 		const token = getCompanionToken();
-		draft = token ?? readDraft(DRAFT_TOKEN_KEY) ?? '';
+		draft = token ?? readDraft(DRAFT_TOKEN_KEY) ?? "";
 		draftsLoaded = true;
 		if (token) {
-			status = 'Companion token saved in this browser.';
+			status = "Companion token saved in this browser.";
 			await checkConnection();
 		}
 		ensureCompanionStatusPolling();
 	});
 	function unreachableStatus(): string {
 		return (
-			'Companion not reachable at ' +
+			"Companion not reachable at " +
 			companionBaseUrl() +
-			'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or continue manually.'
+			". Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or continue manually."
 		);
 	}
 	async function checkConnection(announce = false) {
 		siteCopied = false;
 		copyFailed = false;
-		const loadingId = announce ? toast.loading('Checking companion...') : undefined;
+		const loadingId = announce
+			? toast.loading("Checking companion...")
+			: undefined;
 		let connected = false;
 		const address = companionBaseUrl();
-		const health = await companionHealthAt(address, COMPANION_CHECK_TIMEOUT_MS);
-		if (health.kind === 'ok') {
+		const health = await companionHealthAt(
+			address,
+			COMPANION_CHECK_TIMEOUT_MS,
+		);
+		if (health.kind === "ok") {
 			originProblem = null;
 			const verify = await verifyCompanionToken();
 			if (
 				shouldWriteCompanionStatus(companionStatus, {
-					kind: mapCompanionStatusKind(health.kind, verify.kind, health.demoMain),
+					kind: mapCompanionStatusKind(
+						health.kind,
+						verify.kind,
+						health.demoMain,
+					),
 					url: address,
 				})
 			) {
-				setCompanionStatusFromChecks(health.kind, verify.kind, health.demoMain);
+				setCompanionStatusFromChecks(
+					health.kind,
+					verify.kind,
+					health.demoMain,
+				);
 			}
-			if (verify.kind === 'ok') {
+			if (verify.kind === "ok") {
 				tokenProblem = false;
 				outdatedProblem = false;
-				status = 'Companion reachable. Profiles: ' + verify.profiles.join(', ') + '.';
+				status =
+					"Companion reachable. Profiles: " +
+					verify.profiles.join(", ") +
+					".";
 				connected = true;
-			} else if (verify.kind === 'origin-not-allowed') {
+			} else if (verify.kind === "origin-not-allowed") {
 				tokenProblem = false;
 				outdatedProblem = false;
-				originProblem = { origin: verify.origin, configPath: verify.configPath };
-				status = 'Companion refused this page origin.';
-			} else if (verify.kind === 'outdated') {
+				originProblem = {
+					origin: verify.origin,
+					configPath: verify.configPath,
+				};
+				status = "Companion refused this page origin.";
+			} else if (verify.kind === "outdated") {
 				tokenProblem = false;
 				outdatedProblem = true;
-				status = 'Companion is running, but it is too old for token verification.';
-			} else if (verify.kind === 'unreachable') {
+				status =
+					"Companion is running, but it is too old for token verification.";
+			} else if (verify.kind === "unreachable") {
 				tokenProblem = false;
 				outdatedProblem = false;
 				status = unreachableStatus();
-			} else if (verify.kind === 'no-token') {
+			} else if (verify.kind === "no-token") {
 				tokenProblem = false;
 				outdatedProblem = false;
-				status = 'No token saved yet in this browser. Paste the token from your companion config file, save, then check.';
+				status =
+					"No token saved yet in this browser. Paste the token from your companion config file, save, then check.";
 			} else {
 				tokenProblem = true;
 				outdatedProblem = false;
-				status = 'Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.';
+				status =
+					"Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.";
 			}
-		} else if (health.kind === 'origin-not-allowed') {
-			if (shouldWriteCompanionStatus(companionStatus, { kind: 'origin-not-allowed', url: address })) {
+		} else if (health.kind === "origin-not-allowed") {
+			if (
+				shouldWriteCompanionStatus(companionStatus, {
+					kind: "origin-not-allowed",
+					url: address,
+				})
+			) {
 				setCompanionStatusFromChecks(health.kind);
 			}
 			tokenProblem = false;
 			outdatedProblem = false;
-			originProblem = { origin: health.origin, configPath: health.configPath };
-			status = 'Companion refused this page origin.';
+			originProblem = {
+				origin: health.origin,
+				configPath: health.configPath,
+			};
+			status = "Companion refused this page origin.";
 		} else {
-			if (shouldWriteCompanionStatus(companionStatus, { kind: 'unreachable', url: address })) {
+			if (
+				shouldWriteCompanionStatus(companionStatus, {
+					kind: "unreachable",
+					url: address,
+				})
+			) {
 				setCompanionStatusFromChecks(health.kind);
 			}
 			tokenProblem = false;
@@ -199,22 +284,24 @@
 		}
 		if (announce) {
 			if (loadingId !== undefined) toast.dismiss(loadingId);
-			if (connected) toast.success('Companion connected.');
+			if (connected) toast.success("Companion connected.");
 			else toast.error(status);
 		}
 	}
 	function save() {
 		const address = splitCompanionAddress(draftHost);
 		if (address === null) {
-			hostProblem = 'Enter a valid companion address: a hostname or IPv4 address, or an http:// or https:// address such as https://your-tunnel.example. No path, query, or @.';
+			hostProblem =
+				"Enter a valid companion address: a hostname or IPv4 address, or an http:// or https:// address such as https://your-tunnel.example. No path, query, or @.";
 			toast.error(hostProblem);
 			return;
 		}
-		hostProblem = '';
+		hostProblem = "";
 		draftHost = address.host;
 		// An http origin can carry its own port. That port wins over the
 		// separate field, so the saved endpoint matches what was typed.
-		if (address.port !== undefined) draftPort = Number.parseInt(address.port, 10);
+		if (address.port !== undefined)
+			draftPort = Number.parseInt(address.port, 10);
 		saveCompanionToken(draft);
 		saveCompanionPort(draftPort);
 		saveCompanionHost(draftHost);
@@ -229,27 +316,50 @@
 		} catch {
 			// Storage unavailable: there was nowhere for drafts to persist.
 		}
-		status = draft.trim().length > 0 ? 'Token saved in this browser.' : 'Token cleared from this browser.';
+		status =
+			draft.trim().length > 0
+				? "Token saved in this browser."
+				: "Token cleared from this browser.";
 		toast.success(status);
 		onTokenSaved?.();
 		void checkConnection();
 	}
 </script>
 
-<details open={forceOpen || undefined} class="group mt-4 rounded-xl border border-neutral-200 dark:border-pine-800 p-3">
-	<summary class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input text-sm">Companion: {companionStatusPhrase(companionStatus.kind)} <ChevronRightIcon class="size-4 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" /></summary>
+<details
+	open={forceOpen || undefined}
+	class="group mt-4 rounded-xl border border-neutral-200 dark:border-pine-800 p-3"
+>
+	<summary
+		class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-4 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input text-sm"
+	>
+		Companion: {companionStatusPhrase(companionStatus.kind)}
+		<ChevronRightIcon
+			class="size-4 shrink-0 transition-transform group-open:rotate-90"
+			aria-hidden="true"
+		/>
+	</summary>
 	<p class="mt-2 text-xs text-neutral-700 dark:text-neutral-300">
-		Start the companion on this machine with <span class="font-mono">stepwise-companion</span> (curl install), <span class="font-mono">bun stepwise-companion.mjs</span> (downloaded file), or <span class="font-mono">bun run companion</span> (repo clone), paste the pairing token it printed, then save.
-		The port defaults to 18923; change it only if your companion config uses another port.
-		With a token saved, Run and Check try the companion first and fall back to the app server.
+		Start the companion on this machine with <span class="font-mono">
+			stepwise-companion
+		</span>
+		(curl install),
+		<span class="font-mono">bun stepwise-companion.mjs</span>
+		(downloaded file), or <span class="font-mono">bun run companion</span> (repo
+		clone), paste the pairing token it printed, then save. The port defaults
+		to 18923; change it only if your companion config uses another port. With
+		a token saved, Run and Check try the companion first and fall back to the
+		app server.
 	</p>
 	<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
 		<div class="w-full sm:w-auto sm:flex-[2]">
-			<Label for="companion-token" class="mb-1 block text-xs font-medium">Pairing token</Label>
+			<Label for="companion-token" class="mb-1 block text-xs font-medium">
+				Pairing token
+			</Label>
 			<div class="relative">
 				<Input
 					id="companion-token"
-					type={showToken ? 'text' : 'password'}
+					type={showToken ? "text" : "password"}
 					bind:value={draft}
 					oninput={() => (draftAutosaveSuppressed = false)}
 					aria-label="Companion token"
@@ -265,9 +375,11 @@
 					size="icon"
 					type="button"
 					aria-pressed={showToken}
-					aria-label={showToken ? 'Hide pairing token' : 'Show pairing token'}
+					aria-label={showToken
+						? "Hide pairing token"
+						: "Show pairing token"}
 					onclick={() => (showToken = !showToken)}
-					class="absolute top-1/2 right-1 min-h-11 min-w-11 -translate-y-1/2 active:-translate-y-1/2 text-neutral-700 hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200 dark:hover:bg-pine-700"
+					class="absolute inset-y-0 right-1 my-auto min-h-11 min-w-11 text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-200 hover-quiet"
 				>
 					{#if showToken}
 						<EyeOffIcon class="size-4" aria-hidden="true" />
@@ -278,13 +390,18 @@
 			</div>
 		</div>
 		<div class="w-full sm:w-auto sm:flex-[1.2]">
-			<Label for="companion-address" class="mb-1 block text-xs font-medium">Companion address</Label>
+			<Label
+				for="companion-address"
+				class="mb-1 block text-xs font-medium"
+			>
+				Companion address
+			</Label>
 			<Input
 				id="companion-address"
 				type="text"
 				bind:value={draftHost}
 				oninput={() => {
-					hostProblem = '';
+					hostProblem = "";
 					draftAutosaveSuppressed = false;
 				}}
 				aria-label="Companion address"
@@ -297,7 +414,9 @@
 			/>
 		</div>
 		<div class="w-full sm:w-24 sm:shrink-0">
-			<Label for="companion-port" class="mb-1 block text-xs font-medium">Port</Label>
+			<Label for="companion-port" class="mb-1 block text-xs font-medium">
+				Port
+			</Label>
 			<Input
 				id="companion-port"
 				type="number"
@@ -311,48 +430,119 @@
 				class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60 dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 			/>
 			{#if httpsHost}
-				<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">Port comes from the https address.</p>
+				<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+					Port comes from the https address.
+				</p>
 			{/if}
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
-			<Button type="button" variant="default" onclick={save} class="min-h-11 w-full min-[480px]:w-auto rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Save token</Button>
-			<Button type="button" variant="outline" onclick={() => void checkConnection(true)} class="min-h-11 w-full min-[480px]:w-auto rounded-md border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">Check connection</Button>
+			<Button
+				type="button"
+				variant="default"
+				onclick={save}
+				class="min-h-11 w-full min-[480px]:w-auto rounded-md px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			>
+				Save token
+			</Button>
+			<Button
+				type="button"
+				variant="outline"
+				onclick={() => void checkConnection(true)}
+				class="min-h-11 w-full min-[480px]:w-auto rounded-md border-neutral-300 bg-white px-3 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+			>
+				Check connection
+			</Button>
 		</div>
 	</div>
-	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">Use an https address when this page is https (for example a tunnel). A home network address uses http.</p>
+	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
+		Use an https address when this page is https (for example a tunnel). A
+		home network address uses http.
+	</p>
 	{#if hostProblem}
-		<p class="mt-2 text-xs text-amber-800 dark:text-amber-200" role="alert">{hostProblem}</p>
+		<p class="mt-2 text-xs text-amber-800 dark:text-amber-200" role="alert">
+			{hostProblem}
+		</p>
 	{/if}
-	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" aria-live="polite">{status}</p>
+	<p
+		class="mt-2 text-xs text-neutral-600 dark:text-neutral-400"
+		aria-live="polite"
+	>
+		{status}
+	</p>
 	{#if outdatedProblem}
-		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
-			<p>Companion is running, but it is too old for token verification. Download the latest companion file or re-run the curl installer, then restart it.</p>
-			<p class="mt-2"><a href="/setup/build#downloads" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup downloads</a></p>
+		<div
+			class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+			role="alert"
+		>
+			<p>
+				Companion is running, but it is too old for token verification.
+				Download the latest companion file or re-run the curl installer,
+				then restart it.
+			</p>
+			<p class="mt-2">
+				<a
+					href="/setup/build#downloads"
+					class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+				>
+					Setup downloads
+				</a>
+			</p>
 		</div>
 	{/if}
 	{#if tokenProblem}
-		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
-			<p>Companion reachable, but this token was rejected. Paste the token from your companion config file, save, and check again.</p>
+		<div
+			class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+			role="alert"
+		>
+			<p>
+				Companion reachable, but this token was rejected. Paste the
+				token from your companion config file, save, and check again.
+			</p>
 		</div>
 	{/if}
 	{#if originProblem}
-		<div class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">
-			<p>This page origin was refused: <span class="font-mono break-all">{originProblem.origin || '(unknown origin)'}</span></p>
+		<div
+			class="mt-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+			role="alert"
+		>
+			<p>
+				This page origin was refused: <span class="font-mono break-all">
+					{originProblem.origin || "(unknown origin)"}
+				</span>
+			</p>
 			{#if originProblem.configPath}
-				<p class="mt-1">Config file: <span class="font-mono break-all">{originProblem.configPath}</span></p>
+				<p class="mt-1">
+					Config file: <span class="font-mono break-all">
+						{originProblem.configPath}
+					</span>
+				</p>
 			{/if}
 			<ol class="mt-2 list-decimal space-y-1 pl-5">
-				<li>Add <span class="font-mono break-all">"{originProblem.origin}"</span> to <span class="font-mono">allowedOrigins</span> in that config file.</li>
+				<li>
+					Add <span class="font-mono break-all">
+						"{originProblem.origin}"
+					</span>
+					to <span class="font-mono">allowedOrigins</span> in that config
+					file.
+				</li>
 				<li>Save the config file.</li>
 				<li>Restart the companion.</li>
 			</ol>
-			<p class="mt-2">Add your deployed site address when the app is not on localhost.</p>
+			<p class="mt-2">
+				Add your deployed site address when the app is not on localhost.
+			</p>
 			<div class="mt-2 bg-paper dark:bg-surface-panel">
 				<CodeBlock.Root class="rounded-xl">
 					<CodeBlock.Header>
-						<CodeBlock.Title>allowedOrigins in companion.json</CodeBlock.Title>
+						<CodeBlock.Title>
+							allowedOrigins in companion.json
+						</CodeBlock.Title>
 						<CodeBlock.Actions>
-							<CodeBlock.CopyButton value={allowedOriginsSnippet} aria-label="Copy allowedOrigins snippet" class="min-h-11 min-w-11" />
+							<CodeBlock.CopyButton
+								value={allowedOriginsSnippet}
+								aria-label="Copy allowedOrigins snippet"
+								class="min-h-11 min-w-11"
+							/>
 						</CodeBlock.Actions>
 					</CodeBlock.Header>
 					<CodeBlock.Content>
@@ -361,11 +551,30 @@
 				</CodeBlock.Root>
 			</div>
 			<div class="mt-2 flex flex-wrap gap-2">
-				<Button type="button" variant="outline" onclick={() => void copyText(window.location.origin)} class="min-h-11 rounded-md border-neutral-300 bg-white px-3 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800">{siteCopied ? 'Copied' : 'Copy site address'}</Button>
+				<Button
+					type="button"
+					variant="outline"
+					onclick={() => void copyText(window.location.origin)}
+					class="min-h-11 rounded-md border-neutral-300 bg-white px-3 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				>
+					{siteCopied ? "Copied" : "Copy site address"}
+				</Button>
 			</div>
-			<span aria-live="polite" class="sr-only">{siteCopied ? 'Copied.' : ''}</span>
-			{#if copyFailed}<p class="mt-2" role="alert">Copy did not work in this browser. Select the site address above and copy it manually.</p>{/if}
-			<p class="mt-2"><a href="/setup/help#troubleshooting" class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Setup troubleshooting</a></p>
+			<span aria-live="polite" class="sr-only">
+				{siteCopied ? "Copied." : ""}
+			</span>
+			{#if copyFailed}<p class="mt-2" role="alert">
+					Copy did not work in this browser. Select the site address
+					above and copy it manually.
+				</p>{/if}
+			<p class="mt-2">
+				<a
+					href="/setup/help#troubleshooting"
+					class="inline-flex min-h-11 items-center text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+				>
+					Setup troubleshooting
+				</a>
+			</p>
 		</div>
 	{/if}
 </details>

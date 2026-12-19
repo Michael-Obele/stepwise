@@ -54,10 +54,7 @@
 		type PasteSelectedModule,
 	} from "#lib/content/pack";
 	import { createZipBlob } from "#lib/content/zip";
-	import {
-		companionBaseUrl,
-		getCompanionToken,
-	} from "#lib/runner/clientRun";
+	import { companionBaseUrl, getCompanionToken } from "#lib/runner/clientRun";
 	import { syncProgressWithCompanion } from "#lib/runner/progressSync";
 	import {
 		companionStatus,
@@ -1135,7 +1132,7 @@
 			<div class="mt-4 flex flex-wrap gap-2">
 				<a
 					href="/#curriculum"
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 				>
 					Pick a language
 				</a>
@@ -1143,19 +1140,19 @@
 			<div class="mt-3 flex flex-wrap gap-2">
 				<a
 					href="/setup/run"
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 				>
 					Run code on your machine
 				</a>
 				<a
 					href="/#build-ai"
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 				>
 					Build with AI
 				</a>
 				<a
 					href="/setup"
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 				>
 					Setup page
 				</a>
@@ -1169,7 +1166,7 @@
 					continueLesson.trackId,
 					continueLesson.lessonId,
 				)}
-				class="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-emerald-700/60 bg-emerald-50 px-4 py-3 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950"
+				class="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-emerald-700/60 bg-emerald-50 px-4 py-3 shadow-sm hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-emerald-950 dark:hover:bg-emerald-900"
 			>
 				<span class="min-w-0">
 					<span
@@ -1229,7 +1226,7 @@
 									lesson.trackId,
 									lesson.lessonId,
 								) + "?review=1"}
-								class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+								class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 							>
 								<span class="font-medium">{lesson.title}</span>
 								<span
@@ -1257,7 +1254,7 @@
 		>
 			<Table.Root>
 				<Table.Header>
-					<Table.Row class="hover:bg-transparent">
+					<Table.Row class="hover-quiet">
 						<Table.Head
 							class="h-auto px-3 py-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase dark:text-neutral-400"
 						>
@@ -1290,7 +1287,7 @@
 							<Table.Cell class="px-3 py-1 whitespace-normal">
 								<a
 									href={"/" + track.id}
-									class="inline-flex min-h-11 max-w-full items-center font-medium underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+									class="inline-flex min-h-11 max-w-full items-center font-medium underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 								>
 									{track.title}
 								</a>
@@ -1330,14 +1327,14 @@
 									onclick={() => {
 										openTracks[track.id] = !tracksOpen;
 									}}
-									class="min-h-11 px-3 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:hover:bg-transparent"
+									class="min-h-11 px-3 text-sm hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 								>
 									Modules ({modCount})
 								</Button>
 							</Table.Cell>
 						</Table.Row>
 						{#if tracksOpen}
-							<Table.Row class="hover:bg-transparent">
+							<Table.Row class="hover-quiet">
 								<Table.Cell
 									colspan={3}
 									class="px-3 py-2 whitespace-normal"
@@ -1367,7 +1364,7 @@
 																		.length +
 																	" finished"
 																: mod.title}
-															class="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+															class="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 														>
 															<span
 																class="font-medium"
@@ -1415,7 +1412,7 @@
 					<li>
 						<a
 							href={lessonHref(lesson.trackId, lesson.lessonId)}
-							class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+							class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 						>
 							<span class="font-medium">{lesson.title}</span>
 							<span
@@ -1440,7 +1437,7 @@
 		<Collapsible.Root bind:open={setupOpen}>
 			<h2 id="setup-data-heading" class="sr-only">Setup and data</h2>
 			<Collapsible.Trigger
-				class="group gap-2 inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+				class="group inline-flex min-h-11 items-center gap-3 rounded-md border border-neutral-300 px-4 font-semibold hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 			>
 				<span>Setup and data</span>
 				<span
@@ -1475,7 +1472,7 @@
 							No companion token saved yet. Pair in any lesson
 							under Companion, or use the box below. See the <a
 								href="/setup/run#companion"
-								class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+								class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
 							>
 								setup steps
 							</a>.
@@ -1500,8 +1497,8 @@
 							variant="outline"
 							onclick={() => void retryCompanionCheck()}
 							disabled={companionChecking}
-							class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-white  focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none 
-						disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+							class="min-h-11 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none 
+						disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 						>
 							{companionChecking ? "Checking…" : "Retry check"}
 						</Button>
@@ -1533,7 +1530,7 @@
 							>
 								No companion token saved in this browser yet. <a
 									href="/setup/run#companion"
-									class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+									class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
 								>
 									Pair the companion
 								</a> first, then sync here.
@@ -1593,7 +1590,7 @@
 								type="button"
 								variant="default"
 								onclick={() => void downloadProgressExport()}
-								class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+								class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 							>
 								Export progress
 							</Button>
@@ -1757,7 +1754,7 @@
 										type="button"
 										variant="default"
 										onclick={() => void confirmImport()}
-										class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+										class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 									>
 										{progressImportMode === "merge"
 											? "Merge import"
@@ -1768,7 +1765,7 @@
 										variant="outline"
 										onclick={() =>
 											(progressImportPending = null)}
-										class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent"
+										class="min-h-11 border-neutral-300 px-3 py-1.5 text-sm hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent"
 									>
 										Cancel
 									</Button>
@@ -1805,7 +1802,7 @@
 										type="button"
 										variant="destructive"
 										onclick={() => void confirmReset()}
-										class="min-h-11 bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:bg-red-700 dark:text-white dark:hover:bg-red-700"
+										class="min-h-11 bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:bg-red-700 dark:text-white dark:hover:bg-red-800"
 									>
 										Yes, reset progress
 									</Button>
@@ -1814,7 +1811,7 @@
 										variant="outline"
 										onclick={() =>
 											(progressResetConfirm = false)}
-										class="min-h-11 border-red-300 px-3 py-1.5 text-sm hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800 dark:bg-transparent dark:hover:bg-transparent"
+										class="min-h-11 border-red-300 px-3 py-1.5 text-sm hover:bg-red-50 hover:text-inherit focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:border-red-800 dark:bg-transparent dark:hover:bg-red-950"
 									>
 										Cancel
 									</Button>
@@ -1825,7 +1822,7 @@
 								type="button"
 								variant="outline"
 								onclick={() => (progressResetConfirm = true)}
-								class="mt-2 min-h-11 border-red-700 px-4 py-2 text-red-800 hover:bg-transparent hover:text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300 dark:hover:bg-transparent dark:hover:text-red-300"
+								class="mt-2 min-h-11 border-red-700 px-4 py-2 text-red-800 hover:bg-red-50 hover:text-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:outline-none dark:text-red-300 dark:hover:bg-red-950 dark:hover:text-red-300"
 							>
 								Reset progress
 							</Button>
@@ -1844,7 +1841,7 @@
 							Import a curriculum pack
 						</h3>
 						<Collapsible.Trigger
-							class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+							class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 						>
 							How import works<ChevronDownIcon
 								class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180"
@@ -1874,11 +1871,11 @@
 									>
 										STEPWISE_CONTENT_ROOT
 									</code>
-									to that folder. Limit: 1000 files, 1 MB
-									each. New to this? Read
+									to that folder. Limit: 1000 files, 1 MB each.
+									New to this? Read
 									<a
 										href="/setup/build#build-with-ai"
-										class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+										class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
 									>
 										build lessons with AI
 									</a> on the setup page.
@@ -1928,7 +1925,7 @@
 										<Select.Trigger
 											id="paste-track"
 											aria-label="Track for single lesson or module paste"
-											class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+											class="mt-1 min-h-11 w-full border-neutral-300 bg-white hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 										>
 											<Select.Value
 												placeholder="Auto (only track)"
@@ -1965,7 +1962,7 @@
 										<Select.Trigger
 											id="paste-module"
 											aria-label="Module for single lesson or module paste"
-											class="mt-1 min-h-11 w-full border-neutral-300 bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+											class="mt-1 min-h-11 w-full border-neutral-300 bg-white hover:bg-muted focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 										>
 											<Select.Value
 												placeholder="Auto (from concept or existing id)"
@@ -2034,7 +2031,7 @@
 									type="button"
 									variant="default"
 									onclick={parsePastedPack}
-									class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+									class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 								>
 									Parse pasted pack
 								</Button>
@@ -2092,7 +2089,7 @@
 											importResult = null;
 											importError = "";
 										}}
-										class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent"
+										class="min-h-11 border-neutral-300 px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent"
 									>
 										Clear list
 									</Button>
@@ -2160,7 +2157,7 @@
 								variant="default"
 								disabled={okCount === 0 || importing}
 								onclick={() => void doImport()}
-								class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+								class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 							>
 								{importing
 									? "Importing…"
@@ -2179,7 +2176,7 @@
 								type="button"
 								variant="outline"
 								onclick={downloadStagedZip}
-								class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+								class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 							>
 								Download expanded files (.zip)
 							</Button>
@@ -2287,7 +2284,7 @@
 							folder (see the
 							<a
 								href="/setup/run#clone"
-								class="text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+								class="text-emerald-800 underline hover:text-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300 dark:hover:text-emerald-200"
 							>
 								setup clone section
 							</a>), then reload that local copy.
@@ -2379,7 +2376,7 @@
 									aria-label={aiKeyVisible
 										? "Hide API key"
 										: "Show API key"}
-									class="min-h-11 min-w-11 shrink-0 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+									class="min-h-11 min-w-11 shrink-0 border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 								>
 									{aiKeyVisible ? "Hide" : "Show"}
 								</Button>
@@ -2406,7 +2403,7 @@
 							type="button"
 							variant="default"
 							onclick={saveAiSettings}
-							class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+							class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 						>
 							Save
 						</Button>
@@ -2415,7 +2412,7 @@
 							variant="outline"
 							disabled={aiTesting}
 							onclick={() => void testAiConnection()}
-							class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+							class="min-h-11 border-neutral-300 bg-white px-4 py-2 font-medium text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 						>
 							{aiTesting
 								? "Testing connection..."
@@ -2425,7 +2422,7 @@
 							type="button"
 							variant="outline"
 							onclick={clearAiSettings}
-							class="min-h-11 border-neutral-300 px-4 py-2 hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent"
+							class="min-h-11 border-neutral-300 px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent"
 						>
 							Clear saved key
 						</Button>
@@ -2476,8 +2473,8 @@
 								onclick={() => applyMotion(option.value)}
 								class="min-h-11 rounded-md px-3 py-1 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {reducedMotion ===
 								option.value
-									? 'bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100'
-									: 'hover:bg-transparent hover:text-emerald-700'}"
+									? 'bg-neutral-900 text-white hover-invert dark:bg-neutral-100 dark:text-neutral-900'
+									: 'hover-quiet hover:text-emerald-700'}"
 							>
 								{option.label}
 							</Button>

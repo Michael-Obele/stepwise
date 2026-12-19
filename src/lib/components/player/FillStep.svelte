@@ -270,7 +270,7 @@ import * as Select from '#lib/components/ui/select/index.js';
 		disabled={!allAnswered}
 		aria-describedby={!allAnswered ? 'fill-check-hint' : undefined}
 		onclick={onCheck}
-		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-emerald-700"
+		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
 	>Check</Button>
 	{#if !allAnswered}<p id="fill-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick an answer for every blank first.</p>{/if}
 </div>
@@ -295,7 +295,7 @@ import * as Select from '#lib/components/ui/select/index.js';
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'fill-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover:bg-neutral-900 dark:hover:bg-neutral-100"
+				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
 			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="fill-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>

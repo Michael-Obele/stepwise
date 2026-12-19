@@ -32,7 +32,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		<Button variant="default"
 			type="button"
 			onclick={onFinish}
-			class="rounded-md bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover:bg-emerald-700"
+			class="rounded-md bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover-accent"
 		>{examMode ? 'Submit exam' : 'Finish lesson'}</Button>
 	{/if}
 </div>

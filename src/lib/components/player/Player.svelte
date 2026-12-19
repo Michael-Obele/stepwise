@@ -2082,7 +2082,7 @@
 					type="button"
 					variant="outline"
 					onclick={() => void downloadProgressExport()}
-					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 				>
 					Export a backup of your progress
 				</Button>
@@ -2112,7 +2112,7 @@
 				type="button"
 				variant="default"
 				onclick={retryExam}
-				class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
 				Retry exam
 			</Button>
@@ -2140,7 +2140,7 @@
 				<Button
 					type="button"
 					variant="outline"
-					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
 					disabled={index === 0 &&
 						focusIndex === 0 &&
 						diagramStage === 0 &&

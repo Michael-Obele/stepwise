@@ -126,7 +126,7 @@
 									onclick={() => selectType(entry.id, { scroll: true, focus: true })}
 									class="inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none {selectedId === entry.id
 										? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-800 dark:border-emerald-500 dark:bg-pine-800 dark:text-emerald-200'
-										: 'border-neutral-300 bg-white text-neutral-700 hover:border-emerald-600 hover:text-emerald-800 dark:border-input dark:bg-pine-900 dark:text-neutral-300 dark:hover:border-emerald-500 dark:hover:text-emerald-200'}"
+										: 'border-neutral-300 bg-white text-neutral-700 hover-edge hover:text-emerald-800 dark:border-input dark:bg-pine-900 dark:text-neutral-300 dark:hover:text-emerald-200'}"
 								>
 									<span>{entry.label}</span>
 									<span class="font-mono text-xs">{entry.id}</span>
@@ -157,7 +157,7 @@
 						type="button"
 						variant="outline"
 						onclick={() => void copyAskHint()}
-						class="min-h-11 rounded-md border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100 dark:hover:bg-pine-800"
+						class="min-h-11 rounded-md border-neutral-300 bg-white px-4 py-2 text-sm font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 					>
 						{copied ? 'Copied' : 'Copy prompt line'}
 					</Button>
@@ -241,7 +241,7 @@
 								size="sm"
 								aria-label={`Try it: ${entry.label} (${entry.id})`}
 								onclick={() => selectType(entry.id, { scroll: true, focus: true })}
-								class="mt-3 min-h-11 rounded-md border-neutral-300 bg-white px-3 shadow-none hover:bg-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900 dark:text-neutral-100 dark:hover:bg-pine-900"
+								class="mt-3 min-h-11 rounded-md border-neutral-300 bg-white px-3 shadow-none hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-900 dark:text-neutral-100"
 							>
 								Try it
 							</Button>

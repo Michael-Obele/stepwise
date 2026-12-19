@@ -228,7 +228,9 @@
 					id="about-heading"
 					class="mt-4 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl"
 				>
-					AI-written lessons, <TextHighlighter>checker-proven</TextHighlighter>
+					AI-written lessons, <TextHighlighter>
+						checker-proven
+					</TextHighlighter>
 					before you see it.
 				</h1>
 				<p
@@ -241,13 +243,13 @@
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a
 						href="/learn/go/01-hello"
-						class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+						class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 					>
 						Start lesson 1
 					</a>
 					<a
 						href="/setup"
-						class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
+						class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover-edge focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
 					>
 						Read the setup page
 					</a>
@@ -335,8 +337,8 @@
 						onclick={() => (activeTab = tab.id)}
 						class="min-h-11 rounded-md border px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none {activeTab ===
 						tab.id
-							? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200'
-							: 'border-neutral-300 text-neutral-600 hover:border-emerald-600 hover:bg-transparent hover:text-neutral-600 dark:border-input dark:text-neutral-400 dark:hover:border-emerald-500 dark:hover:bg-transparent dark:hover:text-neutral-400'}"
+							? 'border-neutral-900 bg-neutral-900 text-white shadow-sm hover-invert dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900'
+							: 'border-neutral-300 text-neutral-600 hover-edge hover-quiet hover:text-neutral-600 dark:border-input dark:text-neutral-400 dark:hover:text-neutral-400'}"
 					>
 						{tab.label}
 					</Button>
@@ -426,7 +428,7 @@
 			<p class="mt-6">
 				<a
 					href="/setup"
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover:border-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:hover:border-emerald-500"
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover-edge focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
 				>
 					Full setup page
 				</a>
@@ -579,7 +581,7 @@
 			<div class="mt-6 flex flex-wrap gap-3">
 				<a
 					href="/learn/go/01-hello"
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 				>
 					Start lesson 1
 				</a>

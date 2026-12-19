@@ -418,7 +418,7 @@
 				href="/dashboard#companion-settings"
 				aria-label={companionAriaLabel}
 				onclick={onCompanionClick}
-				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:text-neutral-200"
+				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:text-neutral-200"
 			>
 				<span
 					aria-hidden="true"
@@ -435,7 +435,7 @@
 				variant="default"
 				type="button"
 				onclick={() => openStartPicker()}
-				class="hidden min-h-11 items-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
+				class="hidden min-h-11 items-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover-accent dark:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
 			>Start learning</Button>
 
 			<Sheet.Root bind:open={sheetOpen}>
@@ -620,7 +620,7 @@
 								sheetOpen = false;
 								openStartPicker();
 							}}
-							class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+							class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover-accent dark:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 						>Start learning</Button>
 					</Sheet.Footer>
 				</Sheet.Content>

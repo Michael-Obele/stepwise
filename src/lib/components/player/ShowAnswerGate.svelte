@@ -32,7 +32,7 @@
 						confirming = false;
 						onShowAnswer();
 					}}
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover:bg-neutral-900 dark:hover:bg-neutral-100"
+					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover-invert"
 				>Show answer</Button>
 				<Button variant="outline"
 					type="button"

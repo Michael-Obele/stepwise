@@ -68,7 +68,7 @@
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							<a
 								href={'/learn/' + data.track.id + '/' + lesson.lessonId}
-								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-neutral-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover-link dark:text-neutral-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 							>
 							<span class="rounded-md bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
 						</span>
@@ -112,7 +112,7 @@
 								<Button variant="outline"
 									type="button"
 									disabled
-									class="min-h-11 cursor-not-allowed rounded-md border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 disabled:opacity-100 hover:bg-transparent hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:text-neutral-400 dark:hover:bg-transparent dark:hover:text-neutral-400"
+									class="min-h-11 cursor-not-allowed rounded-md border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-600 disabled:opacity-100 hover-quiet hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:text-neutral-400 dark:hover:text-neutral-400"
 								>Test out: {concept.title}</Button>
 								<span class="text-neutral-600 dark:text-neutral-400">Locked: finish {missingConcept.join(', ')} first</span>
 							{:else}

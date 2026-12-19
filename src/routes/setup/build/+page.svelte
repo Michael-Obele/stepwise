@@ -180,14 +180,14 @@
 		{#if promptError}
 			<div class="mt-2 flex flex-wrap items-center gap-3">
 				<p role="alert" class="text-sm text-red-700 dark:text-red-300">The prompt could not be loaded from this site.</p>
-				<Button type="button" variant="outline" onclick={() => void loadPrompt()} class="min-h-11 rounded-md border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-transparent hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:bg-transparent dark:hover:text-inherit">Retry</Button>
+				<Button type="button" variant="outline" onclick={() => void loadPrompt()} class="min-h-11 rounded-md border-neutral-300 px-3 py-2 text-sm font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:text-inherit">Retry</Button>
 			</div>
 		{/if}
 		<div class="mt-2 flex flex-wrap items-center gap-3">
 			<Button variant="default"
 				type="button"
 				onclick={() => void copyPrompt()}
-				class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-100"
+				class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
 			>Copy prompt</Button>
 			<a href="/prompts/build-stepwise-pack.md" download class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Download prompt</a>
 			{#if promptCopied}<p class="text-sm text-emerald-800 dark:text-emerald-300" aria-live="polite">Prompt copied. Paste it into any AI chat or coding agent.</p>{/if}

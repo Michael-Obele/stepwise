@@ -61,7 +61,7 @@
 					<div class="flex flex-wrap items-center gap-2">
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="inline-flex min-h-11 items-center text-lg font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:underline dark:text-emerald-300 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
+							class="inline-flex min-h-11 items-center text-lg font-semibold text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 dark:text-emerald-300 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 						>
 						{#if nextLesson && nextLesson.lessonId === lesson.lessonId && lesson.trackId === nextLesson.trackId}
 							<span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
@@ -88,7 +88,7 @@
 					{:else}
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-md bg-neutral-900 px-5 font-medium text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200">Start this lesson</a
+							class="mt-3 inline-flex min-h-12 items-center rounded-md bg-neutral-900 px-5 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Start this lesson</a
 						>
 					{/if}
 					{#if finished}
@@ -109,7 +109,7 @@
 										title={entry.href}
 										target="_blank"
 										rel="noreferrer noopener"
-										class="inline-flex min-h-11 items-center break-all rounded-md text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover:text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-emerald-300">{entry.label}</a
+										class="inline-flex min-h-11 items-center break-all rounded-md text-sm text-neutral-600 underline decoration-neutral-400/50 underline-offset-2 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400">{entry.label}</a
 									>
 								</li>
 							{/each}
