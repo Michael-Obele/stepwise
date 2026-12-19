@@ -1376,6 +1376,36 @@ export function extractJsonObject(
 			sawNonObject = true;
 		}
 	}
+	// Balanced-brace scan: a JSON string value can itself contain fences
+	// (a new-track readme with install commands usually does), which
+	// truncates the lazy fence match above. Try each '{' as a candidate
+	// start, find its matching '}' respecting strings, and parse that span.
+	for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
+		let depth = 0;
+		let inString = false;
+		let escaped = false;
+		let end = -1;
+		for (let i = start; i < text.length; i++) {
+			const ch = text[i];
+			if (inString) {
+				if (escaped) escaped = false;
+				else if (ch === '\\') escaped = true;
+				else if (ch === '"') inString = false;
+			} else if (ch === '"') inString = true;
+			else if (ch === '{') depth++;
+			else if (ch === '}') {
+				depth--;
+				if (depth === 0) {
+					end = i;
+					break;
+				}
+			}
+		}
+		if (end < 0) break;
+		const r = parseCandidate(text.slice(start, end + 1));
+		if (r.parsed && isRecord(r.value)) return { ok: true, value: r.value };
+		if (r.parsed) sawNonObject = true;
+	}
 	if (sawNonObject) {
 		return {
 			ok: false,

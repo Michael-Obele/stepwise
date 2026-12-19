@@ -189,6 +189,12 @@ describe('extractJsonObject', () => {
 		expect(extractJsonObject(text)).toEqual({ ok: true, value: { a: 1 } });
 	});
 
+	test('finds the object when a string value contains code fences', () => {
+		const obj = { kind: 'x', readme: 'Install:\n```\ncurl example\n```\nDone {s}' };
+		const text = 'Plan mentions {s} first.\n```json\n' + JSON.stringify(obj) + '\n```\nTrailing {notes} here.';
+		expect(extractJsonObject(text)).toEqual({ ok: true, value: obj });
+	});
+
 	test('rejects non-objects and garbage', () => {
 		const arr = extractJsonObject('[1, 2]');
 		if (arr.ok) throw new Error('expected array rejection');
