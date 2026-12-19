@@ -268,13 +268,17 @@ function filesFromPack(pack: ValidatedPack): PackFile[] {
 // Shared expanded-file caps for parsePack and expandPack, so both enforce
 // the same limits with the same named messages. Returns the error string, or
 // null when the expanded set is within caps.
-function assertCaps(files: PackFile[]): string | null {
+function assertCaps(files: PackFile[], noun: 'Pack' | 'Import' = 'Pack'): string | null {
 	if (files.length > MAX_FILES) {
-		return 'Pack expands to ' + files.length + ' files, over the 1000-file limit; split the pack (one module per pack file).';
+		return noun === 'Import'
+			? 'Import expands to ' + files.length + ' files, over the 1000-file limit; split the import (one module per paste).'
+			: 'Pack expands to ' + files.length + ' files, over the 1000-file limit; split the pack (one module per pack file).';
 	}
 	for (const f of files) {
 		if (f.content.length > MAX_FILE_CHARS) {
-			return 'Pack file "' + f.path + '" is over 1 MB (' + f.content.length + ' characters); split or shrink that file.';
+			return noun === 'Import'
+				? 'Import file "' + f.path + '" is over 1 MB (' + f.content.length + ' characters); split or shrink that file.'
+				: 'Pack file "' + f.path + '" is over 1 MB (' + f.content.length + ' characters); split or shrink that file.';
 		}
 	}
 	return null;
@@ -453,7 +457,7 @@ export function parseSingleLessonPaste(
 					id +
 					'" exists in ' +
 					candidates.map((c) => c.trackId).join(', ') +
-					'. Pick its track above, then paste again.'
+					'. Pick its track, then paste again.'
 			};
 		}
 		if (
@@ -545,7 +549,7 @@ export function parseSingleLessonPaste(
 			concept +
 			'" is taught in more than one module (' +
 			pool.map((m) => m.trackId + '/' + m.moduleId).join(', ') +
-			'). Pick the module above, or add this lesson with a full pack naming the exact module.'
+			'). Pick the module, or add this lesson with a stepwise-add paste naming the exact module.'
 	};
 }
 
@@ -577,12 +581,20 @@ export function parseSingleModulePaste(
 	if (!isRecord(parsed)) {
 		return { ok: false, error: moduleSchemaError(parsed) };
 	}
-	if (typeof parsed.id !== 'string') {
+	let effectiveSelectedTrackId: string | null | undefined = selectedTrackId ?? undefined;
+	if (typeof parsed.track === 'string') {
+		effectiveSelectedTrackId = selectedTrackId ?? parsed.track;
+		const rest = { ...parsed };
+		delete rest.track;
+		parsed = rest;
+	}
+	const parsedRecord = parsed as Record<string, unknown>;
+	if (typeof parsedRecord.id !== 'string') {
 		return { ok: false, error: moduleSchemaError(parsed) };
 	}
-	const id = parsed.id;
+	const id = parsedRecord.id;
 	const candidates = (catalog.modules ?? []).filter((c) => c.moduleId === id);
-	const lessonsRaw = parsed.lessons;
+	const lessonsRaw = parsedRecord.lessons;
 	if (!Array.isArray(lessonsRaw)) {
 		return { ok: false, error: moduleSchemaError(parsed) };
 	}
@@ -623,19 +635,19 @@ export function parseSingleModulePaste(
 				error:
 					'You picked existing module "' +
 					selectedModule.moduleId +
-					'" above, but this paste creates new module "' +
+					'", but this paste creates new module "' +
 					id +
 					'". Pick Add new module or Auto, then paste again.'
 			};
 		}
 		const tracks = catalog.tracks ?? [];
 		let chosenTrack: PasteCatalogTrack | undefined;
-		if (selectedTrackId) chosenTrack = tracks.find((t) => t.trackId === selectedTrackId);
+		if (effectiveSelectedTrackId) chosenTrack = tracks.find((t) => t.trackId === effectiveSelectedTrackId);
 		else if (tracks.length === 1) chosenTrack = tracks[0];
 		if (!chosenTrack) {
 			return {
 				ok: false,
-				error: 'Pick the track for new module "' + id + '" above, then paste again.'
+				error: 'Pick the track for new module "' + id + '", then paste again.'
 			};
 		}
 		const chosenTrackId = chosenTrack.trackId;
@@ -660,8 +672,8 @@ export function parseSingleModulePaste(
 			}
 			seen.add(lid);
 		}
-		const conceptIds: string[] = Array.isArray(parsed.concepts)
-			? parsed.concepts.filter(isRecord).map((c) => c.id).filter((x): x is string => typeof x === 'string')
+		const conceptIds: string[] = Array.isArray(parsedRecord.concepts)
+			? parsedRecord.concepts.filter(isRecord).map((c) => c.id).filter((x): x is string => typeof x === 'string')
 			: [];
 		for (let i = 0; i < lessonsRaw.length; i++) {
 			const lesson = lessonsRaw[i] as Record<string, unknown>;
@@ -692,7 +704,7 @@ export function parseSingleModulePaste(
 				};
 			}
 		}
-		const moduleCandidate: Record<string, unknown> = { ...parsed, lessons: lessonIds };
+		const moduleCandidate: Record<string, unknown> = { ...parsedRecord, lessons: lessonIds };
 		const mr = v.safeParse(moduleSchema, moduleCandidate);
 		if (!mr.success) {
 			return { ok: false, error: 'That module JSON is invalid at ' + issueAt(mr.issues) + '.' };
@@ -735,7 +747,7 @@ export function parseSingleModulePaste(
 		};
 	}
 	const chosen =
-		candidates.find((c) => c.trackId === selectedTrackId) ??
+		candidates.find((c) => c.trackId === effectiveSelectedTrackId) ??
 		(candidates.length === 1 ? candidates[0] : undefined);
 	if (!chosen) {
 		return {
@@ -745,7 +757,7 @@ export function parseSingleModulePaste(
 				id +
 				'" exists in ' +
 				candidates.map((c) => c.trackId).join(', ') +
-				'. Pick its track above, then paste again.'
+				'. Pick its track, then paste again.'
 		};
 	}
 	if (
@@ -761,7 +773,7 @@ export function parseSingleModulePaste(
 				chosen.trackId +
 				'/' +
 				chosen.moduleId +
-				'". Pick that module or Auto above, then paste again.'
+				'". Pick that module or Auto, then paste again.'
 			};
 	}
 	if (selectedModule === 'new-module') {
@@ -772,7 +784,7 @@ export function parseSingleModulePaste(
 				id +
 				'" already exists in track "' +
 				chosen.trackId +
-				'". Pick it above or Auto to update it; Add new module is for a new module id.'
+				'". Pick Auto or that module to update it; Add new module is for a new module id.'
 		};
 	}
 	return {
@@ -784,4 +796,759 @@ export function parseSingleModulePaste(
 			}
 		]
 	};
+}
+export interface ImportSummaryModule {
+	id: string;
+	title: string;
+	lessonCount: number;
+	isNew: boolean;
+}
+
+export interface ImportSummary {
+	kind: 'new-track' | 'new-module' | 'update-module' | 'update-lessons';
+	trackId: string;
+	trackTitle: string;
+	modules: ImportSummaryModule[];
+	fileCount: number;
+}
+
+export type ResolveImportResult =
+	| { ok: true; files: PackFile[]; summary: ImportSummary }
+	| { ok: false; error: string };
+
+const NOT_STEPWISE_MESSAGE =
+	'That JSON is not a Stepwise lesson, module, or new track. Copy the prompt from Setup and ask the AI again.';
+
+const ADD_ALLOWED_TOP = new Set(['kind', 'schema', 'track', 'modules']);
+const ADD_ALLOWED_TRACK = new Set(['schema', 'id', 'title', 'languageVersion', 'profile', 'readme']);
+const ADD_ALLOWED_MODULE = new Set(['schema', 'id', 'title', 'outcome', 'concepts', 'lessons']);
+const ADD_ALLOWED_CONCEPT = new Set(['id', 'title', 'prerequisites', 'probeLessonId']);
+const ADD_ALLOWED_LESSON = new Set([
+	'schema',
+	'id',
+	'title',
+	'concept',
+	'probe',
+	'exam',
+	'prerequisites',
+	'minutes',
+	'steps',
+	'sources'
+]);
+
+function unknownFieldError(obj: Record<string, unknown>, allowed: Set<string>, label: string): string | null {
+	for (const key of Object.keys(obj)) {
+		if (!allowed.has(key)) return label + ' has unknown field "' + key + '".';
+	}
+	return null;
+}
+
+function jsonFileContent(obj: unknown): string {
+	return JSON.stringify(obj, null, 2) + '\n';
+}
+
+function normalizeAddConcept(raw: Record<string, unknown>): Record<string, unknown> {
+	const concept: Record<string, unknown> = {
+		id: raw.id,
+		title: raw.title,
+		prerequisites: Array.isArray(raw.prerequisites) ? [...raw.prerequisites] : raw.prerequisites
+	};
+	if (raw.probeLessonId !== undefined) concept.probeLessonId = raw.probeLessonId;
+	return concept;
+}
+
+function catalogTrackModuleIds(track: PasteCatalogTrack): string[] {
+	const fromFile = (track.trackFile as { modules?: unknown } | undefined)?.modules;
+	if (Array.isArray(fromFile) && fromFile.length > 0) return [...(fromFile as string[])];
+	if (Array.isArray(track.moduleIds) && track.moduleIds.length > 0) return [...track.moduleIds];
+	return [];
+}
+
+interface ParsedAddModule {
+	raw: Record<string, unknown>;
+	id: string;
+	lessons: Array<Record<string, unknown>>;
+	concepts: Array<Record<string, unknown>> | undefined;
+}
+
+function parseAddModuleList(
+	rawModules: unknown[]
+): { ok: true; modules: ParsedAddModule[] } | { ok: false; error: string } {
+	const seenModules = new Set<string>();
+	const modules: ParsedAddModule[] = [];
+	for (let mi = 0; mi < rawModules.length; mi++) {
+		const raw = rawModules[mi];
+		if (!isRecord(raw)) {
+			return { ok: false, error: 'stepwise-add module at index ' + mi + ' must be an object.' };
+		}
+		const mid = raw.id;
+		if (!isKebab(mid)) {
+			return {
+				ok: false,
+				error:
+					'stepwise-add module at index ' +
+					mi +
+					' has id ' +
+					JSON.stringify(mid ?? null) +
+					'; module ids must be kebab-case (lowercase letters, digits, and hyphens, starting with a letter or digit).'
+			};
+		}
+		const unkModule = unknownFieldError(raw, ADD_ALLOWED_MODULE, 'stepwise-add module "' + mid + '"');
+		if (unkModule) return { ok: false, error: unkModule };
+		if (seenModules.has(mid)) {
+			return { ok: false, error: 'stepwise-add contains duplicate module id "' + mid + '".' };
+		}
+		seenModules.add(mid);
+		let concepts: Array<Record<string, unknown>> | undefined;
+		if (raw.concepts !== undefined) {
+			if (!Array.isArray(raw.concepts)) {
+				return { ok: false, error: 'stepwise-add module "' + mid + '" concepts must be an array.' };
+			}
+			concepts = [];
+			const seenConcepts = new Set<string>();
+			for (let ci = 0; ci < raw.concepts.length; ci++) {
+				const conceptRaw = raw.concepts[ci];
+				if (!isRecord(conceptRaw)) {
+					return {
+						ok: false,
+						error: 'stepwise-add module "' + mid + '" concept at index ' + ci + ' must be an object.'
+					};
+				}
+				const unkConcept = unknownFieldError(
+					conceptRaw,
+					ADD_ALLOWED_CONCEPT,
+					'stepwise-add module "' + mid + '" concept at index ' + ci
+				);
+				if (unkConcept) return { ok: false, error: unkConcept };
+				if (typeof conceptRaw.id === 'string') {
+					if (seenConcepts.has(conceptRaw.id)) {
+						return {
+							ok: false,
+							error:
+								'stepwise-add module "' + mid + '" contains duplicate concept id "' + conceptRaw.id + '".'
+						};
+					}
+					seenConcepts.add(conceptRaw.id);
+				}
+				concepts.push(normalizeAddConcept(conceptRaw));
+			}
+		}
+		if (!Array.isArray(raw.lessons)) {
+			return {
+				ok: false,
+				error: 'stepwise-add module "' + mid + '" lessons must be an array of full lesson objects.'
+			};
+		}
+		if (raw.lessons.length === 0) {
+			return { ok: false, error: 'A module needs at least one lesson.' };
+		}
+		const seenLessons = new Set<string>();
+		const lessons: Array<Record<string, unknown>> = [];
+		for (let li = 0; li < raw.lessons.length; li++) {
+			const lesson = raw.lessons[li];
+			const label =
+				isRecord(lesson) && typeof lesson.id === 'string'
+					? 'stepwise-add module "' + mid + '" lesson at index ' + li + ' ("' + lesson.id + '")'
+					: 'stepwise-add module "' + mid + '" lesson at index ' + li;
+			if (!isRecord(lesson)) {
+				return { ok: false, error: label + ' must be a full lesson object.' };
+			}
+			const unkLesson = unknownFieldError(lesson, ADD_ALLOWED_LESSON, label);
+			if (unkLesson) return { ok: false, error: unkLesson };
+			const lid = lesson.id as unknown;
+			if (!isKebab(lid)) {
+				return { ok: false, error: label + ' has id ' + JSON.stringify(lid ?? null) + '; lesson ids must be kebab-case.' };
+			}
+			if (seenLessons.has(lid)) {
+				return {
+					ok: false,
+					error: 'stepwise-add module "' + mid + '" contains duplicate lesson id "' + lid + '".'
+				};
+			}
+			seenLessons.add(lid);
+			const lr = v.safeParse(lessonSchema, lesson);
+			if (!lr.success) {
+				return { ok: false, error: label + ' invalid at ' + issueAt(lr.issues) + '.' };
+			}
+			lessons.push(lesson);
+		}
+		modules.push({ raw, id: mid, lessons, concepts });
+	}
+	return { ok: true, modules };
+}
+
+function resolveStepwiseAdd(root: Record<string, unknown>, catalog: PasteCatalog): ResolveImportResult {
+	const fail = (error: string): ResolveImportResult => ({ ok: false, error });
+	if (root.kind !== 'stepwise-add') {
+		return fail('stepwise-add kind must be "stepwise-add" (got ' + JSON.stringify(root.kind ?? null) + ').');
+	}
+	if (root.schema !== 1) {
+		return fail('stepwise-add schema must be 1 (got ' + JSON.stringify(root.schema ?? null) + ').');
+	}
+	const unkTop = unknownFieldError(root, ADD_ALLOWED_TOP, 'stepwise-add object');
+	if (unkTop) return fail(unkTop);
+	if (!Array.isArray(root.modules) || root.modules.length === 0) {
+		return fail('stepwise-add modules must be a non-empty array; include at least one module.');
+	}
+	const isNewTrack = isRecord(root.track);
+	if (typeof root.track !== 'string' && !isNewTrack) {
+		return fail('stepwise-add track must be an existing track id string or a new-track object.');
+	}
+	const parsed = parseAddModuleList(root.modules);
+	if (!parsed.ok) return fail(parsed.error);
+
+	if (isNewTrack) {
+		const trackObj = root.track as Record<string, unknown>;
+		const unkTrack = unknownFieldError(trackObj, ADD_ALLOWED_TRACK, 'New track object');
+		if (unkTrack) return fail(unkTrack);
+		const trackIdRaw = trackObj.id;
+		if (!isKebab(trackIdRaw)) {
+			return fail(
+				'New track id "' +
+					String(trackIdRaw) +
+					'" must be kebab-case (lowercase letters, digits, and hyphens, starting with a letter or digit).'
+			);
+		}
+		const trackId = trackIdRaw;
+		if ((catalog.tracks ?? []).some((t) => t.trackId === trackId)) {
+			return fail(
+				'Track "' +
+					trackId +
+					'" already exists. Use "track": "' +
+					trackId +
+					'" (the track id string) to add modules to it instead of a new-track object.'
+			);
+		}
+		let readme: string | undefined;
+		if (trackObj.readme !== undefined) {
+			if (typeof trackObj.readme !== 'string') return fail('New track readme must be a string.');
+			if (trackObj.readme.length > MAX_README_CHARS) {
+				return fail(
+					'New track readme is over 200 KB (' + trackObj.readme.length + ' characters); shorten it or drop it.'
+				);
+			}
+			readme = trackObj.readme;
+		}
+		const moduleIds = parsed.modules.map((m) => m.id);
+		const trackFile: Record<string, unknown> = {
+			schema: trackObj.schema ?? 1,
+			id: trackId,
+			title: trackObj.title,
+			languageVersion: trackObj.languageVersion,
+			profile: trackObj.profile,
+			modules: moduleIds
+		};
+		const tr = v.safeParse(trackSchema, trackFile);
+		if (!tr.success) return fail('New track invalid at ' + issueAt(tr.issues) + '.');
+		const files: PackFile[] = [{ path: trackId + '/track.json', content: jsonFileContent(trackFile) }];
+		if (readme !== undefined) files.push({ path: trackId + '/README.md', content: readme });
+		const summaries: ImportSummaryModule[] = [];
+		for (const mod of parsed.modules) {
+			const conceptIds = (mod.concepts ?? [])
+				.map((c) => c.id)
+				.filter((x): x is string => typeof x === 'string');
+			for (const lesson of mod.lessons) {
+				if (!conceptIds.includes(lesson.concept as string)) {
+					return fail(
+						'Lesson "' +
+							String(lesson.id) +
+							'" in module "' +
+							mod.id +
+							'" has concept "' +
+							String(lesson.concept) +
+							'" which is not in this module\'s concepts.'
+					);
+				}
+			}
+			const candidate: Record<string, unknown> = {
+				schema: mod.raw.schema ?? 1,
+				id: mod.id,
+				title: mod.raw.title,
+				outcome: mod.raw.outcome,
+				concepts: mod.concepts,
+				lessons: mod.lessons.map((l) => l.id as string)
+			};
+			const mr = v.safeParse(moduleSchema, candidate);
+			if (!mr.success) {
+				return fail('stepwise-add module "' + mod.id + '" invalid at ' + issueAt(mr.issues) + '.');
+			}
+			files.push({
+				path: trackId + '/modules/' + mod.id + '/module.json',
+				content: jsonFileContent(candidate)
+			});
+			for (const lesson of mod.lessons) {
+				files.push({
+					path: trackId + '/modules/' + mod.id + '/lessons/' + String(lesson.id) + '.json',
+					content: jsonFileContent(lesson)
+				});
+			}
+			summaries.push({
+				id: mod.id,
+				title: candidate.title as string,
+				lessonCount: mod.lessons.length,
+				isNew: true
+			});
+		}
+		const capError = assertCaps(files, 'Import');
+		if (capError) return fail(capError);
+		return {
+			ok: true,
+			files,
+			summary: {
+				kind: 'new-track',
+				trackId,
+				trackTitle: trackFile.title as string,
+				modules: summaries,
+				fileCount: files.length
+			}
+		};
+	}
+
+	const trackId = root.track as string;
+	const catalogTrack = (catalog.tracks ?? []).find((t) => t.trackId === trackId);
+	if (!catalogTrack) {
+		const known = (catalog.tracks ?? []).map((t) => t.trackId);
+		return fail(
+			'Track "' +
+				trackId +
+				'" is not a known track. Known tracks: ' +
+				(known.length > 0 ? known.join(', ') : 'none') +
+				'. Use one of those ids as "track", or paste a new-track object to create a new track.'
+		);
+	}
+	const trackTitle =
+		typeof catalogTrack.trackFile?.title === 'string' ? catalogTrack.trackFile.title : trackId;
+	const trackModuleIdsBefore = catalogTrackModuleIds(catalogTrack);
+	const existingById = new Map<string, PasteCatalogModule>();
+	for (const entry of catalog.modules ?? []) {
+		if (entry.trackId === trackId) existingById.set(entry.moduleId, entry);
+	}
+	const files: PackFile[] = [];
+	const summaries: ImportSummaryModule[] = [];
+	let addedNewModule = false;
+	for (const mod of parsed.modules) {
+		const existing = existingById.get(mod.id);
+		const existingFile = existing?.module as PasteCatalogModuleFile | undefined;
+		if (!existingFile) {
+			addedNewModule = true;
+			const conceptIds = (mod.concepts ?? [])
+				.map((c) => c.id)
+				.filter((x): x is string => typeof x === 'string');
+			for (const lesson of mod.lessons) {
+				if (!conceptIds.includes(lesson.concept as string)) {
+					return fail(
+						'Lesson "' +
+							String(lesson.id) +
+							'" in module "' +
+							mod.id +
+							'" has concept "' +
+							String(lesson.concept) +
+							'" which is not in this module\'s concepts.'
+					);
+				}
+				const elsewhere = (catalog.lessons ?? []).find(
+					(l) => l.trackId === trackId && l.lessonId === (lesson.id as string)
+				);
+				if (elsewhere) {
+					return fail(
+						'Lesson "' +
+							String(lesson.id) +
+							'" already exists in module "' +
+							elsewhere.moduleId +
+							'" of track "' +
+							trackId +
+							'". Paste it alone to update it there, or give this lesson a new id.'
+					);
+				}
+			}
+			const candidate: Record<string, unknown> = {
+				schema: mod.raw.schema ?? 1,
+				id: mod.id,
+				title: mod.raw.title,
+				outcome: mod.raw.outcome,
+				concepts: mod.concepts,
+				lessons: mod.lessons.map((l) => l.id as string)
+			};
+			const mr = v.safeParse(moduleSchema, candidate);
+			if (!mr.success) {
+				return fail('stepwise-add module "' + mod.id + '" invalid at ' + issueAt(mr.issues) + '.');
+			}
+			files.push({
+				path: trackId + '/modules/' + mod.id + '/module.json',
+				content: jsonFileContent(candidate)
+			});
+			for (const lesson of mod.lessons) {
+				files.push({
+					path: trackId + '/modules/' + mod.id + '/lessons/' + String(lesson.id) + '.json',
+					content: jsonFileContent(lesson)
+				});
+			}
+			summaries.push({
+				id: mod.id,
+				title: candidate.title as string,
+				lessonCount: mod.lessons.length,
+				isNew: true
+			});
+			continue;
+		}
+		const mergedConcepts: Array<Record<string, unknown>> = [];
+		const seenMergedConcepts = new Set<string>();
+		for (const existingConcept of existingFile.concepts ?? []) {
+			const normalized = normalizeAddConcept(existingConcept as unknown as Record<string, unknown>);
+			if (typeof normalized.id === 'string') {
+				if (seenMergedConcepts.has(normalized.id)) {
+					return fail(
+						'stepwise-add module "' +
+							mod.id +
+							'" already has duplicate concept id "' +
+							normalized.id +
+							'" in its existing concepts; fix the module concepts first.'
+					);
+				}
+				seenMergedConcepts.add(normalized.id);
+			}
+			mergedConcepts.push(normalized);
+		}
+		if (mod.concepts) {
+			const seenProvidedConcepts = new Set<string>();
+			for (const provided of mod.concepts) {
+				if (typeof provided.id === 'string') {
+					if (seenProvidedConcepts.has(provided.id)) {
+						return fail(
+							'stepwise-add module "' +
+								mod.id +
+								'" contains duplicate concept id "' +
+								provided.id +
+								'".'
+						);
+					}
+					seenProvidedConcepts.add(provided.id);
+				}
+				const idx = mergedConcepts.findIndex((c) => c.id === provided.id);
+				if (idx >= 0) mergedConcepts[idx] = provided;
+				else mergedConcepts.push(provided);
+			}
+		}
+		const mergedConceptIds = new Set(
+			mergedConcepts.map((c) => c.id).filter((x): x is string => typeof x === 'string')
+		);
+		for (const lesson of mod.lessons) {
+			if (!mergedConceptIds.has(lesson.concept as string)) {
+				return fail(
+					'Lesson "' +
+						String(lesson.id) +
+						'" in module "' +
+						mod.id +
+						'" has concept "' +
+						String(lesson.concept) +
+						'" which is not in the merged module concepts. Add that concept to the module concepts in the paste, or fix the lesson concept.'
+				);
+			}
+			const elsewhere = (catalog.lessons ?? []).find(
+				(l) =>
+					l.trackId === trackId &&
+					l.lessonId === (lesson.id as string) &&
+					l.moduleId !== mod.id
+			);
+			if (elsewhere) {
+				return fail(
+					'Lesson "' +
+						String(lesson.id) +
+						'" already exists in module "' +
+						elsewhere.moduleId +
+						'" of track "' +
+						trackId +
+						'". A lesson cannot move modules by reimport; fix it in module "' +
+						elsewhere.moduleId +
+						'" or remove it from this paste.'
+				);
+			}
+		}
+		const pastedConceptById = new Map<string, string>();
+		for (const lesson of mod.lessons) pastedConceptById.set(lesson.id as string, lesson.concept as string);
+		const catalogConceptById = new Map<string, string>();
+		for (const entry of catalog.lessons ?? []) {
+			if (entry.trackId === trackId && entry.moduleId === mod.id) {
+				catalogConceptById.set(entry.lessonId, entry.conceptId);
+			}
+		}
+		const conceptOf = (lessonId: string): string | undefined =>
+			pastedConceptById.get(lessonId) ?? catalogConceptById.get(lessonId);
+		const mergedLessonIds = [...lessonIdsOf(existing as PasteCatalogModule)];
+		for (const lesson of mod.lessons) {
+			const lid = lesson.id as string;
+			if (mergedLessonIds.includes(lid)) continue;
+			let insertAt = mergedLessonIds.length;
+			for (let i = mergedLessonIds.length - 1; i >= 0; i--) {
+				if (conceptOf(mergedLessonIds[i]) === (lesson.concept as string)) {
+					insertAt = i + 1;
+					break;
+				}
+			}
+			mergedLessonIds.splice(insertAt, 0, lid);
+		}
+		const candidate: Record<string, unknown> = {
+			schema: mod.raw.schema ?? existingFile.schema ?? 1,
+			id: mod.id,
+			title: mod.raw.title !== undefined ? mod.raw.title : existingFile.title,
+			outcome: mod.raw.outcome !== undefined ? mod.raw.outcome : existingFile.outcome,
+			concepts: mergedConcepts,
+			lessons: mergedLessonIds
+		};
+		const mr = v.safeParse(moduleSchema, candidate);
+		if (!mr.success) {
+			return fail('stepwise-add module "' + mod.id + '" invalid at ' + issueAt(mr.issues) + '.');
+		}
+		for (const lesson of mod.lessons) {
+			files.push({
+				path: trackId + '/modules/' + mod.id + '/lessons/' + String(lesson.id) + '.json',
+				content: jsonFileContent(lesson)
+			});
+		}
+		files.push({
+			path: trackId + '/modules/' + mod.id + '/module.json',
+			content: jsonFileContent(candidate)
+		});
+		summaries.push({
+			id: mod.id,
+			title: candidate.title as string,
+			lessonCount: mod.lessons.length,
+			isNew: false
+		});
+	}
+	if (addedNewModule) {
+		const updatedModuleIds = [...trackModuleIdsBefore];
+		for (const summary of summaries) {
+			if (summary.isNew && !updatedModuleIds.includes(summary.id)) updatedModuleIds.push(summary.id);
+		}
+		const updatedTrack = {
+			...((catalogTrack.trackFile ?? { id: trackId }) as Record<string, unknown>),
+			modules: updatedModuleIds
+		};
+		files.push({ path: trackId + '/track.json', content: jsonFileContent(updatedTrack) });
+	}
+	const capError = assertCaps(files, 'Import');
+	if (capError) return fail(capError);
+	return {
+		ok: true,
+		files,
+		summary: {
+			kind: addedNewModule ? 'new-module' : 'update-module',
+			trackId,
+			trackTitle,
+			modules: summaries,
+			fileCount: files.length
+		}
+	};
+}
+
+export function extractJsonObject(
+	text: string
+): { ok: true; value: unknown } | { ok: false; error: string } {
+	const parseCandidate = (s: string): { parsed: true; value: unknown } | { parsed: false } => {
+		try {
+			return { parsed: true, value: JSON.parse(s) };
+		} catch {
+			return { parsed: false };
+		}
+	};
+	let sawNonObject = false;
+	const fenceRe = /```[^\S\r\n]*[A-Za-z0-9_-]*[^\S\r\n]*\r?\n?([\s\S]*?)```/g;
+	let match: RegExpExecArray | null;
+	while ((match = fenceRe.exec(text)) !== null) {
+		const r = parseCandidate(match[1].trim());
+		if (r.parsed) {
+			if (isRecord(r.value)) return { ok: true, value: r.value };
+			sawNonObject = true;
+		}
+	}
+	const raw = parseCandidate(text.trim());
+	if (raw.parsed) {
+		if (isRecord(raw.value)) return { ok: true, value: raw.value };
+		sawNonObject = true;
+	}
+	const first = text.indexOf('{');
+	const last = text.lastIndexOf('}');
+	if (first >= 0 && last > first) {
+		const r = parseCandidate(text.slice(first, last + 1));
+		if (r.parsed) {
+			if (isRecord(r.value)) return { ok: true, value: r.value };
+			sawNonObject = true;
+		}
+	}
+	if (sawNonObject) {
+		return {
+			ok: false,
+			error: 'That JSON is not an object; paste a Stepwise lesson, module, or new track object.'
+		};
+	}
+	return { ok: false, error: 'No JSON object found in the paste.' };
+}
+
+function summaryTrackAndModuleFromFiles(
+	files: PackFile[]
+): { trackId: string; moduleId: string } {
+	for (const f of files) {
+		if (f.path.endsWith('/module.json')) {
+			const parts = f.path.split('/');
+			return { trackId: parts[0] ?? '', moduleId: parts[2] ?? '' };
+		}
+	}
+	for (const f of files) {
+		const parts = f.path.split('/');
+		if (parts.length >= 4 && parts[1] === 'modules') {
+			return { trackId: parts[0] ?? '', moduleId: parts[2] ?? '' };
+		}
+	}
+	return { trackId: '', moduleId: '' };
+}
+
+export function resolveImport(
+	text: string,
+	catalog: PasteCatalog,
+	selected?: { selectedTrackId?: string | null; selectedModule?: PasteSelectedModule }
+): ResolveImportResult {
+	const extracted = extractJsonObject(text);
+	if (!extracted.ok) return { ok: false, error: NOT_STEPWISE_MESSAGE };
+	const value = extracted.value as Record<string, unknown>;
+
+	if (value.kind === 'stepwise-add') {
+		return resolveStepwiseAdd(value, catalog);
+	}
+
+	if (value.kind === 'stepwise-pack') {
+		const packResult = parsePack(JSON.stringify(value));
+		if (!packResult.ok) return packResult;
+		const trackObj = isRecord(value.track) ? value.track : {};
+		const trackId = typeof trackObj.id === 'string' ? trackObj.id : '';
+		const catalogTrack = (catalog.tracks ?? []).find((t) => t.trackId === trackId);
+		const trackTitle =
+			typeof catalogTrack?.trackFile?.title === 'string'
+				? catalogTrack.trackFile.title
+				: typeof trackObj.title === 'string'
+					? trackObj.title
+					: trackId;
+		const existingModuleIds = catalogTrack
+			? new Set(catalogTrackModuleIds(catalogTrack))
+			: null;
+		const modules: ImportSummaryModule[] = [];
+		if (Array.isArray(value.modules)) {
+			for (const raw of value.modules) {
+				if (!isRecord(raw) || typeof raw.id !== 'string') continue;
+				const prefix = trackId + '/modules/' + raw.id + '/lessons/';
+				const lessonCount = packResult.files.filter((f) => f.path.startsWith(prefix)).length;
+				modules.push({
+					id: raw.id,
+					title: typeof raw.title === 'string' ? raw.title : raw.id,
+					lessonCount,
+					isNew: existingModuleIds ? !existingModuleIds.has(raw.id) : true
+				});
+			}
+		}
+		if (modules.length === 0) {
+			const seen = new Set<string>();
+			for (const f of packResult.files) {
+				const parts = f.path.split('/');
+				if (parts.length >= 3 && parts[1] === 'modules' && !seen.has(parts[2])) {
+					seen.add(parts[2]);
+					const prefix = trackId + '/modules/' + parts[2] + '/lessons/';
+					modules.push({
+						id: parts[2],
+						title: parts[2],
+						lessonCount: packResult.files.filter((x) => x.path.startsWith(prefix)).length,
+						isNew: existingModuleIds ? !existingModuleIds.has(parts[2]) : true
+					});
+				}
+			}
+		}
+		const kind: ImportSummary['kind'] = !catalogTrack
+			? 'new-track'
+			: modules.some((m) => m.isNew)
+				? 'new-module'
+				: 'update-module';
+		return {
+			ok: true,
+			files: packResult.files,
+			summary: { kind, trackId, trackTitle, modules, fileCount: packResult.files.length }
+		};
+	}
+
+	if (Array.isArray(value.steps)) {
+		const r = parseSingleLessonPaste(
+			JSON.stringify(value),
+			catalog,
+			selected?.selectedTrackId,
+			selected?.selectedModule
+		);
+		if (!r.ok) return r;
+		const { trackId, moduleId } = summaryTrackAndModuleFromFiles(r.files);
+		const catMod = (catalog.modules ?? []).find(
+			(m) => m.trackId === trackId && m.moduleId === moduleId
+		);
+		const catTrack = (catalog.tracks ?? []).find((t) => t.trackId === trackId);
+		return {
+			ok: true,
+			files: r.files,
+			summary: {
+				kind: 'update-lessons',
+				trackId,
+				trackTitle: typeof catTrack?.trackFile?.title === 'string' ? catTrack.trackFile.title : trackId,
+				modules: [
+					{
+						id: moduleId,
+						title:
+							typeof catMod?.module?.title === 'string' ? catMod.module.title : moduleId,
+						lessonCount: 1,
+						isNew: false
+					}
+				],
+				fileCount: r.files.length
+			}
+		};
+	}
+
+	if (Array.isArray(value.concepts) && Array.isArray(value.lessons)) {
+		const hint = typeof value.track === 'string' ? value.track : undefined;
+		const stripped: Record<string, unknown> = { ...value };
+		delete stripped.track;
+		// An explicit caller selection wins over the in-paste track hint.
+		const r = parseSingleModulePaste(
+			JSON.stringify(stripped),
+			catalog,
+			selected?.selectedTrackId ?? hint,
+			selected?.selectedModule
+		);
+		if (!r.ok) return r;
+		const { trackId, moduleId } = summaryTrackAndModuleFromFiles(r.files);
+		const catMod = (catalog.modules ?? []).find(
+			(m) => m.trackId === trackId && m.moduleId === moduleId
+		);
+		const catTrack = (catalog.tracks ?? []).find((t) => t.trackId === trackId);
+		const wroteTrack = r.files.some((f) => f.path === trackId + '/track.json');
+		const isNew = wroteTrack
+			? true
+			: catTrack
+				? !catalogTrackModuleIds(catTrack).includes(moduleId)
+				: false;
+		return {
+			ok: true,
+			files: r.files,
+			summary: {
+				kind: isNew ? 'new-module' : 'update-module',
+				trackId,
+				trackTitle: typeof catTrack?.trackFile?.title === 'string' ? catTrack.trackFile.title : trackId,
+				modules: [
+					{
+						id: moduleId,
+						title: typeof value.title === 'string' ? value.title : (catMod?.module?.title ?? moduleId),
+						lessonCount: value.lessons.length,
+						isNew
+					}
+				],
+				fileCount: r.files.length
+			}
+		};
+	}
+
+	return { ok: false, error: NOT_STEPWISE_MESSAGE };
 }

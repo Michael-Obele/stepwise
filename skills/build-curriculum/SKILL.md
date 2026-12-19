@@ -1,13 +1,13 @@
 ---
 name: build-stepwise-curriculum
-description: Use when the user wants to add a language track or new modules and lessons to Stepwise, the local-first Dart, Go, and Rust learning app, or to generate a curriculum pack for any new language track that imports into Stepwise on the user's own machine — new tracks, continued tracks, deep-dive lessons, exam lessons, and mini-game lessons, always starting with a batched intake of questions before generating anything.
+description: Use when the user wants to add a language track or new modules and lessons to Stepwise, the local-first Dart, Go, Rust, and Python learning app, by pasting one stepwise-add JSON reply into Stepwise on the user's own machine — new tracks, continued tracks, deep-dive lessons, exam lessons, and mini-game lessons, always starting with a batched intake of questions before generating anything.
 ---
 
-# Build a Stepwise curriculum pack
+# Build Stepwise lessons with stepwise-add
 
-Stepwise is a local-first learning app: short lessons teach Dart, Go, and Rust by running code on the learner's own machine.
-A curriculum pack is plain JSON files under a content folder. No app code changes are needed to add lessons to an existing track, or a whole new track.
-Nothing is uploaded to a Stepwise server: the pack imports into the local app on the user's machine.
+Stepwise is a local-first learning app: short lessons teach programming by running code on the learner's own machine.
+The primary hand-off is one `stepwise-add` JSON object: paste the AI reply into Stepwise and the app writes the local content files. Writing the content files directly into a clone is still fine with repo access. No app code changes are needed to add lessons to an existing track, or a whole new track.
+Nothing is uploaded to a Stepwise server: the paste imports into the local app on the user's machine. Never ask the user to paste an existing `track.json` or `module.json`; the app already knows the tracks and derives the updates.
 
 ## Where the contract lives
 
@@ -22,38 +22,39 @@ Read these first, in this order. If you can browse or clone, use the repo. If no
 
 Never start by generating files. Before generating anything, ask the user these questions in ONE message, with your recommendation marked for each, then wait for their answers or a "go" accepting your recommendations:
 
-1. Mode: (A) new language track, (B) continue an existing track with new modules, (C) deep-dive lesson(s) inside an existing module, (D) exam lesson, (E) mini-game lesson (trace-race / reorder-race / bug-hunt).
-2. Language (for C/D/E name the existing track: dart/go/rust or an imported one).
-3. Scope: exact topics/subtopics to cover, anything to exclude, and any preferred official docs the user already uses (a reference, book, or docs site to link lessons to; if none, you pick official pages).
-4. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
-5. How much: number of lessons or modules and rough minutes each.
-6. For a new language only: toolchain install URL + verify command you found on the official site, and confirm a <track>/README.md with install notes is wanted.
-7. Anything I must not assume?
+1. What to build, in plain words: a new language, a new module on an existing track, extra lessons in an existing module (deep dive, exam, or mini-game: trace-race / reorder-race / bug-hunt). Include the exact topics/subtopics to cover, anything to exclude, and any preferred official docs the user already uses (a reference, book, or docs site to link lessons to; if none, you pick official pages). Do not make the learner choose mode letters.
+2. Which track or new language: an existing track (dart/go/rust/python or an imported track id), or the name of a new language to start.
+3. Learner level: complete beginner / knows another language / advanced — affects worked-example depth.
+4. How much: number of lessons or modules and rough minutes each.
+5. For a new language only: toolchain install URL + verify command you found on the official site, and confirm a `<track>/README.md` with install notes is wanted.
+6. Anything I must not assume?
 
-Mark one recommendation per question (for example "Recommendation: (C), because ..."). One message, all seven questions; do not drip-feed them across turns.
+Never ask the user to paste `track.json`, `module.json`, or any existing file. Name an existing track by its id string in the paste; the app derives the track and module updates.
 
-Then propose the concrete plan before generating: track, module(s), concepts with prerequisites, and the lesson list with titles (and, for exam or mini-game modes, the time limit and pass mark you recommend). Wait for approval of that plan. Only then generate files, following the Mode A workflow below or the matching mode section.
+Mark one recommendation per question (for example "Recommendation: extra lessons in python/01-basics, because ..."). One message, all six questions; do not drip-feed them across turns. Pick sensible defaults instead of interrogating the learner.
+
+Then propose the concrete plan before generating: track, module(s), concepts with prerequisites, and the lesson list with titles (and, for exam or mini-game modes, the time limit and pass mark you recommend). Wait for approval of that plan. Only then generate, following the matching workflow below.
 
 ## Workflow — Mode A: new language track
 
 1. Scope was settled at intake (Mode A) and in the approved plan. Author one lesson at a time inside a module.
 2. If the module or track does not exist yet, draft `track.json` and `module.json` first. Concepts are declared in the module file only; a lesson never invents a concept id.
 3. Draft the lesson JSON. Register every lesson id in its parent `module.json` lessons list, in order, or the checker never sees it.
-4. In a clone of the repo, copy the pack into `content/<track>/...` and run `bun run content:check`. Paste the output into your working notes verbatim.
+4. With repo access, write the content files into `content/<track>/...` in a clone and run `bun run content:check`. Without repo access, output the stepwise-add paste (below) and simulate the checker checks yourself. Paste the checker output into your working notes verbatim.
 5. On failure, repair the draft from that verbatim output. That is one repair round. Re-run the full checker after each repair, not only the failing lesson.
 6. Maximum 3 repair rounds per lesson. A lesson still failing after 3 rounds is removed from `module.json` and reported with the round-by-round format in AUTHORING.md section 9. Never ship it broken.
 7. `bun run check` must also stay at 0 errors. Authoring needs no app code changes; if you believe one is required, stop and report instead of editing app code.
-8. Hand the user the finished pack file (see Export checklist and Single-file pack format below). The user imports that single file on the Stepwise dashboard, or expands it in a clone with `bun run content:import <pack.json>`; the expanded files land in their local `./content` folder and the local app serves them. Writing the content files directly into a clone is still fine when you have repo access.
+8. Hand the user the finished stepwise-add paste (see Export checklist and Stepwise-add paste format below): one JSON object in one fenced json block. The user pastes the reply into Stepwise and the app writes the files into their local `./content` folder. Writing the content files directly into a clone is still fine when you have repo access.
 
-If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the setup page prompt yourself, run code where the chat allows it, and return one pack file with full JSON contents (`FILE: stepwise-pack.json`). The user expands it with the dashboard import or `bun run content:import`, then runs `bun run content:check`.
+If you have no repo access (plain web chat), follow the same steps but simulate the checker checks listed in the setup page prompt yourself, run code where the chat allows it, and return one stepwise-add JSON object in one fenced json block. The user pastes the reply into Stepwise, then runs `bun run content:check` in a clone when possible.
 
 ## Mode B: continue an existing track with new modules
 
 1. Intake first (Mode B), then read the existing track: `track.json` (module order, profile, language version) and the last existing module for voice and concept style. New concepts must stay acyclic across the whole track, including concepts in earlier modules.
 2. Number each new module folder with the next free number in that track, and draft its `module.json` first: concepts declared there only, prerequisites referencing existing concept ids.
 3. Author one lesson at a time, registering every lesson id in its parent `module.json` lessons list, in order.
-4. Add each new module id to `track.json` `modules` in teaching position. The pack must include the updated `track.json`, the new module folders, and every lesson file.
-5. Copy the pack into a repo clone under `content/<track>/...` and run `bun run content:check`; repair from the verbatim output (max 3 rounds per lesson, then omit and report, as in Mode A). `bun run check` stays at 0 errors.
+4. Name the existing track by its id string in the stepwise-add paste. The app appends each new module id to `track.json` `modules` and writes the updated `track.json`. With repo access, make the same edits directly in the clone.
+5. In a repo clone, write the files under `content/<track>/...` (or import the paste there) and run `bun run content:check`; repair from the verbatim output (max 3 rounds per lesson, then omit and report, as in Mode A). `bun run check` stays at 0 errors.
 
 ## Mode C: deep-dive / custom lesson into an existing track
 
@@ -62,8 +63,8 @@ Full rules: AUTHORING.md section 11. In short:
 1. Intake first (Mode C), then pick the target from existing content: one track, one module, one existing concept. Read that concept's lessons so the new lesson goes deeper on one subtopic instead of repeating them.
 2. The lesson keeps the target concept id and uses prerequisites `[that concept]` (an earlier lesson already teaches it). To teach a genuinely new subtopic area instead, append a new concept to `module.json` with prerequisites chained to existing concepts, and give its first lesson that concept's prerequisites. Never invent a concept id inside a lesson.
 3. Number the new lesson file at max existing lesson number in the module plus one (two digits, kebab-case, id matches file name).
-4. Register the lesson id in the module's `lessons` list directly after that concept's lessons (at the end when the concept is the module's last), and include the updated `module.json` in the pack. Without it the import never registers the lesson.
-5. Run `bun run content:check` on the whole tree in a repo clone before handing over the pack.
+4. Send a stepwise-add paste naming the track id string and only the changed module fields: the new concept (when a genuinely new subtopic area opens) and the new or changed full lesson objects. The app merges by id, inserts the new lesson after the last lesson of its concept, and writes the updated `module.json`. Never reuse a lesson id from another module.
+5. Run `bun run content:check` on the whole tree in a repo clone before handing over the paste.
 
 ## Mode D: exam lesson
 
@@ -72,7 +73,7 @@ Full rules: AUTHORING.md section 12. An exam lesson is a Mode C lesson (or a les
 - At least 3 graded steps (aim for 5 or more): `predict`, `quiz`, `fill`, `edit`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`.
 - Every normal rule still applies unchanged: the sequence rule, step shapes, and compile-and-run verification. Exam lessons get no checker exemption.
 - Scoring is first-attempt based with feedback deferred until submission (see AUTHORING.md section 12 for the player semantics). Design steps so the first submitted answer is a meaningful measure; do not rely on retry-until-correct.
-- Register the lesson exactly like Mode C, including the updated `module.json` in the pack.
+- Register the lesson exactly like Mode C, as a stepwise-add merge into the existing module.
 
 ## Mode E: mini-game lesson
 
@@ -80,7 +81,7 @@ Mini-games are exam lessons (Mode D) built to a template; there is no extra sche
 
 ## File layout
 
-Every pack follows this layout. Ids are lowercase kebab case (`[a-z0-9-]`, starting with a letter or digit) and must match folder and file names.
+Every track written into a clone follows this layout. Ids are lowercase kebab case (`[a-z0-9-]`, starting with a letter or digit) and must match folder and file names.
 
 ```text
 content/
@@ -111,38 +112,39 @@ Step fields per type are fixed by the schema. The fifteen types: `say`, `showCod
 
 Lesson type vocabulary: say, showCode, predict, quiz, fill, edit, run, diagram, parsons, order, match, trace, spotbug, recall, recap. When the learner asks for more of a type (for example "use parsons more often" or "add a diagram"), increase that type, keep the sequence rules, and note that the reference page with live examples is /lesson-types on a locally served copy. Sensible defaults: every lesson uses at least a say step plus a worked example (showCode, or diagram where structure carries the idea), and predict comes before writing (fill, edit, or run). Place a parsons step before an edit step when the learner will write the same or a similar function. Use trace before writing for stateful concepts. Use spotbug only after comprehension, with the explanation naming why the line is wrong. Put recall before recap for the core rule in most lessons. Use diagrams for structure and flow concepts, and match or order for terminology and process steps.
 
-## Single-file pack format
+## Stepwise-add paste format (primary)
 
-One pack file carries a whole import. Agents with repo access may still write the content files directly (see File layout below); emitting a pack is the other path, and both land the same files. Share it with a user who has no clone through the dashboard; expand it in a clone with the CLI.
+One paste adds to an existing track or creates a new language track. Paste the AI reply (raw JSON, a fenced json block, or prose around one JSON object) into the Stepwise paste box; the app extracts the JSON, validates it, shows a summary, and writes the files on confirm. Agents with repo access may still write the content files directly into a clone (see File layout below); both paths land the same files. Never ask the user to paste an existing `track.json` or `module.json`: the app already knows the tracks and derives the track and module updates.
 
-Pack JSON, schema 1:
+Existing track (schematic; lessons are full lesson objects):
 
 ```json
 {
-  "kind": "stepwise-pack",
+  "kind": "stepwise-add",
   "schema": 1,
-  "track": { "schema": 1, "id": "python", "title": "Python", "languageVersion": "Python 3.12.3", "profile": "python-run", "modules": ["01-basics", "02-looping"] },
-  "trackReadme": "optional markdown, written to <track>/README.md",
+  "track": "python",
   "modules": [
-    { "schema": 1, "id": "02-looping", "title": "Looping", "outcome": "...", "concepts": [{ "id": "for-loop", "title": "For loops", "prerequisites": ["hello"] }], "lessons": ["<full lesson objects>"] }
+    { "id": "05-functions", "title": "Functions", "outcome": "...", "concepts": [{ "id": "functions", "title": "Defining functions", "prerequisites": [] }], "lessons": ["<full lesson objects>"] }
   ]
 }
 ```
 
+New language track: `track` is an object instead of a string. The app derives `track.json` (schema 1, modules in paste order) and writes `readme` to `<track>/README.md` when present.
+
+```json
+"track": { "id": "zig", "title": "Zig", "languageVersion": "0.14.0", "profile": "zig-run", "readme": "optional markdown install notes" }
+```
+
 Rules:
 
-- `track` is always the FULL current `track.json` object. Its `modules` list holds ALL module ids in teaching order (existing and new). For an existing track, start from the pasted `track.json` and append or insert the new ids.
-- `modules` holds ONLY the modules being written in this import (new or changed), each with the full module fields that will be written (`schema`, `id`, `title`, `outcome`, `concepts`) and `lessons` as full lesson OBJECTS. Every pack module id must appear in `track.modules`.
-- `lessonIds` (existing module, partial update only): when present, expansion writes `module.json` `lessons` from `lessonIds` instead of from the lesson objects. A deep-dive pack therefore carries `lessonIds` = the full existing list from the pasted `module.json` with each new id inserted in position, and `lessons` = ONLY the new or changed lesson objects. `lessonIds` must list every lesson object id, with no duplicates. Omit `lessonIds` for a new module; expansion then derives the list from the lesson objects.
-- `trackReadme` is optional, one markdown string of at most 200 KB, written to `<track>/README.md` (the new-language install notes go here). Omit it when the track needs no README.
-- Expansion writes only: `<track>/track.json`, `<track>/README.md` (when `trackReadme` is present), and per pack module `modules/<id>/module.json` plus `modules/<id>/lessons/<lesson>.json` per lesson object. Nothing else on disk is touched.
-- Limits: at most 1000 expanded files, each at most 1 MB. Validation lives in `src/lib/content/pack.ts` (`parsePack`, `expandPack`, `isPackJson`): kind and schema, the track and module and lesson schemas, kebab ids, unique module and lesson ids, pack modules listed in `track.modules`, and `lessonIds` covering every lesson object.
-- Ways in: pick the single pack file in the dashboard import section (the companion writes the expanded files), or in a clone run `bun run content:import <pack.json> [contentRoot]` (content root defaults to `./content`).
-- One-paste shapes: the dashboard paste box also accepts one lesson JSON to add or update a single lesson (the app derives module placement from the lesson concept in the picked track, or from a Module picker pin to a module that itself teaches the lesson concept, and refuses a new lesson whose concept no module in that track teaches), and one new-module JSON with full lesson objects as its `lessons` (the app derives the `track.json` registration; pick the track and the `Add new module` pin). The full stepwise-pack JSON above is unchanged.
-- External-AI prompt: on request the build-stepwise-pack prompt outputs only these minimal shapes (one lesson object, or one module object with full lesson objects), with no pack envelope to assemble.
-- Too long for one pack: emit one complete pack per module (`pack-1.json`, `pack-2.json`, ...). Each part is independently importable, carries the same consistent full `track` object, and import order does not matter.
-
-Full detail: AUTHORING.md section 14.
+- `kind` is exactly `stepwise-add`, `schema` is the number 1, `track` is an existing track id string or a new-track object, and `modules` is a non-empty array. Module objects in the paste carry no `schema` field; the app writes schema 1.
+- New module: `title`, `outcome`, and `concepts` are required. Every lesson concept must be in the module concepts. The app appends the new module id to the track `modules` list and writes the updated `track.json`.
+- Existing module (merge/upsert): send only what changes. Omitted `title`/`outcome` keep current values; provided concepts replace same-id concepts in place or append, unmentioned concepts stay; only new or changed lessons are sent as full objects, each lesson concept must exist in the merged concepts, a new lesson inserts after the last lesson of its concept, and re-sending a lesson id replaces it in place. A lesson id that belongs to another module in the track is an error. No `track.json` rewrite unless a new module was added.
+- New track object: `id` is kebab-case and must not already exist (use the track id string to add to an existing track); `title`, `languageVersion`, and `profile` are required. `readme` is an optional string of at most 200 KB. Do not include a `modules` field in the track object; the app rejects it and derives the list from the paste modules. Duplicate concept ids in one module are rejected.
+- Ids are lowercase kebab-case, no duplicate module ids in one paste, no duplicate lesson ids in one module, and every module needs at least one lesson. Limits: at most 1000 written files, each file at most 1 MB.
+- Ways in: paste the reply into the Stepwise paste box (primary); write the files directly in a clone and run `bun run content:check`; or use the legacy file import in a clone (`bun run content:import <pack.json>`).
+- Legacy shapes still accepted by the resolver: a `stepwise-pack` file, one lesson JSON, and one module JSON (including an optional top-level `"track": "<track id>"` hint, which is stripped from the written `module.json`). Validation lives in `src/lib/content/pack.ts` (`resolveImport`, `extractJsonObject`, `parsePack`, `expandPack`, `isPackJson`, `parseSingleLessonPaste`, `parseSingleModulePaste`).
+- Too long for one reply: emit one complete stepwise-add per module. For a new track the first reply carries the track object; later replies use the new track id string. Each reply is independently importable.
 
 ## Sequence and say rules (checker-enforced)
 
@@ -174,7 +176,7 @@ Choices: 2 to 4, unique. `answerIndex` in range. `whyOthers` has exactly one lin
 
 ## Toolchain profiles and compile constraints
 
-Code steps run only through a runner profile: `dart-run`/`dart-test`, `go-run`/`go-test`, or `rust-run`/`rust-test` today (see `src/lib/runner/profiles.ts`). The checker compiles and runs every code-bearing step, every edit solution, and every edit starter for tracks with a known profile.
+Code steps run only through a runner profile: `dart-run`/`dart-test`, `go-run`/`go-test`, `rust-run`/`rust-test`, or `python-run`/`python-test` today (see `src/lib/runner/profiles.ts`). The checker compiles and runs every code-bearing step, every edit solution, and every edit starter for tracks with a known profile.
 
 **Warning-free success samples (checker-enforced).** Shipped sample code must compile and run without warnings on stderr: `showCode` and `run` code, `fill` code with correct choices substituted, `parsons` assembled programs, `trace` code, `spotbug` `fixedCode`, predict code, `edit` starter and solution code presented as runnable, and `demo.main` must produce no stderr warnings. Leave no unused assignments, imports, or variables, and read every binding before reassigning it or letting it go out of scope (print a mutable variable's first value before reassigning it, or declare the binding and assign after). The checker fails a success-path run that leaves warnings on stderr, naming the lesson, step, and first stderr line. An `edit` starter is not a success sample, but it must still compile cleanly with no warnings and fail its tests by assertion (a wrong return value or wrong output), never by a syntax or compile error. Ship it as a compiling placeholder with the correct signature (for example, a body returning `0`, `None`, or an empty value); the checker enforces this starter compile gate in all languages, in legacy and files mode. A `spotbug` buggy program is the exception: it is the exercise, not a success sample, so a warning-causing pattern may appear there only as the bug being taught.
 
@@ -182,19 +184,19 @@ Code steps run only through a runner profile: `dart-run`/`dart-test`, `go-run`/`
 
 New language path, stated plainly:
 
-- A pack for any new track id (for example `python`) imports into Stepwise today. Import accepts any lowercase kebab track id with the same folder layout.
-- Code-running steps need a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That is a small code change for a maintainer or a coding agent working in the repo, not part of the pack.
+- A stepwise-add paste for any new track id imports into Stepwise today. Import accepts any lowercase kebab track id with the same folder layout.
+- Code-running steps need a runner profile for that toolchain in `src/lib/runner/profiles.ts`. That is a small code change for a maintainer or a coding agent working in the repo, not part of the paste.
 - Until that profile exists, the checker skips compile-run checks for the track with a no-runner reason (skips do not fail the check), and in the app the reading, predict, fill, quiz, and diagram steps work while run and edit steps report no runner for this language yet.
 - Never claim a brand-new language runs code with zero code changes. Write `profile` as the intended name (for example `python-run`) and say in your report that code steps stay unverified until the profile lands.
-- A new-language pack MUST include `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for your per-language install notes. It must contain: the official toolchain install URL, the verify command and what its output looks like, and one sentence stating the runner-profile status (code steps need a runner profile added in the app before they run). Existing Dart, Go, and Rust tracks do not need one, but may carry one.
+- A new-language stepwise-add paste should carry `readme` in its track object, written to `<track>/README.md` at the track root. The import writes it to disk and the app ignores it; it exists for your per-language install notes. It must contain: the official toolchain install URL, the verify command and what its output looks like, and one sentence stating the runner-profile status (code steps need a runner profile added in the app before they run). Existing Dart, Go, Rust, and Python tracks do not need one, but may carry one.
 
 ## Roadmap note: full new languages
 
-A full new language is Mode A: a new track folder under `content/<track>/...` plus the runner-profile requirement already stated in Toolchain profiles above (the pack imports today; code steps need a profile in the app before they run). This section only cross-references that requirement; it does not change it.
+A full new language is Mode A: a new-track stepwise-add paste (a new track folder under `content/<track>/...` when written into a clone) plus the runner-profile requirement already stated in Toolchain profiles above (the paste imports today; code steps need a profile in the app before they run). This section only cross-references that requirement; it does not change it.
 
 ## Export checklist
 
-- Either one pack file per Single-file pack format above (dashboard pick or `bun run content:import`), or folder is `content/<track>/...` exactly as in File layout, or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
+- Either one stepwise-add paste per the Stepwise-add paste format above (paste the reply into Stepwise), or folder is `content/<track>/...` exactly as in File layout (written directly in a clone), or a legacy stepwise-pack file (dashboard pick or `bun run content:import`), or a zip/folder whose contents the dashboard import accepts: paths normalized by stripping an optional leading `content/`, then `<track>/track.json`, optional `<track>/README.md`, `<track>/modules/<module>/module.json`, `<track>/modules/<module>/lessons/<lesson>.json`.
 - Every id matches its folder or file name. Every listed lesson file exists. Every concept id a lesson uses exists in its module.
 - `bun run content:check` passes in a repo clone (skips allowed only for a track with no runner profile yet, and named in the report).
 - Warning-free self-check: every success sample traces clean on stderr (no unused assignments, imports, or variables; every binding read before reassignment or scope end), with the spotbug buggy program as the only exception. Every `edit` starter also compiles warning-free with the correct signature and fails its tests by assertion (a compiling placeholder returning a wrong value), never by a syntax or compile error; the checker enforces this starter compile gate in all languages and both edit representations.
@@ -207,4 +209,4 @@ A full new language is Mode A: a new track folder under `content/<track>/...` pl
 
 ## Done criteria
 
-The pack is done when `bun run content:check` prints PASS (for example `content:check PASS (skips: 0, failures: 0)` for Dart, Go, and Rust tracks) and that output is pasted in your report. For a new-language track, done means PASS with named no-runner skips, and the report states plainly that code steps are unverified until a runner profile is added.
+The work is done when `bun run content:check` prints PASS (for example `content:check PASS (skips: 0, failures: 0)` for Dart, Go, Rust, and Python tracks) and that output is pasted in your report. For a new-language track, done means PASS with named no-runner skips, and the report states plainly that code steps are unverified until a runner profile is added.

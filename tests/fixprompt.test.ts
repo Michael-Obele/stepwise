@@ -56,7 +56,7 @@ describe('buildFixPrompt', () => {
 		expect(prompt).toContain('e'.repeat(4000));
 	});
 
-	test('instructions require a stepwise-pack v1 file with starter failing and solution passing', () => {
+	test('instructions require only the corrected lesson object with its id unchanged', () => {
 		const prompt = buildFixPrompt({
 			title: 'T',
 			trackId: 'go',
@@ -65,12 +65,19 @@ describe('buildFixPrompt', () => {
 			errorText: 'y'
 		});
 		expect(prompt).toContain('INSTRUCTIONS');
-		expect(prompt).toContain('stepwise-pack');
+		expect(prompt).toContain('ONLY the one corrected lesson JSON object');
+		expect(prompt).toContain('(no envelope)');
+		expect(prompt).not.toContain('stepwise-add');
+		expect(prompt).not.toContain('stepwise-pack');
+		expect(prompt).toContain('keeping its existing id unchanged');
+		expect(prompt).toContain('updates that lesson file in place');
+		expect(prompt).toContain('Repair the failing step only');
+		expect(prompt).not.toContain('"kind": "stepwise-add"');
+		expect(prompt).not.toContain('containing the corrected lesson in its module');
 		expect(prompt.toLowerCase()).toContain('starter');
 		expect(prompt).toContain('fail');
 		expect(prompt).toContain('solution');
 		expect(prompt).toContain('pass');
-		expect(prompt).toContain('one complete stepwise-pack v1 JSON file only');
 	});
 
 	test('builder adds no token or secret fields of its own', () => {

@@ -498,7 +498,7 @@ describe('parseSingleLessonPaste', () => {
 		expect(r.error).toContain('Lesson "01-hello" exists in');
 		expect(r.error).toContain('python');
 		expect(r.error).toContain('go');
-		expect(r.error).toContain('Pick its track above');
+		expect(r.error).toContain('Pick its track, then paste again.');
 	});
 
 	test('ambiguous lesson id with a selected track resolves the chosen track', () => {
@@ -589,7 +589,7 @@ describe('parseSingleLessonPaste', () => {
 	test('concept taught in more than one module is an error naming them', () => {
 		const r = parseSingleLessonPaste(JSON.stringify(lesson('09-new', { concept: 'hello' })), pasteCatalog);
 		if (r.ok) throw new Error('expected multi-module failure, got ' + r.files[0].path);
-		expect(r.error).toBe('Concept "hello" is taught in more than one module (python/01-basics, go/01-basics). Pick the module above, or add this lesson with a full pack naming the exact module.');
+		expect(r.error).toBe('Concept "hello" is taught in more than one module (python/01-basics, go/01-basics). Pick the module, or add this lesson with a stepwise-add paste naming the exact module.');
 	});
 
 	test('invalid lesson schema error names the field', () => {
@@ -621,7 +621,7 @@ describe('parseSingleModulePaste', () => {
 		expect(r.error).toContain('Module "01-basics" exists in');
 		expect(r.error).toContain('python');
 		expect(r.error).toContain('go');
-		expect(r.error).toContain('Pick its track above');
+		expect(r.error).toContain('Pick its track, then paste again.');
 	});
 
 	test('ambiguous module id with a selected track resolves the chosen track', () => {
@@ -641,13 +641,13 @@ describe('parseSingleModulePaste', () => {
 	test('specific pin differing from an existing module is an error', () => {
 		const r = parseSingleModulePaste(JSON.stringify(moduleFile('02-looping')), pasteCatalog, null, { trackId: 'go', moduleId: '01-basics' });
 		if (r.ok) throw new Error('expected pin mismatch failure, got ' + r.files[0].path);
-		expect(r.error).toBe('Module "02-looping" already exists as "python/02-looping". Pick that module or Auto above, then paste again.');
+		expect(r.error).toBe('Module "02-looping" already exists as "python/02-looping". Pick that module or Auto, then paste again.');
 	});
 
 	test('new-module pin with an existing module is an error', () => {
 		const r = parseSingleModulePaste(JSON.stringify(moduleFile('01-basics')), pasteCatalog, 'python', 'new-module');
 		if (r.ok) throw new Error('expected new-module pin failure, got ' + r.files[0].path);
-		expect(r.error).toBe('Module "01-basics" already exists in track "python". Pick it above or Auto to update it; Add new module is for a new module id.');
+		expect(r.error).toBe('Module "01-basics" already exists in track "python". Pick Auto or that module to update it; Add new module is for a new module id.');
 	});
 
 	test('new module id with lesson id strings only is an error', () => {
@@ -694,7 +694,7 @@ describe('parseSingleModulePaste', () => {
 		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' })]);
 		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, null, 'new-module');
 		if (r.ok) throw new Error('expected multi-track failure, got ' + r.files[0].path);
-		expect(r.error).toBe('Pick the track for new module "09-new-module" above, then paste again.');
+		expect(r.error).toBe('Pick the track for new module "09-new-module", then paste again.');
 	});
 
 	test('duplicate inline lesson ids in a new module paste are an error', () => {
@@ -755,7 +755,7 @@ describe('parseSingleModulePaste', () => {
 		const paste = newModulePaste([lesson('01-new-hello', { concept: 'hello' })]);
 		const r = parseSingleModulePaste(JSON.stringify(paste), pasteCatalog, 'python', { trackId: 'python', moduleId: '01-basics' });
 		if (r.ok) throw new Error('expected specific-pin failure, got ' + r.files[0].path);
-		expect(r.error).toBe('You picked existing module "01-basics" above, but this paste creates new module "09-new-module". Pick Add new module or Auto, then paste again.');
+		expect(r.error).toBe('You picked existing module "01-basics", but this paste creates new module "09-new-module". Pick Add new module or Auto, then paste again.');
 	});
 
 	test('invalid inline lesson names its index, id, and field', () => {
