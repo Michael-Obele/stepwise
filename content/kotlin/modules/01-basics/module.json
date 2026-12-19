@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "01-basics",
+  "title": "Basics",
+  "outcome": "You can write, run, and explain a small Kotlin program that stores values, calls functions, makes decisions, and repeats work.",
+  "concepts": [
+    {
+      "id": "hello",
+      "title": "Hello program",
+      "prerequisites": []
+    },
+    {
+      "id": "variables",
+      "title": "Variables",
+      "prerequisites": [
+        "hello"
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "prerequisites": [
+        "variables"
+      ]
+    },
+    {
+      "id": "conditionals",
+      "title": "Conditionals",
+      "prerequisites": [
+        "functions"
+      ]
+    },
+    {
+      "id": "loops",
+      "title": "Loops",
+      "prerequisites": [
+        "conditionals"
+      ]
+    }
+  ],
+  "lessons": [
+    "01-hello",
+    "02-values",
+    "03-functions",
+    "04-decisions",
+    "05-loops"
+  ]
+}

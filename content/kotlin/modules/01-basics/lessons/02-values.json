@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "id": "02-values",
+  "title": "val, var, and types",
+  "concept": "variables",
+  "prerequisites": [
+    "hello"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://kotlinlang.org/docs/kotlin-tour-basic-types.html",
+    "https://kotlinlang.org/docs/basic-types.html",
+    "https://kotlinlang.org/docs/basic-syntax.html#variables"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A **val** holds a value that cannot be reassigned later. A **var** holds a variable you may reassign. Kotlin infers the type from the value, and arithmetic such as total + 3 gives a new number."
+    },
+    {
+      "type": "showCode",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val name = \"Amaka\"\n    val age = 24\n    println(name)\n    println(age)\n}",
+      "expectedOutput": "Amaka\n24",
+      "focus": [
+        {
+          "lines": [
+            2,
+            3
+          ],
+          "goal": "Declare two values",
+          "note": "name holds text, age holds a whole number called Int, and the type is inferred from the value."
+        },
+        {
+          "lines": [
+            4,
+            5
+          ],
+          "goal": "Read the values",
+          "note": "Writing the name uses the value it holds."
+        }
+      ],
+      "say": "Read the program top to bottom. The highlights walk through declaring and reading values."
+    },
+    {
+      "type": "predict",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val price = 5\n    println(\"Total: $price\")\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "Total: $price",
+        "Total: 5",
+        "Total: price"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "A dollar sign before a name inserts the value it holds into the string, so the total prints as 5. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)",
+      "whyOthers": [
+        "The dollar form is template syntax, so the raw text $price never reaches the screen. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)",
+        "A name without the dollar sign in front of it is not inserted into the string. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)"
+      ],
+      "say": "The string here is a template: the dollar sign inserts a value. Predict exactly what lands on the screen."
+    },
+    {
+      "type": "trace",
+      "lang": "kotlin",
+      "code": "fun main() {\n    var total = 2\n    total = total + 3\n    total = total + 10\n    println(total)\n}",
+      "expectedOutput": "15",
+      "frames": [
+        {
+          "afterLine": 2,
+          "vars": [
+            {
+              "name": "total",
+              "value": "2",
+              "expr": "2",
+              "note": "total starts at 2."
+            }
+          ]
+        },
+        {
+          "afterLine": 3,
+          "vars": [
+            {
+              "name": "total",
+              "value": "5",
+              "expr": "2 + 3",
+              "note": "total becomes its old value plus 3."
+            }
+          ]
+        },
+        {
+          "afterLine": 4,
+          "vars": [
+            {
+              "name": "total",
+              "value": "15",
+              "expr": "5 + 10",
+              "note": "total grows again, then line 5 prints it."
+            }
+          ]
+        }
+      ],
+      "questionFrame": 2,
+      "questionVar": "total",
+      "question": "What does total hold after line 4 runs?",
+      "choices": [
+        "5",
+        "15",
+        "2"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "Line 4 adds 10 to the value total holds at that moment, which is 5, so total becomes 15. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)",
+      "whyOthers": [
+        "5 is the value after line 3, before line 4 adds 10. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)",
+        "2 is the starting value on line 2, before either update runs. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)"
+      ],
+      "say": "Walk the program one line at a time and watch total change."
+    },
+    {
+      "type": "fill",
+      "code": "fun main() {\n    {{blank1}} count = 3\n    count = count + 1\n    println(count)\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "var",
+            "val",
+            "final"
+          ],
+          "answerIndex": 0,
+          "why": "count is reassigned on the next line, so it must be a var. A val refuses reassignment and the code fails to compile, and final is not a Kotlin keyword for declaring values. [Kotlin docs: Basic syntax](https://kotlinlang.org/docs/basic-syntax.html#variables)"
+        }
+      ],
+      "say": "count gets a new value later, so pick the keyword that allows that."
+    },
+    {
+      "type": "run",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val city = \"Lagos\"\n    var year = 2026\n    year = year + 1\n    println(city)\n    println(year)\n}",
+      "expectedOutput": "Lagos\n2027",
+      "note": "The val keeps its value while the var changes.",
+      "say": "Run it and check that city stays the same while year moves."
+    },
+    {
+      "type": "recall",
+      "say": "Finish by writing both keywords from memory.",
+      "mode": "text",
+      "template": "Use {{blank1}} for a value that cannot be reassigned, and {{blank2}} for one you can reassign.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "accepted": [
+            "val"
+          ],
+          "model": "val",
+          "hint": "It sounds like value, fixed in place."
+        },
+        {
+          "id": "blank2",
+          "accepted": [
+            "var"
+          ],
+          "model": "var",
+          "hint": "Short for variable."
+        }
+      ],
+      "nextConcept": "functions"
+    }
+  ]
+}

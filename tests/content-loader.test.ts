@@ -39,10 +39,10 @@ async function diskLessonFileCount(): Promise<number> {
 }
 
 describe('content loader against the real content/ tree', () => {
-	test('listTracks returns the 4 on-disk tracks in sorted order', async () => {
+	test('listTracks returns the on-disk tracks in sorted order', async () => {
 		const tracks = await listTracks();
 		const expected = await diskTrackIds();
-		expect(expected).toHaveLength(4);
+		expect(expected.length).toBeGreaterThan(0);
 		expect(tracks.map((t) => t.id)).toEqual(expected);
 	});
 

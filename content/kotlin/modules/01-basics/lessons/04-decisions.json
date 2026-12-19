@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "04-decisions",
+  "title": "Decisions",
+  "concept": "conditionals",
+  "prerequisites": [
+    "functions"
+  ],
+  "minutes": 10,
+  "sources": [
+    "https://kotlinlang.org/docs/control-flow.html#when-expression",
+    "https://kotlinlang.org/docs/kotlin-tour-control-flow.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An **if** runs a branch when its condition is true, and the matching **else** runs when it is false. A condition like temperature > 30 asks whether the left side is bigger than the right side."
+    },
+    {
+      "type": "showCode",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val temperature = 31\n    if (temperature > 30) {\n        println(\"Hot day\")\n    } else {\n        println(\"Fine day\")\n    }\n}",
+      "expectedOutput": "Hot day",
+      "focus": [
+        {
+          "lines": [
+            3,
+            5
+          ],
+          "goal": "Choose the true branch",
+          "note": "temperature > 30 is true here, so this branch runs and the else branch is skipped."
+        },
+        {
+          "lines": [
+            5,
+            7
+          ],
+          "goal": "Keep the false branch ready",
+          "note": "else runs only when the condition is false."
+        }
+      ],
+      "say": "One condition, two branches. The highlights show which branch runs and why."
+    },
+    {
+      "type": "predict",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val score = 72\n    val label = if (score > 70) \"pass\" else \"retry\"\n    println(label)\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "pass",
+        "retry",
+        "score > 70"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "In Kotlin an if can produce a value, so label becomes the chosen branch's result, and 72 > 70 selects pass. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)",
+      "whyOthers": [
+        "retry belongs to the else branch, which a score of 72 never takes. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)",
+        "Kotlin evaluates the comparison to true before choosing, so the expression text never prints. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)"
+      ],
+      "say": "Here if is an expression that yields a value. Predict label."
+    },
+    {
+      "type": "showCode",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val day = 3\n    when (day) {\n        1 -> println(\"Monday\")\n        6, 7 -> println(\"Weekend\")\n        else -> println(\"Midweek day\")\n    }\n}",
+      "expectedOutput": "Midweek day",
+      "focus": [
+        {
+          "lines": [
+            3,
+            7
+          ],
+          "goal": "Match one value",
+          "note": "An arrow pairs each matched value with its branch, and several values can share one branch."
+        },
+        {
+          "lines": [
+            6,
+            6
+          ],
+          "goal": "Keep a fallback",
+          "note": "else runs when no listed value matches."
+        }
+      ],
+      "say": "when checks one value against several cases. The highlights show the arrows and the fallback."
+    },
+    {
+      "type": "fill",
+      "code": "fun main() {\n    val code = 2\n    {{blank1}} (code) {\n        1 -> println(\"one\")\n        2 -> println(\"two\")\n        else -> println(\"many\")\n    }\n}",
+      "expectedOutput": "two",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "when",
+            "if",
+            "switch"
+          ],
+          "answerIndex": 0,
+          "why": "The code matches one value against several arrow branches, which is what when does. An if takes a single condition rather than a list of cases, and Kotlin has no switch keyword. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)"
+        }
+      ],
+      "say": "Pick the keyword built for matching one value against many cases."
+    },
+    {
+      "type": "match",
+      "question": "Match each keyword with what it does.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "if",
+          "right": "chooses between two paths on a condition",
+          "why": "The first program ran one branch when temperature > 30 was true."
+        },
+        {
+          "id": "p2",
+          "left": "when",
+          "right": "matches one value against several cases",
+          "why": "The second program matched the day value against 1, 6, 7, and else."
+        },
+        {
+          "id": "p3",
+          "left": "else",
+          "right": "runs when nothing above matched",
+          "why": "Both programs used else as the fallback branch."
+        }
+      ],
+      "options": [
+        "matches one value against several cases",
+        "chooses between two paths on a condition",
+        "loops over a range",
+        "runs when nothing above matched"
+      ],
+      "explanation": "if handles the two-path choice, when handles the many-case match, and else is the fallback in both. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)",
+      "say": "Tie the three keywords to the jobs you just saw them do.",
+      "distractors": [
+        "loops over a range"
+      ]
+    },
+    {
+      "type": "recall",
+      "say": "Close by picking both keywords from memory.",
+      "mode": "choice",
+      "template": "Match one value against many branches with {{blank1}}; choose between two paths with {{blank2}}.",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "when",
+            "while",
+            "match"
+          ],
+          "answerIndex": 0,
+          "why": "when matches one value against several cases. while repeats work, and Kotlin has no match keyword. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)"
+        },
+        {
+          "id": "blank2",
+          "choices": [
+            "if",
+            "for",
+            "switch"
+          ],
+          "answerIndex": 0,
+          "why": "if chooses between two paths on a condition. for repeats work, and Kotlin has no switch keyword. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#when-expression)"
+        }
+      ],
+      "nextConcept": "loops"
+    }
+  ]
+}

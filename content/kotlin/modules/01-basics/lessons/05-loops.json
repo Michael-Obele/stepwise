@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "id": "05-loops",
+  "title": "Loops and ranges",
+  "concept": "loops",
+  "prerequisites": [
+    "conditionals"
+  ],
+  "minutes": 12,
+  "sources": [
+    "https://kotlinlang.org/docs/control-flow.html#for-loops",
+    "https://kotlinlang.org/docs/kotlin-tour-control-flow.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A **for** loop walks a range or a list, and n in 1..3 means n takes each number from 1 through 3. A **while** loop repeats while its condition stays true, often shrinking a value like fuel - 1."
+    },
+    {
+      "type": "showCode",
+      "lang": "kotlin",
+      "code": "fun main() {\n    for (n in 1..3) {\n        println(n)\n    }\n}",
+      "expectedOutput": "1\n2\n3",
+      "focus": [
+        {
+          "lines": [
+            2,
+            4
+          ],
+          "goal": "Walk a range",
+          "note": "1..3 includes both ends, and the loop body runs once per value; until would stop before the last number."
+        }
+      ],
+      "say": "The loop body runs once for each value in the range."
+    },
+    {
+      "type": "predict",
+      "lang": "kotlin",
+      "code": "fun main() {\n    for (n in 2..4) {\n        println(n)\n    }\n}",
+      "question": "What does this program print?",
+      "choices": [
+        "2\n3\n4",
+        "2..4",
+        "2 3 4"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "The range 2..4 holds 2, 3, and 4, and the loop prints one value per pass, each on its own line. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+      "whyOthers": [
+        "2..4 is range syntax in the source, so the dots never print. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+        "println starts a new line after each value, so the three values do not share one line. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)"
+      ],
+      "say": "Same shape, new range. Predict all the lines."
+    },
+    {
+      "type": "trace",
+      "lang": "kotlin",
+      "code": "fun main() {\n    var total = 0\n    for (n in 1..3) {\n        total = total + n\n    }\n    println(total)\n}",
+      "expectedOutput": "6",
+      "frames": [
+        {
+          "afterLine": 2,
+          "vars": [
+            {
+              "name": "total",
+              "value": "0",
+              "note": "total starts at 0 before the loop."
+            }
+          ]
+        },
+        {
+          "afterLine": 4,
+          "vars": [
+            {
+              "name": "n",
+              "value": "1",
+              "note": "First pass: n takes the first value in the range."
+            },
+            {
+              "name": "total",
+              "value": "1",
+              "expr": "0 + 1",
+              "note": "total becomes 0 + 1 on this first pass."
+            }
+          ]
+        },
+        {
+          "afterLine": 6,
+          "vars": [
+            {
+              "name": "total",
+              "value": "6",
+              "note": "After all passes total is 1 + 2 + 3, and line 6 prints it."
+            }
+          ]
+        }
+      ],
+      "questionFrame": 1,
+      "questionVar": "total",
+      "question": "On the first pass through line 4, what does total become?",
+      "choices": [
+        "0",
+        "1",
+        "6"
+      ],
+      "answerIndex": 1,
+      "whyChosen": "On the first pass n is 1 and total is still 0, so 0 + 1 makes total 1. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+      "whyOthers": [
+        "0 is the value before the loop body first runs. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+        "6 is the final total after all three passes, printed on line 6. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)"
+      ],
+      "say": "Step through the passes. The frame you are asked about is the first one."
+    },
+    {
+      "type": "fill",
+      "code": "fun main() {\n    for (n in 1{{blank1}}3) {\n        println(n)\n    }\n}",
+      "expectedOutput": "1\n2\n3",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": [
+            "..",
+            "->",
+            "+"
+          ],
+          "answerIndex": 0,
+          "why": "Two dots build a range that includes both end numbers. An arrow belongs to when branches, and a plus adds two numbers instead of listing a range. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)"
+        }
+      ],
+      "say": "Complete the range operator so the loop prints 1, 2, 3."
+    },
+    {
+      "type": "showCode",
+      "lang": "kotlin",
+      "code": "fun main() {\n    val fruits = listOf(\"pear\", \"kiwi\")\n    for (f in fruits) {\n        println(f)\n    }\n    for (n in 6 downTo 4 step 2) {\n        println(n)\n    }\n}",
+      "expectedOutput": "pear\nkiwi\n6\n4",
+      "focus": [
+        {
+          "lines": [
+            2,
+            5
+          ],
+          "goal": "Walk a list",
+          "note": "listOf builds a list, and the loop visits each element in order."
+        },
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "goal": "Walk it backwards",
+          "note": "downTo counts down to the end, and step 2 takes every second number."
+        }
+      ],
+      "say": "Ranges and lists both work with for. The highlights show the two walks."
+    },
+    {
+      "type": "quiz",
+      "question": "What values does the range 1 until 4 hold?",
+      "choices": [
+        "1, 2, 3",
+        "1, 2, 3, 4",
+        "2, 3, 4"
+      ],
+      "answerIndex": 0,
+      "whyChosen": "until stops before its end value, so 4 is left out and the range holds 1, 2, 3. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+      "whyOthers": [
+        "The .. form includes its end value, but until does not. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)",
+        "until starts at the first number, so the range does not begin at 2. [Kotlin docs: Control flow](https://kotlinlang.org/docs/control-flow.html#for-loops)"
+      ],
+      "say": "Recall the note on the first range: one form stops before the end."
+    },
+    {
+      "type": "run",
+      "lang": "kotlin",
+      "code": "fun main() {\n    var fuel = 3\n    while (fuel > 0) {\n        println(\"burn\")\n        fuel = fuel - 1\n    }\n}",
+      "expectedOutput": "burn\nburn\nburn",
+      "note": "The condition is checked before every pass; fuel reaches 0 and the loop stops.",
+      "say": "Run it and count the passes against the starting fuel."
+    },
+    {
+      "type": "recap",
+      "bullets": [
+        "for walks each value of a range or a list in order.",
+        "Two dots include both ends; until stops before the end.",
+        "while re-checks its condition before each pass."
+      ],
+      "nextConcept": null,
+      "say": "Close the lesson by restating the three facts."
+    }
+  ]
+}

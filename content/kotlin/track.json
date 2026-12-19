@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "kotlin",
+  "title": "Kotlin",
+  "languageVersion": "kotlinc-jvm 2.1.0",
+  "profile": "kotlin-run",
+  "modules": [
+    "01-basics"
+  ]
+}
