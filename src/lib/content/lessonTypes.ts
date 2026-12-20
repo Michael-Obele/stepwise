@@ -234,6 +234,36 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 		}
 	},
 	{
+		id: 'labelDiagram',
+		trackId: 'python',
+		label: 'Label diagram',
+		group: 'Arrange and match',
+		blurb: 'A diagram with its labels removed. The learner places each label on the right box, then checks. Placing beats watching: they must commit to what each part does.',
+		askHint: 'Use a label-the-diagram step for the data flow.',
+		step: {
+			type: 'labelDiagram',
+			say: 'Follow the data. Place each label on the box it describes.',
+			question: 'Which label belongs on each box?',
+			caption: 'Data moves from input to a variable to the screen',
+			why: 'Input arrives first, is stored under a name, then printed from that name.',
+			distractors: ['Delete variable'],
+			visual: {
+				kind: 'flow',
+				nodes: [
+					{ id: 'read', label: 'Read input', sub: 'values arrive' },
+					{ id: 'store', label: 'Store in variable', sub: 'name holds value' },
+					{ id: 'print', label: 'Print result', sub: 'value shown' }
+				],
+				edges: [
+					{ from: 'read', to: 'store', label: 'value stored' },
+					{ from: 'store', to: 'print', label: 'value read' }
+				],
+				start: ['read'],
+				highlights: [['read'], ['store'], ['print']]
+			}
+		}
+	},
+	{
 		id: 'trace',
 		trackId: 'python',
 		label: 'Trace',

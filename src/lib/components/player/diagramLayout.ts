@@ -1,0 +1,162 @@
+import type { DiagramVisual } from '#lib/content/types';
+
+export type DiagramNode = DiagramVisual['nodes'][number];
+export type DiagramSize = { lines: string[]; sub: string; w: number; h: number };
+export type DiagramPos = { node: DiagramNode; x: number; y: number; w: number; h: number };
+export type DiagramEdgeGeom = { x1: number; y1: number; x2: number; y2: number; mx: number; my: number; maxLabelW: number };
+
+const GAPX = 32;
+const GAPY = 24;
+
+export function estWidth(text: string, fontSize: number): number {
+	let em = 0;
+	for (const ch of text) {
+		if (ch === ' ') em += 0.32;
+		else if ('ilI:;.,|!'.includes(ch)) em += 0.3;
+		else if ('mwMW@%'.includes(ch)) em += 0.98;
+		else if (ch >= 'A' && ch <= 'Z') em += 0.74;
+		else if (ch >= '0' && ch <= '9') em += 0.62;
+		else em += 0.58;
+	}
+	return em * fontSize * 1.08;
+}
+
+export function truncateWidth(text: string, maxW: number, fontSize: number): string {
+	if (estWidth(text, fontSize) <= maxW) return text;
+	let prefix = '';
+	for (const ch of text) {
+		if (estWidth(prefix + ch + '…', fontSize) > maxW) break;
+		prefix += ch;
+	}
+	return prefix + '…';
+}
+
+export function wrapWidth(text: string, maxW: number, fontSize: number): string[] {
+	const words = text.split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [''];
+	const tokens: string[] = [];
+	for (const word of words) {
+		if (estWidth(word, fontSize) <= maxW) {
+			tokens.push(word);
+			continue;
+		}
+		let chunk = '';
+		for (const ch of word) {
+			if (chunk !== '' && estWidth(chunk + ch, fontSize) > maxW) {
+				tokens.push(chunk);
+				chunk = ch;
+			}
+			else chunk += ch;
+		}
+		if (chunk !== '') tokens.push(chunk);
+	}
+	const lines: string[] = [];
+	let current = '';
+	for (const token of tokens) {
+		if (current === '') current = token;
+		else if (estWidth(current + ' ' + token, fontSize) <= maxW) current = current + ' ' + token;
+		else { lines.push(current); current = token; }
+	}
+	if (current !== '') lines.push(current);
+	if (lines.length <= 3) return lines;
+	return [...lines.slice(0, 2), truncateWidth(lines.slice(2).join(' '), maxW, fontSize)];
+}
+
+export function computeNodeSizes(nodes: DiagramNode[]): Map<string, DiagramSize> {
+	const sizes = new Map<string, DiagramSize>();
+	for (const node of nodes) {
+		const lines = wrapWidth(node.label, 216, 14);
+		const sub = node.sub ? truncateWidth(node.sub, 216, 12) : '';
+		let contentW = estWidth(sub, 12);
+		for (const line of lines) contentW = Math.max(contentW, estWidth(line, 14));
+		const totalLines = lines.length + (sub ? 1 : 0);
+		sizes.set(node.id, {
+			lines,
+			sub,
+			w: Math.min(300, Math.max(168, Math.ceil(contentW) + 28)),
+			h: Math.min(118, Math.max(64, totalLines * 17 + 24))
+		});
+	}
+	return sizes;
+}
+
+export function layoutPositions(visual: DiagramVisual, sizes: Map<string, DiagramSize>): DiagramPos[] {
+	const kind = visual.kind;
+	const nodes = visual.nodes;
+	const cellW = nodes.reduce((max, node) => Math.max(max, sizes.get(node.id)?.w ?? 168), 168);
+	const cellH = nodes.reduce((max, node) => Math.max(max, sizes.get(node.id)?.h ?? 64), 64);
+	function sized(node: DiagramNode, x: number, y: number): DiagramPos {
+		const size = sizes.get(node.id);
+		return { node, x, y, w: size?.w ?? 168, h: size?.h ?? 64 };
+	}
+	if (kind === 'boxes') {
+		const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
+		return nodes.map((node, i) =>
+			sized(node, 8 + (i % cols) * (cellW + GAPX), 8 + Math.floor(i / cols) * (cellH + GAPY))
+		);
+	}
+	if (kind === 'stack') {
+		return nodes.map((node, i) => sized(node, 8, 8 + i * (cellH + GAPY)));
+	}
+	if (kind === 'timeline') {
+		return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
+	}
+	// flow: longest-path columns
+	const depth = new Map<string, number>(nodes.map((n) => [n.id, 0]));
+	for (let iter = 0; iter < nodes.length + 1; iter++) {
+		for (const edge of visual.edges) {
+			const fromDepth = depth.get(edge.from) ?? 0;
+			const toDepth = depth.get(edge.to) ?? 0;
+			if (toDepth < fromDepth + 1) depth.set(edge.to, fromDepth + 1);
+		}
+	}
+	const colWidth = new Map<number, number>();
+	for (const node of nodes) {
+		const col = depth.get(node.id) ?? 0;
+		const w = sizes.get(node.id)?.w ?? 168;
+		colWidth.set(col, Math.max(colWidth.get(col) ?? 0, w));
+	}
+	const colX = new Map<number, number>();
+	let nextX = 0;
+	for (const col of [...colWidth.keys()].sort((a, b) => a - b)) {
+		colX.set(col, nextX);
+		nextX += (colWidth.get(col) ?? 168) + 44;
+	}
+	const rowInColumn = new Map<number, number>();
+	return nodes.map((node) => {
+		const col = depth.get(node.id) ?? 0;
+		const row = rowInColumn.get(col) ?? 0;
+		rowInColumn.set(col, row + 1);
+		return sized(node, 8 + (colX.get(col) ?? 0), 8 + row * (cellH + GAPY));
+	});
+}
+
+export function edgeGeometry(a: DiagramPos, b: DiagramPos): DiagramEdgeGeom {
+	const ax = a.x + a.w / 2;
+	const ay = a.y + a.h / 2;
+	const bx = b.x + b.w / 2;
+	const by = b.y + b.h / 2;
+	const dx = bx - ax;
+	const dy = by - ay;
+	const len = Math.hypot(dx, dy) || 1;
+	const ux = dx / len;
+	const uy = dy / len;
+	function trim(w: number, h: number, dirX: number, dirY: number): number {
+		let t = 9999;
+		if (Math.abs(dirX) > 0.001) t = Math.min(t, w / 2 / Math.abs(dirX));
+		if (Math.abs(dirY) > 0.001) t = Math.min(t, h / 2 / Math.abs(dirY));
+		return t === 9999 ? 0 : t;
+	}
+	const trimA = trim(a.w, a.h, ux, uy) + 2;
+	const trimB = trim(b.w, b.h, ux, uy) + 4;
+	const maxLabelW = Math.max(24, len - (trimA + trimB) + 12);
+	return {
+		x1: ax + ux * trimA,
+		y1: ay + uy * trimA,
+		x2: bx - ux * trimB,
+		y2: by - uy * trimB,
+		mx: (ax + bx) / 2,
+		my: (ay + by) / 2 - 4,
+		maxLabelW
+	};
+}

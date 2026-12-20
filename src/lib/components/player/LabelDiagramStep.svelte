@@ -1,0 +1,258 @@
+<script lang="ts">
+	import type { LabelDiagramStep } from '#lib/content/types';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import SayText from './SayText.svelte';
+	import ShowAnswerGate from './ShowAnswerGate.svelte';
+	import { computeNodeSizes, edgeGeometry, estWidth, layoutPositions, truncateWidth, wrapWidth } from './diagramLayout';
+	import type { DiagramPos } from './diagramLayout';
+	let {
+		step,
+		selections,
+		checked,
+		revealed,
+		skipped,
+		showAnswerAvailable = false,
+		examMode = false,
+		onSelectionsChange,
+		onCheck,
+		onReveal
+	}: {
+		step: LabelDiagramStep;
+		selections: Record<string, string>;
+		checked: boolean;
+		revealed: boolean;
+		skipped: boolean;
+		showAnswerAvailable?: boolean;
+		examMode?: boolean;
+		onSelectionsChange: (selections: Record<string, string>) => void;
+		onCheck: () => void;
+		onReveal: () => void;
+	} = $props();
+
+	let selectedLabel = $state<string | null>(null);
+	let zoom = $state(100);
+
+	const sizeById = $derived(computeNodeSizes(step.visual.nodes));
+	const positions = $derived(layoutPositions(step.visual, sizeById));
+	const posById = $derived(new Map(positions.map((p) => [p.node.id, p])));
+	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + p.w), 0) + 16);
+	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
+
+	function fnv1a(text: string): number {
+		let hash = 0x811c9dc5;
+		for (let i = 0; i < text.length; i++) {
+			hash ^= text.charCodeAt(i);
+			hash = Math.imul(hash, 0x01000193) >>> 0;
+		}
+		return hash;
+	}
+	const allLabels = $derived(
+		[...step.visual.nodes.map((n) => n.label), ...(step.distractors ?? [])].sort(
+			(a, b) => fnv1a(a + step.caption) - fnv1a(b + step.caption) || (a < b ? -1 : a > b ? 1 : 0)
+		)
+	);
+	const placedSet = $derived(new Set(Object.values(selections)));
+	const unplacedLabels = $derived(allLabels.filter((label) => !placedSet.has(label)));
+	const allPlaced = $derived(step.visual.nodes.every((n) => selections[n.id] !== undefined && selections[n.id] !== ''));
+	const correctCount = $derived(step.visual.nodes.filter((n) => selections[n.id] === n.label).length);
+	const allCorrect = $derived(correctCount === step.visual.nodes.length);
+	const locked = $derived(revealed || skipped);
+	const checkedBoxClass = $derived(
+		revealed
+			? 'space-y-1 rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200'
+			: allCorrect
+				? 'space-y-1 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+				: 'space-y-1 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+	);
+	const doneCorrect = $derived(!examMode && checked && allCorrect);
+	const verdict = $derived(
+		revealed
+			? 'Revealed. ' + correctCount + ' of ' + step.visual.nodes.length + ' labels correct.'
+			: skipped
+				? 'Task skipped.'
+				: checked
+					? correctCount + ' of ' + step.visual.nodes.length + ' labels correct.'
+					: ''
+	);
+
+	function centerY(pos: DiagramPos, index: number, totalLines: number): number {
+		const blockTop = pos.y + pos.h / 2 - ((totalLines - 1) * 17) / 2;
+		return blockTop + index * 17 + 4;
+	}
+
+	function activateNode(id: string) {
+		if (locked) return;
+		const next = { ...selections };
+		if (selectedLabel) {
+			for (const k of Object.keys(next)) if (next[k] === selectedLabel) delete next[k];
+			next[id] = selectedLabel;
+			selectedLabel = null;
+		} else if (next[id]) {
+			delete next[id];
+		}
+		onSelectionsChange(next);
+	}
+
+	function handleNodeKeydown(event: KeyboardEvent, id: string) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			activateNode(id);
+		}
+	}
+
+	function reveal() {
+		onSelectionsChange(Object.fromEntries(step.visual.nodes.map((n) => [n.id, n.label])));
+		onReveal();
+	}
+</script>
+
+<SayText text={step.say} class="mb-4 leading-relaxed" />
+<p class="mb-3 font-medium">{step.question}</p>
+<p class="mb-3 text-sm text-neutral-600 dark:text-neutral-400">{step.caption}</p>
+
+<div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
+	<svg viewBox="0 0 {width} {height}" width={width} height={height} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: 640px`}>
+		<defs>
+			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+				<path d="M0,0 L8,4 L0,8 z" fill="var(--diagram-edge)"></path>
+			</marker>
+		</defs>
+		{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
+			{@const fromPos = posById.get(edge.from)}
+			{@const toPos = posById.get(edge.to)}
+			{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
+			{#if geom}
+				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" marker-end="url(#stepwise-arrow)" />
+				{#if edge.label}
+					{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
+					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+				{/if}
+			{/if}
+		{/each}
+		{#each positions as pos (pos.node.id)}
+			{@const placed = selections[pos.node.id]}
+			{@const showingLabel = revealed ? pos.node.label : placed}
+			{@const isCorrect = showingLabel !== undefined && showingLabel !== '' && showingLabel === pos.node.label}
+			{@const showCorrectStroke = (checked || revealed) && isCorrect}
+			{@const showWrong = checked && placed !== undefined && placed !== '' && placed !== pos.node.label}
+			{@const nodeStroke = showCorrectStroke ? '#059669' : showWrong ? '#dc2626' : selectedLabel && !locked ? 'var(--diagram-highlight)' : 'var(--diagram-node-stroke)'}
+			{@const nodeStrokeWidth = showCorrectStroke || showWrong ? 3 : selectedLabel && !locked ? 2.5 : 1.5}
+			{@const nodeSub = pos.node.sub ? truncateWidth(pos.node.sub, pos.w - 20, 12) : ''}
+			{@const labelLines = showingLabel ? wrapWidth(showingLabel, pos.w - 20, 14) : []}
+			{@const totalLines = showingLabel ? labelLines.length + (nodeSub ? 1 : 0) : 1 + (nodeSub ? 1 : 0)}
+			<g
+				role="button"
+				tabindex={locked ? -1 : 0}
+				class={locked ? undefined : 'cursor-pointer'}
+				aria-label={placed ? `Box ${pos.node.id}: ${placed}. Activate to remove.` : `Box ${pos.node.id}: empty. Activate to place the selected label.`}
+				onclick={() => activateNode(pos.node.id)}
+				onkeydown={(event) => handleNodeKeydown(event, pos.node.id)}
+			>
+				<rect
+					x={pos.x}
+					y={pos.y}
+					width={pos.w}
+					height={pos.h}
+					rx="8"
+					fill={isCorrect ? 'var(--diagram-highlight-bg)' : 'var(--diagram-node-bg)'}
+					stroke={nodeStroke}
+					stroke-width={nodeStrokeWidth}
+				></rect>
+				{#if showingLabel}
+					{#each labelLines as line, li (line + '-' + li)}
+						<text x={pos.x + pos.w / 2} y={centerY(pos, li, totalLines)} text-anchor="middle" font-size="14" font-weight={isCorrect ? '700' : '400'} fill="var(--diagram-node-text)" textLength={Math.min(estWidth(line, 14), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{line}</text>
+					{/each}
+					{#if nodeSub}
+						<text x={pos.x + pos.w / 2} y={centerY(pos, labelLines.length, totalLines)} text-anchor="middle" font-size="12" font-style="italic" fill="var(--diagram-node-text)" textLength={Math.min(estWidth(nodeSub, 12), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{nodeSub}</text>
+					{/if}
+				{:else}
+					<text x={pos.x + pos.w / 2} y={centerY(pos, 0, totalLines)} text-anchor="middle" font-size="20" font-weight="700" fill="var(--diagram-node-text)">?</text>
+					{#if nodeSub}
+						<text x={pos.x + pos.w / 2} y={centerY(pos, 1, totalLines)} text-anchor="middle" font-size="12" font-style="italic" fill="var(--diagram-node-text)" textLength={Math.min(estWidth(nodeSub, 12), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{nodeSub}</text>
+					{/if}
+				{/if}
+			</g>
+		{/each}
+	</svg>
+</div>
+
+<div class="mt-3 flex flex-wrap items-center gap-3">
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom <= 100}
+		onclick={() => (zoom -= 25)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Zoom out</Button>
+	<span aria-live="polite">{zoom}%</span>
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom >= 200}
+		onclick={() => (zoom += 25)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Zoom in</Button>
+	<Button
+		variant="outline"
+		type="button"
+		disabled={zoom === 100}
+		onclick={() => (zoom = 100)}
+		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+	>Reset zoom</Button>
+</div>
+
+<div aria-label="Labels" class="mt-3">
+	<p class="font-medium">Labels</p>
+	{#if unplacedLabels.length > 0}
+		<div class="mt-2 flex flex-wrap items-center gap-2">
+			{#each unplacedLabels as label (label)}
+				<Button
+					variant="outline"
+					type="button"
+					disabled={locked}
+					aria-pressed={selectedLabel === label}
+					onclick={() => (selectedLabel = selectedLabel === label ? null : label)}
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+				>{label}</Button>
+			{/each}
+		</div>
+	{/if}
+</div>
+
+<div aria-live="polite" aria-atomic="true" class="mt-3 min-h-6">
+	{#if verdict && !examMode}<p class="mb-2 text-sm font-medium">{verdict}</p>{/if}
+	{#if !examMode && (checked || revealed)}
+		<ul class={checkedBoxClass}>
+			{#each step.visual.nodes as node (node.id)}
+				{#if selections[node.id] === node.label}
+					<li><span class="font-semibold text-emerald-600 dark:text-emerald-400" aria-hidden="true">✓</span> {node.label}: correct.</li>
+				{:else if selections[node.id] === undefined || selections[node.id] === ''}
+					<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> {node.label}: not answered yet. Place a label on this box.</li>
+				{:else}
+					<li><span class="font-semibold text-red-500 dark:text-red-400" aria-hidden="true">!</span> {node.label}: not yet — you placed "{selections[node.id]}".</li>
+				{/if}
+			{/each}
+			{#if allCorrect || revealed}
+				<li class="font-medium"><SayText text={step.why} allowLinks /></li>
+			{/if}
+		</ul>
+	{:else if skipped && !examMode}
+		<div class="rounded-xl bg-neutral-100 p-3 text-sm text-neutral-800 dark:bg-pine-800 dark:text-neutral-200">Task skipped. <SayText text={step.why} allowLinks /></div>
+	{/if}
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2">
+	{#if !locked && !doneCorrect}
+		<Button variant="default"
+			type="button"
+			data-primary-action="check"
+			disabled={!allPlaced}
+			aria-describedby={!allPlaced ? 'labeldiagram-check-hint' : undefined}
+			onclick={onCheck}
+			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+		>Check</Button>
+		{#if !allPlaced}<p id="labeldiagram-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place a label on every box first.</p>{/if}
+	{/if}
+</div>
+
+<ShowAnswerGate visible={showAnswerAvailable && !examMode && !locked && !doneCorrect} onShowAnswer={reveal} />

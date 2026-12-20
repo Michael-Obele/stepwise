@@ -4,6 +4,8 @@ import { Button } from '#lib/components/ui/button/index.js';
 import { Label } from '#lib/components/ui/label/index.js';
 	import type { DiagramStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
+	import { computeNodeSizes, edgeGeometry, estWidth, layoutPositions, truncateWidth, wrapWidth } from './diagramLayout';
+	import type { DiagramPos } from './diagramLayout';
 	let {
 		step,
 		stage,
@@ -61,12 +63,6 @@ import { Label } from '#lib/components/ui/label/index.js';
 		onStage?.(Number((event.currentTarget as HTMLInputElement).value));
 	}
 
-	type Node = DiagramStep['visual']['nodes'][number];
-	type Pos = { node: Node; x: number; y: number; w: number; h: number };
-	type NodeSize = { lines: string[]; sub: string; w: number; h: number };
-
-	const GAPX = 32;
-	const GAPY = 24;
 
 	const currentIds = $derived(stage === 0 ? step.visual.start : (step.visual.highlights[stage - 1] ?? []));
 	const currentSet = $derived(new Set(currentIds));
@@ -84,166 +80,16 @@ import { Label } from '#lib/components/ui/label/index.js';
 			'.'
 	);
 
-	const sizeById = $derived.by(() => {
-		const sizes = new Map<string, NodeSize>();
-		for (const node of step.visual.nodes) {
-			const lines = wrapWidth(node.label, 216, 14);
-			const sub = node.sub ? truncateWidth(node.sub, 216, 12) : '';
-			let contentW = estWidth(sub, 12);
-			for (const line of lines) contentW = Math.max(contentW, estWidth(line, 14));
-			const totalLines = lines.length + (sub ? 1 : 0);
-			sizes.set(node.id, {
-				lines,
-				sub,
-				w: Math.min(300, Math.max(168, Math.ceil(contentW) + 28)),
-				h: Math.min(118, Math.max(64, totalLines * 17 + 24))
-			});
-		}
-		return sizes;
-	});
+	const sizeById = $derived(computeNodeSizes(step.visual.nodes));
 
-	function layout(): Pos[] {
-		const kind = step.visual.kind;
-		const nodes = step.visual.nodes;
-		const cellW = nodes.reduce((max, node) => Math.max(max, sizeById.get(node.id)?.w ?? 168), 168);
-		const cellH = nodes.reduce((max, node) => Math.max(max, sizeById.get(node.id)?.h ?? 64), 64);
-		function sized(node: Node, x: number, y: number): Pos {
-			const size = sizeById.get(node.id);
-			return { node, x, y, w: size?.w ?? 168, h: size?.h ?? 64 };
-		}
-		if (kind === 'boxes') {
-			const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
-			return nodes.map((node, i) =>
-				sized(node, 8 + (i % cols) * (cellW + GAPX), 8 + Math.floor(i / cols) * (cellH + GAPY))
-			);
-		}
-		if (kind === 'stack') {
-			return nodes.map((node, i) => sized(node, 8, 8 + i * (cellH + GAPY)));
-		}
-		if (kind === 'timeline') {
-			return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
-		}
-		// flow: longest-path columns
-		const depth = new Map<string, number>(nodes.map((n) => [n.id, 0]));
-		for (let iter = 0; iter < nodes.length + 1; iter++) {
-			for (const edge of step.visual.edges) {
-				const fromDepth = depth.get(edge.from) ?? 0;
-				const toDepth = depth.get(edge.to) ?? 0;
-				if (toDepth < fromDepth + 1) depth.set(edge.to, fromDepth + 1);
-			}
-		}
-		const colWidth = new Map<number, number>();
-		for (const node of nodes) {
-			const col = depth.get(node.id) ?? 0;
-			const w = sizeById.get(node.id)?.w ?? 168;
-			colWidth.set(col, Math.max(colWidth.get(col) ?? 0, w));
-		}
-		const colX = new Map<number, number>();
-		let nextX = 0;
-		for (const col of [...colWidth.keys()].sort((a, b) => a - b)) {
-			colX.set(col, nextX);
-			nextX += (colWidth.get(col) ?? 168) + 44;
-		}
-		const rowInColumn = new Map<number, number>();
-		return nodes.map((node) => {
-			const col = depth.get(node.id) ?? 0;
-			const row = rowInColumn.get(col) ?? 0;
-			rowInColumn.set(col, row + 1);
-			return sized(node, 8 + (colX.get(col) ?? 0), 8 + row * (cellH + GAPY));
-		});
-	}
-
-	const positions = $derived(layout());
+	const positions = $derived(layoutPositions(step.visual, sizeById));
 	const posById = $derived(new Map(positions.map((p) => [p.node.id, p])));
 	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + p.w), 0) + 16);
 	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
 
-	function estWidth(text: string, fontSize: number): number {
-		let em = 0;
-		for (const ch of text) {
-			if (ch === ' ') em += 0.32;
-			else if ('ilI:;.,|!'.includes(ch)) em += 0.3;
-			else if ('mwMW@%'.includes(ch)) em += 0.98;
-			else if (ch >= 'A' && ch <= 'Z') em += 0.74;
-			else if (ch >= '0' && ch <= '9') em += 0.62;
-			else em += 0.58;
-		}
-		return em * fontSize * 1.08;
-	}
-	function truncateWidth(text: string, maxW: number, fontSize: number): string {
-		if (estWidth(text, fontSize) <= maxW) return text;
-		let prefix = '';
-		for (const ch of text) {
-			if (estWidth(prefix + ch + '…', fontSize) > maxW) break;
-			prefix += ch;
-		}
-		return prefix + '…';
-	}
-	function wrapWidth(text: string, maxW: number, fontSize: number): string[] {
-		const words = text.split(/\s+/).filter(Boolean);
-		if (words.length === 0) return [''];
-		const tokens: string[] = [];
-		for (const word of words) {
-			if (estWidth(word, fontSize) <= maxW) {
-				tokens.push(word);
-				continue;
-			}
-			let chunk = '';
-			for (const ch of word) {
-				if (chunk !== '' && estWidth(chunk + ch, fontSize) > maxW) {
-					tokens.push(chunk);
-					chunk = ch;
-				}
-				else chunk += ch;
-			}
-			if (chunk !== '') tokens.push(chunk);
-		}
-		const lines: string[] = [];
-		let current = '';
-		for (const token of tokens) {
-			if (current === '') current = token;
-			else if (estWidth(current + ' ' + token, fontSize) <= maxW) current = current + ' ' + token;
-			else { lines.push(current); current = token; }
-		}
-		if (current !== '') lines.push(current);
-		if (lines.length <= 3) return lines;
-		return [...lines.slice(0, 2), truncateWidth(lines.slice(2).join(' '), maxW, fontSize)];
-	}
-	function centerY(pos: Pos, index: number, totalLines: number): number {
+	function centerY(pos: DiagramPos, index: number, totalLines: number): number {
 		const blockTop = pos.y + pos.h / 2 - ((totalLines - 1) * 17) / 2;
 		return blockTop + index * 17 + 4;
-	}
-	function edgeGeom(fromId: string, toId: string) {
-		const a = posById.get(fromId);
-		const b = posById.get(toId);
-		if (!a || !b) return null;
-		const ax = a.x + a.w / 2;
-		const ay = a.y + a.h / 2;
-		const bx = b.x + b.w / 2;
-		const by = b.y + b.h / 2;
-		const dx = bx - ax;
-		const dy = by - ay;
-		const len = Math.hypot(dx, dy) || 1;
-		const ux = dx / len;
-		const uy = dy / len;
-		function trim(w: number, h: number, dirX: number, dirY: number): number {
-			let t = 9999;
-			if (Math.abs(dirX) > 0.001) t = Math.min(t, w / 2 / Math.abs(dirX));
-			if (Math.abs(dirY) > 0.001) t = Math.min(t, h / 2 / Math.abs(dirY));
-			return t === 9999 ? 0 : t;
-		}
-		const trimA = trim(a.w, a.h, ux, uy) + 2;
-		const trimB = trim(b.w, b.h, ux, uy) + 4;
-		const maxLabelW = Math.max(24, len - (trimA + trimB) + 12);
-		return {
-			x1: ax + ux * trimA,
-			y1: ay + uy * trimA,
-			x2: bx - ux * trimB,
-			y2: by - uy * trimB,
-			mx: (ax + bx) / 2,
-			my: (ay + by) / 2 - 4,
-			maxLabelW
-		};
 	}
 </script>
 
@@ -259,7 +105,9 @@ import { Label } from '#lib/components/ui/label/index.js';
 			</marker>
 		</defs>
 		{#each step.visual.edges as edge}
-			{@const geom = edgeGeom(edge.from, edge.to)}
+			{@const fromPos = posById.get(edge.from)}
+			{@const toPos = posById.get(edge.to)}
+			{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
 			{#if geom}
 				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" marker-end="url(#stepwise-arrow)" />
 				{#if edge.label}

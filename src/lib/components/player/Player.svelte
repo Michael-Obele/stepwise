@@ -27,6 +27,7 @@
 	import ParsonsStep from "./ParsonsStep.svelte";
 	import OrderStep from "./OrderStep.svelte";
 	import MatchStep from "./MatchStep.svelte";
+	import LabelDiagramStep from "./LabelDiagramStep.svelte";
 	import TraceStep from "./TraceStep.svelte";
 	import SpotbugStep from "./SpotbugStep.svelte";
 	import RecallStep from "./RecallStep.svelte";
@@ -129,12 +130,12 @@
 		)
 			record.revealed = true;
 		if (
-			s?.type === "match" &&
+			(s?.type === "match" || s?.type === "labelDiagram") &&
 			matchSelections[stepIndex] &&
 			Object.keys(matchSelections[stepIndex]).length > 0
 		)
 			record.pairs = { ...matchSelections[stepIndex] };
-		if (s?.type === "match" && matchRevealed[stepIndex])
+		if ((s?.type === "match" || s?.type === "labelDiagram") && matchRevealed[stepIndex])
 			record.revealed = true;
 		if (s?.type === "spotbug" && spotLineByStep[stepIndex] !== undefined)
 			record.spotLine = spotLineByStep[stepIndex];
@@ -237,7 +238,7 @@
 					reorderSkipped[i]
 				)
 					skipped.push(i);
-				if (s.type === "match" && matchSkipped[i]) skipped.push(i);
+				if ((s.type === "match" || s.type === "labelDiagram") && matchSkipped[i]) skipped.push(i);
 				if (s.type === "spotbug" && spotSkipped[i]) skipped.push(i);
 				if (s.type === "recall" && recallSkipped[i]) skipped.push(i);
 				if (s.type === "edit") {
@@ -369,6 +370,17 @@
 					if (Object.keys(cleanPairs).length > 0)
 						matchSelections[i] = cleanPairs;
 				}
+				if (rec.pairs !== undefined && hs?.type === "labelDiagram") {
+					const knownNodes = new Set(hs.visual.nodes.map((n) => n.id));
+					const knownLabels = new Set([
+						...hs.visual.nodes.map((n) => n.label),
+						...(hs.distractors ?? []),
+					]);
+					const cleanPairs: Record<string, string> = {};
+					for (const [k, v] of Object.entries(rec.pairs))
+						if (knownNodes.has(k) && knownLabels.has(v)) cleanPairs[k] = v;
+					if (Object.keys(cleanPairs).length > 0) matchSelections[i] = cleanPairs;
+				}
 				if (
 					(rec.revealed && hs?.type === "parsons") ||
 					(rec.revealed && hs?.type === "order")
@@ -382,6 +394,12 @@
 					matchRevealed[i] = true;
 					matchSelections[i] = Object.fromEntries(
 						hs.pairs.map((pr) => [pr.id, pr.right]),
+					);
+				}
+				if (rec.revealed && hs?.type === "labelDiagram") {
+					matchRevealed[i] = true;
+					matchSelections[i] = Object.fromEntries(
+						hs.visual.nodes.map((n) => [n.id, n.label]),
 					);
 				}
 				if (hs?.type === "run") {
@@ -459,6 +477,7 @@
 					else if (hs?.type === "parsons" || hs?.type === "order")
 						reorderSkipped[i] = true;
 					else if (hs?.type === "match") matchSkipped[i] = true;
+					else if (hs?.type === "labelDiagram") matchSkipped[i] = true;
 					else if (hs?.type === "spotbug") spotSkipped[i] = true;
 					else if (hs?.type === "recall") recallSkipped[i] = true;
 					else if (
@@ -473,6 +492,7 @@
 					else if (hs?.type === "parsons" || hs?.type === "order")
 						reorderChecked[i] = true;
 					else if (hs?.type === "match") matchChecked[i] = true;
+					else if (hs?.type === "labelDiagram") matchChecked[i] = true;
 					else if (hs?.type === "spotbug") spotChecked[i] = true;
 					else if (hs?.type === "recall") recallChecked[i] = true;
 				}
@@ -510,7 +530,7 @@
 					else if (s?.type === "edit") editSkipped[i] = true;
 					else if (s?.type === "parsons" || s?.type === "order")
 						reorderSkipped[i] = true;
-					else if (s?.type === "match") matchSkipped[i] = true;
+					else if (s?.type === "match" || s?.type === "labelDiagram") matchSkipped[i] = true;
 					else if (s?.type === "spotbug") spotSkipped[i] = true;
 					else if (s?.type === "recall") recallSkipped[i] = true;
 				}
@@ -696,6 +716,7 @@
 				"parsons",
 				"order",
 				"match",
+				"labelDiagram",
 				"trace",
 				"spotbug",
 				"recall",
@@ -748,6 +769,12 @@
 		return s.pairs.every((pr) => selections[pr.id] === pr.right);
 	}
 
+	function labelStepFullyCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s || s.type !== "labelDiagram") return false;
+		return s.visual.nodes.every((n) => matchSelections[stepIndex]?.[n.id] === n.label);
+	}
+
 	// Correctness of the current in-session answer for a graded step.
 	// Used as the fallback when no first attempt was recorded (timer expiry, restored picks).
 	function stepCurrentlyCorrect(stepIndex: number): boolean {
@@ -765,6 +792,7 @@
 		if (s.type === "order")
 			return placedMatches(placedForStep(stepIndex), [s.solutionOrder]);
 		if (s.type === "match") return matchStepFullyCorrect(stepIndex);
+		if (s.type === "labelDiagram") return labelStepFullyCorrect(stepIndex);
 		if (s.type === "spotbug")
 			return spotLineByStep[stepIndex] === s.bugLine;
 		if (s.type === "recall") return recallStepAllCorrect(stepIndex);
@@ -1006,8 +1034,10 @@
 		return step.blanks.every((b) => answers[b.id] !== undefined);
 	});
 	const matchAllCorrect = $derived.by(() => {
-		if (!step || step.type !== "match") return false;
+		if (!step || (step.type !== "match" && step.type !== "labelDiagram")) return false;
 		const selections = matchSelections[index] ?? {};
+		if (step.type === "labelDiagram")
+			return step.visual.nodes.every((n) => selections[n.id] === n.label);
 		return step.pairs.every((pr) => selections[pr.id] === pr.right);
 	});
 
@@ -1071,7 +1101,8 @@
 				);
 			if (step.type === "parsons" || step.type === "order")
 				return Boolean(reorderChecked[index]);
-			if (step.type === "match") return Boolean(matchChecked[index]);
+			if (step.type === "match" || step.type === "labelDiagram")
+				return Boolean(matchChecked[index]);
 			if (step.type === "spotbug") return Boolean(spotChecked[index]);
 			if (step.type === "recall") return Boolean(recallChecked[index]);
 			if (step.type === "recap") return false;
@@ -1124,7 +1155,7 @@
 				(Boolean(reorderChecked[index]) &&
 					placedMatches(effectivePlaced(), [step.solutionOrder]))
 			);
-		if (step.type === "match")
+		if (step.type === "match" || step.type === "labelDiagram")
 			return (
 				Boolean(matchSkipped[index]) ||
 				Boolean(matchRevealed[index]) ||
@@ -1149,6 +1180,7 @@
 				"parsons",
 				"order",
 				"match",
+				"labelDiagram",
 				"spotbug",
 				"recall",
 			].includes(t)
@@ -1163,7 +1195,7 @@
 						? Boolean(
 								reorderSkipped[index] || reorderRevealed[index],
 							)
-						: t === "match"
+						: t === "match" || t === "labelDiagram"
 							? Boolean(
 									matchSkipped[index] || matchRevealed[index],
 								)
@@ -1906,6 +1938,31 @@
 							flushPersist(index);
 						}}
 					/>
+				{:else if step.type === "labelDiagram"}
+					<LabelDiagramStep
+						{examMode}
+						{step}
+						selections={matchSelections[index] ?? {}}
+						checked={Boolean(matchChecked[index])}
+						revealed={Boolean(matchRevealed[index])}
+						skipped={Boolean(matchSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
+						onSelectionsChange={(sels) => {
+							matchSelections[index] = { ...sels };
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							matchChecked[index] = true;
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							matchRevealed[index] = true;
+							flushPersist(index);
+						}}
+					/>
 				{:else if step.type === "trace"}
 					<TraceStep
 						{examMode}
@@ -2194,6 +2251,15 @@
 					{examMode
 						? "Choose a match for every item, then press Check to record your answer."
 						: "Choose a match for every item, then press Check."}
+				</p>
+			{:else if step?.type === "labelDiagram" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Place a label on every box, then press Check to record your answer."
+						: "Place a label on every box, then press Check."}
 				</p>
 			{:else if step?.type === "spotbug" && !canNext}
 				<p

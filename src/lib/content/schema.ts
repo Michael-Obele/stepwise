@@ -219,6 +219,36 @@ export const stepSchema = v.variant('type', [
 		animate: v.optional(v.boolean()),
 	}),
 	v.object({
+		type: v.literal('labelDiagram'),
+		say,
+		question: str,
+		caption: str,
+		visual: v.object({
+			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline']),
+			nodes: v.pipe(
+				v.array(
+					v.object({
+						id,
+						label: v.pipe(v.string(), v.minLength(1), v.maxLength(240)),
+						sub: v.optional(v.pipe(v.string(), v.maxLength(320))),
+					}),
+				),
+				v.minLength(1),
+			),
+			edges: v.array(
+				v.object({
+					from: id,
+					to: id,
+					label: v.optional(v.pipe(v.string(), v.maxLength(160))),
+				}),
+			),
+			start: v.array(id),
+			highlights: v.array(v.array(id)),
+		}),
+		distractors: v.optional(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(240)))),
+		why: str,
+	}),
+	v.object({
 		type: v.literal('parsons'),
 		say,
 		lang: str,

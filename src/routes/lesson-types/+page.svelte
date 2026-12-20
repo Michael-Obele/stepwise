@@ -91,7 +91,7 @@
 	<title>Lesson types: every step in Stepwise</title>
 	<meta
 		name="description"
-		content="Every Stepwise lesson step type with a live example: say, showCode, predict, quiz, fill, edit, run, diagram, parsons, order, match, trace, spotbug, recall, and recap. Use these names when you brief an AI."
+		content="Every Stepwise lesson step type with a live example: say, showCode, predict, quiz, fill, edit, run, diagram, labelDiagram, parsons, order, match, trace, spotbug, recall, and recap. Use these names when you brief an AI."
 	/>
 </svelte:head>
 
@@ -99,7 +99,7 @@
 	<p class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">Reference</p>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Lesson types</h1>
 	<p class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Every lesson is built from these 15 step types. Each example below is live, so you can try the real step. Use these names when you brief an AI: say, showCode, diagram, predict, quiz, fill, edit, run, parsons, order, match, trace, spotbug, recall, and recap.
+		Every lesson is built from these 16 step types. Each example below is live, so you can try the real step. Use these names when you brief an AI: say, showCode, diagram, labelDiagram, predict, quiz, fill, edit, run, parsons, order, match, trace, spotbug, recall, and recap.
 	</p>
 	<p class="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 		Trying a demo does not record answers or change your lesson progress. Run and edit demos execute or check code only when your companion or local app server is set up; they still render without it. Other steps work in the browser. For building lessons with an AI, see <a href="/setup/build#build-with-ai" class="inline-flex min-h-11 items-center align-middle rounded-md px-1 text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Build lessons with any AI</a>.

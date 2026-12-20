@@ -61,9 +61,9 @@ The checker emits these as WARN lines (non-failing in this slice; shipped lesson
 
 ## 4. Step types and fields
 
-Only these fifteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
+Only these sixteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `labelDiagram`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
 
-Showcase: the `/lesson-types` route renders one live example of each of the fifteen types. Authors and AI tools should use these fifteen names as the vocabulary when they brief or build lessons, and link learners to that page when a name needs a demonstration.
+Showcase: the `/lesson-types` route renders one live example of each of the sixteen types. Authors and AI tools should use these sixteen names as the vocabulary when they brief or build lessons, and link learners to that page when a name needs a demonstration.
 
 **Thin types, preview-grade (verified 2026-12-13):** `trace`, `parsons`, `recall`, `order`, `spotbug`, and `match` are supported but preview-grade; at time of writing `content/` holds 1 to 2 authored instances each for trace (2), recall (1), order (1), spotbug (1), and match (1), and 4 for parsons.
 Prefer established types (`say`, `showCode`, `predict`, `quiz`, `fill`, `run`, `edit`, `recap`, `diagram`) for new packs unless the lesson pedagogy specifically fits a thin type.
@@ -79,6 +79,7 @@ When using a thin type, a scoped checker PASS on that lesson is required proof.
 | `quiz` | `question`, `choices` (at least 2, unique; aim for 2 to 4), `answerIndex`, `whyChosen`, `whyOthers` (one per wrong choice) | Shape only: unique choices, answer in range, `whyOthers` length. No code runs, so every quiz claim must be taught by an earlier step in the same lesson. |
 | `edit` | `lang`, `task` (one sentence), `tests` (at least one `{name, files}`), plus exactly one representation: legacy `starter`/`solution`, or files mode `starterFiles`/`solutionFiles` (each a record of path to content, at most 8 files and 20 KB each) | See section 6. The authored code must pass, the starter must fail. The schema XOR rule and the checker both reject both representations or half of either pair, naming the rule. |
 | `diagram` | `caption`, `visual{kind, nodes, edges, start, highlights}`, optional `stageNotes` (one string per highlight advance, parallel to `highlights`), optional `animate` (boolean) | See section 5. |
+| `labelDiagram` | `question`, `caption`, `visual{kind, nodes, edges, start, highlights}` (same rules as `diagram`), `why`, optional `distractors` (label strings that belong on no node) | See section 5. Node labels are the answers and must be unique; distractors unique and disjoint. Predict-class and exam-graded. |
 | `recap` | `bullets` (at least 3 short lines; aim for 3 to 5), `nextConcept` (concept id in this track, or `null`) | Bullet count; last step in the lesson. |
 | `parsons` | `lang`, `task`, `lines` (at least 3; aim for 3 to 10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (extra full permutations of the solution set; aim for at most 4 extra), `distractors` (any number of `{id, why}`; aim for 0 to 3) | Counts as do-class. See section 4a. |
 | `order` | `question`, `items` (at least 3; aim for 3 to 8 `{id, text}`), `solutionOrder` (permutation of all item ids), `explanation` | Counts as predict-class. Set rules only (no compile): ids and texts unique, solution is a permutation, presented order differs from the solution. Items must have one unambiguous order taught earlier in the same lesson. |
@@ -162,6 +163,8 @@ A probe lets a learner who already knows a concept prove it and skip the ladder 
 ## 5. Diagram rules
 
 `kind` is one of `boxes`, `flow`, `stack`, `timeline`. Each node: `id`, `label` (keep to about 6 words), optional `sub` (about 8 words). Each edge: `from`, `to` (both must be node ids), optional `label` (about 4 words). Node ids unique. Every node must appear in at least one `highlights` entry (the union of all highlight arrays covers every node). `start` lists node ids highlighted on first view. Authors never supply pixel coordinates; order the `nodes` array to place them. Use a diagram only where text carries the idea badly (decision flow, execution order, rebinding, ownership, timing). Optional `stageNotes` is parallel to `visual.highlights` (same length, each aim for at most 120 chars; schema allows 480); the player shows the current note and the play/scrub controls narrate it. Optional `animate: true` transitions highlights between stages instead of cutting (checker requires at least 2 highlights; playback respects the learner reduced-motion setting).
+
+`labelDiagram` reuses the same visual, but node labels are hidden and are the answers: they must be unique, `distractors` are extra label strings that belong on no node and must be unique and disjoint from node labels, and the learner places every label before checking (wrong placements stay outlined, never silently fixed). It is a predict-class, exam-graded step and does not count as the teach step; every placement must be taught by an earlier step in the same lesson.
 
 ## 6. Edit-step contract
 

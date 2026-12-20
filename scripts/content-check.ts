@@ -218,6 +218,8 @@ function whyFields(lesson: Lesson): { label: string; text: string }[] {
 			for (const d of s.distractors ?? []) out.push({ label: base + ' distractor ' + d.id + ' why', text: d.why });
 		} else if (s.type === 'order' || s.type === 'spotbug') {
 			out.push({ label: base + ' explanation', text: s.explanation });
+		} else if (s.type === 'labelDiagram') {
+			out.push({ label: base + ' why', text: s.why });
 		} else if (s.type === 'match') {
 			out.push({ label: base + ' explanation', text: s.explanation });
 			for (const pr of s.pairs) if (pr.why !== undefined) out.push({ label: base + ' pair ' + pr.id + ' why', text: pr.why });
@@ -351,9 +353,9 @@ function checkEditShowsOutput(track: Track, lesson: Lesson, at: string): void {
 	});
 }
 function checkDiagramBudget(lesson: Lesson, at: string): void {
-	const total = lesson.steps.filter((s) => s.type === 'diagram').length;
+	const total = lesson.steps.filter((s) => s.type === 'diagram' || s.type === 'labelDiagram').length;
 	const firstCodeIdx = lesson.steps.findIndex((s) => s.type === 'showCode' || s.type === 'predict');
-	const before = firstCodeIdx === -1 ? total : lesson.steps.slice(0, firstCodeIdx).filter((x) => x.type === 'diagram').length;
+	const before = firstCodeIdx === -1 ? total : lesson.steps.slice(0, firstCodeIdx).filter((x) => x.type === 'diagram' || x.type === 'labelDiagram').length;
 	if (before > 1) warn(at, 'diagram budget: ' + before + ' diagrams before first showCode/predict step (max 1)');
 	if (total > 2) warn(at, 'diagram budget: ' + total + ' diagrams in lesson (max 2)');
 }
@@ -413,6 +415,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 			t === 'predict' ||
 			t === 'quiz' ||
 			t === 'match' ||
+			t === 'labelDiagram' ||
 			t === 'order' ||
 			t === 'trace' ||
 			(t === 'recall' && idx < lastIndex),
@@ -420,7 +423,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 	const firstRun = types.findIndex((t) => t === 'run');
 	const firstDo = types.findIndex((t) => t === 'fill' || t === 'edit' || t === 'parsons');
 	if (firstTeach === -1) fail(at, 'sequence: needs a showCode or diagram step');
-	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, order, trace, or mid-lesson recall)');
+	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, order, trace, labelDiagram, or mid-lesson recall)');
 	if (firstTeach !== -1 && firstPredict !== -1 && firstPredict < firstTeach) {
 		fail(at, 'sequence: predict-class step must come after the first teach step');
 	}
@@ -435,7 +438,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 // Exam lessons (additive, schema stays 1): a timed lesson with deferred feedback.
 // The schema enforces the exam field ranges; this rule is the graded-step minimum.
 // Exam lessons still compile-verify exactly like normal lessons (no exemption anywhere below).
-const EXAM_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall']);
+const EXAM_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall', 'labelDiagram']);
 function checkExam(lesson: Lesson, at: string): void {
 	if (!lesson.exam) return;
 	const e = lesson.exam;
@@ -1085,6 +1088,25 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			if (s.animate === true && s.visual.highlights.length < 2) {
 				fail(at + ' step[' + i + ']', 'diagram animate requires at least 2 highlights');
 			}
+		}
+		if (s.type === 'labelDiagram') {
+			const sat2 = at + ' step[' + i + ']';
+			checkWhyRich(sat2 + ' why', s.why);
+			const ids = new Set(s.visual.nodes.map((n) => n.id));
+			if (ids.size !== s.visual.nodes.length) fail(sat2, 'labelDiagram node ids must be unique');
+			for (const e of s.visual.edges) {
+				if (!ids.has(e.from) || !ids.has(e.to)) fail(sat2, 'labelDiagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
+			}
+			for (const sid of s.visual.start) {
+				if (!ids.has(sid)) fail(sat2, 'labelDiagram start id missing: ' + sid);
+			}
+			for (const h of s.visual.highlights) {
+				for (const hid of h) if (!ids.has(hid)) fail(sat2, 'labelDiagram highlight id missing: ' + hid);
+			}
+			const labels = s.visual.nodes.map((n) => n.label);
+			if (new Set(labels).size !== labels.length) fail(sat2, 'labelDiagram node labels must be unique (they are the answers)');
+			const dists = s.distractors ?? [];
+			if (new Set([...labels, ...dists]).size !== labels.length + dists.length) fail(sat2, 'labelDiagram distractors must be unique and disjoint from node labels');
 		}
 	});
 	checkSequence(lesson, at);
