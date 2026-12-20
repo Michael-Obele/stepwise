@@ -29,6 +29,7 @@
 	import MatchStep from "./MatchStep.svelte";
 	import LabelDiagramStep from "./LabelDiagramStep.svelte";
 	import DiagramSpotbugStep from "./DiagramSpotbugStep.svelte";
+	import StageOrderStep from "./StageOrderStep.svelte";
 	import TraceStep from "./TraceStep.svelte";
 	import SpotbugStep from "./SpotbugStep.svelte";
 	import RecallStep from "./RecallStep.svelte";
@@ -131,14 +132,14 @@
 		)
 			record.revealed = true;
 		if (
-			(s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug") &&
+			(s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug" || s?.type === "stageOrder") &&
 			matchSelections[stepIndex] &&
 			Object.keys(matchSelections[stepIndex]).length > 0
 		)
 			record.pairs = { ...matchSelections[stepIndex] };
 		// (diagramSpotbug shares the match* selection store, key "flaw")
 		if (
-			(s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug") &&
+			(s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug" || s?.type === "stageOrder") &&
 			matchRevealed[stepIndex]
 		)
 			record.revealed = true;
@@ -244,7 +245,7 @@
 				)
 					skipped.push(i);
 				if (
-					(s.type === "match" || s.type === "labelDiagram" || s.type === "diagramSpotbug") &&
+					(s.type === "match" || s.type === "labelDiagram" || s.type === "diagramSpotbug" || s.type === "stageOrder") &&
 					matchSkipped[i]
 				)
 					skipped.push(i);
@@ -402,6 +403,21 @@
 					)
 						matchSelections[i] = { flaw: flawPick };
 				}
+				if (rec.pairs !== undefined && hs?.type === "stageOrder") {
+					const nodeIds = new Set(hs.visual.nodes.map((n) => n.id));
+					const n = hs.visual.nodes.length;
+					const surviving: Array<[string, number]> = [];
+					for (const [k, v] of Object.entries(rec.pairs)) {
+						const num = Number(v);
+						if (nodeIds.has(k) && Number.isFinite(num) && num >= 1 && num <= n)
+							surviving.push([k, num]);
+					}
+					surviving.sort((a, b) => a[1] - b[1]);
+					if (surviving.length > 0)
+						matchSelections[i] = Object.fromEntries(
+							surviving.map(([k], idx) => [k, String(idx + 1)]),
+						);
+				}
 				if (
 					(rec.revealed && hs?.type === "parsons") ||
 					(rec.revealed && hs?.type === "order")
@@ -428,6 +444,12 @@
 					matchSelections[i] = {
 						flaw: hs.flaw.nodeId ?? hs.flaw.from + "->" + hs.flaw.to,
 					};
+				}
+				if (rec.revealed && hs?.type === "stageOrder") {
+					matchRevealed[i] = true;
+					matchSelections[i] = Object.fromEntries(
+						hs.solutionOrder.map((id, idx) => [id, String(idx + 1)]),
+					);
 				}
 				if (hs?.type === "run") {
 					// Drop invalid shapes; RunStep falls back to authored defaults.
@@ -504,7 +526,7 @@
 					else if (hs?.type === "parsons" || hs?.type === "order")
 						reorderSkipped[i] = true;
 					else if (hs?.type === "match") matchSkipped[i] = true;
-					else if (hs?.type === "labelDiagram" || hs?.type === "diagramSpotbug") matchSkipped[i] = true;
+					else if (hs?.type === "labelDiagram" || hs?.type === "diagramSpotbug" || hs?.type === "stageOrder") matchSkipped[i] = true;
 					else if (hs?.type === "spotbug") spotSkipped[i] = true;
 					else if (hs?.type === "recall") recallSkipped[i] = true;
 					else if (
@@ -519,7 +541,7 @@
 					else if (hs?.type === "parsons" || hs?.type === "order")
 						reorderChecked[i] = true;
 					else if (hs?.type === "match") matchChecked[i] = true;
-					else if (hs?.type === "labelDiagram" || hs?.type === "diagramSpotbug") matchChecked[i] = true;
+					else if (hs?.type === "labelDiagram" || hs?.type === "diagramSpotbug" || hs?.type === "stageOrder") matchChecked[i] = true;
 					else if (hs?.type === "spotbug") spotChecked[i] = true;
 					else if (hs?.type === "recall") recallChecked[i] = true;
 				}
@@ -557,7 +579,7 @@
 					else if (s?.type === "edit") editSkipped[i] = true;
 					else if (s?.type === "parsons" || s?.type === "order")
 						reorderSkipped[i] = true;
-					else if (s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug") matchSkipped[i] = true;
+					else if (s?.type === "match" || s?.type === "labelDiagram" || s?.type === "diagramSpotbug" || s?.type === "stageOrder") matchSkipped[i] = true;
 					else if (s?.type === "spotbug") spotSkipped[i] = true;
 					else if (s?.type === "recall") recallSkipped[i] = true;
 				}
@@ -745,6 +767,7 @@
 				"match",
 				"labelDiagram",
 				"diagramSpotbug",
+				"stageOrder",
 				"trace",
 				"spotbug",
 				"recall",
@@ -812,6 +835,14 @@
 		);
 	}
 
+	function stageOrderFullyCorrect(stepIndex: number): boolean {
+		const s = lesson.steps[stepIndex];
+		if (!s || s.type !== "stageOrder") return false;
+		return s.solutionOrder.every(
+			(id, idx) => matchSelections[stepIndex]?.[id] === String(idx + 1),
+		);
+	}
+
 	// Correctness of the current in-session answer for a graded step.
 	// Used as the fallback when no first attempt was recorded (timer expiry, restored picks).
 	function stepCurrentlyCorrect(stepIndex: number): boolean {
@@ -831,6 +862,7 @@
 		if (s.type === "match") return matchStepFullyCorrect(stepIndex);
 		if (s.type === "labelDiagram") return labelStepFullyCorrect(stepIndex);
 		if (s.type === "diagramSpotbug") return diagramSpotbugFullyCorrect(stepIndex);
+		if (s.type === "stageOrder") return stageOrderFullyCorrect(stepIndex);
 		if (s.type === "spotbug")
 			return spotLineByStep[stepIndex] === s.bugLine;
 		if (s.type === "recall") return recallStepAllCorrect(stepIndex);
@@ -1074,12 +1106,14 @@
 	const matchAllCorrect = $derived.by(() => {
 		if (
 			!step ||
-			(step.type !== "match" && step.type !== "labelDiagram" && step.type !== "diagramSpotbug")
+			(step.type !== "match" && step.type !== "labelDiagram" && step.type !== "diagramSpotbug" && step.type !== "stageOrder")
 		)
 			return false;
 		const selections = matchSelections[index] ?? {};
 		if (step.type === "diagramSpotbug")
 			return selections["flaw"] === (step.flaw.nodeId ?? step.flaw.from + "->" + step.flaw.to);
+		if (step.type === "stageOrder")
+			return step.solutionOrder.every((id, idx) => selections[id] === String(idx + 1));
 		if (step.type === "labelDiagram")
 			return step.visual.nodes.every((n) => selections[n.id] === n.label);
 		return step.pairs.every((pr) => selections[pr.id] === pr.right);
@@ -1148,7 +1182,8 @@
 			if (
 				step.type === "match" ||
 				step.type === "labelDiagram" ||
-				step.type === "diagramSpotbug"
+				step.type === "diagramSpotbug" ||
+				step.type === "stageOrder"
 			)
 				return Boolean(matchChecked[index]);
 			if (step.type === "spotbug") return Boolean(spotChecked[index]);
@@ -1206,7 +1241,8 @@
 		if (
 			step.type === "match" ||
 			step.type === "labelDiagram" ||
-			step.type === "diagramSpotbug"
+			step.type === "diagramSpotbug" ||
+			step.type === "stageOrder"
 		)
 			return (
 				Boolean(matchSkipped[index]) ||
@@ -1234,6 +1270,7 @@
 				"match",
 				"labelDiagram",
 				"diagramSpotbug",
+				"stageOrder",
 				"spotbug",
 				"recall",
 			].includes(t)
@@ -1248,7 +1285,7 @@
 						? Boolean(
 								reorderSkipped[index] || reorderRevealed[index],
 							)
-						: t === "match" || t === "labelDiagram" || t === "diagramSpotbug"
+						: t === "match" || t === "labelDiagram" || t === "diagramSpotbug" || t === "stageOrder"
 							? Boolean(
 									matchSkipped[index] || matchRevealed[index],
 								)
@@ -2041,6 +2078,31 @@
 							flushPersist(index);
 						}}
 					/>
+				{:else if step.type === "stageOrder"}
+					<StageOrderStep
+						{examMode}
+						{step}
+						selections={matchSelections[index] ?? {}}
+						checked={Boolean(matchChecked[index])}
+						revealed={Boolean(matchRevealed[index])}
+						skipped={Boolean(matchSkipped[index])}
+						showAnswerAvailable={showAnswerGateVisible}
+						onSelectionsChange={(sels) => {
+							matchSelections[index] = { ...sels };
+							schedulePersist(index);
+						}}
+						onCheck={() => {
+							matchChecked[index] = true;
+							const correctNow = stepCurrentlyCorrect(index);
+							recordExamAttempt(index, correctNow);
+							if (!correctNow) recordFailedAttempt(index);
+							flushPersist(index);
+						}}
+						onReveal={() => {
+							matchRevealed[index] = true;
+							flushPersist(index);
+						}}
+					/>
 				{:else if step.type === "trace"}
 					<TraceStep
 						{examMode}
@@ -2347,6 +2409,15 @@
 					{examMode
 						? "Click the flawed box or arrow, then press Check to record your answer."
 						: "Click the flawed box or arrow, then press Check."}
+				</p>
+			{:else if step?.type === "stageOrder" && !canNext}
+				<p
+					id="player-next-hint"
+					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
+				>
+					{examMode
+						? "Tap the boxes in order, then press Check to record your answer."
+						: "Tap the boxes in order, then press Check."}
 				</p>
 			{:else if step?.type === "spotbug" && !canNext}
 				<p

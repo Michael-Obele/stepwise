@@ -264,6 +264,36 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 		}
 	},
 	{
+		id: 'stageOrder',
+		trackId: 'python',
+		label: 'Stage order',
+		group: 'Arrange and match',
+		blurb: 'The learner taps diagram boxes in the order data moves through them; badges show the sequence being built.',
+		askHint: 'Use a stage-order diagram so I sequence the flow myself.',
+		step: {
+			type: 'stageOrder',
+			say: 'The boxes are shown out of order. Tap them in the order the data moves.',
+			question: 'Tap the boxes in the order the data moves.',
+			caption: 'Data flow',
+			visual: {
+				kind: 'boxes',
+				nodes: [
+					{ id: 'store', label: 'Store in variable', sub: 'name holds value' },
+					{ id: 'print', label: 'Print result', sub: 'value shown' },
+					{ id: 'read', label: 'Read input', sub: 'values arrive' }
+				],
+				edges: [
+					{ from: 'read', to: 'store', label: 'value stored' },
+					{ from: 'store', to: 'print', label: 'value read' }
+				],
+				start: [],
+				highlights: [['read'], ['store'], ['print']]
+			},
+			solutionOrder: ['read', 'store', 'print'],
+			why: 'Input is read first, stored under a name, then printed from that name.'
+		}
+	},
+	{
 		id: 'trace',
 		trackId: 'python',
 		label: 'Trace',

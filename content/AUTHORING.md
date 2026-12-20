@@ -61,9 +61,9 @@ The checker emits these as WARN lines (non-failing in this slice; shipped lesson
 
 ## 4. Step types and fields
 
-Only these seventeen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `labelDiagram`, `diagramSpotbug`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
+Only these eighteen types exist: `say`, `showCode`, `predict`, `run`, `edit`, `fill`, `quiz`, `diagram`, `labelDiagram`, `diagramSpotbug`, `stageOrder`, `recap`, `parsons`, `order`, `match`, `trace`, `spotbug`, `recall`. A step type not in `src/lib/content/schema.ts` is invalid. Unknown fields are silently stripped by the schema, so a field the checker never reads proves nothing.
 
-Showcase: the `/lesson-types` route renders one live example of each of the seventeen types. Authors and AI tools should use these seventeen names as the vocabulary when they brief or build lessons, and link learners to that page when a name needs a demonstration.
+Showcase: the `/lesson-types` route renders one live example of each of the eighteen types. Authors and AI tools should use these eighteen names as the vocabulary when they brief or build lessons, and link learners to that page when a name needs a demonstration.
 
 **Thin types, preview-grade (verified 2026-12-13):** `trace`, `parsons`, `recall`, `order`, `spotbug`, and `match` are supported but preview-grade; at time of writing `content/` holds 1 to 2 authored instances each for trace (2), recall (1), order (1), spotbug (1), and match (1), and 4 for parsons.
 Prefer established types (`say`, `showCode`, `predict`, `quiz`, `fill`, `run`, `edit`, `recap`, `diagram`) for new packs unless the lesson pedagogy specifically fits a thin type.
@@ -81,6 +81,7 @@ When using a thin type, a scoped checker PASS on that lesson is required proof.
 | `diagram` | `caption`, `visual{kind, nodes, edges, start, highlights}`, optional `stageNotes` (one string per highlight advance, parallel to `highlights`), optional `animate` (boolean) | See section 5. |
 | `labelDiagram` | `question`, `caption`, `visual{kind, nodes, edges, start, highlights}` (same rules as `diagram`), `why`, optional `distractors` (label strings that belong on no node) | See section 5. Node labels are the answers and must be unique; distractors unique and disjoint. Predict-class and exam-graded. |
 | `diagramSpotbug` | `question`, `caption`, `visual{kind, nodes, edges, start, highlights}` (same rules as `diagram`), `flaw` (exactly one of `nodeId` or a `from`/`to` pair naming an authored edge), `whyChosen`, `whyOthers` (exactly 1 entry, shown for any wrong pick), optional `hint` | See section 5. The diagram is shown labelled with exactly one flaw; the learner clicks the flawed box or arrow, then checks. Predict-class, exam-graded, and counts in the diagram budget. |
+| `stageOrder` | `question`, `caption`, `visual{kind, nodes, edges, start, highlights}` (same rules as `diagram`), `solutionOrder` (node ids; a permutation of ALL node ids), `why` | See section 5. The learner taps the labelled boxes in the correct sequence (badges number the taps), then checks. Predict-class, exam-graded, and counts in the diagram budget. |
 | `recap` | `bullets` (at least 3 short lines; aim for 3 to 5), `nextConcept` (concept id in this track, or `null`) | Bullet count; last step in the lesson. |
 | `parsons` | `lang`, `task`, `lines` (at least 3; aim for 3 to 10 `{id, code}`; `code` is one logical line, no newline, indentation included), `solutionOrder` (ids in correct order), `expectedOutput`, `explanation`, optional `normalize`, `acceptOrders` (extra full permutations of the solution set; aim for at most 4 extra), `distractors` (any number of `{id, why}`; aim for 0 to 3) | Counts as do-class. See section 4a. |
 | `order` | `question`, `items` (at least 3; aim for 3 to 8 `{id, text}`), `solutionOrder` (permutation of all item ids), `explanation` | Counts as predict-class. Set rules only (no compile): ids and texts unique, solution is a permutation, presented order differs from the solution. Items must have one unambiguous order taught earlier in the same lesson. |
@@ -168,6 +169,8 @@ A probe lets a learner who already knows a concept prove it and skip the ladder 
 `labelDiagram` reuses the same visual, but node labels are hidden and are the answers: they must be unique, `distractors` are extra label strings that belong on no node and must be unique and disjoint from node labels, and the learner places every label before checking (wrong placements stay outlined, never silently fixed). It is a predict-class, exam-graded step and does not count as the teach step; every placement must be taught by an earlier step in the same lesson.
 
 `diagramSpotbug` shows the labelled diagram with exactly one flaw: `flaw` is an XOR of `nodeId` (the flawed box) or a `from`/`to` pair naming an authored edge (the flawed arrow), and the learner clicks the flawed node or arrow, then checks. It is a predict-class, exam-graded step and counts in the diagram budget; every fact needed to spot the flaw must be taught by an earlier step in the same lesson.
+
+`stageOrder` shows the labelled diagram and the learner taps the boxes in the correct sequence (numbered badges show the taps; tapping a placed box removes it). `solutionOrder` must be a permutation of all node ids and must differ from the authored nodes order, so the presented diagram never starts already solved. It is a predict-class, exam-graded step and counts in the diagram budget.
 
 ## 6. Edit-step contract
 

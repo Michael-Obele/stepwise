@@ -58,6 +58,28 @@ describe('labelDiagram step schema', () => {
 		expect(v.safeParse(stepSchema, { ...base, flaw: {} }).success).toBe(true);
 	});
 
+	test('accepts a valid stageOrder step and rejects an empty solutionOrder', () => {
+		const base = {
+			type: 'stageOrder',
+			say: 'Tap the boxes in order.',
+			question: 'Tap the boxes in the order the data moves.',
+			caption: 'Data flow',
+			why: 'Input is read first, stored under a name, then printed.',
+			visual: {
+				kind: 'boxes',
+				edges: [{ from: 'read', to: 'store', label: 'value stored' }],
+				nodes: [
+					{ id: 'store', label: 'Store in variable' },
+					{ id: 'read', label: 'Read input' }
+				],
+				start: [],
+				highlights: [['read'], ['store']]
+			}
+		};
+		expect(v.safeParse(stepSchema, { ...base, solutionOrder: ['read', 'store'] }).success).toBe(true);
+		expect(v.safeParse(stepSchema, { ...base, solutionOrder: [] }).success).toBe(false);
+	});
+
 	test('every lesson-types showcase entry parses against stepSchema', () => {
 		for (const entry of lessonTypeEntries) {
 			const r = v.safeParse(stepSchema, entry.step);
@@ -65,9 +87,10 @@ describe('labelDiagram step schema', () => {
 		}
 	});
 
-	test('showcase has exactly one labelDiagram entry among seventeen', () => {
-		expect(lessonTypeEntries).toHaveLength(17);
+	test('showcase has exactly one labelDiagram entry among eighteen', () => {
+		expect(lessonTypeEntries).toHaveLength(18);
 		expect(lessonTypeEntries.filter((e) => e.id === 'labelDiagram')).toHaveLength(1);
 		expect(lessonTypeEntries.filter((e) => e.id === 'diagramSpotbug')).toHaveLength(1);
+		expect(lessonTypeEntries.filter((e) => e.id === 'stageOrder')).toHaveLength(1);
 	});
 });

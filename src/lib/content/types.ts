@@ -34,6 +34,7 @@ export type DiagramVisual = { kind: string; cols?: number; nodes: { id: string; 
 export type DiagramStep = StepBase & { type: 'diagram'; caption: string; stageNotes?: string[]; animate?: boolean; visual: DiagramVisual };
 export type LabelDiagramStep = StepBase & { type: 'labelDiagram'; question: string; caption: string; visual: DiagramVisual; distractors?: string[]; why: string };
 export type DiagramSpotbugStep = StepBase & { type: 'diagramSpotbug'; question: string; caption: string; visual: DiagramVisual; flaw: { nodeId?: string; from?: string; to?: string }; hint?: string; whyChosen: string; whyOthers: string[] };
+export type StageOrderStep = StepBase & { type: 'stageOrder'; question: string; caption: string; visual: DiagramVisual; solutionOrder: string[]; why: string };
 export type ParsonsStep = StepBase & { type: 'parsons'; lang: string; task: string; lines: { id: string; code: string; highlightedCode?: HighlightedCode }[]; solutionOrder: string[]; expectedOutput: string; normalize?: Normalize; acceptOrders?: string[][]; distractors?: { id: string; why: string }[]; explanation: string };
 export type OrderStep = StepBase & { type: 'order'; question: string; items: { id: string; text: string; highlightedCode?: HighlightedCode }[]; solutionOrder: string[]; explanation: string };
 export type MatchStep = StepBase & { type: 'match'; question: string; pairs: { id: string; left: string; right: string; why?: string; highlightedLeft?: HighlightedCode; highlightedRight?: HighlightedCode }[]; options: string[]; distractors?: string[]; explanation: string };
@@ -48,7 +49,7 @@ export type RecallChoiceStep = StepBase & { type: 'recall'; mode: 'choice'; temp
 export type RecallTextStep = StepBase & { type: 'recall'; mode: 'text'; template: string; blanks: RecallTextBlank[]; normalize?: RecallNormalize; nextConcept: string | null };
 export type RecallStep = RecallChoiceStep | RecallTextStep;
 export type RecapStep = StepBase & { type: 'recap'; bullets: string[]; nextConcept: string | null };
-export type Step = SayStep | ShowCodeStep | PredictStep | QuizStep | RunStep | FillStep | EditStep | DiagramStep | ParsonsStep | OrderStep | MatchStep | RecapStep | TraceStep | SpotbugStep | RecallStep | LabelDiagramStep | DiagramSpotbugStep;
+export type Step = SayStep | ShowCodeStep | PredictStep | QuizStep | RunStep | FillStep | EditStep | DiagramStep | ParsonsStep | OrderStep | MatchStep | RecapStep | TraceStep | SpotbugStep | RecallStep | LabelDiagramStep | DiagramSpotbugStep | StageOrderStep;
 
 export type Track = { schema: number; id: string; title: string; languageVersion: string; profile: string; modules: string[] };
 export type Concept = { id: string; title: string; prerequisites: string[]; probeLessonId?: string };
