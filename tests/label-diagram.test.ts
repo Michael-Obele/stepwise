@@ -34,6 +34,30 @@ describe('labelDiagram step schema', () => {
 		expect(v.safeParse(stepSchema, badKind).success).toBe(false);
 	});
 
+	test('accepts a valid diagramSpotbug step (edge flaw and node flaw)', () => {
+		const base = {
+			type: 'diagramSpotbug',
+			say: 'One arrow is wrong. Click it.',
+			question: 'Which part is wrong?',
+			caption: 'Data flow',
+			whyChosen: 'The second arrow reads the stored value; it does not store again.',
+			whyOthers: ['That part is correct.'],
+			visual: {
+				kind: 'flow',
+				edges: [{ from: 'read', to: 'store', label: 'value stored' }],
+				nodes: [
+					{ id: 'read', label: 'Read input' },
+					{ id: 'store', label: 'Store in variable' }
+				],
+				start: ['read'],
+				highlights: [['read'], ['store']]
+			}
+		};
+		expect(v.safeParse(stepSchema, { ...base, flaw: { from: 'read', to: 'store' } }).success).toBe(true);
+		expect(v.safeParse(stepSchema, { ...base, flaw: { nodeId: 'store' }, hint: 'Follow one value.' }).success).toBe(true);
+		expect(v.safeParse(stepSchema, { ...base, flaw: {} }).success).toBe(true);
+	});
+
 	test('every lesson-types showcase entry parses against stepSchema', () => {
 		for (const entry of lessonTypeEntries) {
 			const r = v.safeParse(stepSchema, entry.step);
@@ -41,8 +65,9 @@ describe('labelDiagram step schema', () => {
 		}
 	});
 
-	test('showcase has exactly one labelDiagram entry among sixteen', () => {
-		expect(lessonTypeEntries).toHaveLength(16);
+	test('showcase has exactly one labelDiagram entry among seventeen', () => {
+		expect(lessonTypeEntries).toHaveLength(17);
 		expect(lessonTypeEntries.filter((e) => e.id === 'labelDiagram')).toHaveLength(1);
+		expect(lessonTypeEntries.filter((e) => e.id === 'diagramSpotbug')).toHaveLength(1);
 	});
 });

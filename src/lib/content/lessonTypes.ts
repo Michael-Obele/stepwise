@@ -310,6 +310,38 @@ export const lessonTypeEntries: LessonTypeEntry[] = [
 		}
 	},
 	{
+		id: 'diagramSpotbug',
+		trackId: 'python',
+		label: 'Diagram spot-the-flaw',
+		group: 'Trace and debug',
+		blurb: 'A labelled diagram with exactly one wrong part. The learner clicks the flawed box or arrow, then checks.',
+		askHint: 'Add a spot-the-flaw diagram step.',
+		step: {
+			type: 'diagramSpotbug',
+			say: 'One arrow in this diagram is wrong. Click it, then check.',
+			question: 'Which part of the diagram is wrong?',
+			caption: 'Data flow',
+			visual: {
+				kind: 'flow',
+				nodes: [
+					{ id: 'read', label: 'Read input' },
+					{ id: 'store', label: 'Store in variable' },
+					{ id: 'print', label: 'Print result' }
+				],
+				edges: [
+					{ from: 'read', to: 'store', label: 'value stored' },
+					{ from: 'store', to: 'print', label: 'value stored' }
+				],
+				start: ['read'],
+				highlights: [['read'], ['store'], ['print']]
+			},
+			flaw: { from: 'store', to: 'print' },
+			hint: 'Follow one value from input to screen.',
+			whyChosen: 'The second arrow carries the value OUT of the variable, so it reads the stored value; it does not store again.',
+			whyOthers: ['That part is correct. Follow the data: input is stored once, then read by print.']
+		}
+	},
+	{
 		id: 'recall',
 		trackId: 'python',
 		label: 'Recall',

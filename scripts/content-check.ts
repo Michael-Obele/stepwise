@@ -220,6 +220,9 @@ function whyFields(lesson: Lesson): { label: string; text: string }[] {
 			out.push({ label: base + ' explanation', text: s.explanation });
 		} else if (s.type === 'labelDiagram') {
 			out.push({ label: base + ' why', text: s.why });
+		} else if (s.type === 'diagramSpotbug') {
+			out.push({ label: base + ' whyChosen', text: s.whyChosen });
+			s.whyOthers.forEach((w, wi) => out.push({ label: base + ' whyOthers[' + wi + ']', text: w }));
 		} else if (s.type === 'match') {
 			out.push({ label: base + ' explanation', text: s.explanation });
 			for (const pr of s.pairs) if (pr.why !== undefined) out.push({ label: base + ' pair ' + pr.id + ' why', text: pr.why });
@@ -353,9 +356,9 @@ function checkEditShowsOutput(track: Track, lesson: Lesson, at: string): void {
 	});
 }
 function checkDiagramBudget(lesson: Lesson, at: string): void {
-	const total = lesson.steps.filter((s) => s.type === 'diagram' || s.type === 'labelDiagram').length;
+	const total = lesson.steps.filter((s) => s.type === 'diagram' || s.type === 'labelDiagram' || s.type === 'diagramSpotbug').length;
 	const firstCodeIdx = lesson.steps.findIndex((s) => s.type === 'showCode' || s.type === 'predict');
-	const before = firstCodeIdx === -1 ? total : lesson.steps.slice(0, firstCodeIdx).filter((x) => x.type === 'diagram' || x.type === 'labelDiagram').length;
+	const before = firstCodeIdx === -1 ? total : lesson.steps.slice(0, firstCodeIdx).filter((x) => x.type === 'diagram' || x.type === 'labelDiagram' || x.type === 'diagramSpotbug').length;
 	if (before > 1) warn(at, 'diagram budget: ' + before + ' diagrams before first showCode/predict step (max 1)');
 	if (total > 2) warn(at, 'diagram budget: ' + total + ' diagrams in lesson (max 2)');
 }
@@ -416,6 +419,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 			t === 'quiz' ||
 			t === 'match' ||
 			t === 'labelDiagram' ||
+			t === 'diagramSpotbug' ||
 			t === 'order' ||
 			t === 'trace' ||
 			(t === 'recall' && idx < lastIndex),
@@ -423,7 +427,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 	const firstRun = types.findIndex((t) => t === 'run');
 	const firstDo = types.findIndex((t) => t === 'fill' || t === 'edit' || t === 'parsons');
 	if (firstTeach === -1) fail(at, 'sequence: needs a showCode or diagram step');
-	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, order, trace, labelDiagram, or mid-lesson recall)');
+	if (firstPredict === -1) fail(at, 'sequence: needs a predict-class step (predict, quiz, match, order, trace, labelDiagram, diagramSpotbug, or mid-lesson recall)');
 	if (firstTeach !== -1 && firstPredict !== -1 && firstPredict < firstTeach) {
 		fail(at, 'sequence: predict-class step must come after the first teach step');
 	}
@@ -438,7 +442,7 @@ function checkSequence(lesson: Lesson, at: string): void {
 // Exam lessons (additive, schema stays 1): a timed lesson with deferred feedback.
 // The schema enforces the exam field ranges; this rule is the graded-step minimum.
 // Exam lessons still compile-verify exactly like normal lessons (no exemption anywhere below).
-const EXAM_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall', 'labelDiagram']);
+const EXAM_GRADED_TYPES = new Set(['predict', 'quiz', 'fill', 'edit', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall', 'labelDiagram', 'diagramSpotbug']);
 function checkExam(lesson: Lesson, at: string): void {
 	if (!lesson.exam) return;
 	const e = lesson.exam;
@@ -1109,6 +1113,33 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			if (new Set(labels).size !== labels.length) fail(sat2, 'labelDiagram node labels must be unique (they are the answers)');
 			const dists = s.distractors ?? [];
 			if (new Set([...labels, ...dists]).size !== labels.length + dists.length) fail(sat2, 'labelDiagram distractors must be unique and disjoint from node labels');
+		}
+		if (s.type === 'diagramSpotbug') {
+			const sat3 = at + ' step[' + i + ']';
+			checkWhyRich(sat3 + ' whyChosen', s.whyChosen);
+			s.whyOthers.forEach((w, wi) => checkWhyRich(sat3 + ' whyOthers[' + wi + ']', w));
+			if (s.whyOthers.length !== 1) fail(sat3, 'diagramSpotbug whyOthers must hold exactly 1 entry (shown for any wrong pick), got ' + s.whyOthers.length);
+			const ids = new Set(s.visual.nodes.map((n) => n.id));
+			if (ids.size !== s.visual.nodes.length) fail(sat3, 'diagramSpotbug node ids must be unique');
+			if (s.visual.cols !== undefined && (s.visual.cols < 1 || s.visual.cols > s.visual.nodes.length)) fail(sat3, 'diagramSpotbug cols must be between 1 and node count');
+			for (const e of s.visual.edges) {
+				if (!ids.has(e.from) || !ids.has(e.to)) fail(sat3, 'diagramSpotbug edge endpoint missing: ' + e.from + ' -> ' + e.to);
+			}
+			for (const sid of s.visual.start) {
+				if (!ids.has(sid)) fail(sat3, 'diagramSpotbug start id missing: ' + sid);
+			}
+			for (const h of s.visual.highlights) {
+				for (const hid of h) if (!ids.has(hid)) fail(sat3, 'diagramSpotbug highlight id missing: ' + hid);
+			}
+			const hasNode = s.flaw.nodeId !== undefined;
+			const hasPair = s.flaw.from !== undefined && s.flaw.to !== undefined;
+			if (hasNode === hasPair) {
+				fail(sat3, 'diagramSpotbug flaw must be exactly one nodeId or one from/to pair');
+			} else if (hasNode) {
+				if (!ids.has(s.flaw.nodeId as string)) fail(sat3, 'diagramSpotbug flaw nodeId missing from nodes: ' + s.flaw.nodeId);
+			} else if (!s.visual.edges.some((e) => e.from === s.flaw.from && e.to === s.flaw.to)) {
+				fail(sat3, 'diagramSpotbug flaw from/to must match an authored edge: ' + s.flaw.from + ' -> ' + s.flaw.to);
+			}
 		}
 	});
 	checkSequence(lesson, at);
