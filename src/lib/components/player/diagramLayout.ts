@@ -90,6 +90,8 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 	const nodes = visual.nodes;
 	const cellW = nodes.reduce((max, node) => Math.max(max, sizes.get(node.id)?.w ?? 168), 168);
 	const cellH = nodes.reduce((max, node) => Math.max(max, sizes.get(node.id)?.h ?? 64), 64);
+	const maxEdgeLabelW = visual.edges.reduce((max, edge) => Math.max(max, estWidth(edge.label ?? '', 13)), 0);
+	const labelGapX = Math.max(GAPX, maxEdgeLabelW + 28);
 	function sized(node: DiagramNode, x: number, y: number): DiagramPos {
 		const size = sizes.get(node.id);
 		return { node, x, y, w: size?.w ?? 168, h: size?.h ?? 64 };
@@ -163,7 +165,7 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 	if (kind === 'boxes') {
 		const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
 		return nodes.map((node, i) =>
-			sized(node, 8 + (i % cols) * (cellW + GAPX), 8 + Math.floor(i / cols) * (cellH + GAPY))
+			sized(node, 8 + (i % cols) * (cellW + labelGapX), 8 + Math.floor(i / cols) * (cellH + GAPY))
 		);
 	}
 	if (kind === 'states') {
@@ -176,7 +178,7 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 		return nodes.map((node, i) => sized(node, 8, 8 + i * (cellH + GAPY)));
 	}
 	if (kind === 'sequence') {
-		return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
+		return nodes.map((node, i) => sized(node, 8 + i * (cellW + labelGapX), 8));
 	}
 	if (kind === 'memory') {
 		const stackNodes = nodes.filter((node) => node.region === 'stack');
@@ -197,7 +199,7 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 		});
 	}
 	if (kind === 'timeline') {
-		return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
+		return nodes.map((node, i) => sized(node, 8 + i * (cellW + labelGapX), 8));
 	}
 	// flow: longest-path columns
 	const depth = new Map<string, number>(nodes.map((n) => [n.id, 0]));
@@ -214,11 +216,23 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 		const w = sizes.get(node.id)?.w ?? 168;
 		colWidth.set(col, Math.max(colWidth.get(col) ?? 0, w));
 	}
+	const sortedCols = [...colWidth.keys()].sort((a, b) => a - b);
+	const gapAfter = new Map<number, number>();
+	for (let idx = 0; idx < sortedCols.length - 1; idx++) {
+		const boundary = sortedCols[idx];
+		let gap = 44;
+		for (const edge of visual.edges) {
+			const fromDepth = depth.get(edge.from) ?? 0;
+			const toDepth = depth.get(edge.to) ?? 0;
+			if (fromDepth <= boundary && toDepth > boundary) gap = Math.max(gap, estWidth(edge.label ?? '', 13) + 28);
+		}
+		gapAfter.set(boundary, gap);
+	}
 	const colX = new Map<number, number>();
 	let nextX = 0;
-	for (const col of [...colWidth.keys()].sort((a, b) => a - b)) {
+	for (const col of sortedCols) {
 		colX.set(col, nextX);
-		nextX += (colWidth.get(col) ?? 168) + 44;
+		nextX += (colWidth.get(col) ?? 168) + (gapAfter.get(col) ?? 44);
 	}
 	const rowInColumn = new Map<number, number>();
 	return nodes.map((node) => {
@@ -229,7 +243,59 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 	});
 }
 
-export function edgeGeometry(a: DiagramPos, b: DiagramPos, others?: DiagramPos[]): DiagramEdgeGeom {
+function resolveLabelPoint(
+	baseX: number,
+	baseY: number,
+	label: string | undefined,
+	a: DiagramPos,
+	b: DiagramPos,
+	others: DiagramPos[] | undefined,
+	sizes: Map<string, DiagramSize> | undefined
+): { x: number; y: number } {
+	if (!label || !others || others.length === 0) return { x: baseX, y: baseY };
+	const labelW = Math.min(estWidth(label, 13), 260);
+	const boxes = others
+		.filter((p) => p !== a && p !== b && p.node.id !== a.node.id && p.node.id !== b.node.id)
+		.map((pos) => {
+			const size = sizes?.get(pos.node.id);
+			let textW: number;
+			let textH: number;
+			if (size) {
+				textW = estWidth(size.sub, 12);
+				for (const line of size.lines) textW = Math.max(textW, estWidth(line, 14));
+				textH = size.lines.length * 17 + (size.sub ? 17 : 0);
+			} else {
+				textW = pos.w - 20;
+				textH = pos.h - 20;
+			}
+			const x1 = pos.x + (pos.w - textW) / 2 - 3;
+			const y1 = pos.y + (pos.h - textH) / 2 - 3;
+			return { x1, y1, x2: x1 + textW + 6, y2: y1 + textH + 6 };
+		});
+	if (boxes.length === 0) return { x: baseX, y: baseY };
+	const offsets: Array<[number, number]> = [
+		[0, 0],
+		[0, -14],
+		[0, 14],
+		[-16, 0],
+		[16, 0],
+		[0, -26],
+		[0, 26]
+	];
+	for (const [ox, oy] of offsets) {
+		const cx = baseX + ox;
+		const cy = baseY + oy;
+		const x1 = cx - labelW / 2;
+		const x2 = cx + labelW / 2;
+		const y1 = cy - 8;
+		const y2 = cy + 8;
+		const collides = boxes.some((box) => x1 < box.x2 && x2 > box.x1 && y1 < box.y2 && y2 > box.y1);
+		if (!collides) return { x: cx, y: cy };
+	}
+	return { x: baseX, y: baseY };
+}
+
+export function edgeGeometry(a: DiagramPos, b: DiagramPos, others?: DiagramPos[], sizes?: Map<string, DiagramSize>, label?: string): DiagramEdgeGeom {
 	const ax = a.x + a.w / 2;
 	const ay = a.y + a.h / 2;
 	const bx = b.x + b.w / 2;
@@ -247,40 +313,12 @@ export function edgeGeometry(a: DiagramPos, b: DiagramPos, others?: DiagramPos[]
 	}
 	const trimA = trim(a.w, a.h, ux, uy) + 2;
 	const trimB = trim(b.w, b.h, ux, uy) + 4;
-	const maxLabelW = Math.max(24, len - (trimA + trimB));
-	let mx = (ax + bx) / 2;
-	let my = (ay + by) / 2 - 4;
-	if (others && others.length > 0) {
-		const insideOther = (x: number, y: number): boolean =>
-			others.some(
-				(p) =>
-					p !== a &&
-					p !== b &&
-					p.node.id !== a.node.id &&
-					p.node.id !== b.node.id &&
-					x >= p.x - 2 &&
-					x <= p.x + p.w + 2 &&
-					y >= p.y - 2 &&
-					y <= p.y + p.h + 2
-			);
-		if (insideOther(mx, my)) {
-			const offsets: Array<[number, number]> = [
-				[0, -10],
-				[0, 10],
-				[-12, 0],
-				[12, 0],
-				[0, -18],
-				[0, 18]
-			];
-			for (const [ox, oy] of offsets) {
-				if (!insideOther(mx + ox, my + oy)) {
-					mx += ox;
-					my += oy;
-					break;
-				}
-			}
-		}
-	}
+	const maxLabelW = 260;
+	const baseMx = (ax + bx) / 2;
+	const baseMy = (ay + by) / 2 - 4;
+	const point = resolveLabelPoint(baseMx, baseMy, label, a, b, others, sizes);
+	const mx = point.x;
+	const my = point.y;
 	return {
 		x1: ax + ux * trimA,
 		y1: ay + uy * trimA,
@@ -321,7 +359,15 @@ export function sequenceMessages(visual: DiagramVisual, positions: DiagramPos[])
 	return { messages, lifelines, height };
 }
 
-export function curvedEdgePath(a: DiagramPos, b: DiagramPos, _center: { x: number; y: number }, groupIndex = 0): CurvedEdge {
+export function curvedEdgePath(
+	a: DiagramPos,
+	b: DiagramPos,
+	_center: { x: number; y: number },
+	groupIndex = 0,
+	others?: DiagramPos[],
+	sizes?: Map<string, DiagramSize>,
+	label?: string
+): CurvedEdge {
 	if (a === b || a.node.id === b.node.id) {
 		const cx = a.x + a.w / 2;
 		const top = a.y;
@@ -343,11 +389,14 @@ export function curvedEdgePath(a: DiagramPos, b: DiagramPos, _center: { x: numbe
 	const offsetDist = 18 + groupIndex * 10;
 	const controlX = midX + perpX * offsetDist;
 	const controlY = midY + perpY * offsetDist;
+	const baseLabelX = 0.25 * geom.x1 + 0.5 * controlX + 0.25 * geom.x2;
+	const baseLabelY = 0.25 * geom.y1 + 0.5 * controlY + 0.25 * geom.y2;
+	const point = resolveLabelPoint(baseLabelX, baseLabelY, label, a, b, others, sizes);
 	return {
 		d: `M ${geom.x1} ${geom.y1} Q ${controlX} ${controlY} ${geom.x2} ${geom.y2}`,
-		labelX: 0.25 * geom.x1 + 0.5 * controlX + 0.25 * geom.x2,
-		labelY: 0.25 * geom.y1 + 0.5 * controlY + 0.25 * geom.y2,
-		maxLabelW: Math.max(24, Math.hypot(geom.x2 - geom.x1, geom.y2 - geom.y1))
+		labelX: point.x,
+		labelY: point.y,
+		maxLabelW: label ? Math.min(estWidth(label, 13), 260) : 260
 	};
 }
 
