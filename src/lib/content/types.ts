@@ -30,7 +30,7 @@ export type EditStep = EditLegacyStep | EditFilesStep;
 export function isFilesEdit(step: EditStep): step is EditFilesStep {
 	return 'starterFiles' in step;
 }
-export type DiagramVisual = { kind: string; cols?: number; nodes: { id: string; label: string; sub?: string }[]; edges: { from: string; to: string; label?: string; dashed?: boolean }[]; start: string[]; highlights: string[][] };
+export type DiagramVisual = { kind: string; cols?: number; nodes: { id: string; label: string; sub?: string; region?: 'stack' | 'heap' }[]; edges: { from: string; to: string; label?: string; dashed?: boolean }[]; start: string[]; highlights: string[][] };
 export type DiagramStep = StepBase & { type: 'diagram'; caption: string; stageNotes?: string[]; animate?: boolean; visual: DiagramVisual };
 export type LabelDiagramStep = StepBase & { type: 'labelDiagram'; question: string; caption: string; visual: DiagramVisual; distractors?: string[]; why: string };
 export type ParsonsStep = StepBase & { type: 'parsons'; lang: string; task: string; lines: { id: string; code: string; highlightedCode?: HighlightedCode }[]; solutionOrder: string[]; expectedOutput: string; normalize?: Normalize; acceptOrders?: string[][]; distractors?: { id: string; why: string }[]; explanation: string };

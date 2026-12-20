@@ -4,6 +4,11 @@ export type DiagramNode = DiagramVisual['nodes'][number];
 export type DiagramSize = { lines: string[]; sub: string; w: number; h: number };
 export type DiagramPos = { node: DiagramNode; x: number; y: number; w: number; h: number };
 export type DiagramEdgeGeom = { x1: number; y1: number; x2: number; y2: number; mx: number; my: number; maxLabelW: number };
+export type DiagramEdge = DiagramVisual['edges'][number];
+export type SequenceMessage = { edge: DiagramEdge; x1: number; x2: number; y: number; labelX: number; labelY: number; self: boolean };
+export type SequenceLayout = { messages: SequenceMessage[]; lifelines: { x: number; y1: number; y2: number }[]; height: number };
+export type CurvedEdge = { d: string; labelX: number; labelY: number; maxLabelW: number };
+export type MemoryRegion = { region: 'stack' | 'heap'; label: 'Stack' | 'Heap'; x: number; y: number; w: number; h: number };
 
 const GAPX = 32;
 const GAPY = 24;
@@ -161,8 +166,35 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 			sized(node, 8 + (i % cols) * (cellW + GAPX), 8 + Math.floor(i / cols) * (cellH + GAPY))
 		);
 	}
+	if (kind === 'states') {
+		const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
+		return nodes.map((node, i) =>
+			sized(node, 8 + (i % cols) * (cellW + GAPX), 48 + Math.floor(i / cols) * (cellH + GAPY))
+		);
+	}
 	if (kind === 'stack') {
 		return nodes.map((node, i) => sized(node, 8, 8 + i * (cellH + GAPY)));
+	}
+	if (kind === 'sequence') {
+		return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
+	}
+	if (kind === 'memory') {
+		const stackNodes = nodes.filter((node) => node.region === 'stack');
+		const heapNodes = nodes.filter((node) => node.region !== 'stack');
+		const stackColW = stackNodes.reduce((max, node) => Math.max(max, sizes.get(node.id)?.w ?? 168), 0);
+		const heapStartX = stackNodes.length > 0 ? 20 + stackColW + GAPX * 2 : 20;
+		const heapCols = Math.max(1, Math.ceil(Math.sqrt(heapNodes.length)));
+		const placed = new Map<string, DiagramPos>();
+		stackNodes.forEach((node, i) => {
+			placed.set(node.id, sized(node, 20, 34 + i * (cellH + GAPY)));
+		});
+		heapNodes.forEach((node, i) => {
+			placed.set(node.id, sized(node, heapStartX + (i % heapCols) * (cellW + GAPX), 34 + Math.floor(i / heapCols) * (cellH + GAPY)));
+		});
+		return nodes.flatMap((node) => {
+			const p = placed.get(node.id);
+			return p ? [p] : [];
+		});
 	}
 	if (kind === 'timeline') {
 		return nodes.map((node, i) => sized(node, 8 + i * (cellW + GAPX), 8));
@@ -225,4 +257,96 @@ export function edgeGeometry(a: DiagramPos, b: DiagramPos): DiagramEdgeGeom {
 		my: (ay + by) / 2 - 4,
 		maxLabelW
 	};
+}
+
+export function sequenceMessages(visual: DiagramVisual, positions: DiagramPos[]): SequenceLayout {
+	const posById = new Map(positions.map((p) => [p.node.id, p]));
+	const actorBottom = positions.reduce((max, p) => Math.max(max, p.y + p.h), 8);
+	const messages: SequenceMessage[] = [];
+	let y = actorBottom + 30;
+	let lastMessageY = actorBottom;
+	for (const edge of visual.edges) {
+		const fromPos = posById.get(edge.from);
+		const toPos = posById.get(edge.to);
+		if (!fromPos || !toPos) continue;
+		const self = edge.from === edge.to;
+		let x1 = fromPos.x + fromPos.w / 2;
+		let x2 = toPos.x + toPos.w / 2;
+		if (!self) {
+			const dir = Math.sign(x2 - x1);
+			x1 += 4 * dir;
+			x2 -= 4 * dir;
+		}
+		const labelX = self ? x1 + 13 : (x1 + x2) / 2;
+		messages.push({ edge, x1, x2, y, labelX, labelY: y - 6, self });
+		lastMessageY = y;
+		y += 36;
+	}
+	const lifelineY2 = messages.length > 0 ? lastMessageY + 22 : actorBottom + 22;
+	const lifelines = positions.map((p) => ({ x: p.x + p.w / 2, y1: actorBottom + 6, y2: lifelineY2 }));
+	const height = messages.length > 0 ? lastMessageY + 30 : actorBottom + 16;
+	return { messages, lifelines, height };
+}
+
+export function curvedEdgePath(a: DiagramPos, b: DiagramPos, center: { x: number; y: number }): CurvedEdge {
+	if (a === b || a.node.id === b.node.id) {
+		const cx = a.x + a.w / 2;
+		const top = a.y;
+		return {
+			d: `M ${cx - 18} ${top} C ${cx - 30} ${top - 30}, ${cx + 30} ${top - 30}, ${cx + 18} ${top}`,
+			labelX: cx,
+			labelY: top - 34,
+			maxLabelW: 72
+		};
+	}
+	const geom = edgeGeometry(a, b);
+	const midX = (geom.x1 + geom.x2) / 2;
+	const midY = (geom.y1 + geom.y2) / 2;
+	const fromCenterX = midX - center.x;
+	const fromCenterY = midY - center.y;
+	let offsetX = 0;
+	let offsetY = -18;
+	if (Math.hypot(fromCenterX, fromCenterY) > 0.001) {
+		const edgeLen = Math.hypot(geom.x2 - geom.x1, geom.y2 - geom.y1) || 1;
+		const ux = (geom.x2 - geom.x1) / edgeLen;
+		const uy = (geom.y2 - geom.y1) / edgeLen;
+		let perpX = -uy;
+		let perpY = ux;
+		if (perpX * fromCenterX + perpY * fromCenterY < 0) {
+			perpX = -perpX;
+			perpY = -perpY;
+		}
+		offsetX = perpX * 18;
+		offsetY = perpY * 18;
+	}
+	const controlX = midX + offsetX;
+	const controlY = midY + offsetY;
+	return {
+		d: `M ${geom.x1} ${geom.y1} Q ${controlX} ${controlY} ${geom.x2} ${geom.y2}`,
+		labelX: 0.25 * geom.x1 + 0.5 * controlX + 0.25 * geom.x2,
+		labelY: 0.25 * geom.y1 + 0.5 * controlY + 0.25 * geom.y2,
+		maxLabelW: Math.max(24, Math.hypot(geom.x2 - geom.x1, geom.y2 - geom.y1))
+	};
+}
+
+export function memoryRegions(positions: DiagramPos[], visual: DiagramVisual): MemoryRegion[] {
+	const regionById = new Map<string, 'stack' | 'heap'>(visual.nodes.map((node) => [node.id, node.region === 'stack' ? 'stack' : 'heap']));
+	const regions: MemoryRegion[] = [];
+	for (const region of ['stack', 'heap'] as const) {
+		const inRegion = positions.filter((p) => (regionById.get(p.node.id) ?? (p.node.region === 'stack' ? 'stack' : 'heap')) === region);
+		if (inRegion.length === 0) continue;
+		const minX = Math.min(...inRegion.map((p) => p.x));
+		const minY = Math.min(...inRegion.map((p) => p.y));
+		const maxX = Math.max(...inRegion.map((p) => p.x + p.w));
+		const maxY = Math.max(...inRegion.map((p) => p.y + p.h));
+		regions.push({
+			region,
+			label: region === 'stack' ? 'Stack' : 'Heap',
+			x: minX - 12,
+			y: minY - 26,
+			w: maxX - minX + 24,
+			h: maxY - minY + 38
+		});
+	}
+	return regions;
 }

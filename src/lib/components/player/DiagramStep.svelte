@@ -4,7 +4,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 import { Label } from '#lib/components/ui/label/index.js';
 	import type { DiagramStep } from '#lib/content/types';
 	import SayText from './SayText.svelte';
-	import { computeNodeSizes, edgeGeometry, estWidth, layoutPositions, truncateWidth, wrapWidth } from './diagramLayout';
+	import { computeNodeSizes, curvedEdgePath, edgeGeometry, estWidth, layoutPositions, memoryRegions, sequenceMessages, truncateWidth, wrapWidth } from './diagramLayout';
 	import type { DiagramPos } from './diagramLayout';
 	let {
 		step,
@@ -85,7 +85,18 @@ import { Label } from '#lib/components/ui/label/index.js';
 	const positions = $derived(layoutPositions(step.visual, sizeById));
 	const posById = $derived(new Map(positions.map((p) => [p.node.id, p])));
 	const width = $derived(positions.reduce((max, p) => Math.max(max, p.x + p.w), 0) + 16);
-	const height = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
+	const seqData = $derived(step.visual.kind === 'sequence' ? sequenceMessages(step.visual, positions) : null);
+	const regions = $derived(step.visual.kind === 'memory' ? memoryRegions(positions, step.visual) : []);
+	const diagramCenter = $derived.by(() => {
+		if (positions.length === 0) return { x: 0, y: 0 };
+		const minX = Math.min(...positions.map((p) => p.x));
+		const maxX = Math.max(...positions.map((p) => p.x + p.w));
+		const minY = Math.min(...positions.map((p) => p.y));
+		const maxY = Math.max(...positions.map((p) => p.y + p.h));
+		return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+	});
+	const baseHeight = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
+	const totalHeight = $derived(step.visual.kind === 'sequence' && seqData ? Math.max(baseHeight, seqData.height) : baseHeight);
 
 	function centerY(pos: DiagramPos, index: number, totalLines: number): number {
 		const blockTop = pos.y + pos.h / 2 - ((totalLines - 1) * 17) / 2;
@@ -98,24 +109,62 @@ import { Label } from '#lib/components/ui/label/index.js';
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
 <div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
-	<svg viewBox="0 0 {width} {height}" width={width} height={height} role="img" aria-label={summary} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: 640px`}>
+	<svg viewBox="0 0 {width} {totalHeight}" width={width} height={totalHeight} role="img" aria-label={summary} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: 640px`}>
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
 				<path d="M0,0 L8,4 L0,8 z" fill="var(--diagram-edge)"></path>
 			</marker>
 		</defs>
-		{#each step.visual.edges as edge}
-			{@const fromPos = posById.get(edge.from)}
-			{@const toPos = posById.get(edge.to)}
-			{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
-			{#if geom}
-				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
-				{#if edge.label}
-					{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
-					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+		{#if step.visual.kind === 'sequence' && seqData}
+			{#each seqData.lifelines as lifeline, li (lifeline.x + '-' + li)}
+				{@const actorPos = positions[li]}
+				<line x1={lifeline.x} y1={lifeline.y1} x2={lifeline.x} y2={lifeline.y2} stroke="var(--diagram-edge)" stroke-width={actorPos && currentSet.has(actorPos.node.id) ? 3 : 1.5} stroke-dasharray="6 4" opacity="0.6" />
+			{/each}
+			{#each seqData.messages as msg, mi (msg.edge.from + '->' + msg.edge.to + '-' + mi)}
+				{#if msg.self}
+					<path d={`M ${msg.x1} ${msg.y} h 26 v 20 h -26`} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={msg.edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+				{:else}
+					<line x1={msg.x1} y1={msg.y} x2={msg.x2} y2={msg.y} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={msg.edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 				{/if}
+				{#if msg.edge.label}
+					{@const labelW = msg.self ? 52 : Math.abs(msg.x2 - msg.x1)}
+					{@const label = truncateWidth(msg.edge.label, labelW, 12)}
+					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+				{/if}
+			{/each}
+		{:else if step.visual.kind === 'states'}
+			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
+				{@const fromPos = posById.get(edge.from)}
+				{@const toPos = posById.get(edge.to)}
+				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter) : null}
+				{#if curved}
+					<path d={curved.d} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+					{#if edge.label}
+						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+				{/if}
+			{/each}
+		{:else}
+			{#if step.visual.kind === 'memory'}
+				{#each regions as region (region.region)}
+					<rect x={region.x} y={region.y} width={region.w} height={region.h} rx="12" fill="none" stroke="var(--diagram-node-stroke)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7" />
+					<text x={region.x + 10} y={region.y + 18} font-size="12" font-weight="700" fill="var(--diagram-node-text)">{region.label}</text>
+				{/each}
 			{/if}
-		{/each}
+			{#each step.visual.edges as edge}
+				{@const fromPos = posById.get(edge.from)}
+				{@const toPos = posById.get(edge.to)}
+				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
+				{#if geom}
+					<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+					{#if edge.label}
+						{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
+						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+				{/if}
+			{/each}
+		{/if}
 		{#each positions as pos}
 			{@const isHighlighted = currentSet.has(pos.node.id)}
 			{@const size = sizeById.get(pos.node.id)}

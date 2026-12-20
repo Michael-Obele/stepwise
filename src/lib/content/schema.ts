@@ -194,7 +194,7 @@ export const stepSchema = v.variant('type', [
 		say,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack']),
+			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -202,6 +202,7 @@ export const stepSchema = v.variant('type', [
 						id,
 						label: v.pipe(v.string(), v.minLength(1), v.maxLength(240)),
 						sub: v.optional(v.pipe(v.string(), v.maxLength(320))),
+						region: v.optional(v.picklist(['stack', 'heap'])),
 					}),
 				),
 				v.minLength(1),
@@ -226,7 +227,7 @@ export const stepSchema = v.variant('type', [
 		question: str,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack']),
+			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -234,6 +235,7 @@ export const stepSchema = v.variant('type', [
 						id,
 						label: v.pipe(v.string(), v.minLength(1), v.maxLength(240)),
 						sub: v.optional(v.pipe(v.string(), v.maxLength(320))),
+						region: v.optional(v.picklist(['stack', 'heap'])),
 					}),
 				),
 				v.minLength(1),
