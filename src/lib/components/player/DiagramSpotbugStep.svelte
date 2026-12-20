@@ -48,6 +48,7 @@
 	const baseHeight = $derived(positions.reduce((max, p) => Math.max(max, p.y + p.h), 0) + 16);
 	const totalHeight = $derived(step.visual.kind === 'sequence' && seqData ? Math.max(baseHeight, seqData.height) : baseHeight);
 
+	let focusedKey = $state<string | null>(null);
 	const picked = $derived(selections['flaw'] ?? '');
 	const correctPick = $derived(step.flaw.nodeId ?? step.flaw.from + '->' + step.flaw.to);
 	const locked = $derived(revealed || skipped);
@@ -77,22 +78,25 @@
 	}
 
 	function handlePickKeydown(event: KeyboardEvent, value: string) {
+		if (event.repeat) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			pick(value);
 		}
 	}
 
+	const answerVisible = $derived(!examMode && (checked || revealed));
+
 	function edgeStroke(key: string): string {
-		if ((checked || revealed) && key === correctPick) return '#059669';
-		if (checked && key === picked && key !== correctPick) return '#dc2626';
+		if (answerVisible && key === correctPick) return '#059669';
+		if (answerVisible && checked && key === picked && key !== correctPick) return '#dc2626';
 		if (key === picked && picked !== '') return 'var(--diagram-highlight)';
 		return 'var(--diagram-edge)';
 	}
 
 	function edgeStrokeWidth(key: string): number {
-		if ((checked || revealed) && key === correctPick) return 3.5;
-		if (checked && key === picked && key !== correctPick) return 3.5;
+		if (answerVisible && key === correctPick) return 3.5;
+		if (answerVisible && checked && key === picked && key !== correctPick) return 3.5;
 		if (key === picked && picked !== '') return 3;
 		return 1.5;
 	}
@@ -133,11 +137,18 @@
 				{#if msg.edge.label}
 					{@const labelW = msg.self ? 52 : Math.abs(msg.x2 - msg.x1)}
 					{@const label = truncateWidth(msg.edge.label, labelW, 12)}
-					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 				{/if}
 			{/each}
 			{#each seqData.messages as msg, mi (msg.edge.from + '->' + msg.edge.to + '-' + mi)}
 				{@const edgeKey = msg.edge.from + '->' + msg.edge.to}
+				{#if focusedKey === 'edge:' + edgeKey}
+					{#if msg.self}
+						<path d={`M ${msg.x1} ${msg.y} h 26 v 20 h -26`} fill="none" stroke="var(--diagram-highlight)" stroke-width="5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none" />
+					{:else}
+						<line x1={msg.x1} y1={msg.y} x2={msg.x2} y2={msg.y} stroke="var(--diagram-highlight)" stroke-width="5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none" />
+					{/if}
+				{/if}
 				{#if msg.self}
 					<path
 						d={`M ${msg.x1} ${msg.y} h 26 v 20 h -26`}
@@ -147,7 +158,11 @@
 						style="pointer-events: stroke; cursor: pointer"
 						role="button"
 						tabindex={locked ? -1 : 0}
-						aria-label={`Arrow from ${msg.edge.from} to ${msg.edge.to}`}
+						aria-label={`Arrow from ${msg.edge.from} to ${msg.edge.to}${locked ? ' (locked)' : ''}`}
+						aria-pressed={picked === edgeKey}
+						aria-disabled={locked || undefined}
+						onfocus={() => (focusedKey = 'edge:' + edgeKey)}
+						onblur={() => (focusedKey = null)}
 						onclick={() => pick(edgeKey)}
 						onkeydown={(event) => handlePickKeydown(event, edgeKey)}
 					/>
@@ -162,7 +177,11 @@
 						style="pointer-events: stroke; cursor: pointer"
 						role="button"
 						tabindex={locked ? -1 : 0}
-						aria-label={`Arrow from ${msg.edge.from} to ${msg.edge.to}`}
+						aria-label={`Arrow from ${msg.edge.from} to ${msg.edge.to}${locked ? ' (locked)' : ''}`}
+						aria-pressed={picked === edgeKey}
+						aria-disabled={locked || undefined}
+						onfocus={() => (focusedKey = 'edge:' + edgeKey)}
+						onblur={() => (focusedKey = null)}
 						onclick={() => pick(edgeKey)}
 						onkeydown={(event) => handlePickKeydown(event, edgeKey)}
 					/>
@@ -172,13 +191,17 @@
 			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter) : null}
+				{@const groupIndex = step.visual.edges.slice(0, ei).filter((e) => (e.from === edge.from && e.to === edge.to) || (e.from === edge.to && e.to === edge.from)).length}
+				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter, groupIndex) : null}
 				{@const edgeKey = edge.from + '->' + edge.to}
 				{#if curved}
 					<path d={curved.d} fill="none" stroke={edgeStroke(edgeKey)} stroke-width={edgeStrokeWidth(edgeKey)} stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
-						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+					{#if focusedKey === 'edge:' + edgeKey}
+						<path d={curved.d} fill="none" stroke="var(--diagram-highlight)" stroke-width="5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none" />
 					{/if}
 					<path
 						d={curved.d}
@@ -188,7 +211,11 @@
 						style="pointer-events: stroke; cursor: pointer"
 						role="button"
 						tabindex={locked ? -1 : 0}
-						aria-label={`Arrow from ${edge.from} to ${edge.to}`}
+						aria-label={`Arrow from ${edge.from} to ${edge.to}${locked ? ' (locked)' : ''}`}
+						aria-pressed={picked === edgeKey}
+						aria-disabled={locked || undefined}
+						onfocus={() => (focusedKey = 'edge:' + edgeKey)}
+						onblur={() => (focusedKey = null)}
 						onclick={() => pick(edgeKey)}
 						onkeydown={(event) => handlePickKeydown(event, edgeKey)}
 					/>
@@ -204,13 +231,42 @@
 			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
+				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos, positions) : null}
 				{@const edgeKey = edge.from + '->' + edge.to}
-				{#if geom}
+				{#if edge.from === edge.to && fromPos && toPos}
+					{@const curved = curvedEdgePath(fromPos, toPos, diagramCenter)}
+					<path d={curved.d} fill="none" stroke={edgeStroke(edgeKey)} stroke-width={edgeStrokeWidth(edgeKey)} stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+					{#if edge.label}
+						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+					{#if focusedKey === 'edge:' + edgeKey}
+						<path d={curved.d} fill="none" stroke="var(--diagram-highlight)" stroke-width="5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none" />
+					{/if}
+					<path
+						d={curved.d}
+						fill="none"
+						stroke="transparent"
+						stroke-width="16"
+						style="pointer-events: stroke; cursor: pointer"
+						role="button"
+						tabindex={locked ? -1 : 0}
+						aria-label={`Arrow from ${edge.from} to ${edge.to}${locked ? ' (locked)' : ''}`}
+						aria-pressed={picked === edgeKey}
+						aria-disabled={locked || undefined}
+						onfocus={() => (focusedKey = 'edge:' + edgeKey)}
+						onblur={() => (focusedKey = null)}
+						onclick={() => pick(edgeKey)}
+						onkeydown={(event) => handlePickKeydown(event, edgeKey)}
+					/>
+				{:else if geom}
 					<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke={edgeStroke(edgeKey)} stroke-width={edgeStrokeWidth(edgeKey)} stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
-						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+					{#if focusedKey === 'edge:' + edgeKey}
+						<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-highlight)" stroke-width="5" stroke-dasharray="5 4" opacity="0.9" pointer-events="none" />
 					{/if}
 					<line
 						x1={geom.x1}
@@ -222,7 +278,11 @@
 						style="pointer-events: stroke; cursor: pointer"
 						role="button"
 						tabindex={locked ? -1 : 0}
-						aria-label={`Arrow from ${edge.from} to ${edge.to}`}
+						aria-label={`Arrow from ${edge.from} to ${edge.to}${locked ? ' (locked)' : ''}`}
+						aria-pressed={picked === edgeKey}
+						aria-disabled={locked || undefined}
+						onfocus={() => (focusedKey = 'edge:' + edgeKey)}
+						onblur={() => (focusedKey = null)}
 						onclick={() => pick(edgeKey)}
 						onkeydown={(event) => handlePickKeydown(event, edgeKey)}
 					/>
@@ -232,8 +292,8 @@
 		{#each positions as pos (pos.node.id)}
 			{@const isTarget = pos.node.id === correctPick}
 			{@const isPicked = picked === pos.node.id}
-			{@const showCorrect = (checked || revealed) && isTarget}
-			{@const showWrong = checked && isPicked && !isTarget}
+			{@const showCorrect = answerVisible && isTarget}
+			{@const showWrong = answerVisible && checked && isPicked && !isTarget}
 			{@const nodeStroke = showCorrect ? '#059669' : showWrong ? '#dc2626' : isPicked ? 'var(--diagram-highlight)' : 'var(--diagram-node-stroke)'}
 			{@const nodeStrokeWidth = showCorrect || showWrong ? 3 : isPicked ? 3 : 1.5}
 			{@const nodeFill = showCorrect ? 'var(--diagram-highlight-bg)' : 'var(--diagram-node-bg)'}
@@ -241,14 +301,18 @@
 			{@const lines = size?.lines ?? wrapWidth(pos.node.label, 216, 14)}
 			{@const sub = size?.sub ?? (pos.node.sub ? truncateWidth(pos.node.sub, 216, 12) : '')}
 			{@const total = lines.length + (sub ? 1 : 0)}
-			{@const stateSuffix = checked || revealed ? (isTarget ? ', correct' : isPicked ? ', not the flaw' : '') : ''}
+			{@const stateSuffix = answerVisible ? (isTarget ? ', correct' : isPicked ? ', not the flaw' : '') : ''}
 			<g
 				role="button"
 				tabindex={locked ? -1 : 0}
 				class={locked ? undefined : 'cursor-pointer'}
-				aria-label={`Box ${pos.node.id}: ${pos.node.label}${stateSuffix}`}
+				aria-pressed={isPicked}
+				aria-disabled={locked || undefined}
+				aria-label={`Box ${pos.node.id}: ${pos.node.label}${stateSuffix}${locked ? ' (locked)' : ''}`}
 				onclick={() => pick(pos.node.id)}
 				onkeydown={(event) => handlePickKeydown(event, pos.node.id)}
+				onfocus={() => (focusedKey = 'node:' + pos.node.id)}
+				onblur={() => (focusedKey = null)}
 			>
 				<rect
 					x={pos.x}
@@ -260,6 +324,9 @@
 					stroke={nodeStroke}
 					stroke-width={nodeStrokeWidth}
 				></rect>
+				{#if focusedKey === 'node:' + pos.node.id}
+					<rect x={pos.x - 4} y={pos.y - 4} width={pos.w + 8} height={pos.h + 8} rx="10" fill="none" stroke="var(--diagram-highlight)" stroke-width="3" stroke-dasharray="5 4" pointer-events="none" />
+				{/if}
 				{#each lines as line, li (line + '-' + li)}
 					<text x={pos.x + pos.w / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="14" font-weight={showCorrect ? '700' : '400'} fill="var(--diagram-node-text)" textLength={Math.min(estWidth(line, 14), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{line}</text>
 				{/each}

@@ -30,6 +30,7 @@
 	} = $props();
 
 	let zoom = $state(100);
+	let focusedKey = $state<string | null>(null);
 
 	const sizeById = $derived(computeNodeSizes(step.visual.nodes));
 	const positions = $derived(layoutPositions(step.visual, sizeById));
@@ -92,6 +93,7 @@
 	}
 
 	function handleNodeKeydown(event: KeyboardEvent, id: string) {
+		if (event.repeat) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
 			toggleNode(id);
@@ -133,19 +135,20 @@
 				{#if msg.edge.label}
 					{@const labelW = msg.self ? 52 : Math.abs(msg.x2 - msg.x1)}
 					{@const label = truncateWidth(msg.edge.label, labelW, 12)}
-					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 				{/if}
 			{/each}
 		{:else if step.visual.kind === 'states'}
 			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter) : null}
+				{@const groupIndex = step.visual.edges.slice(0, ei).filter((e) => (e.from === edge.from && e.to === edge.to) || (e.from === edge.to && e.to === edge.from)).length}
+				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter, groupIndex) : null}
 				{#if curved}
 					<path d={curved.d} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
-						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 					{/if}
 				{/if}
 			{/each}
@@ -159,12 +162,19 @@
 			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
-				{#if geom}
+				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos, positions) : null}
+				{#if edge.from === edge.to && fromPos && toPos}
+					{@const curved = curvedEdgePath(fromPos, toPos, diagramCenter)}
+					<path d={curved.d} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+					{#if edge.label}
+						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+				{:else if geom}
 					<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
-						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 					{/if}
 				{/if}
 			{/each}
@@ -173,8 +183,8 @@
 			{@const learnerPos = positionOf(pos.node.id)}
 			{@const isPlaced = learnerPos !== null}
 			{@const inCorrectPosition = isPlaced && learnerPos === solutionIndexById.get(pos.node.id)}
-			{@const showCorrect = (checked || revealed) && inCorrectPosition}
-			{@const showWrong = checked && isPlaced && !inCorrectPosition}
+			{@const showCorrect = !examMode && (checked || revealed) && inCorrectPosition}
+			{@const showWrong = !examMode && checked && isPlaced && !inCorrectPosition}
 			{@const nodeStroke = showCorrect ? '#059669' : showWrong ? '#dc2626' : isPlaced ? 'var(--diagram-highlight)' : 'var(--diagram-node-stroke)'}
 			{@const nodeStrokeWidth = showCorrect || showWrong ? 3 : isPlaced ? 2.5 : 1.5}
 			{@const nodeFill = showCorrect ? 'var(--diagram-highlight-bg)' : 'var(--diagram-node-bg)'}
@@ -182,14 +192,18 @@
 			{@const lines = size?.lines ?? wrapWidth(pos.node.label, 216, 14)}
 			{@const sub = size?.sub ?? (pos.node.sub ? truncateWidth(pos.node.sub, 216, 12) : '')}
 			{@const total = lines.length + (sub ? 1 : 0)}
-			{@const ariaText = isPlaced ? `Box ${pos.node.id}: ${pos.node.label}, step ${learnerPos}. Activate to remove.` : `Box ${pos.node.id}: ${pos.node.label}. Activate to place it next.`}
+			{@const ariaText = locked ? `Box ${pos.node.id}: ${pos.node.label}${isPlaced ? `, step ${learnerPos}` : ''} (locked)` : isPlaced ? `Box ${pos.node.id}: ${pos.node.label}, step ${learnerPos}. Activate to remove.` : `Box ${pos.node.id}: ${pos.node.label}. Activate to place it next.`}
 			<g
 				role="button"
 				tabindex={locked ? -1 : 0}
 				class={locked ? undefined : 'cursor-pointer'}
+				aria-pressed={isPlaced}
+				aria-disabled={locked || undefined}
 				aria-label={ariaText}
 				onclick={() => toggleNode(pos.node.id)}
 				onkeydown={(event) => handleNodeKeydown(event, pos.node.id)}
+				onfocus={() => (focusedKey = 'node:' + pos.node.id)}
+				onblur={() => (focusedKey = null)}
 			>
 				<rect
 					x={pos.x}
@@ -201,6 +215,9 @@
 					stroke={nodeStroke}
 					stroke-width={nodeStrokeWidth}
 				></rect>
+				{#if focusedKey === 'node:' + pos.node.id}
+					<rect x={pos.x - 4} y={pos.y - 4} width={pos.w + 8} height={pos.h + 8} rx="10" fill="none" stroke="var(--diagram-highlight)" stroke-width="3" stroke-dasharray="5 4" pointer-events="none" />
+				{/if}
 				{#each lines as line, li (line + '-' + li)}
 					<text x={pos.x + pos.w / 2} y={centerY(pos, li, total)} text-anchor="middle" font-size="14" font-weight={showCorrect ? '700' : '400'} fill="var(--diagram-node-text)" textLength={Math.min(estWidth(line, 14), pos.w - 20)} lengthAdjust="spacingAndGlyphs">{line}</text>
 				{/each}

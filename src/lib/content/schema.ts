@@ -284,11 +284,17 @@ export const stepSchema = v.variant('type', [
 			start: v.array(id),
 			highlights: v.array(v.array(id)),
 		}),
-		flaw: v.object({
-			nodeId: v.optional(id),
-			from: v.optional(id),
-			to: v.optional(id),
-		}),
+		flaw: v.pipe(
+			v.object({
+				nodeId: v.optional(id),
+				from: v.optional(id),
+				to: v.optional(id),
+			}),
+			v.check(
+				(f) => !!f.nodeId !== (!!f.from || !!f.to) && !!f.from === !!f.to,
+				'flaw must be exactly one nodeId or one from/to pair',
+			),
+		),
 		hint: v.optional(v.pipe(v.string(), v.maxLength(480))),
 		whyChosen: str,
 		whyOthers: v.pipe(v.array(str), v.minLength(1)),

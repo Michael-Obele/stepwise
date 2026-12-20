@@ -4,13 +4,13 @@ import { listAllLessons, listTracks } from './load.server';
 // groups and counting are unchanged from the original homepage load:
 // every step in every lesson lands in one group, so totals stay exact.
 //
-// Step-type groups for the step mix chart. The 15 step types in
+// Step-type groups for the step mix chart. The 18 step types in
 // content/types.ts are grouped into plain words:
 //   Read       say, showCode
 //   Predict    predict
 //   Do         fill, edit, parsons, order, run
 //   Check      quiz, recall
-//   Map it out match, trace, spotbug, diagram
+//   Map it out match, trace, spotbug, diagram, labelDiagram, diagramSpotbug, stageOrder
 //   Finish     recap
 // Diagram sits in "Map it out" (tracing a visual), not Finish, so the group
 // stays visible: match/trace/spotbug alone total 0 to 3 steps per track.
@@ -20,7 +20,7 @@ const STEP_GROUPS = {
 	predict: ['predict'],
 	do: ['fill', 'edit', 'parsons', 'order', 'run'],
 	check: ['quiz', 'recall'],
-	map: ['match', 'trace', 'spotbug', 'diagram'],
+	map: ['match', 'trace', 'spotbug', 'diagram', 'labelDiagram', 'diagramSpotbug', 'stageOrder'],
 	finish: ['recap'],
 } as const;
 type StepGroupKey = keyof typeof STEP_GROUPS;

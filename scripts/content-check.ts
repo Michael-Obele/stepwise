@@ -146,6 +146,7 @@ function checkSayRich(at: string, say: string): void {
 // tags, and a plain '<' as in a < b never matches. Every ]( must be a complete [label](url)
 // whose URL is https:// with no spaces, quotes, angle brackets, backticks, or parentheses.
 function checkWhyRich(at: string, text: string): void {
+	if (text.trim().length === 0) fail(at, 'why text must not be empty or whitespace-only');
 	if (HTML_TAG_RE.test(text)) fail(at, 'why must not contain raw HTML tags');
 	const linkRe = /\]\(([^)]*)\)/g;
 	let found = 0;
@@ -387,8 +388,25 @@ function sameSet(a: string[], b: string[]): boolean {
 	return a.length === b.length && a.every((x) => b.includes(x));
 }
 
+function sameMultiset(a: string[], b: string[]): boolean {
+	if (a.length !== b.length) return false;
+	const sa = [...a].sort();
+	const sb = [...b].sort();
+	return sa.every((x, i) => x === sb[i]);
+}
+
 function sameArray(a: string[], b: string[]): boolean {
 	return a.length === b.length && a.every((x, i) => x === b[i]);
+}
+
+function checkHighlightsCover(at: string, prefix: string, visual: { nodes: { id: string }[]; highlights: string[][] }): void {
+	const covered = new Set(visual.highlights.flat());
+	for (const n of visual.nodes) if (!covered.has(n.id)) fail(at, prefix + ' node never highlighted: ' + n.id);
+}
+
+function checkMemoryRegions(at: string, prefix: string, visual: { kind: string; nodes: { id: string; region?: string }[] }): void {
+	if (visual.kind !== 'memory') return;
+	for (const n of visual.nodes) if (n.region === undefined) fail(at, prefix + ' memory node must set region (stack or heap): ' + n.id);
 }
 
 function checkAcyclic(concepts: { id: string; prerequisites: string[] }[], at: string): void {
@@ -960,12 +978,12 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 				if (s.solutionOrder.includes(id)) fail(sat2, 'parsons distractor id also in solutionOrder: ' + id);
 			}
 			const accounted = [...s.solutionOrder, ...distIds];
-			if (!sameSet(accounted, lineIds) || accounted.length !== lineIds.length) {
+			if (!sameMultiset(accounted, lineIds)) {
 				fail(sat2, 'parsons lines must partition exactly into solutionOrder plus distractors');
 			}
 			for (let k = 0; k < (s.acceptOrders ?? []).length; k++) {
 				const ao = s.acceptOrders![k];
-				if (!sameSet(ao, s.solutionOrder) || ao.length !== s.solutionOrder.length) {
+				if (!sameMultiset(ao, s.solutionOrder)) {
 					fail(sat2, 'parsons acceptOrders[' + k + '] must include exactly the solutionOrder id set');
 				}
 			}
@@ -979,7 +997,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			const texts = s.items.map((it) => it.text);
 			if (new Set(ids).size !== ids.length) fail(sat2, 'order item ids must be unique');
 			if (new Set(texts).size !== texts.length) fail(sat2, 'order item texts must be unique');
-			if (!sameSet(s.solutionOrder, ids) || s.solutionOrder.length !== ids.length) fail(sat2, 'order solutionOrder must be a permutation of all item ids');
+			if (!sameMultiset(s.solutionOrder, ids)) fail(sat2, 'order solutionOrder must be a permutation of all item ids');
 			if (sameArray(ids, s.solutionOrder)) fail(sat2, 'order presented order already equals solutionOrder; the task is already solved');
 		}
 		if (s.type === 'match') {
@@ -995,7 +1013,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			if (new Set(rights).size !== rights.length) fail(sat2, 'match right values must be unique');
 			if (new Set([...rights, ...dists]).size !== rights.length + dists.length) fail(sat2, 'match rights plus distractors must all be unique and disjoint');
 			const allRights = [...rights, ...dists];
-			if (!sameSet(s.options, allRights) || s.options.length !== allRights.length) fail(sat2, 'match options must be a permutation of all pair rights plus distractors');
+			if (!sameMultiset(s.options, allRights)) fail(sat2, 'match options must be a permutation of all pair rights plus distractors');
 		}
 		if (s.type === 'trace') {
 			const sat2 = at + ' step[' + i + ']';
@@ -1090,6 +1108,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			}
 			const covered = new Set(s.visual.highlights.flat());
 			for (const n of s.visual.nodes) if (!covered.has(n.id)) fail(at + ' step[' + i + ']', 'diagram node never highlighted: ' + n.id);
+			checkMemoryRegions(at + ' step[' + i + ']', 'diagram', s.visual);
 			if (s.stageNotes !== undefined && s.stageNotes.length !== s.visual.highlights.length) {
 				fail(at + ' step[' + i + ']', 'diagram stageNotes length ' + s.stageNotes.length + ' must equal highlights length ' + s.visual.highlights.length);
 			}
@@ -1112,6 +1131,8 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			for (const h of s.visual.highlights) {
 				for (const hid of h) if (!ids.has(hid)) fail(sat2, 'labelDiagram highlight id missing: ' + hid);
 			}
+			checkHighlightsCover(sat2, 'labelDiagram', s.visual);
+			checkMemoryRegions(sat2, 'labelDiagram', s.visual);
 			const labels = s.visual.nodes.map((n) => n.label);
 			if (new Set(labels).size !== labels.length) fail(sat2, 'labelDiagram node labels must be unique (they are the answers)');
 			const dists = s.distractors ?? [];
@@ -1134,11 +1155,20 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			for (const h of s.visual.highlights) {
 				for (const hid of h) if (!ids.has(hid)) fail(sat3, 'diagramSpotbug highlight id missing: ' + hid);
 			}
-			const hasNode = s.flaw.nodeId !== undefined;
-			const hasPair = s.flaw.from !== undefined && s.flaw.to !== undefined;
-			if (hasNode === hasPair) {
+			checkHighlightsCover(sat3, 'diagramSpotbug', s.visual);
+			checkMemoryRegions(sat3, 'diagramSpotbug', s.visual);
+			const seenEdges = new Set<string>();
+			for (const e of s.visual.edges) {
+				const k = e.from + ' -> ' + e.to;
+				if (seenEdges.has(k)) fail(sat3, 'diagramSpotbug duplicate directed edge: ' + k);
+				seenEdges.add(k);
+			}
+			const xorOk =
+				(s.flaw.nodeId !== undefined && s.flaw.from === undefined && s.flaw.to === undefined) ||
+				(s.flaw.nodeId === undefined && s.flaw.from !== undefined && s.flaw.to !== undefined);
+			if (!xorOk) {
 				fail(sat3, 'diagramSpotbug flaw must be exactly one nodeId or one from/to pair');
-			} else if (hasNode) {
+			} else if (s.flaw.nodeId !== undefined) {
 				if (!ids.has(s.flaw.nodeId as string)) fail(sat3, 'diagramSpotbug flaw nodeId missing from nodes: ' + s.flaw.nodeId);
 			} else if (!s.visual.edges.some((e) => e.from === s.flaw.from && e.to === s.flaw.to)) {
 				fail(sat3, 'diagramSpotbug flaw from/to must match an authored edge: ' + s.flaw.from + ' -> ' + s.flaw.to);
@@ -1160,7 +1190,9 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			for (const h of s.visual.highlights) {
 				for (const hid of h) if (!idSet.has(hid)) fail(sat4, 'stageOrder highlight id missing: ' + hid);
 			}
-			if (!sameSet(s.solutionOrder, ids) || s.solutionOrder.length !== ids.length) fail(sat4, 'stageOrder solutionOrder must be a permutation of all node ids');
+			checkHighlightsCover(sat4, 'stageOrder', s.visual);
+			checkMemoryRegions(sat4, 'stageOrder', s.visual);
+			if (!sameMultiset(s.solutionOrder, ids)) fail(sat4, 'stageOrder solutionOrder must be a permutation of all node ids');
 			if (sameArray(ids, s.solutionOrder)) fail(sat4, 'stageOrder presented order already equals solutionOrder; the task is already solved');
 		}
 	});

@@ -370,29 +370,39 @@
 					);
 					if (cleanOrder.length > 0) placedByStep[i] = cleanOrder;
 				}
-				if (rec.pairs !== undefined && hs?.type === "match") {
+				const pairsObj =
+					rec.pairs !== null &&
+					typeof rec.pairs === "object" &&
+					!Array.isArray(rec.pairs)
+						? (rec.pairs as Record<string, string>)
+						: undefined;
+				if (pairsObj !== undefined && hs?.type === "match") {
 					const knownPairs = new Set(hs.pairs.map((pr) => pr.id));
 					const knownRights = new Set(hs.options);
 					const cleanPairs: Record<string, string> = {};
-					for (const [k, v] of Object.entries(rec.pairs))
+					for (const [k, v] of Object.entries(pairsObj))
 						if (knownPairs.has(k) && knownRights.has(v))
 							cleanPairs[k] = v;
 					if (Object.keys(cleanPairs).length > 0)
 						matchSelections[i] = cleanPairs;
 				}
-				if (rec.pairs !== undefined && hs?.type === "labelDiagram") {
+				if (pairsObj !== undefined && hs?.type === "labelDiagram") {
 					const knownNodes = new Set(hs.visual.nodes.map((n) => n.id));
 					const knownLabels = new Set([
 						...hs.visual.nodes.map((n) => n.label),
 						...(hs.distractors ?? []),
 					]);
 					const cleanPairs: Record<string, string> = {};
-					for (const [k, v] of Object.entries(rec.pairs))
-						if (knownNodes.has(k) && knownLabels.has(v)) cleanPairs[k] = v;
+					const seenLabels = new Set<string>();
+					for (const [k, v] of Object.entries(pairsObj))
+						if (knownNodes.has(k) && knownLabels.has(v) && !seenLabels.has(v)) {
+							cleanPairs[k] = v;
+							seenLabels.add(v);
+						}
 					if (Object.keys(cleanPairs).length > 0) matchSelections[i] = cleanPairs;
 				}
-				if (rec.pairs !== undefined && hs?.type === "diagramSpotbug") {
-					const flawPick = rec.pairs["flaw"];
+				if (pairsObj !== undefined && hs?.type === "diagramSpotbug") {
+					const flawPick = pairsObj["flaw"];
 					const nodeIds = new Set(hs.visual.nodes.map((n) => n.id));
 					const edgeKeys = new Set(
 						hs.visual.edges.map((e) => e.from + "->" + e.to),
@@ -403,11 +413,11 @@
 					)
 						matchSelections[i] = { flaw: flawPick };
 				}
-				if (rec.pairs !== undefined && hs?.type === "stageOrder") {
+				if (pairsObj !== undefined && hs?.type === "stageOrder") {
 					const nodeIds = new Set(hs.visual.nodes.map((n) => n.id));
 					const n = hs.visual.nodes.length;
 					const surviving: Array<[string, number]> = [];
-					for (const [k, v] of Object.entries(rec.pairs)) {
+					for (const [k, v] of Object.entries(pairsObj)) {
 						const num = Number(v);
 						if (nodeIds.has(k) && Number.isFinite(num) && num >= 1 && num <= n)
 							surviving.push([k, num]);

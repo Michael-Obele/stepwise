@@ -229,7 +229,7 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 	});
 }
 
-export function edgeGeometry(a: DiagramPos, b: DiagramPos): DiagramEdgeGeom {
+export function edgeGeometry(a: DiagramPos, b: DiagramPos, others?: DiagramPos[]): DiagramEdgeGeom {
 	const ax = a.x + a.w / 2;
 	const ay = a.y + a.h / 2;
 	const bx = b.x + b.w / 2;
@@ -247,14 +247,47 @@ export function edgeGeometry(a: DiagramPos, b: DiagramPos): DiagramEdgeGeom {
 	}
 	const trimA = trim(a.w, a.h, ux, uy) + 2;
 	const trimB = trim(b.w, b.h, ux, uy) + 4;
-	const maxLabelW = Math.max(24, len - (trimA + trimB) + 12);
+	const maxLabelW = Math.max(24, len - (trimA + trimB));
+	let mx = (ax + bx) / 2;
+	let my = (ay + by) / 2 - 4;
+	if (others && others.length > 0) {
+		const insideOther = (x: number, y: number): boolean =>
+			others.some(
+				(p) =>
+					p !== a &&
+					p !== b &&
+					p.node.id !== a.node.id &&
+					p.node.id !== b.node.id &&
+					x >= p.x - 2 &&
+					x <= p.x + p.w + 2 &&
+					y >= p.y - 2 &&
+					y <= p.y + p.h + 2
+			);
+		if (insideOther(mx, my)) {
+			const offsets: Array<[number, number]> = [
+				[0, -10],
+				[0, 10],
+				[-12, 0],
+				[12, 0],
+				[0, -18],
+				[0, 18]
+			];
+			for (const [ox, oy] of offsets) {
+				if (!insideOther(mx + ox, my + oy)) {
+					mx += ox;
+					my += oy;
+					break;
+				}
+			}
+		}
+	}
 	return {
 		x1: ax + ux * trimA,
 		y1: ay + uy * trimA,
 		x2: bx - ux * trimB,
 		y2: by - uy * trimB,
-		mx: (ax + bx) / 2,
-		my: (ay + by) / 2 - 4,
+		mx,
+		my,
 		maxLabelW
 	};
 }
@@ -284,11 +317,11 @@ export function sequenceMessages(visual: DiagramVisual, positions: DiagramPos[])
 	}
 	const lifelineY2 = messages.length > 0 ? lastMessageY + 22 : actorBottom + 22;
 	const lifelines = positions.map((p) => ({ x: p.x + p.w / 2, y1: actorBottom + 6, y2: lifelineY2 }));
-	const height = messages.length > 0 ? lastMessageY + 30 : actorBottom + 16;
+	const height = messages.length > 0 ? lastMessageY + 30 : actorBottom + 24;
 	return { messages, lifelines, height };
 }
 
-export function curvedEdgePath(a: DiagramPos, b: DiagramPos, center: { x: number; y: number }): CurvedEdge {
+export function curvedEdgePath(a: DiagramPos, b: DiagramPos, _center: { x: number; y: number }, groupIndex = 0): CurvedEdge {
 	if (a === b || a.node.id === b.node.id) {
 		const cx = a.x + a.w / 2;
 		const top = a.y;
@@ -302,25 +335,14 @@ export function curvedEdgePath(a: DiagramPos, b: DiagramPos, center: { x: number
 	const geom = edgeGeometry(a, b);
 	const midX = (geom.x1 + geom.x2) / 2;
 	const midY = (geom.y1 + geom.y2) / 2;
-	const fromCenterX = midX - center.x;
-	const fromCenterY = midY - center.y;
-	let offsetX = 0;
-	let offsetY = -18;
-	if (Math.hypot(fromCenterX, fromCenterY) > 0.001) {
-		const edgeLen = Math.hypot(geom.x2 - geom.x1, geom.y2 - geom.y1) || 1;
-		const ux = (geom.x2 - geom.x1) / edgeLen;
-		const uy = (geom.y2 - geom.y1) / edgeLen;
-		let perpX = -uy;
-		let perpY = ux;
-		if (perpX * fromCenterX + perpY * fromCenterY < 0) {
-			perpX = -perpX;
-			perpY = -perpY;
-		}
-		offsetX = perpX * 18;
-		offsetY = perpY * 18;
-	}
-	const controlX = midX + offsetX;
-	const controlY = midY + offsetY;
+	const edgeLen = Math.hypot(geom.x2 - geom.x1, geom.y2 - geom.y1) || 1;
+	const ux = (geom.x2 - geom.x1) / edgeLen;
+	const uy = (geom.y2 - geom.y1) / edgeLen;
+	const perpX = -uy;
+	const perpY = ux;
+	const offsetDist = 18 + groupIndex * 10;
+	const controlX = midX + perpX * offsetDist;
+	const controlY = midY + perpY * offsetDist;
 	return {
 		d: `M ${geom.x1} ${geom.y1} Q ${controlX} ${controlY} ${geom.x2} ${geom.y2}`,
 		labelX: 0.25 * geom.x1 + 0.5 * controlX + 0.25 * geom.x2,

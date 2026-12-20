@@ -55,7 +55,10 @@ describe('labelDiagram step schema', () => {
 		};
 		expect(v.safeParse(stepSchema, { ...base, flaw: { from: 'read', to: 'store' } }).success).toBe(true);
 		expect(v.safeParse(stepSchema, { ...base, flaw: { nodeId: 'store' }, hint: 'Follow one value.' }).success).toBe(true);
-		expect(v.safeParse(stepSchema, { ...base, flaw: {} }).success).toBe(true);
+		expect(v.safeParse(stepSchema, { ...base, flaw: {} }).success).toBe(false);
+		expect(v.safeParse(stepSchema, { ...base, flaw: { nodeId: 'store', from: 'read' } }).success).toBe(false);
+		expect(v.safeParse(stepSchema, { ...base, flaw: { nodeId: 'store', from: 'read', to: 'store' } }).success).toBe(false);
+		expect(v.safeParse(stepSchema, { ...base, flaw: { from: 'read' } }).success).toBe(false);
 	});
 
 	test('accepts a valid stageOrder step and rejects an empty solutionOrder', () => {

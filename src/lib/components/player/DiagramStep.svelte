@@ -129,19 +129,20 @@ import { Label } from '#lib/components/ui/label/index.js';
 				{#if msg.edge.label}
 					{@const labelW = msg.self ? 52 : Math.abs(msg.x2 - msg.x1)}
 					{@const label = truncateWidth(msg.edge.label, labelW, 12)}
-					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					<text x={msg.labelX} y={msg.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), labelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 				{/if}
 			{/each}
 		{:else if step.visual.kind === 'states'}
 			{#each step.visual.edges as edge, ei (edge.from + '->' + edge.to + '-' + ei)}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter) : null}
+				{@const groupIndex = step.visual.edges.slice(0, ei).filter((e) => (e.from === edge.from && e.to === edge.to) || (e.from === edge.to && e.to === edge.from)).length}
+				{@const curved = fromPos && toPos ? curvedEdgePath(fromPos, toPos, diagramCenter, groupIndex) : null}
 				{#if curved}
 					<path d={curved.d} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
-						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 					{/if}
 				{/if}
 			{/each}
@@ -155,12 +156,19 @@ import { Label } from '#lib/components/ui/label/index.js';
 			{#each step.visual.edges as edge}
 				{@const fromPos = posById.get(edge.from)}
 				{@const toPos = posById.get(edge.to)}
-				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
-				{#if geom}
+				{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos, positions) : null}
+				{#if edge.from === edge.to && fromPos && toPos}
+					{@const curved = curvedEdgePath(fromPos, toPos, diagramCenter)}
+					<path d={curved.d} fill="none" stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
+					{#if edge.label}
+						{@const label = truncateWidth(edge.label, curved.maxLabelW, 12)}
+						<text x={curved.labelX} y={curved.labelY} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), curved.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+					{/if}
+				{:else if geom}
 					<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 					{#if edge.label}
 						{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
-						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
+						<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="13" font-weight="600" fill="var(--diagram-edge)" style="paint-order: stroke; stroke: var(--diagram-node-bg); stroke-width: 3px; stroke-linejoin: round" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>
 					{/if}
 				{/if}
 			{/each}

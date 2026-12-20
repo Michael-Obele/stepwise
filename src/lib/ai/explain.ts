@@ -389,7 +389,8 @@ export function extractStepContext(step: unknown): string {
 			}
 			break;
 		}
-		case 'diagram': {
+		case 'diagram':
+		case 'diagramSpotbug': {
 			labelled('Caption', nonEmptyString(step.caption));
 			list('Stage notes', stringList(step.stageNotes));
 			if (isRecord(step.visual)) {
@@ -413,6 +414,12 @@ export function extractStepContext(step: unknown): string {
 					.filter((value): value is string => value !== undefined);
 				list('Edges', edges);
 			}
+			break;
+		}
+		case 'labelDiagram':
+		case 'stageOrder': {
+			// Node labels/order are the learner's task; caption only, no answers.
+			labelled('Caption', nonEmptyString(step.caption));
 			break;
 		}
 		case 'parsons': {

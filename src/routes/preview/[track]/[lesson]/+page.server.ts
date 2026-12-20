@@ -19,6 +19,9 @@ function sequenceWarnings(types: string[]): string[] {
 			t === 'predict' ||
 			t === 'quiz' ||
 			t === 'match' ||
+			t === 'labelDiagram' ||
+			t === 'diagramSpotbug' ||
+			t === 'stageOrder' ||
 			t === 'order' ||
 			t === 'trace' ||
 			(t === 'recall' && idx < lastIndex),
@@ -26,7 +29,7 @@ function sequenceWarnings(types: string[]): string[] {
 	const firstRun = types.findIndex((t) => t === 'run');
 	const firstDo = types.findIndex((t) => t === 'fill' || t === 'edit' || t === 'parsons');
 	if (firstTeach === -1) out.push('sequence: needs a showCode or diagram step');
-	if (firstPredict === -1) out.push('sequence: needs a predict-class step (predict, quiz, match, order, trace, or mid-lesson recall)');
+	if (firstPredict === -1) out.push('sequence: needs a predict-class step (predict, quiz, match, order, trace, labelDiagram, diagramSpotbug, stageOrder, or mid-lesson recall)');
 	if (firstTeach !== -1 && firstPredict !== -1 && firstPredict < firstTeach) {
 		out.push('sequence: predict-class step must come after the first teach step');
 	}
