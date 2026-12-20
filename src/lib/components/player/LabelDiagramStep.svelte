@@ -122,7 +122,7 @@
 			{@const toPos = posById.get(edge.to)}
 			{@const geom = fromPos && toPos ? edgeGeometry(fromPos, toPos) : null}
 			{#if geom}
-				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" marker-end="url(#stepwise-arrow)" />
+				<line x1={geom.x1} y1={geom.y1} x2={geom.x2} y2={geom.y2} stroke="var(--diagram-edge)" stroke-width="1.5" stroke-dasharray={edge.dashed ? '6 4' : undefined} marker-end="url(#stepwise-arrow)" />
 				{#if edge.label}
 					{@const label = truncateWidth(edge.label, geom.maxLabelW, 12)}
 					<text x={geom.mx} y={geom.my} text-anchor="middle" font-size="12" fill="var(--diagram-edge)" textLength={Math.min(estWidth(label, 12), geom.maxLabelW)} lengthAdjust="spacingAndGlyphs">{label}</text>

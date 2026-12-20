@@ -89,6 +89,72 @@ export function layoutPositions(visual: DiagramVisual, sizes: Map<string, Diagra
 		const size = sizes.get(node.id);
 		return { node, x, y, w: size?.w ?? 168, h: size?.h ?? 64 };
 	}
+	if (kind === 'tree') {
+		const byId = new Map(nodes.map((n) => [n.id, n]));
+		const children = new Map<string, string[]>();
+		const hasIncoming = new Set<string>();
+		for (const edge of visual.edges) {
+			if (!byId.has(edge.from) || !byId.has(edge.to)) continue;
+			hasIncoming.add(edge.to);
+			const list = children.get(edge.from) ?? [];
+			list.push(edge.to);
+			children.set(edge.from, list);
+		}
+		function subtreeWidth(id: string, seen: Set<string>): number {
+			if (seen.has(id)) return 0;
+			const nextSeen = new Set(seen);
+			nextSeen.add(id);
+			const kids = children.get(id) ?? [];
+			const nodeW = sizes.get(id)?.w ?? 168;
+			if (kids.length === 0) return nodeW;
+			let sum = 0;
+			for (const kid of kids) sum += subtreeWidth(kid, nextSeen);
+			return Math.max(nodeW, sum + GAPX * (kids.length - 1));
+		}
+		const placed = new Map<string, DiagramPos>();
+		function place(id: string, subtreeX: number, depth: number, seen: Set<string>): void {
+			if (placed.has(id)) return;
+			const node = byId.get(id);
+			if (!node) return;
+			const size = sizes.get(id);
+			const w = size?.w ?? 168;
+			const sw = subtreeWidth(id, seen);
+			placed.set(id, { node, x: subtreeX + (sw - w) / 2, y: 8 + depth * (cellH + GAPY), w, h: size?.h ?? 64 });
+			const kidSeen = new Set(seen);
+			kidSeen.add(id);
+			let cx = subtreeX;
+			for (const kid of children.get(id) ?? []) {
+				const kw = subtreeWidth(kid, kidSeen);
+				place(kid, cx, depth + 1, kidSeen);
+				cx += kw + GAPX;
+			}
+		}
+		let roots = nodes.filter((n) => !hasIncoming.has(n.id));
+		if (roots.length === 0) roots = [...nodes];
+		let cursor = 8;
+		for (const root of roots) {
+			if (placed.has(root.id)) continue;
+			place(root.id, cursor, 0, new Set());
+			cursor += subtreeWidth(root.id, new Set()) + GAPX;
+		}
+		for (const node of nodes) {
+			if (placed.has(node.id)) continue;
+			place(node.id, cursor, 0, new Set());
+			cursor += subtreeWidth(node.id, new Set()) + GAPX;
+		}
+		return nodes.flatMap((n) => {
+			const p = placed.get(n.id);
+			return p ? [p] : [];
+		});
+	}
+	if (kind === 'grid') {
+		const cols = Math.max(1, Math.min(nodes.length, visual.cols ?? Math.max(1, Math.ceil(Math.sqrt(nodes.length)))));
+		return nodes.map((node, i) => sized(node, 8 + (i % cols) * (cellW + 10), 8 + Math.floor(i / cols) * (cellH + 10)));
+	}
+	if (kind === 'callstack') {
+		const n = nodes.length;
+		return nodes.map((node, i) => sized(node, 8, 8 + (n - 1 - i) * (cellH + GAPY)));
+	}
 	if (kind === 'boxes') {
 		const cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
 		return nodes.map((node, i) =>

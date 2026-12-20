@@ -1071,6 +1071,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 		if (s.type === 'diagram') {
 			const ids = new Set(s.visual.nodes.map((n) => n.id));
 			if (ids.size !== s.visual.nodes.length) fail(at + ' step[' + i + ']', 'diagram node ids must be unique');
+			if (s.visual.cols !== undefined && (s.visual.cols < 1 || s.visual.cols > s.visual.nodes.length)) fail(at + ' step[' + i + ']', 'diagram cols must be between 1 and node count');
 			for (const e of s.visual.edges) {
 				if (!ids.has(e.from) || !ids.has(e.to)) fail(at + ' step[' + i + ']', 'diagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
 			}
@@ -1094,6 +1095,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			checkWhyRich(sat2 + ' why', s.why);
 			const ids = new Set(s.visual.nodes.map((n) => n.id));
 			if (ids.size !== s.visual.nodes.length) fail(sat2, 'labelDiagram node ids must be unique');
+			if (s.visual.cols !== undefined && (s.visual.cols < 1 || s.visual.cols > s.visual.nodes.length)) fail(sat2, 'labelDiagram cols must be between 1 and node count');
 			for (const e of s.visual.edges) {
 				if (!ids.has(e.from) || !ids.has(e.to)) fail(sat2, 'labelDiagram edge endpoint missing: ' + e.from + ' -> ' + e.to);
 			}

@@ -194,7 +194,8 @@ export const stepSchema = v.variant('type', [
 		say,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline']),
+			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack']),
+			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
 					v.object({
@@ -210,6 +211,7 @@ export const stepSchema = v.variant('type', [
 					from: id,
 					to: id,
 					label: v.optional(v.pipe(v.string(), v.maxLength(160))),
+					dashed: v.optional(v.boolean()),
 				}),
 			),
 			start: v.array(id),
@@ -224,7 +226,8 @@ export const stepSchema = v.variant('type', [
 		question: str,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline']),
+			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack']),
+			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
 					v.object({
@@ -240,6 +243,7 @@ export const stepSchema = v.variant('type', [
 					from: id,
 					to: id,
 					label: v.optional(v.pipe(v.string(), v.maxLength(160))),
+					dashed: v.optional(v.boolean()),
 				}),
 			),
 			start: v.array(id),
