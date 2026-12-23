@@ -37,7 +37,7 @@
           "goal": "Start in main and print"
         }
       ],
-      "say": "Read the program top to bottom. The highlights walk through the two parts that matter. 1 + 2 evaluates to 3, the sum."
+      "say": "Read the program top to bottom. The highlights walk through the two parts that matter: the package and import at the top, then main printing Hello, Stepwise."
     },
     {
       "type": "predict",

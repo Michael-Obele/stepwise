@@ -42,6 +42,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 	let busy = $state(false);
 	let result = $state<RunResult | undefined>(undefined);
 	let via = $state<string | undefined>(undefined);
+	let runError = $state<string | undefined>(undefined);
 	// Load gate: autosave must not overwrite the stored text with starter
 	// defaults before the saved value has had its chance to load.
 	let tryLoaded = $state(false);
@@ -78,19 +79,21 @@ import { Button } from '#lib/components/ui/button/index.js';
 		}, 400);
 		return () => clearTimeout(timer);
 	});
-	let trackedStep = untrack(() => step);
 	let trackedStorageKey = untrack(() => storageKey);
 	$effect(() => {
-		if (step !== trackedStep || storageKey !== trackedStorageKey) {
-			trackedStep = step;
-			trackedStorageKey = storageKey;
-			trying = false;
-			tryText = step.code;
-			busy = false;
-			result = undefined;
-			via = undefined;
-			loadTryIt(storageKey, step.code);
-		}
+		// Reset only when the step itself changes (storageKey encodes track,
+		// lesson and step index). A remote-form refresh replaces the lesson
+		// object with an equal one; resetting on object identity there closed
+		// the Try-it editor after every run.
+		if (storageKey === trackedStorageKey) return;
+		trackedStorageKey = storageKey;
+		trying = false;
+		tryText = step.code;
+		busy = false;
+		result = undefined;
+		via = undefined;
+		runError = undefined;
+		loadTryIt(storageKey, step.code);
 	});
 	const profile = $derived(runProfileForLang(step.lang));
 	const noRunner = $derived(profile === null);
@@ -114,6 +117,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		busy = true;
 		result = undefined;
 		via = undefined;
+		runError = undefined;
 		try {
 			const outcome = await runSnippet({
 				profile,
@@ -126,12 +130,15 @@ import { Button } from '#lib/components/ui/button/index.js';
 					runCode.fields.argv.set('[]');
 					runCode.fields.stdin.set(JSON.stringify(''));
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
 			result = outcome.result;
 			via = outcome.via;
+		} catch (err) {
+			// Keep the editor open: the learner's code must survive a failed run.
+			runError = err instanceof Error ? err.message : String(err);
 		} finally {
 			busy = false;
 		}
@@ -167,7 +174,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'showcode-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+					class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="showcode-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>
@@ -175,26 +182,47 @@ import { Button } from '#lib/components/ui/button/index.js';
 		<Button variant="outline"
 			type="button"
 			disabled={busy}
-			onclick={() => { trying = false; }}
+			onclick={() => { trying = false; result = undefined; via = undefined; runError = undefined; }}
 			class="rounded-md border border-neutral-300 bg-white px-4 py-2 min-h-11 font-medium text-neutral-900 dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Back to reading</Button>
 	</div>
 	<p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 	{#if noRunner}
 		<div class="mt-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This example cannot run here.' }} trackId={step.lang} /></div>
+	{:else if result?.kind === 'skipped'}
+		<div role="alert" class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+			<p class="font-semibold">The run did not finish.</p>
+			<p class="mt-1">{result.reason}</p>
+			<p class="mt-2">Your code stays in the editor. Start the companion and pair it below, or <a href="/setup/run" class="font-medium underline">open runner setup</a>, then run again.</p>
+		</div>
+	{:else if result?.kind === 'tool-missing'}
+		<div role="alert" class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+			<p class="font-semibold">The runner for this language is not available on this machine.</p>
+			<p class="mt-2">Your code stays in the editor. Pair the companion below, or <a href="/setup/run" class="font-medium underline">open runner setup</a>, then run again.</p>
+			{#if result.installUrl}<p class="mt-1"><a href={result.installUrl} target="_blank" rel="noreferrer" class="font-medium underline">Install instructions</a></p>{/if}
+		</div>
 	{:else if result}
 		<div class="mt-3"><OutputPanel title="Output" {result} {via} pairingBelow onRetry={() => void execute()} /></div>
 	{/if}
+	{#if runError}
+		<div role="alert" class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+			<p class="font-semibold">The run failed: {runError}</p>
+			<p class="mt-2">Your code stays in the editor. Pair the companion below, or <a href="/setup/run" class="font-medium underline">open runner setup</a>, then run again.</p>
+		</div>
+	{/if}
 	{#if step.expectedOutput}
-		<p class="mt-2 text-xs whitespace-pre-wrap text-neutral-500 dark:text-neutral-400">Lesson output: {step.expectedOutput}</p>
+		<div class="mt-3">
+			<p class="text-xs font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400">Expected output</p>
+			<pre class="mt-1 overflow-x-auto rounded-md border border-neutral-300 bg-neutral-100 px-3 py-2 font-mono text-sm whitespace-pre-wrap text-neutral-900 dark:border-pine-800 dark:bg-pine-950 dark:text-neutral-100">{step.expectedOutput}</pre>
+		</div>
 	{/if}
 	{#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}
 {:else}
 	<CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} {highlighted} />
 	{#if current}
 		<div aria-live="polite" aria-atomic="true" class="mt-3">
-			{#if current.goal}<p class="font-medium text-neutral-900 dark:text-neutral-100">{current.goal}</p>{/if}
-			<p class="text-sm text-neutral-700 dark:text-neutral-300">{current.note}</p>
+			{#if current.goal}<div class="font-medium text-neutral-900 dark:text-neutral-100"><SayText text={current.goal} /></div>{/if}
+			<SayText text={current.note} class="text-sm text-neutral-700 dark:text-neutral-300" />
 		</div>
 	{/if}
 	{#if focusIndex < step.focus.length - 1}

@@ -21,6 +21,6 @@
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">{step.question}</p>
-<DocsLine {sources} />
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} correctIndex={step.answerIndex} revealed={skipped && !examMode} />
 <ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} {onShowAnswer} />
+<DocsLine {sources} />

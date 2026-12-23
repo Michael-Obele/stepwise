@@ -106,7 +106,7 @@
 
 <SetupSubnav sections={BUILD_SECTIONS} label="Build sections" />
 
-<main id="build-ai" class="mx-auto w-full max-w-3xl scroll-mt-32 px-4 pt-6 pb-10">
+<main id="build-ai" class="mx-auto w-full max-w-4xl scroll-mt-32 px-4 pt-6 pb-10">
 	<a href="/setup" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"><ArrowLeft class="size-4" aria-hidden="true" />All setup</a>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Build your own lessons</h1>
 	<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Give any AI the prompt. Paste its reply. The app adds the lessons. No files to upload.</p>
@@ -143,7 +143,7 @@
 					type="button"
 					variant="default"
 					onclick={() => void copyPrompt()}
-					class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+					class="min-h-11 rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 				>
 					Copy prompt
 				</Button>
@@ -338,7 +338,7 @@
 				type="button"
 				variant="default"
 				onclick={() => void copyPrompt()}
-				class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+				class="min-h-11 rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 			>
 				Copy prompt
 			</Button>

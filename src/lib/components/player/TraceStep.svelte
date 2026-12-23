@@ -75,7 +75,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 					runCode.fields.argv.set('[]');
 					runCode.fields.stdin.set(JSON.stringify(''));
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
@@ -119,7 +119,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		</table>
 	</div>
 
-	{#if frame.note}<p class="mb-3 text-sm text-neutral-700 dark:text-neutral-300">{frame.note}</p>{/if}
+	{#if frame.note}<SayText text={frame.note} class="mb-3 text-sm text-neutral-700 dark:text-neutral-300" />{/if}
 
 	<div aria-live="polite" aria-atomic="true" class="min-h-6">
 		<p class="sr-only">{summary}</p>
@@ -154,7 +154,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 					disabled={busy || !runnable}
 					aria-describedby={!runnable ? 'trace-run-hint' : undefined}
 					onclick={() => void execute()}
-					class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+					class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 				>{busy ? 'Running…' : 'Run'}</Button>
 				{#if !runnable}<p id="trace-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 			</div>

@@ -7,49 +7,38 @@
     {
       "id": "goroutines",
       "title": "Goroutines",
-      "prerequisites": [
-        "generics-over-collections"
-      ]
+      "prerequisites": ["generics-over-collections"]
     },
     {
       "id": "channels",
       "title": "Channels",
-      "prerequisites": [
-        "goroutines"
-      ]
+      "prerequisites": ["goroutines"]
     },
     {
       "id": "select",
       "title": "Select",
-      "prerequisites": [
-        "channels"
-      ]
+      "prerequisites": ["channels"]
     },
     {
       "id": "sync-basics",
       "title": "sync basics",
-      "prerequisites": [
-        "select"
-      ]
+      "prerequisites": ["select"]
     },
     {
       "id": "race-detector",
       "title": "Race detector",
-      "prerequisites": [
-        "sync-basics"
-      ]
+      "prerequisites": ["sync-basics"]
     },
     {
       "id": "goroutine-leaks",
       "title": "Goroutine leaks",
-      "prerequisites": [
-        "race-detector"
-      ]
+      "prerequisites": ["race-detector"]
     }
   ],
   "lessons": [
     "01-goroutines",
     "02-channels",
+    "07-channel-handshake",
     "03-select",
     "04-sync-basics",
     "05-race-detector",

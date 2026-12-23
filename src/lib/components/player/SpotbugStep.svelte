@@ -113,7 +113,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 			disabled={pickedLine === undefined}
 			aria-describedby={pickedLine === undefined ? 'spotbug-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+			class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</Button>
 		{#if pickedLine === undefined}<p id="spotbug-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick a line first.</p>{/if}
 	{/if}

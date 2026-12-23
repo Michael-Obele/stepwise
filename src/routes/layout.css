@@ -6,202 +6,217 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	--color-pine-950: #071613;
-	--color-pine-900: #0c231c;
-	--color-pine-800: #1d3a2f;
-	--color-paper: #faf8f3;
-	/* Dark surface ladder (see .dark below): page < card < raised panel. */
-	--color-surface-page: #071613;
-	--color-surface-card: #0c231c;
-	--color-surface-panel: #1d3a2f;
-	/* AA (M8): default neutral-500 #737373 is 4.47:1 on paper / 4.35:1 on neutral-100
+  --color-pine-950: #071613;
+  --color-pine-900: #0c231c;
+  --color-pine-800: #1d3a2f;
+  --color-paper: #faf8f3;
+  /* Dark surface ladder (see .dark below): page < card < raised panel. */
+  --color-surface-page: #071613;
+  --color-surface-card: #0c231c;
+  --color-surface-panel: #1d3a2f;
+  /* AA (M8): default neutral-500 #737373 is 4.47:1 on paper / 4.35:1 on neutral-100
 	   for small muted text; #666666 measures 5.41:1 / 5.27:1 there. */
-    --color-neutral-500: #666666;
-    --font-sans: "Inter Variable", sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    /* Radius is two-tier: controls use --radius-md (8px, same as the shadcn
+  --color-neutral-500: #666666;
+  --font-sans: "Inter Variable", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  /* Radius is two-tier: controls use --radius-md (8px, same as the shadcn
        Button), surfaces use --radius-xl (12px). Nothing else. */
-    --radius-xl: 0.75rem;
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 0.75rem;
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
-	:root {
-		color-scheme: light;
-		--diagram-node-bg: #ffffff;
-		--diagram-node-stroke: #525252;
-		--diagram-node-text: #171717;
-		--diagram-edge: #525252;
-		--diagram-highlight: #b45309;
-		--diagram-highlight-bg: #fef3c7;
-		--diagram-badge-bg: #92400e;
-		--background: oklch(1 0 0);
-		--foreground: oklch(0.145 0 0);
-		--card: oklch(1 0 0);
-		--card-foreground: oklch(0.145 0 0);
-		--popover: oklch(1 0 0);
-		--popover-foreground: oklch(0.145 0 0);
-		--primary: oklch(0.205 0 0);
-		--primary-foreground: oklch(0.985 0 0);
-		--secondary: oklch(0.97 0 0);
-		--secondary-foreground: oklch(0.205 0 0);
-		--muted: oklch(0.97 0 0);
-		--muted-foreground: oklch(0.556 0 0);
-		--accent: oklch(0.97 0 0);
-		--accent-foreground: oklch(0.205 0 0);
-		--destructive: oklch(0.577 0.245 27.325);
-		--border: oklch(0.922 0 0);
-		--input: oklch(0.922 0 0);
-		--ring: oklch(0.708 0 0);
-		--chart-1: oklch(0.87 0 0);
-		--chart-2: oklch(0.556 0 0);
-		--chart-3: oklch(0.439 0 0);
-		--chart-4: oklch(0.371 0 0);
-		--chart-5: oklch(0.269 0 0);
-		--radius: 0.625rem;
-		--sidebar: oklch(0.985 0 0);
-		--sidebar-foreground: oklch(0.145 0 0);
-		--sidebar-primary: oklch(0.205 0 0);
-		--sidebar-primary-foreground: oklch(0.985 0 0);
-		--sidebar-accent: oklch(0.97 0 0);
-		--sidebar-accent-foreground: oklch(0.205 0 0);
-		--sidebar-border: oklch(0.922 0 0);
-		--sidebar-ring: oklch(0.708 0 0);
-	}
+  :root {
+    color-scheme: light;
+    --diagram-node-bg: #ffffff;
+    --diagram-node-stroke: #525252;
+    --diagram-node-text: #171717;
+    --diagram-edge: #525252;
+    --diagram-highlight: #b45309;
+    --diagram-highlight-bg: #fef3c7;
+    --diagram-badge-bg: #92400e;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    /* Brand primary: deep emerald. Measured like --ring below (sRGB
+		   source-over composite): primary-foreground on it is 13.5:1 at rest
+		   and still 7.3:1 on the hover:bg-primary/80 composite over white
+		   (7.4:1 over paper #faf8f3), so white button text clears AAA (7:1)
+		   at rest and on hover. The old emerald-700 measured 5.1:1 / 3.6:1. */
+    --primary: oklch(0.27 0.09 165.612);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    /* Every primitive paints its focus ring as ring-ring/50, so the token
+		   must clear 3:1 after that 50% composite on paper: this value
+		   measures 3.16:1 (solid 14.7:1). The old 0.708 grey composited to
+		   1.5:1. Dark --ring stays #5f8a77. */
+    --ring: oklch(0.24 0.08 165.612);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
 
-	.dark {
-		color-scheme: dark;
-		--diagram-node-bg: #262626;
-		--diagram-node-stroke: #a3a3a3;
-		--diagram-node-text: #f5f5f5;
-		--diagram-edge: #a3a3a3;
-		--diagram-highlight-bg: #451a03;
-		/* Explicit dark surface ladder, measured against each other:
+  .dark {
+    color-scheme: dark;
+    --diagram-node-bg: #262626;
+    --diagram-node-stroke: #a3a3a3;
+    --diagram-node-text: #f5f5f5;
+    --diagram-edge: #a3a3a3;
+    --diagram-highlight-bg: #451a03;
+    /* Explicit dark surface ladder, measured against each other:
 		   page #071613 -> card #0c231c -> raised panel #1d3a2f. Cards and
 		   code/panel shells must not sit at the page level. */
-		--background: var(--color-surface-page);
-		--foreground: oklch(0.985 0 0);
-		--card: var(--color-surface-card);
-		--card-foreground: oklch(0.985 0 0);
-		--popover: var(--color-surface-card);
-		--popover-foreground: oklch(0.985 0 0);
-		--primary: oklch(0.922 0 0);
-		--primary-foreground: oklch(0.205 0 0);
-		--secondary: var(--color-surface-panel);
-		--secondary-foreground: oklch(0.985 0 0);
-		--muted: var(--color-surface-panel);
-		--muted-foreground: oklch(0.708 0 0);
-		--accent: var(--color-surface-panel);
-		--accent-foreground: oklch(0.985 0 0);
-		--destructive: oklch(0.704 0.191 22.216);
-		/* Decorative dividers stay subtle on purpose (white/10). Interactive
+    --background: var(--color-surface-page);
+    --foreground: oklch(0.985 0 0);
+    --card: var(--color-surface-card);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: var(--color-surface-card);
+    --popover-foreground: oklch(0.985 0 0);
+    /* Inverted emerald for dark surfaces: bright emerald fill with ink text,
+		   so filled buttons stay bright and text-primary stays readable.
+		   Measured like light --primary: ink text is 11.2:1 at rest and
+		   7.5:1 on the hover:bg-primary/80 composite over the page surface
+		   #071613 (7.7:1 over card, 8.1:1 over raised panel), clearing AAA
+		   at rest and on hover. The old value measured 9.3:1 / 6.3:1. */
+    --primary: oklch(0.83 0.13 163.223);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: var(--color-surface-panel);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: var(--color-surface-panel);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: var(--color-surface-panel);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    /* Decorative dividers stay subtle on purpose (white/10). Interactive
 		   boundaries use --input: #8fb5a3 is 7.3:1 on card #0c231c and 5.5:1 on
 		   raised #1d3a2f; even over its own 30% fill (outline buttons) it stays
 		   above 3:1 on every surface. */
-		--border: oklch(1 0 0 / 10%);
-		--input: #8fb5a3;
-		--ring: #5f8a77;
-		--chart-1: oklch(0.87 0 0);
-		--chart-2: oklch(0.556 0 0);
-		--chart-3: oklch(0.439 0 0);
-		--chart-4: oklch(0.371 0 0);
-		--chart-5: oklch(0.269 0 0);
-		--sidebar: oklch(0.205 0 0);
-		--sidebar-foreground: oklch(0.985 0 0);
-		--sidebar-primary: oklch(0.488 0.243 264.376);
-		--sidebar-primary-foreground: oklch(0.985 0 0);
-		--sidebar-accent: oklch(0.269 0 0);
-		--sidebar-accent-foreground: oklch(0.985 0 0);
-		--sidebar-border: oklch(1 0 0 / 10%);
-		--sidebar-ring: oklch(0.556 0 0);
-	}
+    --border: oklch(1 0 0 / 10%);
+    --input: #8fb5a3;
+    --ring: #5f8a77;
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
 
-	body {
-		background-color: #faf8f3;
-		color: #171717;
-	}
+  body {
+    background-color: #faf8f3;
+    color: #171717;
+  }
 
-	.dark body {
-		background-color: #071613;
-		color: #f5f5f5;
-	}
-	* {
-		@apply border-border outline-ring/50;
-	}
-	html {
-		@apply font-sans;
-	}
+  .dark body {
+    background-color: #071613;
+    color: #f5f5f5;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html:not([data-motion="full"]) * {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-    }
+  html:not([data-motion="full"]) * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 html[data-motion="reduce"] * {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="reduce"]) {
-        scroll-behavior: smooth;
-    }
+  html:not([data-motion="reduce"]) {
+    scroll-behavior: smooth;
+  }
 }
 
 /* TextHighlighter sweep colour: pale mint in light (dark ink text sits on it),
    deep emerald in dark (white heading text sits on it at high contrast). */
 :root {
-    --text-highlight: #a7f3d0;
+  --text-highlight: #a7f3d0;
 }
 .dark {
-    --text-highlight: #065f46;
+  --text-highlight: #065f46;
 }
 
 /* Syntax tokens (server-tokenized by Shiki, github-light/github-dark):
    each token span sets --sw-light and, when it differs, --sw-dark inline;
    the .dark class set before first paint switches color with no JS. */
 .sw-token {
-    color: var(--sw-light, inherit);
+  color: var(--sw-light, inherit);
 }
 .dark .sw-token {
-    color: var(--sw-dark, var(--sw-light, inherit));
+  color: var(--sw-dark, var(--sw-light, inherit));
 }
 
 /* Upstream switch fills its unchecked dark track with --input/80. After the
@@ -210,9 +225,8 @@ html[data-motion="reduce"] * {
    and the track itself stays >= 3.17:1 on page, card and raised panel. */
 .dark [data-slot="switch"][data-state="unchecked"],
 .dark [data-slot="switch"][data-unchecked] {
-	background-color: #5f8a77;
+  background-color: #5f8a77;
 }
-
 
 /* Hover intents ------------------------------------------------------------
    Buttons used to spell out a light/dark hover pair on every element. These
@@ -220,61 +234,65 @@ html[data-motion="reduce"] * {
    The doubled :hover keeps them ahead of a component variant's own hover:bg-*
    utility, which Tailwind emits later in the same layer. */
 @utility hover-invert {
-	@media (hover: hover) {
-		&:hover:hover {
-			background-color: var(--color-neutral-800);
-		}
-		&:where(.dark, .dark *):hover:hover {
-			background-color: var(--color-neutral-200);
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      background-color: var(--color-neutral-800);
+    }
+    &:where(.dark, .dark *):hover:hover {
+      background-color: var(--color-neutral-200);
+    }
+  }
 }
 
 @utility hover-accent {
-	@media (hover: hover) {
-		&:hover:hover {
-			background-color: var(--color-emerald-800);
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      background-color: var(--color-emerald-800);
+    }
+  }
 }
 
 @utility hover-link {
-	@media (hover: hover) {
-		&:hover:hover {
-			color: var(--color-emerald-800);
-		}
-		&:where(.dark, .dark *):hover:hover {
-			color: var(--color-emerald-300);
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      color: var(--color-emerald-800);
+    }
+    &:where(.dark, .dark *):hover:hover {
+      color: var(--color-emerald-300);
+    }
+  }
 }
 
 @utility hover-edge {
-	@media (hover: hover) {
-		&:hover:hover {
-			border-color: var(--color-emerald-600);
-		}
-		&:where(.dark, .dark *):hover:hover {
-			border-color: var(--color-emerald-500);
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      border-color: var(--color-emerald-600);
+    }
+    &:where(.dark, .dark *):hover:hover {
+      border-color: var(--color-emerald-500);
+    }
+  }
 }
 
 @utility hover-quiet {
-	@media (hover: hover) {
-		&:hover:hover {
-			background-color: transparent;
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      background-color: transparent;
+    }
+  }
 }
 
 @utility hover-surface {
-	@media (hover: hover) {
-		&:hover:hover {
-			background-color: var(--color-muted);
-		}
-		&:where(.dark, .dark *):hover:hover {
-			background-color: color-mix(in oklab, var(--color-muted) 50%, transparent);
-		}
-	}
+  @media (hover: hover) {
+    &:hover:hover {
+      background-color: var(--color-muted);
+    }
+    &:where(.dark, .dark *):hover:hover {
+      background-color: color-mix(
+        in oklab,
+        var(--color-muted) 50%,
+        transparent
+      );
+    }
+  }
 }

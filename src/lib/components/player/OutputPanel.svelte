@@ -3,6 +3,7 @@
 import { Button } from '#lib/components/ui/button/index.js';
 	import { extractRustErrorCodes } from '#lib/runner/errorcodes';
 	import { toast } from 'svelte-sonner';
+	import SayText from './SayText.svelte';
 	let {
 		title = 'Output',
 		output,
@@ -108,7 +109,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 
 {#snippet retryButton()}
 	{#if onRetry}
-		<Button variant="default" type="button" onclick={onRetry} class="mt-3 inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover-invert">Retry</Button>
+		<Button variant="outline" type="button" onclick={onRetry} class="mt-3 inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-4 py-2 font-medium dark:border-input dark:bg-pine-800 dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Retry</Button>
 	{/if}
 {/snippet}
 
@@ -169,7 +170,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 			<Button variant="outline" type="button" onclick={() => void copyFixPrompt()} class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none">Copy fix prompt for AI</Button>
 		</div>
 	{/if}
-	{#if note}<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{note}</p>{/if}
+	{#if note}<SayText text={note} class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" />{/if}
 	{#if via || ms !== undefined}
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">{#if via}{via}{/if}{#if via && ms !== undefined} · {/if}{#if ms !== undefined}{ms} ms{/if}</p>
 	{/if}

@@ -40,6 +40,7 @@
 </script>
 
 <svelte:head>
+	<title>{renderableLesson?.title ?? data.lessonId} · {data.trackTitle} · Stepwise</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

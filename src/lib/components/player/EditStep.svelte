@@ -192,7 +192,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 			runCode.fields.demoMain.set(JSON.stringify(useDemo ? step.demo?.main ?? '' : ''));
 			await tick();
 			try {
-				await runCode.submit();
+				await runCode.submit().updates();
 			} catch (err) {
 				result = { kind: 'skipped', reason: 'Runner error: ' + (err instanceof Error ? err.message : String(err)) };
 				via = 'Runner unavailable';
@@ -288,7 +288,6 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <p class="mb-3 font-medium">Task: {step.task}</p>
-<DocsLine sources={lesson.sources} />
 {#if verified}
 	<p class="mb-3"><span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Verified</span></p>
 {:else if attested}
@@ -306,7 +305,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 				aria-controls="edit-file-panel"
 				disabled={busy}
 				onclick={() => void selectFile(path)}
-				class="inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'border-emerald-700 bg-emerald-700 font-bold text-white hover-accent' : 'border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100'}"
+				class="inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 font-mono text-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 {path === activePath ? 'font-bold' : 'border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100'}"
 			>{path}</Button>
 		{/each}
 	</div>
@@ -338,6 +337,8 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 	/>
 </div>
 {/if}
+
+<DocsLine sources={lesson.sources} />
 
 <form {...runCode} class="hidden" aria-hidden="true">
 	<input {...runCode.fields.profile.as('text', 'go-run')} />
@@ -401,19 +402,19 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 	</div>
 {/if}
 
-<div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent">
+<div class="sticky bottom-[var(--player-footer-h,0px)] z-10 -mx-4 mt-4 flex flex-wrap gap-2 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 sm:-mx-5">
 	<Button variant="outline"
 		type="button"
 		onclick={resetStarter}
 		class="rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 	>Reset starter</Button>
 	{#if !noRunner}<div class="flex flex-col items-start gap-1">
-		<Button variant="default"
+		<Button variant="outline"
 			type="button"
 			disabled={busy || !runnable}
 			aria-describedby={!runnable || step.demo ? 'edit-run-hint' : undefined}
 			onclick={() => void execute(runProfileName)}
-			class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+			class="rounded-md border border-neutral-300 bg-white dark:border-input dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>{busy ? 'Running…' : 'Run'}</Button>
 		{#if !runnable || step.demo}<p id="edit-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">{step.demo ? 'Run uses your test values above.' : 'No main function to run in this lesson. Check runs the tests for this code.'}</p>{/if}
 	</div>
@@ -422,7 +423,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 		data-primary-action="check"
 		disabled={busy}
 		onclick={() => void doCheck()}
-		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+		class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{busy ? 'Checking…' : 'Check'}</Button>{/if}
 	<Button variant="outline"
 		type="button"

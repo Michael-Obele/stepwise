@@ -43,10 +43,11 @@
 </script>
 
 <svelte:head>
+	<title>{notFound ? (trackId ? 'Page not found in ' + trackTitle : 'Page not found') : 'Something went wrong'} · Stepwise</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main class="mx-auto w-full max-w-3xl px-4 pt-6 pb-16">
+<main class="mx-auto w-full max-w-4xl px-4 pt-6 pb-16">
 	<h1 class="text-3xl font-semibold">
 		{#if notFound}
 			{trackId ? 'Page not found in ' + trackTitle : 'Page not found'}
@@ -63,7 +64,7 @@
 	{/if}
 	<p class="mt-6 flex flex-wrap items-center gap-3">
 		{#if trackId}
-			<Button href={'/' + trackId} variant="default" class="min-h-11 rounded-md bg-neutral-900 px-5 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Browse {trackTitle} lessons</Button>
+			<Button href={'/' + trackId} variant="default" class="min-h-11 rounded-md px-5 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Browse {trackTitle} lessons</Button>
 		{/if}
 		<Button href="/#curriculum" variant="outline" class="min-h-11 rounded-md border-neutral-300 px-5 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:text-inherit">All tracks</Button>
 		<Button href="/setup" variant="outline" class="min-h-11 rounded-md border-neutral-300 px-5 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent dark:hover:text-inherit">Setup</Button>

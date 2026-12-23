@@ -34,7 +34,11 @@
 	});
 </script>
 
-<main class="mx-auto w-full max-w-3xl px-4 py-10">
+<svelte:head>
+	<title>{data.concept.title} · {data.track.title} · Stepwise</title>
+</svelte:head>
+
+<main class="mx-auto w-full max-w-4xl px-4 py-10">
 	<a href={'/' + data.track.id} class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.concept.title}</h1>
 	{#if data.concept.prerequisites.length > 0}
@@ -88,7 +92,7 @@
 					{:else}
 						<a
 							href={'/learn/' + lesson.trackId + '/' + lesson.lessonId}
-							class="mt-3 inline-flex min-h-12 items-center rounded-md bg-neutral-900 px-5 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900">Start this lesson</a
+							class="mt-3 inline-flex min-h-12 items-center rounded-md bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Start this lesson</a
 						>
 					{/if}
 					{#if finished}

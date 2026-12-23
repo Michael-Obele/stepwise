@@ -156,7 +156,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 					runCode.fields.argv.set(JSON.stringify(argv));
 					runCode.fields.stdin.set(JSON.stringify(stdinText));
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
@@ -169,7 +169,6 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<DocsLine {sources} />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 {#if noRunner}
 	<div class="mb-3"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. This step shows the verified output only; predict, fill, and quiz steps still work.' }} trackId={step.lang} /></div>
@@ -221,12 +220,13 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 		data-primary-action="run"
 		disabled={busy}
 		onclick={() => void execute()}
-		class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+		class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>{busy ? 'Running…' : 'Run'}</Button>
 </div>
 {/if}
 <p class="sr-only" aria-live="polite">{busy ? 'Running. Please wait.' : ''}</p>
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute()} />
+<DocsLine {sources} />
 {#if !examMode}
 	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} /></div>
 {/if}

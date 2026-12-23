@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "07-channel-handshake",
+  "title": "A channel handshake, step by step",
+  "concept": "channels",
+  "prerequisites": ["channels"],
+  "minutes": 10,
+  "sources": [
+    "https://go.dev/tour/concurrency/2",
+    "https://go.dev/tour/concurrency/3",
+    "https://go.dev/ref/spec#Channel_types"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "An unbuffered channel is a handoff. A send waits for a receive, then both sides resume."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the handoff. The goroutine sends ping and blocks until main receives it.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan string)\n\tgo func() {\n\t\tch <- \"ping\"\n\t}()\n\tmsg := <-ch\n\tfmt.Println(msg)\n}",
+      "expectedOutput": "ping",
+      "focus": [
+        {
+          "lines": [6, 9],
+          "note": "make(chan string) creates an unbuffered channel; the goroutine starts a send.",
+          "goal": "Create channel and send"
+        },
+        {
+          "lines": [10, 11],
+          "note": "The receive takes ping and releases the blocked send, then main prints it.",
+          "goal": "Receive and print"
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Follow the messages from top to bottom. Each lifeline is one participant.",
+      "caption": "An unbuffered send and receive between main and a worker",
+      "visual": {
+        "kind": "sequence",
+        "nodes": [
+          {
+            "id": "main",
+            "label": "main goroutine",
+            "sub": "receiver"
+          },
+          {
+            "id": "chan",
+            "label": "unbuffered channel",
+            "sub": "rendezvous point"
+          },
+          {
+            "id": "worker",
+            "label": "worker goroutine",
+            "sub": "sender"
+          }
+        ],
+        "edges": [
+          {
+            "from": "worker",
+            "to": "chan",
+            "label": "send ping"
+          },
+          {
+            "from": "main",
+            "to": "chan",
+            "label": "receive"
+          },
+          {
+            "from": "chan",
+            "to": "main",
+            "label": "deliver ping"
+          },
+          {
+            "from": "chan",
+            "to": "worker",
+            "label": "send returns",
+            "dashed": true
+          }
+        ],
+        "start": ["worker"],
+        "highlights": [
+          ["worker", "chan"],
+          ["main", "chan"],
+          ["main", "worker"]
+        ]
+      },
+      "stageNotes": [
+        "The worker calls send and waits because the channel is unbuffered.",
+        "main calls receive; the rendezvous can happen now.",
+        "The value is delivered to main and both goroutines continue."
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the output. The buffer holds one value, so the send can finish before the receive.",
+      "lang": "go",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int, 1)\n\tch <- 8\n\tfmt.Println(<-ch)\n}",
+      "question": "What does this program print?",
+      "choices": ["8", "0", "deadlock"],
+      "answerIndex": 0,
+      "whyChosen": "The buffer holds one value, so the send stores 8 and the receive prints 8. [Go Tour: Channels](https://go.dev/tour/concurrency/2)",
+      "whyOthers": [
+        "The sent value is 8, so the receive prints 8 rather than 0. [Go Tour: Channels](https://go.dev/tour/concurrency/2)",
+        "A buffer of 1 lets the send finish before the receive, so the program does not block. [Go Tour: Channels](https://go.dev/tour/concurrency/2)"
+      ]
+    },
+    {
+      "type": "stageOrder",
+      "say": "Tap the boxes in the order an unbuffered send completes. The boxes are shown out of order.",
+      "question": "Tap the stages of one unbuffered handoff in order.",
+      "caption": "Stages of an unbuffered channel handoff",
+      "visual": {
+        "kind": "boxes",
+        "nodes": [
+          {
+            "id": "receiver-takes",
+            "label": "Receiver takes value",
+            "sub": "receive call runs"
+          },
+          {
+            "id": "both-continue",
+            "label": "Both continue",
+            "sub": "send and receive return"
+          },
+          {
+            "id": "sender-blocks",
+            "label": "Sender blocks",
+            "sub": "send has no buffer"
+          },
+          {
+            "id": "handoff",
+            "label": "Value transfers",
+            "sub": "sender and receiver meet"
+          }
+        ],
+        "edges": [],
+        "start": ["sender-blocks"],
+        "highlights": [
+          ["sender-blocks", "receiver-takes", "handoff", "both-continue"]
+        ]
+      },
+      "solutionOrder": [
+        "sender-blocks",
+        "receiver-takes",
+        "handoff",
+        "both-continue"
+      ],
+      "why": "An unbuffered sender waits at the send. When the receiver calls receive, the value transfers and both calls return. [Go Tour: Channels](https://go.dev/tour/concurrency/2)"
+    },
+    {
+      "type": "fill",
+      "say": "Complete the unbuffered handoff. Pick the value to send and the receive operator.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func() {\n\t\tch <- {{blank1}}\n\t}()\n\tv := {{blank2}} ch\n\tfmt.Println(v)\n}",
+      "expectedOutput": "9",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": ["9", "v", "nil"],
+          "answerIndex": 0,
+          "why": "9 is the value sent into the channel and printed. v is declared after the goroutine starts and would race with the send, while nil is not an int value for this channel. [Go Tour: Channels](https://go.dev/tour/concurrency/2)"
+        },
+        {
+          "id": "blank2",
+          "choices": ["<-", "->", "="],
+          "answerIndex": 0,
+          "why": "<-ch receives the value from the channel into v. -> is not Go channel receive syntax, and = would assign the channel itself rather than receive from it, so fmt.Println would print a channel address instead of 9. [Go Tour: Channels](https://go.dev/tour/concurrency/2)"
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by naming the handoff order.",
+      "bullets": [
+        "An unbuffered send waits until a receiver takes the value.",
+        "The send and receive meet in one handoff.",
+        "After the handoff, both goroutines continue.",
+        "A buffer of 1 lets one send finish early."
+      ],
+      "nextConcept": "select"
+    }
+  ]
+}

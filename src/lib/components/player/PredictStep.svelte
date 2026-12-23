@@ -45,7 +45,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 					runCode.fields.code.set(encodeRunnerCode(step.code));
 					runCode.fields.testFiles.set('{}');
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
@@ -58,11 +58,11 @@ import { Button } from '#lib/components/ui/button/index.js';
 </script>
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<DocsLine {sources} />
 <div class="mb-4"><CodeBlock code={step.code} lang={step.lang} highlightedCode={step.highlightedCode} /></div>
 <p class="mb-3 font-medium">{step.question}</p>
 <ChoiceList choices={step.choices} selected={picked} {name} legend={step.question} {feedback} onSelect={onPick} correctIndex={step.answerIndex} revealed={skipped && !examMode} />
 <ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} {onShowAnswer} />
+<DocsLine {sources} />
 {#if picked === undefined}<p class="mt-4 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Pick an answer to continue.' : 'Pick an answer first. Run appears after you choose.'}</p>{/if}
 {#if picked !== undefined && !examMode && noRunner}
 	<div class="mt-4"><OutputPanel title="Output" result={{ kind: 'skipped', reason: 'No runner for this language yet. Your prediction above still counts; this code cannot run here yet.' }} trackId={step.lang} /></div>
@@ -75,7 +75,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'predict-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+				class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="predict-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>

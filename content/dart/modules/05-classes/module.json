@@ -7,43 +7,34 @@
     {
       "id": "constructors",
       "title": "Constructors",
-      "prerequisites": [
-        "closures"
-      ]
+      "prerequisites": ["closures"]
     },
     {
       "id": "named-constructors",
       "title": "Named constructors and initializers",
-      "prerequisites": [
-        "constructors"
-      ]
+      "prerequisites": ["constructors"]
     },
     {
       "id": "getters-and-setters",
       "title": "Getters and setters",
-      "prerequisites": [
-        "named-constructors"
-      ]
+      "prerequisites": ["named-constructors"]
     },
     {
       "id": "inheritance",
       "title": "Inheritance",
-      "prerequisites": [
-        "getters-and-setters"
-      ]
+      "prerequisites": ["getters-and-setters"]
     },
     {
       "id": "abstract-and-interfaces",
       "title": "Abstract classes and implements",
-      "prerequisites": [
-        "inheritance"
-      ]
+      "prerequisites": ["inheritance"]
     }
   ],
   "lessons": [
     "01-constructors",
     "02-named-constructors",
     "03-getters-setters",
+    "06-counter-states",
     "04-inheritance",
     "05-abstract-and-interfaces"
   ]

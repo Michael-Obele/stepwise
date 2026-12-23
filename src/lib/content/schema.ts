@@ -27,6 +27,10 @@ const focusSchema = v.object({
 	goal: v.optional(v.pipe(v.string(), v.maxLength(320))),
 });
 
+// Diagram kinds every diagram-bearing step accepts. Exported so the content
+// checker can report kinds no lesson uses yet; the picklists below use it too.
+export const DIAGRAM_KINDS = ['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory'] as const;
+
 const choicesSchema = v.pipe(v.array(v.string()), v.minLength(2));
 // D12 acceptance: optional on run/predict/fill only (not showCode/quiz/edit); at least 1 entry when present.
 const acceptOutputs = v.optional(v.pipe(v.array(v.string()), v.minLength(1)));
@@ -194,7 +198,7 @@ export const stepSchema = v.variant('type', [
 		say,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
+			kind: v.picklist(DIAGRAM_KINDS),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -227,7 +231,7 @@ export const stepSchema = v.variant('type', [
 		question: str,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
+			kind: v.picklist(DIAGRAM_KINDS),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -260,7 +264,7 @@ export const stepSchema = v.variant('type', [
 		question: str,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
+			kind: v.picklist(DIAGRAM_KINDS),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -305,7 +309,7 @@ export const stepSchema = v.variant('type', [
 		question: str,
 		caption: str,
 		visual: v.object({
-			kind: v.picklist(['boxes', 'flow', 'stack', 'timeline', 'tree', 'grid', 'callstack', 'sequence', 'states', 'memory']),
+			kind: v.picklist(DIAGRAM_KINDS),
 			cols: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
 			nodes: v.pipe(
 				v.array(
@@ -487,6 +491,20 @@ v.object({
 		nextConcept: v.nullable(id),
 	}),
 ]);
+
+// Step variant names, exported for the content checker's unused-capability
+// advisory. stepSchema above is the source of truth; the two guards below make
+// a drift between this list and the variant union a compile error.
+type StepTypeFromSchema = v.InferOutput<typeof stepSchema>['type'];
+export const STEP_TYPES = [
+	'say', 'showCode', 'predict', 'quiz', 'run', 'fill', 'edit', 'diagram', 'labelDiagram',
+	'diagramSpotbug', 'stageOrder', 'parsons', 'order', 'match', 'trace', 'spotbug', 'recall', 'recap',
+] as const satisfies readonly StepTypeFromSchema[];
+type _StepTypesNotMissing = Exclude<StepTypeFromSchema, (typeof STEP_TYPES)[number]> extends never ? true : never;
+type _StepTypesNotExtra = Exclude<(typeof STEP_TYPES)[number], StepTypeFromSchema> extends never ? true : never;
+// Consumed so drift between STEP_TYPES and the variant union fails type-check.
+const _stepTypesDriftGuard: _StepTypesNotMissing & _StepTypesNotExtra = true;
+void _stepTypesDriftGuard;
 
 export const trackSchema = v.object({
 	schema: v.literal(1),

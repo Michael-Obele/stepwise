@@ -243,7 +243,7 @@
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a
 						href="/learn/go/01-hello"
-						class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+						class="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-3 font-medium text-primary-foreground shadow-sm hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						Start lesson 1
 					</a>
@@ -576,7 +576,7 @@
 			<div class="mt-6 flex flex-wrap gap-3">
 				<a
 					href="/learn/go/01-hello"
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-6 py-3 font-medium hover-edge focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input"
 				>
 					Start lesson 1
 				</a>

@@ -17,7 +17,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
 <ul class="list-disc space-y-2 pl-5">
-	{#each step.bullets as bullet}<li>{bullet}</li>{/each}
+	{#each step.bullets as bullet, i (i)}<li><SayText text={bullet} /></li>{/each}
 </ul>
 {#if step.nextConcept}
 	<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">Next concept: {#if nextConcept && nextConcept.slug === step.nextConcept}<a href={nextConcept.href} class="text-emerald-700 underline dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{nextConcept.title}</a>{:else}{step.nextConcept}{/if}</p>
@@ -32,7 +32,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 		<Button variant="default"
 			type="button"
 			onclick={onFinish}
-			class="rounded-md bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none hover-accent"
+			class="rounded-md px-5 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 		>{examMode ? 'Submit exam' : 'Finish lesson'}</Button>
 	{/if}
 </div>

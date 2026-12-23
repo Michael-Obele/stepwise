@@ -985,7 +985,7 @@
 		void tick().then(() => {
 			if (!stepEl) return;
 			stepEl.focus({ preventScroll: true });
-			stepEl.scrollIntoView({ block: "start" });
+			stepEl.scrollIntoView({ block: "start", behavior: "instant" });
 		});
 	}
 
@@ -1206,7 +1206,10 @@
 			step.type === "quiz" ||
 			step.type === "trace"
 		)
-			return picked[index] !== undefined || Boolean(choiceSkipped[index]);
+			// A wrong pick must not unlock Next: only a correct answer, or an
+			// explicit skip/reveal, moves on. Exam mode above stays pick-only
+			// because feedback is withheld there.
+			return Boolean(choiceSkipped[index]) || stepCurrentlyCorrect(index);
 		if (step.type === "spotbug")
 			return (
 				Boolean(spotSkipped[index]) ||
@@ -1326,11 +1329,19 @@
 	const traceMaxStage = $derived(
 		step && step.type === "trace" ? Math.max(0, step.frames.length - 1) : 0,
 	);
+	// At/past the question frame, advancing is blocked until the pick is
+	// correct (or skipped). A wrong pick must not slip past the frame: the
+	// choices only render at the question frame, so advancing would strand
+	// the learner on later frames with the footer telling them to try
+	// another answer they can no longer reach. Exam mode stays pick-only
+	// (feedback is withheld there, and any pick records the attempt).
 	const traceBlockedAtQuestion = $derived(
 		step?.type === "trace" &&
 			traceStage >= step.questionFrame &&
-			picked[index] === undefined &&
-			!choiceSkipped[index],
+			!choiceSkipped[index] &&
+			(examMode
+				? picked[index] === undefined
+				: !stepCurrentlyCorrect(index)),
 	);
 	const diagramMaxStage = $derived(
 		step && step.type === "diagram" ? step.visual.highlights.length : 0,
@@ -1412,16 +1423,16 @@
 	let lastFocusedIndex = -1;
 	$effect(() => {
 		const current = index;
-		if (lastFocusedIndex === -1) {
-			lastFocusedIndex = current;
-			return;
-		}
-		if (current === lastFocusedIndex) return;
+		const previous = lastFocusedIndex;
 		lastFocusedIndex = current;
+		// A fresh page load already starts at the top; only a remount or a step
+		// change can carry a stale offset. Global CSS makes scrolling smooth,
+		// so both paths ask for an instant jump.
 		void tick().then(() => {
 			if (!stepEl) return;
-			stepEl.focus({ preventScroll: true });
-			stepEl.scrollIntoView({ block: "start" });
+			if (previous === -1 && window.scrollY === 0) return;
+			if (previous !== -1) stepEl.focus({ preventScroll: true });
+			stepEl.scrollIntoView({ block: "start", behavior: "instant" });
 		});
 	});
 
@@ -1433,13 +1444,9 @@
 		if (index > total - 1) index = Math.max(0, total - 1);
 		if (finished || !step) return;
 		if (step.type === "trace" && traceStage < traceMaxStage) {
-			// L8: a pick is required before advancing beyond the question frame.
-			if (
-				traceStage >= step.questionFrame &&
-				picked[index] === undefined &&
-				!choiceSkipped[index]
-			)
-				return;
+			// L8: advancing past the question frame needs a correct (or
+			// skipped) pick; see traceBlockedAtQuestion.
+			if (traceBlockedAtQuestion) return;
 			traceStage++;
 			return;
 		}
@@ -1619,12 +1626,13 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <section
-	class="mx-auto w-full min-h-screen max-w-4xl min-w-0 overflow-x-clip px-4 pb-6"
+	class="mx-auto flex w-full min-h-screen max-w-4xl min-w-0 flex-col overflow-x-clip px-4 pb-6"
 	style="--player-footer-h: {footerHeight}px"
+	aria-label="Lesson player"
 >
 	{#if !embedded}
 		<header
-			class="sticky top-14.25 z-20 -mx-4 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur"
+			class="sticky top-14.25 z-20 border-b border-neutral-200 dark:border-pine-800 bg-white/95 dark:bg-pine-900/95 px-4 py-3 backdrop-blur"
 		>
 			<div class="flex items-center gap-3">
 				<a
@@ -1704,7 +1712,7 @@
 				aria-label="Lesson progress"
 			>
 				<div
-					class="h-1.5 rounded bg-emerald-700 transition-all motion-reduce:transition-none"
+					class="h-1.5 rounded bg-primary transition-all motion-reduce:transition-none"
 					style="width: {progressPercent}%"
 				></div>
 			</div>
@@ -1732,7 +1740,7 @@
 	<div
 		bind:this={stepEl}
 		tabindex="-1"
-		class="mt-6 min-w-0 scroll-mt-24 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5"
+		class="mt-6 min-h-80 min-w-0 flex-1 scroll-mt-40 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-4 shadow-sm outline-none sm:p-5"
 	>
 		{#if recordProgress && !hydrated}
 			<p class="text-sm text-neutral-600 dark:text-neutral-400">
@@ -1748,6 +1756,16 @@
 					tested out of this concept.{:else}You have finished this
 					lesson.{/if}
 			</p>
+			<a
+				href={nextLesson?.href ??
+					nextConcept?.href ??
+					(moduleHref !== "/" ? moduleHref : "/" + trackId)}
+				class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2 font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+			>
+				{#if nextLesson}Next lesson: {nextLesson.title}{:else if nextConcept}Next
+					concept: {nextConcept.title}{:else if moduleHref !== "/"}Back to
+					module{:else}Back to track{/if}
+			</a>
 		{:else if examMode && !examStarted && !examResult}
 			<p
 				class="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase"
@@ -2270,17 +2288,19 @@
 		</section>
 	{/if}
 	{#if finished}
-		<footer
-			class="sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-neutral-200 bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-pine-800 dark:bg-pine-900 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:dark:bg-transparent"
+		<nav
+			aria-label="Lesson complete"
+			class="sticky bottom-0 z-10 mt-6 flex min-w-0 flex-wrap items-center gap-3 border-t border-neutral-200 bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-pine-800 dark:bg-pine-900"
 		>
 			{#if nextLesson}<a
 					href={nextLesson.href}
-					class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+					class="inline-flex min-h-11 items-center rounded-lg border border-neutral-300 dark:border-pine-800 bg-white dark:bg-pine-800 dark:text-neutral-100 px-5 py-2 font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					{#if lesson.probe}Concept tested out · Next lesson: {nextLesson.title}{:else}Next
 						lesson: {nextLesson.title}{/if}
 				</a>{:else if lesson.probe}<p
-					class="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white"
+					role="status"
+					class="inline-flex min-h-11 items-center rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
 				>
 					Concept tested out
 				</p>{/if}
@@ -2312,14 +2332,14 @@
 				>
 					Home
 				</a>{/if}
-		</footer>
+		</nav>
 	{:else if examResult && !examResult.passed}
-		<footer class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
+		<div class="mt-6 flex min-w-0 flex-wrap items-center gap-3">
 			<Button
 				type="button"
 				variant="default"
 				onclick={retryExam}
-				class="min-h-11 rounded-lg bg-emerald-700 px-5 py-2 text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+				class="min-h-11 rounded-lg px-5 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 			>
 				Retry exam
 			</Button>
@@ -2335,13 +2355,13 @@
 				>
 					Home
 				</a>{/if}
-		</footer>
+		</div>
 	{:else}
-		<footer
+		<div
 			bind:clientHeight={footerHeight}
 			class={embedded
 				? "mt-6 flex min-w-0 flex-wrap items-center justify-between gap-3"
-				: "sticky bottom-0 z-10 -mx-4 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900 md:static md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0 md:dark:bg-transparent"}
+				: "sticky bottom-0 z-10 mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-neutral-200 bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 dark:border-pine-800 dark:bg-pine-900"}
 		>
 			{#if !embedded}
 				<Button
@@ -2452,7 +2472,9 @@
 					id="player-next-hint"
 					class="min-w-0 text-center text-xs text-neutral-600 dark:text-neutral-400"
 				>
-					Choose an answer to continue.
+					{picked[index] === undefined
+						? "Choose an answer to continue."
+						: "Not quite. Try another answer, or use Show answer after two tries."}
 				</p>
 			{:else}
 				<span></span>
@@ -2486,6 +2508,6 @@
 			{:else}
 				<span></span>
 			{/if}
-		</footer>
+		</div>
 	{/if}
 </section>

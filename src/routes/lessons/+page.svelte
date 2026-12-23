@@ -110,7 +110,7 @@
 	/>
 </svelte:head>
 
-<main class="mx-auto w-full max-w-5xl min-w-0 px-4 py-10">
+<main class="mx-auto w-full max-w-6xl min-w-0 px-4 py-10">
 	<p
 		class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
 	>

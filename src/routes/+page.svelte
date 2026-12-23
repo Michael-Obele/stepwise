@@ -7,7 +7,6 @@
     import NumberTicker from "#lib/components/landing/NumberTicker.svelte";
     import LanguageMarquee from "#lib/components/landing/LanguageMarquee.svelte";
     import { AnimatedList } from "#lib/components/magic/animated-list/index.js";
-    import { WordRotate } from "#lib/components/magic/word-rotate/index.js";
     import { HeroVideoDialog } from "#lib/components/magic/hero-video-dialog/index.js";
     import { reducedMotion as effectiveReducedMotion } from "#lib/components/landing/reducedMotion.svelte.js";
     import { openStartPicker } from "#lib/components/landing/startPicker.svelte.js";
@@ -109,18 +108,6 @@
     const searchResults = $derived(searchMatches.slice(0, 20));
 
     const totalLessons = $derived(data.catalogLessons.length);
-    const heroTrackWords = $derived(data.tracks.map((t) => t.title));
-    const heroTrackWordsDotted = $derived(heroTrackWords.map((w) => w + "."));
-    const heroTrackWordsLabel = $derived.by(() => {
-        if (heroTrackWords.length <= 1) return heroTrackWords[0] ?? "";
-        if (heroTrackWords.length === 2)
-            return heroTrackWords[0] + " or " + heroTrackWords[1];
-        return (
-            heroTrackWords.slice(0, -1).join(", ") +
-            ", or " +
-            heroTrackWords.at(-1)
-        );
-    });
     const heroEyebrow = $derived(
         [...data.tracks.map((t) => t.title), "any language"].join(" · "),
     );
@@ -286,7 +273,7 @@
             <div
                 class="relative grid gap-x-8 gap-y-4 sm:gap-y-10 lg:grid-cols-2 lg:gap-x-12"
             >
-                <Reveal class="relative lg:col-start-1 lg:self-start">
+                <div class="relative min-w-0 lg:col-start-1 lg:self-start">
                     <p
                         class="hidden text-xs font-semibold tracking-widest text-emerald-800 uppercase sm:block dark:text-emerald-300"
                     >
@@ -304,26 +291,8 @@
                         class="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:mt-5 sm:text-lg dark:text-neutral-400"
                     >
                         <span class="block">
-                            Learn by predicting what code does, in {#if motionReduced}{heroTrackWordsLabel}.{:else}<div
-                                    data-word-rotate-track
-                                    class="inline-flex align-baseline [&>div]:py-0"
-                                >
-                                    <WordRotate
-                                        words={heroTrackWordsDotted}
-                                        duration={2500}
-                                        as="span"
-                                        class="inline-block"
-                                        motionProps={{
-                                            initial: { opacity: 0, y: -14 },
-                                            animate: { opacity: 1, y: 0 },
-                                            exit: { opacity: 0, y: 14 },
-                                            transition: {
-                                                duration: 0.12,
-                                                ease: "easeOut",
-                                            },
-                                        }}
-                                    />
-                                </div>{/if}
+                            Learn by predicting what code does, in the
+                            language you're learning.
                         </span>
                         <span class="hidden sm:inline">
                             {totalLessons} lessons across {data.tracks.length} tracks
@@ -343,7 +312,7 @@
                                     continueLesson.trackId,
                                     continueLesson.lessonId,
                                 )}
-                                class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover-invert motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+                                class="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-3 font-medium text-primary-foreground shadow-sm transition-transform duration-150 ease-out hover:bg-primary/80 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 Continue: {continueLesson.title}
                             </a>
@@ -358,7 +327,7 @@
                             <Button variant="default"
                                 type="button"
                                 onclick={() => openStartPicker()}
-                                class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover-invert motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+                                class="inline-flex min-h-11 items-center rounded-md px-6 py-3 font-medium shadow-sm transition-transform duration-150 ease-out motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
                                 Start learning
                             </Button>
@@ -378,17 +347,17 @@
                             How code runs on your machine
                         </a>
                     </div>
-                </Reveal>
-                <Reveal
-                    class="relative lg:col-start-2 lg:row-start-1 lg:self-start"
+                </div>
+                <div
+                    class="relative min-w-0 lg:col-start-2 lg:row-start-1 lg:self-start"
                 >
-                    <div class="rounded-xl">
+                    <div class="min-w-0 rounded-xl">
                         <DemoCard
                             highlightedCode={data.demoHighlightedCode ??
                                 undefined}
                         />
                     </div>
-                </Reveal>
+                </div>
             </div>
             <dl
                 class="relative mt-10 hidden grid-cols-2 gap-x-6 gap-y-3 border-t border-neutral-200 pt-5 sm:grid sm:grid-cols-4 dark:border-pine-800"
@@ -1253,7 +1222,7 @@
             <div class="mt-6 flex flex-wrap gap-3">
                 <a
                     href="/setup/run"
-                    class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-6 py-3 font-medium text-white shadow-sm transition-transform duration-150 ease-out hover-invert motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+                    class="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-3 font-medium text-primary-foreground shadow-sm transition-transform duration-150 ease-out hover:bg-primary/80 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                     Setup page
                 </a>

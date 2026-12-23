@@ -114,7 +114,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 					runCode.fields.argv.set('[]');
 					runCode.fields.stdin.set(JSON.stringify(''));
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
@@ -391,7 +391,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 			disabled={mode === 'parsons' && placed.length === 0}
 			aria-describedby={mode === 'parsons' && unplacedSolution.length > 0 ? 'reorder-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 cursor-pointer font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+			class="rounded-md px-4 py-2 min-h-11 cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</Button>
 	{#if mode === 'parsons' && unplacedSolution.length > 0}<p id="reorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Place every solution line first.</p>{/if}
 	{/if}
@@ -412,12 +412,12 @@ import { Label } from '#lib/components/ui/label/index.js';
 			<input {...runCode.fields.stdin.as('text', '')} />
 		</form>
 		<div class="mt-3 flex flex-col items-start gap-1">
-			<Button variant="default"
+			<Button variant="outline"
 				type="button"
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'reorder-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 cursor-pointer font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+				class="rounded-md border border-neutral-300 bg-white dark:border-input dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 cursor-pointer font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="reorder-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>

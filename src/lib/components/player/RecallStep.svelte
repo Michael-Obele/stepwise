@@ -194,7 +194,7 @@ import * as Select from '#lib/components/ui/select/index.js';
 				data-primary-action="check"
 				disabled={!allAnswered}
 				aria-describedby={!allAnswered ? 'recall-check-hint' : undefined}
-				class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+				class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>Check</Button>
 			{#if !allAnswered}<p id="recall-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">{step.mode === 'choice' ? 'Pick an answer for every blank first.' : 'Fill in every blank first.'}</p>{/if}
 		</div>
@@ -218,7 +218,7 @@ import * as Select from '#lib/components/ui/select/index.js';
 				disabled={!done}
 				aria-describedby={!done ? 'recall-finish-hint' : undefined}
 				onclick={onFinish}
-				class="rounded-md bg-emerald-700 px-5 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+				class="rounded-md px-5 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{examMode ? 'Submit exam' : 'Finish lesson'}</Button>
 			{#if !done}<p id="recall-finish-hint" class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">{examMode ? 'Press Check to record your answer, then submit the exam.' : 'Check your recall; after two tries you can show the answer to finish.'}</p>{/if}
 		{/if}

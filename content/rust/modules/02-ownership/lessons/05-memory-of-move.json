@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "id": "05-memory-of-move",
+  "title": "Moves and copies in memory",
+  "concept": "copy-types",
+  "prerequisites": ["copy-types"],
+  "minutes": 10,
+  "sources": [
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A `String` stores a small handle on the stack that points to bytes on the heap. A move transfers that handle; a copy duplicates a plain value."
+    },
+    {
+      "type": "showCode",
+      "say": "Read both assignments. count and copied are separate i32 values, while word moves its String handle into moved.",
+      "lang": "rust",
+      "code": "fn main() {\n    let count = 7;\n    let copied = count;\n    let word = String::from(\"rust\");\n    let moved = word;\n    println!(\"{} {}\", count + copied, moved.len());\n}",
+      "expectedOutput": "14 4",
+      "focus": [
+        {
+          "lines": [2, 3],
+          "note": "count is an i32, so copied gets its own 7.",
+          "goal": "Copy an i32 value"
+        },
+        {
+          "lines": [4, 5],
+          "note": "word owns a String handle. Assigning it to moved transfers the handle.",
+          "goal": "Move a String handle"
+        },
+        {
+          "lines": [6, 6],
+          "note": "Both i32 names still print, and moved owns the 4 bytes.",
+          "goal": "Print the results"
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Compare the two columns. The stack holds local values; the heap holds the String bytes.",
+      "caption": "Stack handles and heap bytes for a copy and a move",
+      "visual": {
+        "kind": "memory",
+        "nodes": [
+          {
+            "id": "count",
+            "label": "count: 7",
+            "sub": "stack, i32 value",
+            "region": "stack"
+          },
+          {
+            "id": "copied",
+            "label": "copied: 7",
+            "sub": "stack, independent copy",
+            "region": "stack"
+          },
+          {
+            "id": "word",
+            "label": "word",
+            "sub": "stack, old String handle",
+            "region": "stack"
+          },
+          {
+            "id": "moved",
+            "label": "moved",
+            "sub": "stack, new String handle",
+            "region": "stack"
+          },
+          {
+            "id": "heap",
+            "label": "Heap: \"rust\"",
+            "sub": "4 bytes, one allocation",
+            "region": "heap"
+          }
+        ],
+        "edges": [
+          {
+            "from": "count",
+            "to": "copied",
+            "label": "copies 7"
+          },
+          {
+            "from": "word",
+            "to": "heap",
+            "label": "owned before move"
+          },
+          {
+            "from": "moved",
+            "to": "heap",
+            "label": "owns after move"
+          }
+        ],
+        "start": ["count"],
+        "highlights": [
+          ["count", "copied"],
+          ["word", "heap"],
+          ["moved", "heap"]
+        ]
+      },
+      "stageNotes": [
+        "count copies its 7 into copied, so the stack has two separate i32 values.",
+        "Before the move, word is the owner of the heap bytes.",
+        "After let moved = word;, moved owns the handle and word is no longer valid."
+      ]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the output before running. Decide whether the second assignment copies or moves.",
+      "lang": "rust",
+      "code": "fn main() {\n    let a = 5;\n    let b = a;\n    let s = String::from(\"go\");\n    let t = s;\n    println!(\"{} {}\", a + b, t.len());\n}",
+      "question": "What does this program print?",
+      "choices": ["10 2", "5 2", "error: s moved"],
+      "answerIndex": 0,
+      "whyChosen": "a and b are separate i32 copies, so a + b is 10, and t owns the 2-byte String. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "whyOthers": [
+        "Both a and b hold 5, so the first number is 10, not 5. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+        "s moved into t, and the program reads t afterwards, so it compiles. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)"
+      ]
+    },
+    {
+      "type": "diagramSpotbug",
+      "say": "This diagram shows the bindings after let moved = word;. One ownership arrow is wrong.",
+      "question": "Which arrow does not belong after the move?",
+      "caption": "Ownership arrows after moving a String from word to moved",
+      "hint": "After a move, the old binding no longer owns the heap data.",
+      "visual": {
+        "kind": "memory",
+        "nodes": [
+          {
+            "id": "word",
+            "label": "word",
+            "sub": "stack, moved-from handle",
+            "region": "stack"
+          },
+          {
+            "id": "moved",
+            "label": "moved",
+            "sub": "stack, current owner",
+            "region": "stack"
+          },
+          {
+            "id": "heap",
+            "label": "Heap: \"rust\"",
+            "sub": "one allocation",
+            "region": "heap"
+          }
+        ],
+        "edges": [
+          {
+            "from": "word",
+            "to": "heap",
+            "label": "still owns"
+          },
+          {
+            "from": "moved",
+            "to": "heap",
+            "label": "owns"
+          }
+        ],
+        "start": ["word", "moved", "heap"],
+        "highlights": [["word", "moved", "heap"]]
+      },
+      "flaw": {
+        "from": "word",
+        "to": "heap"
+      },
+      "whyChosen": "After let moved = word;, ownership moved to moved, so word no longer owns the heap bytes; the word to heap arrow is the flaw. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)",
+      "whyOthers": [
+        "That arrow is correct: moved is the binding that owns the String after the move."
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the move. Pick the source binding and then the owner that prints the length.",
+      "code": "fn main() {\n    let word = String::from(\"rust\");\n    let moved = {{blank1}};\n    println!(\"{}\", {{blank2}}.len());\n}",
+      "expectedOutput": "4",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": ["word", "moved", "word.len()"],
+          "answerIndex": 0,
+          "why": "word is the source binding that owns the String, so assigning it to moved transfers ownership. Putting moved on the right reads moved before it has a value. Putting word.len() would try to assign a number to moved, and the later call moved.len() would fail because a number has no len method. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)"
+        },
+        {
+          "id": "blank2",
+          "choices": ["moved", "word", "String"],
+          "answerIndex": 0,
+          "why": "moved owns the String after the move, so moved.len() prints 4. Using word would read the moved-from binding, which is invalid after the move. Using String would name the type rather than the value and has nothing to call len on. [Rust Book: What is ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)"
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by separating stack copies from stack handles that own heap bytes.",
+      "bullets": [
+        "An i32 assignment copies the value on the stack.",
+        "A String handle lives on the stack and points to heap bytes.",
+        "A move transfers the handle, so the old binding stops owning the String."
+      ],
+      "nextConcept": "references"
+    }
+  ]
+}

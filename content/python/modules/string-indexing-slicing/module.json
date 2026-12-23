@@ -10,7 +10,5 @@
       "prerequisites": []
     }
   ],
-  "lessons": [
-    "01-index-slice-and-f-strings"
-  ]
+  "lessons": ["01-index-slice-and-f-strings", "02-string-index-grid"]
 }

@@ -232,10 +232,11 @@
 		{:else}
 			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">Add your AI address and key once on the dashboard.</p>
 		{/if}
-		<a
+		<Button
 			href="/dashboard#ai-settings"
-			class="mt-3 inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
-		>Go to dashboard AI settings</a>
+			variant="default"
+			class="mt-3 min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+		>Go to dashboard AI settings</Button>
 	{:else}
 		{#if thread.length > 0}
 			{#if olderExchanges.length > 0}
@@ -287,7 +288,7 @@
 			variant="default"
 			disabled={asking}
 			onclick={() => void ask()}
-			class="mt-3 min-h-11 rounded-md bg-emerald-700 px-4 py-2 text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+			class="mt-3 min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>{asking ? 'Asking your AI...' : 'Ask AI'}</Button>
 		<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">Sent to the AI address you saved. Your key never leaves this browser except to that address.</p>
 

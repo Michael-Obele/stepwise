@@ -35,6 +35,12 @@
 	const onDashboard = $derived(
 		pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
 	);
+	// The header "Start learning" CTA duplicates the lesson chrome once a
+	// learner is already inside the learning area.
+	const onLearn = $derived(
+		pathname === "/learn" || pathname.startsWith("/learn/"),
+	);
+
 	// Status stays in the name (the dot is decorative), and the visible
 	// "Companion" word is part of it for label-in-name.
 	const companionAriaLabel = $derived(
@@ -82,9 +88,10 @@
 	];
 
 	// Learn trigger counts as active on the landing page, a track page,
-	// or a lesson page. The trigger itself carries no aria-current: it is
-	// a menu button, not a link, and the item inside the open menu
-	// carries aria-current.
+	// or a lesson page. On learning routes themselves the trigger also
+	// carries aria-current="page" (like the Dashboard link), since no
+	// menu item is the current page there; on other active routes the
+	// item inside the open menu carries aria-current instead.
 	const learnActive = $derived(
 		landing ||
 			pathname === "/lessons" ||
@@ -96,13 +103,13 @@
 			),
 	);
 
-	// A track owns its track page, its module and lesson pages, and its
-	// concept pages, so the matching menu item carries aria-current there.
+	// A track owns its track page, its module pages, and its concept
+	// pages, so the matching menu item carries aria-current there.
+	// /learn/<id>/ pages are excluded: the Learn trigger carries it there.
 	function trackPathActive(trackId: string): boolean {
 		return (
 			pathname === "/" + trackId ||
 			pathname.startsWith("/" + trackId + "/") ||
-			pathname.startsWith("/learn/" + trackId + "/") ||
 			pathname.startsWith("/concepts/" + trackId + "/")
 		);
 	}
@@ -254,7 +261,7 @@
 	<div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
 		<a
 			href="/"
-			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-3 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-md px-1.5"}`}
+			class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-2 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-md px-1.5"}`}
 			aria-current={landing ? "page" : undefined}
 		>
 			<svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 shrink-0">
@@ -342,6 +349,7 @@
 			<NavigationMenu.List class="gap-1">
 				<NavigationMenu.Item>
 					<NavigationMenu.Trigger
+						aria-current={onLearn ? "page" : undefined}
 						class={cn("min-h-11 px-2", learnActive && ACTIVE_PILL)}
 					>
 						Learn
@@ -428,30 +436,32 @@
 			</NavigationMenu.List>
 		</NavigationMenu.Root>
 
-		<div class="ml-auto flex shrink-0 items-center gap-2">
+		<div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
 			<a
 				href="/dashboard#companion-settings"
 				aria-label={companionAriaLabel}
 				onclick={onCompanionClick}
-				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm font-medium text-neutral-700 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:text-neutral-200"
+				class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-neutral-300 px-2 text-sm font-medium text-neutral-700 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none sm:px-3 dark:border-input dark:text-neutral-200"
 			>
 				<span
 					aria-hidden="true"
 					class={`size-2.5 shrink-0 rounded-full ${companionStatusDotClass(companionStatus.kind)}`}
 				></span>
-				<span>Companion</span>
+				<span class="hidden sm:inline">Companion</span>
 			</a>
 			<span
 				class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5"
 			>
 				<ThemeToggle />
 			</span>
-			<Button
-				variant="default"
-				type="button"
-				onclick={() => openStartPicker()}
-				class="hidden min-h-11 items-center rounded-md bg-emerald-700 px-3.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover-accent dark:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
-			>Start learning</Button>
+			{#if !onLearn}
+				<Button
+					variant="default"
+					type="button"
+					onclick={() => openStartPicker()}
+					class="hidden min-h-11 items-center rounded-md px-3.5 text-sm font-medium whitespace-nowrap shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
+				>Start learning</Button>
+			{/if}
 
 			<Sheet.Root bind:open={sheetOpen}>
 				<Sheet.Trigger
@@ -633,19 +643,21 @@
 							<ThemeToggle />
 						</div>
 					</nav>
-					<Sheet.Footer
-						class="border-t border-neutral-200 px-4 py-3 dark:border-pine-800"
-					>
-						<Button
-							variant="default"
-							type="button"
-							onclick={() => {
-								sheetOpen = false;
-								openStartPicker();
-							}}
-							class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover-accent dark:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-						>Start learning</Button>
-					</Sheet.Footer>
+					{#if !onLearn}
+						<Sheet.Footer
+							class="border-t border-neutral-200 px-4 py-3 dark:border-pine-800"
+						>
+							<Button
+								variant="default"
+								type="button"
+								onclick={() => {
+									sheetOpen = false;
+									openStartPicker();
+								}}
+								class="inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
+							>Start learning</Button>
+						</Sheet.Footer>
+					{/if}
 				</Sheet.Content>
 			</Sheet.Root>
 		</div>

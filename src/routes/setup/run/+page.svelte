@@ -99,7 +99,7 @@
 
 <SetupSubnav sections={RUN_SECTIONS} label="Run code sections" />
 
-<main class="mx-auto w-full max-w-3xl px-4 pt-6 pb-10">
+<main class="mx-auto w-full max-w-4xl px-4 pt-6 pb-10">
 	<a href="/setup" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"><ArrowLeft class="size-4" aria-hidden="true" />All setup</a>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Run code on your machine</h1>
 	<p class="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">

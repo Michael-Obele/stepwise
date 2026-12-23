@@ -3,6 +3,9 @@
 	// Backtick spans -> <code>, ** spans -> <strong>, lines starting "- " -> bullet list (max 4, checker-enforced).
 	// Opt-in links (allowLinks, feedback/why text only): [label](https://...) -> <a>. Say steps never pass
 	// allowLinks, so link syntax there stays literal (and the checker rejects it in say fields).
+	// \` is an escaped backtick and renders a literal ` (\\ renders \); this is the
+	// same odd-backslash rule the content checker counts with, so prose fields can
+	// carry a literal backtick without looking like an unmatched code marker.
 	// Everything else is literal text. Parsing builds Svelte nodes; raw author text is never rendered with {@html},
 	// so lesson JSON cannot inject markup. Unmatched markers degrade to literal text.
 	let {
@@ -21,6 +24,19 @@
 	// allowLinks preserved). Link labels parse as inline (strong/code allowed) but never nest another link.
 	// A link is recognized only with a non-empty label and a valid https:// URL; anything else is literal text.
 	function parseInline(s: string, inStrong = false, links = false): Seg[] {
+		// Find the next unescaped backtick: \` and \\ are escape pairs, so a
+		// backtick after an even run of backslashes still closes the span.
+		const findCodeClose = (from: number): number => {
+			for (let j = from; j < s.length; j++) {
+				if (s[j] === '\\' && (s[j + 1] === '`' || s[j + 1] === '\\')) {
+					j++;
+					continue;
+				}
+				if (s[j] === '`') return j;
+			}
+			return -1;
+		};
+		const unescape = (t: string): string => t.replace(/\\([`\\])/g, '$1');
 		const segs: Seg[] = [];
 		let buf = '';
 		const flush = () => {
@@ -40,11 +56,16 @@
 					continue;
 				}
 			}
+			if (s[i] === '\\' && (s[i + 1] === '`' || s[i + 1] === '\\')) {
+				buf += s[i + 1];
+				i += 2;
+				continue;
+			}
 			if (s[i] === '`') {
-				const close = s.indexOf('`', i + 1);
+				const close = findCodeClose(i + 1);
 				if (close !== -1) {
 					flush();
-					segs.push({ kind: 'code', text: s.slice(i + 1, close) });
+					segs.push({ kind: 'code', text: unescape(s.slice(i + 1, close)) });
 					i = close + 1;
 					continue;
 				}

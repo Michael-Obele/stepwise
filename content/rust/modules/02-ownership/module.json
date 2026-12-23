@@ -7,29 +7,24 @@
     {
       "id": "move",
       "title": "Move semantics",
-      "prerequisites": [
-        "functions"
-      ]
+      "prerequisites": ["functions"]
     },
     {
       "id": "borrow",
       "title": "Borrowing",
-      "prerequisites": [
-        "move"
-      ]
+      "prerequisites": ["move"]
     },
     {
       "id": "copy-types",
       "title": "Copy types",
-      "prerequisites": [
-        "borrow"
-      ]
+      "prerequisites": ["borrow"]
     }
   ],
   "lessons": [
     "01-move",
     "02-spot-the-bug",
     "03-borrow-to-read",
-    "04-copy-types"
+    "04-copy-types",
+    "05-memory-of-move"
   ]
 }

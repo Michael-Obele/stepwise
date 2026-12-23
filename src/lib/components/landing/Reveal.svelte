@@ -23,8 +23,18 @@
 
 	onMount(() => {
 		ensureReducedMotion();
-		if (reducedMotion() === true) seen = true;
-		if (!node || typeof IntersectionObserver === 'undefined') {
+		if (
+			!node ||
+			typeof IntersectionObserver === 'undefined' ||
+			reducedMotion() === true
+		) {
+			seen = true;
+			return;
+		}
+		// Already in the viewport at mount (above the fold): show it on this
+		// first frame instead of waiting for the observer's first callback.
+		const rect = node.getBoundingClientRect();
+		if (rect.top < window.innerHeight && rect.bottom > 0) {
 			seen = true;
 			return;
 		}

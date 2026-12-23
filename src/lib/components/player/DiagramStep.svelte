@@ -252,7 +252,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 		value={stage}
 		aria-valuetext={'Stage ' + (stage + 1) + ' of ' + stageCount + (currentNote ? '. ' + currentNote : '')}
 		oninput={scrub}
-		class="min-h-11 min-w-40 flex-1 accent-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+		class="min-h-11 min-w-40 flex-1 accent-primary focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 	/>
 	<span class="text-xs text-neutral-600 dark:text-neutral-400" aria-hidden="true">Stage {stage + 1} of {stageCount}</span>
 </div>

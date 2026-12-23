@@ -290,7 +290,7 @@
 			disabled={!allPlaced}
 			aria-describedby={!allPlaced ? 'stageorder-check-hint' : undefined}
 			onclick={onCheck}
-			class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+			class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 		>Check</Button>
 		{#if !allPlaced}<p id="stageorder-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Tap every box in order first.</p>{/if}
 	{/if}

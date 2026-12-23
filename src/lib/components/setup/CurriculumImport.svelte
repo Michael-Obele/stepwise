@@ -565,7 +565,7 @@
 			variant="default"
 			disabled={!pasteText.trim() || importing}
 			onclick={() => void importPasted()}
-			class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+			class="min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 		>
 			{importing ? 'Importing...' : 'Import lessons'}
 		</Button>
@@ -674,19 +674,21 @@
 			{/if}
 			<div class="mt-3 flex flex-wrap items-center gap-3">
 				{#if importedLesson}
-					<a
+					<Button
 						href={'/learn/' + importedLesson.trackId + '/' + importedLesson.lessonId}
-						class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+						variant="default"
+						class="min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 					>
 						Open my lesson
-					</a>
+					</Button>
 				{/if}
-				<a
+				<Button
 					href={importedTrack ? '/' + importedTrack.id : '/lessons'}
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+					variant={importedLesson ? 'outline' : 'default'}
+					class="min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 				>
 					{importedTrack ? 'Open ' + importedTrack.title : 'Open the lesson list'}
-				</a>
+				</Button>
 				{#if importedTrack}
 					<a
 						href="/lessons"
@@ -791,7 +793,7 @@
 						variant="default"
 						disabled={okCount === 0 || importing}
 						onclick={() => void importStaged()}
-						class="min-h-11 rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+						class="min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 					>
 						{importing ? 'Importing...' : 'Import chosen files'}
 					</Button>

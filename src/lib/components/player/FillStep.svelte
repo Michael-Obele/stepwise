@@ -112,7 +112,7 @@ import * as Select from '#lib/components/ui/select/index.js';
 					runCode.fields.argv.set('[]');
 					runCode.fields.stdin.set(JSON.stringify(''));
 					await tick();
-					await runCode.submit();
+					await runCode.submit().updates();
 					return runCode.result;
 				},
 			});
@@ -217,7 +217,6 @@ import * as Select from '#lib/components/ui/select/index.js';
 {/snippet}
 
 <SayText text={step.say} class="mb-4 leading-relaxed" />
-<DocsLine {sources} />
 
 {#if highlightedLines}
 <div class="min-w-0 overflow-x-auto rounded-xl bg-paper dark:bg-surface-panel p-4 text-neutral-900 dark:text-neutral-100">
@@ -270,12 +269,13 @@ import * as Select from '#lib/components/ui/select/index.js';
 		disabled={!allAnswered}
 		aria-describedby={!allAnswered ? 'fill-check-hint' : undefined}
 		onclick={onCheck}
-		class="rounded-md bg-emerald-700 px-4 py-2 min-h-11 font-medium text-white focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-accent"
+		class="rounded-md px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Check</Button>
 	{#if !allAnswered}<p id="fill-check-hint" class="self-center text-xs text-neutral-600 dark:text-neutral-400">Pick an answer for every blank first.</p>{/if}
 </div>
 
 <ShowAnswerGate visible={showAnswerAvailable && !examMode && !skipped} onShowAnswer={onSkip} />
+<DocsLine {sources} />
 
 {#if !examMode && allAnswered}
 	{#if noRunner}
@@ -290,12 +290,12 @@ import * as Select from '#lib/components/ui/select/index.js';
 			<input {...runCode.fields.stdin.as('text', '')} />
 		</form>
 		<div class="mt-3 flex flex-col items-start gap-1">
-			<Button variant="default"
+			<Button variant="outline"
 				type="button"
 				disabled={busy || !runnable}
 				aria-describedby={!runnable ? 'fill-run-hint' : undefined}
 				onclick={() => void execute()}
-				class="rounded-md bg-neutral-900 px-4 py-2 min-h-11 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 hover-invert"
+				class="rounded-md border border-neutral-300 bg-white dark:border-input dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 min-h-11 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 			>{busy ? 'Running…' : 'Run'}</Button>
 			{#if !runnable}<p id="fill-run-hint" class="max-w-xs text-xs text-neutral-600 dark:text-neutral-400">This example is not a complete program to run.</p>{/if}
 		</div>

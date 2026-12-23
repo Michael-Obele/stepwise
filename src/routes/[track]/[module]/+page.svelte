@@ -45,7 +45,11 @@
 	});
 </script>
 
-<main class="mx-auto w-full max-w-3xl px-4 py-10">
+<svelte:head>
+	<title>{data.mod.title} · {data.track.title} · Stepwise</title>
+</svelte:head>
+
+<main class="mx-auto w-full max-w-4xl px-4 py-10">
 	<a href={'/' + data.track.id} class="inline-flex min-h-11 items-center text-sm text-emerald-700 underline decoration-emerald-700/40 underline-offset-4 dark:text-emerald-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{data.track.title}</a>
 	<h1 class="mt-2 text-3xl font-semibold">{data.mod.title}</h1>
 	<p class="mt-1 text-neutral-600 dark:text-neutral-400">{data.mod.outcome}</p>

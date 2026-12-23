@@ -398,6 +398,9 @@
 		}
 		tokenSaved = !!getCompanionToken();
 		mounted = true;
+		// The setup section renders only now; retry a deep-link scroll the
+		// first pass may have given up on before it existed.
+		if (window.location.hash) void applyDashboardHash();
 	});
 
 	// One automatic sync per page load, only once the companion reports
@@ -649,7 +652,11 @@
 	</p>
 	<SavingStatus />
 
-	{#if mounted && finishedRecords.length === 0 && answerRecords.length === 0}
+	<!-- Everything below depends on IndexedDB progress. Until it loads the
+	     real page is deferred behind a same-shape skeleton, so nothing that is
+	     already painted moves when the data arrives (320px CLS was 0.78). -->
+	{#if mounted}
+	{#if finishedRecords.length === 0 && answerRecords.length === 0}
 		<section
 			aria-labelledby="first-run-heading"
 			class="mt-8 rounded-xl border border-neutral-200 bg-white p-5 dark:border-pine-800 dark:bg-pine-900"
@@ -665,7 +672,7 @@
 			<div class="mt-4 flex flex-wrap gap-2">
 				<a
 					href="/#curriculum"
-					class="inline-flex min-h-11 items-center rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+					class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 				>
 					Pick a language
 				</a>
@@ -691,7 +698,7 @@
 				</a>
 			</div>
 		</section>
-	{:else if mounted && continueLesson}
+	{:else if continueLesson}
 		<section aria-labelledby="continue-heading" class="mt-8">
 			<h2 id="continue-heading" class="sr-only">Continue</h2>
 			<a
@@ -737,46 +744,44 @@
 		</p>
 	{/if}
 
-	{#if mounted}
-		<section aria-labelledby="review-heading" class="mt-8 scroll-mt-24">
-			<h2 id="review-heading" class="text-xl font-semibold">
-				Review due
-			</h2>
-			{#if reviewDue.length === 0}
-				<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-					Nothing due yet. Lessons come back here more than 7 days
-					after you finish them.
-				</p>
-			{:else}
-				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-					Oldest first, up to 10.
-				</p>
-				<ul class="mt-3 flex flex-col gap-1">
-					{#each reviewDue as lesson (lesson.trackId + "/" + lesson.lessonId)}
-						<li>
-							<a
-								href={lessonHref(
-									lesson.trackId,
-									lesson.lessonId,
-								) + "?review=1"}
-								class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+	<section aria-labelledby="review-heading" class="mt-8 scroll-mt-24">
+		<h2 id="review-heading" class="text-xl font-semibold">
+			Review due
+		</h2>
+		{#if reviewDue.length === 0}
+			<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+				Nothing due yet. Lessons come back here more than 7 days
+				after you finish them.
+			</p>
+		{:else}
+			<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+				Oldest first, up to 10.
+			</p>
+			<ul class="mt-3 flex flex-col gap-1">
+				{#each reviewDue as lesson (lesson.trackId + "/" + lesson.lessonId)}
+					<li>
+						<a
+							href={lessonHref(
+								lesson.trackId,
+								lesson.lessonId,
+							) + "?review=1"}
+							class="inline-flex min-h-11 flex-wrap items-center gap-1 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
+						>
+							<span class="font-medium">{lesson.title}</span>
+							<span
+								class="text-neutral-500 dark:text-neutral-400"
 							>
-								<span class="font-medium">{lesson.title}</span>
-								<span
-									class="text-neutral-500 dark:text-neutral-400"
-								>
-									({conceptTitle(
-										lesson.trackId,
-										lesson.conceptId,
-									)} · {trackOf(lesson.trackId)})
-								</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-	{/if}
+								({conceptTitle(
+									lesson.trackId,
+									lesson.conceptId,
+								)} · {trackOf(lesson.trackId)})
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
 
 	<section aria-labelledby="tracks-progress-heading" class="mt-8">
 		<h2 id="tracks-progress-heading" class="text-xl font-semibold">
@@ -808,9 +813,7 @@
 				<Table.Body>
 					{#each data.tracks as track (track.id)}
 						{@const total = trackLessons(track.id).length}
-						{@const done = mounted
-							? trackFinishedCount(track.id)
-							: 0}
+						{@const done = trackFinishedCount(track.id)}
 						{@const pct =
 							total > 0 ? Math.round((done / total) * 100) : 0}
 						{@const modCount = (data.modulesByTrack[track.id] ?? [])
@@ -846,8 +849,7 @@
 									<span
 										class="shrink-0 text-sm text-neutral-600 dark:text-neutral-400"
 									>
-										{#if mounted}{done} of {total}{:else}Loading
-											progress…{/if}
+										{done} of {total}
 									</span>
 								</div>
 							</Table.Cell>
@@ -884,19 +886,16 @@
 																track.id +
 																"/" +
 																mod.id}
-															aria-label={mounted
-																? mod.title +
-																	": " +
-																	moduleFinishedCount(
-																		track.id,
-																		mod.id,
-																		mod.lessons,
-																	) +
-																	" of " +
-																	mod.lessons
-																		.length +
-																	" finished"
-																: mod.title}
+															aria-label={mod.title +
+																": " +
+																moduleFinishedCount(
+																	track.id,
+																	mod.id,
+																	mod.lessons,
+																) +
+																" of " +
+																mod.lessons.length +
+																" finished"}
 															class="flex min-h-11 items-center justify-between gap-2 rounded-md px-2 text-sm text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover:decoration-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 														>
 															<span
@@ -908,17 +907,13 @@
 																aria-hidden="true"
 																class="shrink-0 text-neutral-500 dark:text-neutral-400"
 															>
-																{mounted
-																	? moduleFinishedCount(
-																			track.id,
-																			mod.id,
-																			mod.lessons,
-																		) +
-																		"/" +
-																		mod
-																			.lessons
-																			.length
-																	: ""}
+																{moduleFinishedCount(
+																	track.id,
+																	mod.id,
+																	mod.lessons,
+																) +
+																	"/" +
+																	mod.lessons.length}
 															</span>
 														</a>
 													</li>
@@ -935,7 +930,7 @@
 		</div>
 	</section>
 
-	{#if mounted && recentFinished.length > 0}
+	{#if recentFinished.length > 0}
 		<section aria-labelledby="recent-heading" class="mt-8">
 			<h2 id="recent-heading" class="text-xl font-semibold">
 				Recently finished
@@ -998,7 +993,7 @@
 					>
 						Companion
 					</h3>
-					{#if mounted && !tokenSaved}
+					{#if !tokenSaved}
 						<p
 							class="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
 						>
@@ -1051,7 +1046,7 @@
 							Keep progress the same on your phone and this
 							computer through your companion.
 						</p>
-						{#if !mounted}
+						{#if companionChecking}
 							<p
 								class="mt-2 text-sm text-neutral-600 dark:text-neutral-400"
 							>
@@ -1123,7 +1118,7 @@
 								type="button"
 								variant="default"
 								onclick={() => void exportProgress()}
-								class="min-h-11 bg-neutral-900 px-4 py-2 font-medium text-white hover-invert focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-neutral-100 dark:text-neutral-900"
+								class="min-h-11 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 							>
 								Export progress
 							</Button>
@@ -1264,7 +1259,7 @@
 										type="button"
 										variant="default"
 										onclick={() => void confirmImport()}
-										class="min-h-11 bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+										class="min-h-11 px-3 py-1.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 									>
 										{progressImportMode === "merge"
 											? "Merge import"
@@ -1434,7 +1429,7 @@
 							type="button"
 							variant="default"
 							onclick={saveAiSettings}
-							class="min-h-11 bg-emerald-700 px-4 py-2 font-medium text-white hover-accent focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+							class="min-h-11 px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
 						>
 							Save
 						</Button>
@@ -1515,4 +1510,20 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 	</section>
+	{:else}
+		<!-- min-h-dvh keeps the footer below the fold until the real page
+		     renders, so it cannot shift into view when the content grows. -->
+		<div class="mt-8 min-h-dvh space-y-6" aria-hidden="true">
+			<div class="h-36 animate-pulse rounded-xl bg-neutral-200/70 dark:bg-pine-800/70"></div>
+			<div class="space-y-3">
+				<div class="h-7 w-32 animate-pulse rounded-md bg-neutral-200/70 dark:bg-pine-800/70"></div>
+				<div class="h-5 w-2/3 animate-pulse rounded-md bg-neutral-200/70 dark:bg-pine-800/70"></div>
+			</div>
+			<div class="space-y-3">
+				<div class="h-7 w-44 animate-pulse rounded-md bg-neutral-200/70 dark:bg-pine-800/70"></div>
+				<div class="h-56 animate-pulse rounded-xl bg-neutral-200/70 dark:bg-pine-800/70"></div>
+			</div>
+		</div>
+		<p class="sr-only" role="status">Loading your progress…</p>
+	{/if}
 </main>

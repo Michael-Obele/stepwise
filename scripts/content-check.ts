@@ -2,7 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { join } from 'node:path';
 import * as v from 'valibot';
-import { lessonSchema, moduleSchema, trackSchema } from '../src/lib/content/schema';
+import { DIAGRAM_KINDS, lessonSchema, moduleSchema, STEP_TYPES, trackSchema } from '../src/lib/content/schema';
 import { profileForRun, profileForTest, runProfile } from '../src/lib/runner/profiles';
 import { hasEffectiveEntrypoint } from '../src/lib/runner/entrypoint';
 import type { Lesson, Module, Normalize, Track } from '../src/lib/content/types';
@@ -124,11 +124,28 @@ function outputsMatch(actual: string, expected: string, n?: Normalize): boolean 
 
 const HTML_TAG_RE = /<\/?(a|b|br|code|div|em|h[1-6]|i|img|li|ol|p|script|span|strong|table|ul)(\s[^>]*)?\/?>|<!--/i;
 
+// Backticks SayText treats as code-span markers: a backtick preceded by an odd
+// number of backslashes is escaped and does not count. SayText.svelte implements
+// the same rule (a `\`` renders a literal backtick, `\\` a literal backslash),
+// so an escaped backtick is how authors write a literal one in prose fields.
+// Content currently contains no \` sequences (verified 2026-12-24), so aligning
+// the renderer to this matcher changes no shipped rendering.
+function unescapedBacktickCount(text: string): number {
+	let count = 0;
+	for (let i = 0; i < text.length; i++) {
+		if (text[i] !== '`') continue;
+		let backslashes = 0;
+		for (let j = i - 1; j >= 0 && text[j] === '\\'; j--) backslashes++;
+		if (backslashes % 2 === 0) count++;
+	}
+	return count;
+}
+
 // Deviation from design 3.7.3 blanket "<letter" ban: existing lessons use generics such as
 // <String> and <T> in say text (20 ranges). The player escapes all say text, so only real
 // HTML tags are rejected; generic-type angle brackets stay legal plain text.
 function checkSayRich(at: string, say: string): void {
-	if ((say.match(/`/g) ?? []).length % 2 === 1) fail(at, 'say has an unmatched backtick');
+	if (unescapedBacktickCount(say) % 2 === 1) fail(at, 'say has an unmatched backtick');
 	if ((say.split('**').length - 1) % 2 === 1) fail(at, 'say has an unmatched ** marker');
 	if (say.includes('](')) fail(at, 'say must not contain link syntax ](');
 	const lines = say.split('\n');
@@ -161,6 +178,53 @@ function checkWhyRich(at: string, text: string): void {
 	if ((text.match(/\]\(/g) ?? []).length !== found) fail(at, 'why has a malformed link (missing closing parenthesis)');
 }
 
+// Prose fields rendered through SayText (verified per renderer): SayText turns
+// backtick pairs into code spans, so an odd count is a broken rendering there.
+// Only fields a SayText consumer passes belong here. Fields rendered raw —
+// question, choices, caption, label/sub (diagram nodes), stageNotes, hint,
+// task, left/right/options/text/distractors (string lists), template, model,
+// accepted, and the lesson title — show backticks literally, so a legitimate
+// single backtick in one must not fail. Nested `why` fields (fill/recall
+// blanks, parsons distractors, match pairs) reach SayText via the `why` key.
+// `say` is deliberately absent: checkSayRich already owns it, along with the
+// richer say-only rules.
+const PROSE_KEYS = new Set([
+	'why', 'whyChosen', 'whyOthers', 'note', 'goal', 'explanation', 'bullets',
+]);
+
+interface ProseString {
+	path: string;
+	text: string;
+}
+
+function collectProseStrings(node: unknown, path: string, out: ProseString[], inProse = false): void {
+	if (typeof node === 'string') {
+		if (inProse) out.push({ path, text: node });
+		return;
+	}
+	if (Array.isArray(node)) {
+		// Prose string arrays (bullets, whyOthers) inherit the key context:
+		// their string elements are prose even though no key names them.
+		node.forEach((item, i) => collectProseStrings(item, path + '[' + i + ']', out, inProse));
+		return;
+	}
+	if (!node || typeof node !== 'object') return;
+	for (const [key, value] of Object.entries(node)) {
+		const keyPath = path === '' ? key : path + '.' + key;
+		collectProseStrings(value, keyPath, out, inProse || PROSE_KEYS.has(key));
+	}
+}
+
+function checkProseBackticks(lesson: Lesson, at: string): void {
+	// The lesson title renders raw (headings, lists), never via SayText, so it
+	// stays out of this check: a literal backtick in a title is legitimate.
+	const prose: ProseString[] = [];
+	for (let i = 0; i < lesson.steps.length; i++) collectProseStrings(lesson.steps[i], 'step[' + i + ']', prose);
+	for (const p of prose) {
+		const n = unescapedBacktickCount(p.text);
+		if (n % 2 === 1) fail(at, p.path + ': unbalanced backticks in prose (' + n + ' unescaped backtick' + (n === 1 ? '' : 's') + '); backtick pairs render as code spans');
+	}
+}
 
 // --- Beginner coverage rules R1-R8 ---
 // E1 backfill 2026-12-13 flipped R2 no-link, R3 duplicate-source, and R4 honest-minutes
@@ -1196,6 +1260,7 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 			if (sameArray(ids, s.solutionOrder)) fail(sat4, 'stageOrder presented order already equals solutionOrder; the task is already solved');
 		}
 	});
+	checkProseBackticks(lesson, at);
 	checkSequence(lesson, at);
 	checkExam(lesson, at);
 	// checkFirstUse mutates the set it is given; hand it a copy of the prefix
@@ -1205,6 +1270,10 @@ async function checkOneLesson(track: Track, lesson: Lesson, at: string, mod: Mod
 }
 
 async function main(): Promise<void> {
+	// Capabilities any lesson in the checked tree actually uses; the advisory at
+	// the end reports the schema-supported ones left over.
+	const usedStepTypes = new Set<string>();
+	const usedDiagramKinds = new Set<string>();
 	const trackIds = (await readdir(root, { withFileTypes: true }))
 		.filter((d) => d.isDirectory())
 		.map((d) => d.name)
@@ -1252,6 +1321,10 @@ async function main(): Promise<void> {
 				const lesson = lessonSinkStorage.run(sink, () => parseWith(lessonSchema, lessonForParse, at)) as Lesson | null;
 				if (!lesson) continue;
 				lessonsChecked++;
+				for (const step of lesson.steps) {
+					usedStepTypes.add(step.type);
+					if ('visual' in step) usedDiagramKinds.add(step.visual.kind);
+				}
 				trackLessonProbes.push({ id: lesson.id, concept: lesson.concept, probe: lesson.probe, at });
 				// Snapshot the track-seen prefix before this lesson, then fold this
 				// lesson's tokens in. This is the exact sequence the sequential loop
@@ -1319,6 +1392,13 @@ async function main(): Promise<void> {
 		console.log('FAILURES (' + failures.length + '):');
 		for (const f of failures) console.log('  ' + f);
 		process.exit(1);
+	}
+	// Advisory only: schema-supported capabilities no lesson in the checked tree
+	// uses yet. Never a failure and never part of the exit code.
+	const unusedStepTypes = STEP_TYPES.filter((t) => !usedStepTypes.has(t));
+	const unusedDiagramKinds = DIAGRAM_KINDS.filter((k) => !usedDiagramKinds.has(k));
+	if (unusedStepTypes.length > 0 || unusedDiagramKinds.length > 0) {
+		console.log('ADVISORY unused capabilities: step types ' + (unusedStepTypes.join(', ') || 'none') + '; diagram kinds ' + (unusedDiagramKinds.join(', ') || 'none'));
 	}
 	console.log('content:check PASS (skips: ' + skips.length + ', failures: 0)');
 }

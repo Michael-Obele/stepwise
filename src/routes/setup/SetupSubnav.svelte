@@ -79,7 +79,7 @@
 <div
 	class="sticky top-14 z-30 min-w-0 max-w-full border-b border-neutral-200 bg-white/80 backdrop-blur dark:border-pine-800 dark:bg-pine-950/80"
 >
-	<nav aria-label={label} class="mx-auto flex w-full max-w-3xl min-w-0 flex-nowrap items-center gap-1 overflow-x-auto px-4 py-2 md:flex-wrap md:overflow-visible">
+	<nav aria-label={label} class="mx-auto flex w-full max-w-4xl min-w-0 flex-nowrap items-center gap-1 overflow-x-auto px-4 py-2 md:flex-wrap md:overflow-visible">
 		{#each sections as section (section.id)}
 			<a
 				href={'#' + section.id}

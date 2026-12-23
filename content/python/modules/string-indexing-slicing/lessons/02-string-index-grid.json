@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "id": "02-string-index-grid",
+  "title": "See string indexes as a grid",
+  "concept": "index-slice-f-strings",
+  "prerequisites": ["index-slice-f-strings"],
+  "minutes": 9,
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#strings",
+    "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3/reference/expressions.html#slicings"
+  ],
+  "steps": [
+    {
+      "type": "say",
+      "say": "A string is a sequence of characters, each with an index. A grid view shows how the index counts from left to right."
+    },
+    {
+      "type": "showCode",
+      "say": "Read the indexes. Index 0 is the first character, slices use a start and an end, and -1 counts from the end.",
+      "lang": "python",
+      "code": "word = \"Python\"\nprint(word[0])\nprint(word[2])\nprint(word[1:4])\nprint(word[-1])",
+      "expectedOutput": "P\nt\nyth\nn",
+      "focus": [
+        {
+          "lines": [1, 1],
+          "note": "word holds six characters.",
+          "goal": "Store the string"
+        },
+        {
+          "lines": [2, 3],
+          "note": "Index 0 is the first character and index 2 is the third.",
+          "goal": "Pick single indexes"
+        },
+        {
+          "lines": [4, 5],
+          "note": "The slice stops before index 4, and -1 counts from the end.",
+          "goal": "Slice and count from the end"
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "say": "Lay the six characters out in rows of three. Each cell names its index and its character.",
+      "caption": "The string Python as an index grid",
+      "visual": {
+        "kind": "grid",
+        "cols": 3,
+        "nodes": [
+          {
+            "id": "c0",
+            "label": "0: P",
+            "sub": "first cell"
+          },
+          {
+            "id": "c1",
+            "label": "1: y",
+            "sub": "second cell"
+          },
+          {
+            "id": "c2",
+            "label": "2: t",
+            "sub": "third cell"
+          },
+          {
+            "id": "c3",
+            "label": "3: h",
+            "sub": "fourth cell"
+          },
+          {
+            "id": "c4",
+            "label": "4: o",
+            "sub": "fifth cell"
+          },
+          {
+            "id": "c5",
+            "label": "5: n",
+            "sub": "sixth cell"
+          }
+        ],
+        "edges": [],
+        "start": ["c0"],
+        "highlights": [
+          ["c0", "c1", "c2"],
+          ["c3", "c4", "c5"]
+        ]
+      },
+      "stageNotes": [
+        "The first row holds indexes 0, 1, and 2: P, y, and t.",
+        "The second row holds indexes 3, 4, and 5: h, o, and n."
+      ]
+    },
+    {
+      "type": "labelDiagram",
+      "say": "Now the letters are hidden. Place each letter on the cell with its index.",
+      "question": "Which letter belongs at each index of Python?",
+      "caption": "Index grid with the letters removed",
+      "why": "Indexes start at 0 and grow left to right, so index 0 holds P, index 1 holds y, and the last cell index 5 holds n. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)",
+      "visual": {
+        "kind": "grid",
+        "cols": 3,
+        "nodes": [
+          {
+            "id": "c0",
+            "label": "P",
+            "sub": "index 0"
+          },
+          {
+            "id": "c1",
+            "label": "y",
+            "sub": "index 1"
+          },
+          {
+            "id": "c2",
+            "label": "t",
+            "sub": "index 2"
+          },
+          {
+            "id": "c3",
+            "label": "h",
+            "sub": "index 3"
+          },
+          {
+            "id": "c4",
+            "label": "o",
+            "sub": "index 4"
+          },
+          {
+            "id": "c5",
+            "label": "n",
+            "sub": "index 5"
+          }
+        ],
+        "edges": [],
+        "start": ["c0"],
+        "highlights": [
+          ["c0", "c1", "c2"],
+          ["c3", "c4", "c5"]
+        ]
+      },
+      "distractors": ["Z", "a"]
+    },
+    {
+      "type": "predict",
+      "say": "Predict the two printed lines before running. One line is a slice and the other counts from the end.",
+      "lang": "python",
+      "code": "word = \"Python\"\nprint(word[1:4])\nprint(word[-2:])",
+      "question": "What does this program print?",
+      "choices": ["yth\non", "Pyt\non", "yth\nno"],
+      "answerIndex": 0,
+      "whyChosen": "Index 1 through 3 spells yth, and the last two characters are on. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)",
+      "whyOthers": [
+        "word[1:4] starts at 1, so the first letter P is left out. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)",
+        "word[-2:] keeps the characters in their original order, so it prints on, not no. [Python Tutorial: Strings](https://docs.python.org/3/tutorial/introduction.html#strings)"
+      ]
+    },
+    {
+      "type": "fill",
+      "say": "Complete the indexes. The first print shows the second character, and the second print shows the first two characters.",
+      "code": "word = \"Python\"\nprint(word[{{blank1}}])\nprint(word[:{{blank2}}])",
+      "expectedOutput": "y\nPy",
+      "blanks": [
+        {
+          "id": "blank1",
+          "choices": ["1", "0", "-1"],
+          "answerIndex": 0,
+          "why": "Index 1 is the second character, y. Index 0 gives the first character P, and index -1 gives the last character n."
+        },
+        {
+          "id": "blank2",
+          "choices": ["2", "1", "3"],
+          "answerIndex": 0,
+          "why": "word[:2] takes indexes before 2, which are P and y. Using 1 gives just P, and using 3 gives Pyt."
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "say": "Close by connecting indexes, slices, and the grid view.",
+      "bullets": [
+        "Each character sits at an index starting from 0.",
+        "An index picks one character and a slice picks a range.",
+        "A slice stops before its end index.",
+        "Negative indexes count from the end of the string."
+      ],
+      "nextConcept": null
+    }
+  ]
+}
