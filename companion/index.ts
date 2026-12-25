@@ -278,7 +278,7 @@ try {
 				const tokenProblem = tokenRejected(req);
 				if (tokenProblem) return tokenProblem;
 				if (origin && !originAllowed(origin)) {
-					if (autoPairOrigins && isLoopbackHost(boundHost)) {
+					if (autoPairOrigins) {
 						if (!allowedOrigins.includes(origin)) allowedOrigins.push(origin);
 						config.autoAllowPairedOrigins = true;
 						try {
@@ -531,14 +531,14 @@ if (!isLoopbackHost(boundHost)) {
 	}
 }
 if (isImplicitLoopbackActive()) {
-	console.log('Implicit loopback origins: active. On this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted, and pairing from a new origin with a valid token saves that origin to allowedOrigins automatically.');
+	console.log('Implicit loopback origins: active. On this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted.');
 } else {
-	console.log('Implicit loopback origins: inactive. Only origins listed in allowedOrigins are accepted; pairing from a new origin will not add it automatically, so an explicit allowlist is respected.');
+	console.log('Implicit loopback origins: inactive. Pages served from localhost, 127.0.0.1, or [::1] are not accepted unless listed in allowedOrigins.');
 }
 console.log('Config: ' + configFile);
 console.log('Content root: ' + contentRoot);
-if (isImplicitLoopbackActive()) {
-	console.log('Pairing from a new origin saves it to allowedOrigins automatically; no restart needed.');
+if (autoPairOrigins) {
+	console.log('Pairing from a new origin with a valid token saves it to allowedOrigins automatically (any bind); no restart needed.');
 } else {
 	console.log('To allow a browser origin, add it to allowedOrigins in ' + configFile + ', then restart.');
 }

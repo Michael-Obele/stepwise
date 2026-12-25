@@ -54,6 +54,7 @@
 	let tokenProblem = $state(false);
 	let outdatedProblem = $state(false);
 	let currentOrigin = $state("");
+	let pageKind = $state<"loopback" | "lan" | "public" | "">("");
 	// An https address (a tunnel in front of the companion) carries its own
 	// port, so the separate port field only applies to an http address.
 	let httpsHost = $derived(
@@ -109,6 +110,12 @@
 	}
 	onMount(async () => {
 		currentOrigin = window.location.origin;
+		const pageHostname = window.location.hostname.toLowerCase();
+		pageKind = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(pageHostname)
+			? "loopback"
+			: isPrivateLanHost(window.location.hostname)
+				? "lan"
+				: "public";
 		// A saved host wins; otherwise prefill from this page's hostname so a
 		// phone that opened the site via this PC's LAN address defaults to it.
 		const savedHost =
@@ -449,8 +456,20 @@
 		</div>
 	</div>
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
-		Use an https address when this page is https (for example a tunnel). A
-		home network address uses http.
+		{#if pageKind === "public"}
+			This site is deployed, so the address must point at your computer, not
+			this device. On the same Wi-Fi, type the LAN address the companion
+			printed at startup (for example 192.168.1.20). From anywhere, paste
+			your HTTPS tunnel address. Your browser may ask permission to reach
+			it; choose Allow.
+		{:else if pageKind === "lan"}
+			Same Wi-Fi: this defaults to the address this page was served from.
+			Use the LAN address printed by the companion at startup if the
+			computer differs.
+		{:else}
+			Use an https address when this page is https (for example a tunnel). A
+			home network address uses http.
+		{/if}
 	</p>
 	{#if hostProblem}
 		<p class="mt-2 text-xs text-amber-800 dark:text-amber-200" role="alert">
