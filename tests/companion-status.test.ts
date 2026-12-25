@@ -215,7 +215,7 @@ describe('probeCompanionStatus', () => {
 		expect(result.url).toBe('http://127.0.0.1:18923');
 		expect(result.origin).toBe('http://localhost:5175');
 		expect(companionStatusDetail(result)).toBe(
-			'Origin http://localhost:5175 is not allowed at http://127.0.0.1:18923. Add it to allowedOrigins and restart. Your saved address http://127.0.0.1:18977 did not answer.',
+			'Origin http://localhost:5175 is not allowed at http://127.0.0.1:18923. Pair from this site to save this origin automatically, or add it to allowedOrigins and restart. Your saved address http://127.0.0.1:18977 did not answer.',
 		);
 		expect(calls).toHaveLength(2);
 	});
@@ -346,7 +346,7 @@ describe('companionStatusDetail', () => {
 		expect(
 			companionStatusDetail({ kind: 'origin-not-allowed', url: 'http://127.0.0.1:18923' }),
 		).toBe(
-			'Origin is not allowed at http://127.0.0.1:18923. Add it to allowedOrigins and restart.',
+			'Origin is not allowed at http://127.0.0.1:18923. Pair from this site to save this origin automatically, or add it to allowedOrigins and restart.',
 		);
 	});
 
@@ -462,7 +462,7 @@ describe('companionStatusDetail fallback and token-check copy', () => {
 				savedUrl: 'http://127.0.0.1:18977',
 			}),
 		).toBe(
-			'Origin http://localhost:5175 is not allowed at http://127.0.0.1:18923. Add it to allowedOrigins and restart. Your saved address http://127.0.0.1:18977 did not answer.',
+			'Origin http://localhost:5175 is not allowed at http://127.0.0.1:18923. Pair from this site to save this origin automatically, or add it to allowedOrigins and restart. Your saved address http://127.0.0.1:18977 did not answer.',
 		);
 	});
 

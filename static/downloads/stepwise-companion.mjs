@@ -1347,7 +1347,7 @@ function originRejectedBody() {
 function originRejected(req) {
   const origin = req.headers.get("origin");
   if (!originAllowed(origin)) {
-    return jsonResponse(originRejectedBody(), 403, null);
+    return jsonResponse(originRejectedBody(), 403, null, origin ? { "access-control-allow-origin": origin, vary: "Origin" } : undefined);
   }
   return null;
 }
@@ -1357,7 +1357,8 @@ function tokenRejected(req) {
   const b = Buffer.from(config.token);
   const tokenOk = a.length === b.length && timingSafeEqual(a, b);
   if (!tokenOk) {
-    return jsonResponse({ error: "unauthorized", message: "Missing or wrong x-stepwise-token header." }, 401, req.headers.get("origin"));
+    const origin = req.headers.get("origin");
+    return jsonResponse({ error: "unauthorized", message: "Missing or wrong x-stepwise-token header." }, 401, null, origin ? { "access-control-allow-origin": origin, vary: "Origin" } : undefined);
   }
   return null;
 }
@@ -1370,17 +1371,13 @@ try {
       const url = new URL(req.url);
       const origin = req.headers.get("origin");
       if (req.method === "OPTIONS") {
-        if (!originAllowed(origin)) {
-          return jsonResponse(originRejectedBody(), 403, null);
-        }
         const headers = {
+          "access-control-allow-origin": origin ?? "*",
           "access-control-allow-methods": "GET, POST, OPTIONS",
           "access-control-allow-headers": "content-type, x-stepwise-token",
           "access-control-allow-private-network": "true",
           vary: "Origin"
         };
-        if (origin && originAllowed(origin))
-          headers["access-control-allow-origin"] = origin;
         return new Response(null, { status: 204, headers });
       }
       if (url.pathname === "/health" && req.method === "GET") {
@@ -1394,30 +1391,25 @@ try {
         if (tokenProblem)
           return tokenProblem;
         if (origin && !originAllowed(origin)) {
-          if (autoPairOrigins) {
-            if (!allowedOrigins.includes(origin))
-              allowedOrigins.push(origin);
+          if (!allowedOrigins.includes(origin))
+            allowedOrigins.push(origin);
+          if (autoPairOrigins)
             config.autoAllowPairedOrigins = true;
+          try {
+            const dir = dirname3(configFile);
+            await mkdir2(dir, { recursive: true, mode: 448 });
+            const tempPath = join2(dir, ".companion-" + randomBytes(6).toString("hex") + ".tmp");
             try {
-              const dir = dirname3(configFile);
-              await mkdir2(dir, { recursive: true, mode: 448 });
-              const tempPath = join2(dir, ".companion-" + randomBytes(6).toString("hex") + ".tmp");
-              try {
-                await writeFile2(tempPath, JSON.stringify({ port: config.port, token: config.token, allowedOrigins: [...allowedOrigins], autoAllowPairedOrigins: true }, null, 2) + `
+              await writeFile2(tempPath, JSON.stringify({ port: config.port, token: config.token, allowedOrigins: [...allowedOrigins], ...autoPairOrigins ? { autoAllowPairedOrigins: true } : {} }, null, 2) + `
 `, { mode: 384 });
-                await rename(tempPath, configFile);
-              } catch (err) {
-                await unlink(tempPath).catch(() => {});
-                throw err;
-              }
-              console.log("Paired origin saved to allowedOrigins: " + origin);
+              await rename(tempPath, configFile);
             } catch (err) {
-              console.warn("Warning: could not save paired origin " + origin + " to " + configFile + " (" + (err instanceof Error ? err.message : String(err)) + "). It will be allowed for this run only.");
+              await unlink(tempPath).catch(() => {});
+              throw err;
             }
-          } else {
-            const rejected = originRejected(req);
-            if (rejected)
-              return rejected;
+            console.log("Paired origin saved to allowedOrigins: " + origin);
+          } catch (err) {
+            console.warn("Warning: could not save paired origin " + origin + " to " + configFile + " (" + (err instanceof Error ? err.message : String(err)) + "). It will be allowed for this run only.");
           }
         }
         return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
@@ -1652,11 +1644,7 @@ if (isImplicitLoopbackActive()) {
 }
 console.log("Config: " + configFile);
 console.log("Content root: " + contentRoot);
-if (autoPairOrigins) {
-  console.log("Pairing from a new origin with a valid token saves it to allowedOrigins automatically (any bind); no restart needed.");
-} else {
-  console.log("To allow a browser origin, add it to allowedOrigins in " + configFile + ", then restart.");
-}
+console.log("Pairing from a new origin saves it to allowedOrigins automatically; no restart needed.");
 if (isLoopbackHost(boundHost))
   console.log("Phone or internet access: expose this companion over HTTPS (Tailscale Funnel or a tunnel \u2014 see Setup > Run code on the site). Never port-forward this plain http address.");
 if (created) {

@@ -637,7 +637,7 @@ export function companionStatusDetail(status: CompanionStatusDetailInput): strin
 				(status.origin
 					? 'Origin ' + status.origin + ' is not allowed at ' + at + '.'
 					: 'Origin is not allowed at ' + at + '.') +
-				' Add it to allowedOrigins and restart.' +
+				' Pair from this site to save this origin automatically, or add it to allowedOrigins and restart.' +
 				fallbackNote
 			);
 		}

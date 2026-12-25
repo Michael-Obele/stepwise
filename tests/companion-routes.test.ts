@@ -227,7 +227,8 @@ describe('companion routes', () => {
 		expect(result.body.error).toBe('origin-not-allowed');
 		expect(result.body.origin).toBeUndefined();
 		expect(result.body.configPath).toBeUndefined();
-		expect(result.headers['access-control-allow-origin']).toBeUndefined();
+		expect(result.headers['access-control-allow-origin']).toBe('https://evil.example');
+		expect(result.headers.vary).toBe('Origin');
 		expect(result.text).not.toContain(configPath);
 		expect(result.text).not.toContain('evil.example');
 	});
@@ -398,7 +399,7 @@ describe('companion routes', () => {
 		});
 		expect(result.status).toBe(403);
 		expect(result.body.error).toBe('origin-not-allowed');
-		expect(result.headers['access-control-allow-origin']).toBeUndefined();
+		expect(result.headers['access-control-allow-origin']).toBe('https://evil.example');
 	});
 
 	test('POST /sync with an invalid body gets 400 and a plain message', async () => {
@@ -605,22 +606,34 @@ describe('companion routes', () => {
 		}
 	});
 
-	test('pair-verify respects an explicit allowedOrigins allowlist (403, nothing persisted)', async () => {
+	test('pair-verify auto-adds an origin for an explicit allowlist config without enabling implicit loopback', async () => {
 		const isoConfig = join(tmpRoot, 'pair-explicit-config.json');
 		const iso = await startIsolatedCompanion(19003, isoConfig, ['https://allowed.example']);
 		try {
 			const result = await httpCall('POST', '/pair-verify', {
 				base: iso.base,
-				origin: 'https://other.example',
+				origin: 'https://new-prod.example',
 				token,
 				body: {},
 			});
-			expect(result.status).toBe(403);
-			expect(result.body.error).toBe('origin-not-allowed');
+			expect(result.status).toBe(200);
+			expect(result.body.ok).toBe(true);
+			const health = await httpCall('GET', '/health', { base: iso.base, origin: 'https://new-prod.example' });
+			expect(health.status).toBe(200);
 			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
-			expect(persisted.allowedOrigins).toEqual(['https://allowed.example']);
+			expect(persisted.allowedOrigins).toEqual(['https://allowed.example', 'https://new-prod.example']);
+			expect(persisted.autoAllowPairedOrigins).not.toBe(true);
 		} finally {
 			await stopCompanion(iso.proc);
+		}
+		const restarted = await startIsolatedCompanion(19003, isoConfig, [], { preserveConfig: true });
+		try {
+			const localhostAfterRestart = await httpCall('GET', '/health', { base: restarted.base, origin: 'http://localhost:5173' });
+			expect(localhostAfterRestart.status).toBe(403);
+			const healthAfterRestart = await httpCall('GET', '/health', { base: restarted.base, origin: 'https://new-prod.example' });
+			expect(healthAfterRestart.status).toBe(200);
+		} finally {
+			await stopCompanion(restarted.proc);
 		}
 	});
 
@@ -700,6 +713,36 @@ describe('companion routes', () => {
 			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
 			expect(persisted.allowedOrigins).toContain('https://prod.example');
 			expect(persisted.autoAllowPairedOrigins).toBe(true);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+	});
+
+	test('OPTIONS preflight and error responses reflect ACAO for unallowed origins (browser-readable errors)', async () => {
+		const isoConfig = join(tmpRoot, 'pair-cors-config.json');
+		const iso = await startIsolatedCompanion(19006, isoConfig, []);
+		try {
+			const preflight = await httpCall('OPTIONS', '/pair-verify', { base: iso.base, origin: 'https://new-prod.example' });
+			expect(preflight.status).toBe(204);
+			expect(preflight.headers['access-control-allow-origin']).toBe('https://new-prod.example');
+			expect(preflight.headers['access-control-allow-private-network']).toBe('true');
+			expect(preflight.headers['access-control-allow-methods']).toContain('POST');
+			expect(preflight.headers['access-control-allow-headers']).toContain('x-stepwise-token');
+			const health = await httpCall('GET', '/health', { base: iso.base, origin: 'https://new-prod.example' });
+			expect(health.status).toBe(403);
+			expect(health.body.error).toBe('origin-not-allowed');
+			expect(health.headers['access-control-allow-origin']).toBe('https://new-prod.example');
+			expect(health.headers.vary).toBe('Origin');
+			const wrongToken = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://new-prod.example',
+				token: 'wrong-token-wrong-token-wrong',
+				body: {},
+			});
+			expect(wrongToken.status).toBe(401);
+			expect(wrongToken.headers['access-control-allow-origin']).toBe('https://new-prod.example');
+			const healthAfter = await httpCall('GET', '/health', { base: iso.base, origin: 'https://new-prod.example' });
+			expect(healthAfter.status).toBe(403);
 		} finally {
 			await stopCompanion(iso.proc);
 		}
