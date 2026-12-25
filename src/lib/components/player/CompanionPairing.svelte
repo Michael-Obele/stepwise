@@ -16,6 +16,7 @@
 		getCompanionPort,
 		getCompanionToken,
 		normalizeCompanionHost,
+		normalizeTunnelAddress,
 		saveCompanionHost,
 		saveCompanionPort,
 		saveCompanionToken,
@@ -37,6 +38,7 @@
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { Input } from "#lib/components/ui/input/index.js";
 	import { Label } from "#lib/components/ui/label/index.js";
+	import * as Select from "#lib/components/ui/select/index.js";
 	let {
 		onTokenSaved,
 		forceOpen = false,
@@ -62,6 +64,21 @@
 	let qrDataUrl = $state("");
 	let qrOpen = $state(false);
 	let qrBusy = $state(false);
+	let qrService = $state<"tailscale" | "cloudflare" | "other">("tailscale");
+	let tunnelAddress = $state("");
+	const PAIR_TUNNEL_KEY = "stepwise-pair-tunnel-address";
+	const PAIR_TUNNEL_SERVICES = [
+		{ value: "tailscale", label: "Tailscale Serve or Funnel" },
+		{ value: "cloudflare", label: "Cloudflare Tunnel" },
+		{ value: "other", label: "Other HTTPS tunnel" },
+	] as const;
+	const tunnelPlaceholder = $derived(
+		qrService === "cloudflare"
+			? "https://your-tunnel.trycloudflare.com"
+			: qrService === "other"
+				? "https://tunnel.yourdomain.example"
+				: "https://your-machine.your-tailnet.ts.net",
+	);
 	// An https address (a tunnel in front of the companion) carries its own
 	// port, so the separate port field only applies to an http address.
 	let httpsHost = $derived(
@@ -84,6 +101,7 @@
 		const token = draft;
 		const host = draftHost;
 		const port = draftPort;
+		const tunnel = tunnelAddress;
 		if (!draftsLoaded || draftAutosaveSuppressed) return;
 		const timer = setTimeout(() => {
 			try {
@@ -96,6 +114,9 @@
 				if (Number.isFinite(port))
 					localStorage.setItem(DRAFT_PORT_KEY, String(port));
 				else localStorage.removeItem(DRAFT_PORT_KEY);
+				if (tunnel.trim().length > 0)
+					localStorage.setItem(PAIR_TUNNEL_KEY, tunnel);
+				else localStorage.removeItem(PAIR_TUNNEL_KEY);
 			} catch {
 				// Storage unavailable (private mode, quota): drafts simply do not persist.
 			}
@@ -243,6 +264,7 @@
 		// Token: saved token wins; otherwise the unsaved draft token.
 		const token = getCompanionToken();
 		draft = token ?? readDraft(DRAFT_TOKEN_KEY) ?? "";
+		tunnelAddress = readDraft(PAIR_TUNNEL_KEY) ?? "";
 		draftsLoaded = true;
 		if (token) {
 			status = "Companion token saved in this browser.";
@@ -397,6 +419,22 @@
 	async function generateQr() {
 		const token = draft.trim() || getCompanionToken();
 		if (!token) return;
+		const tunnel = tunnelAddress.trim()
+			? normalizeTunnelAddress(tunnelAddress)
+			: null;
+		if (tunnelAddress.trim() && !tunnel) {
+			toast.error(
+				"That tunnel address is not a valid HTTPS address. Paste the full https:// address your tunnel printed.",
+			);
+			return;
+		}
+		try {
+			if (tunnelAddress.trim().length > 0)
+				localStorage.setItem(PAIR_TUNNEL_KEY, tunnelAddress);
+			else localStorage.removeItem(PAIR_TUNNEL_KEY);
+		} catch {
+			// Storage unavailable: the tunnel address simply will not persist.
+		}
 		qrBusy = true;
 		try {
 			const address = splitCompanionAddress(draftHost);
@@ -422,6 +460,7 @@
 			}
 			const all = [
 				...new Set([
+					...(tunnel ? [tunnel] : []),
 					primary,
 					...lanAddresses.map((ip) => "http://" + ip + ":" + lanPort),
 				]),
@@ -562,6 +601,63 @@
 					Port comes from the https address.
 				</p>
 			{/if}
+		</div>
+		<div class="mt-3 w-full sm:basis-full">
+			<Label
+				for="pair-tunnel-service"
+				class="mb-1 block text-xs font-medium"
+			>
+				Phone tunnel service
+			</Label>
+			<Select.Root
+				type="single"
+				value={qrService}
+				onValueChange={(v) => {
+					if (v === "tailscale" || v === "cloudflare" || v === "other")
+						qrService = v;
+				}}
+				items={[...PAIR_TUNNEL_SERVICES]}
+			>
+				<Select.Trigger
+					id="pair-tunnel-service"
+					class="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				>
+					<Select.Value placeholder="Tailscale Serve or Funnel" />
+				</Select.Trigger>
+				<Select.Content>
+					{#each PAIR_TUNNEL_SERVICES as service (service.value)}<Select.Item
+							value={service.value}
+							label={service.label}>{service.label}</Select.Item
+						>{/each}
+				</Select.Content>
+			</Select.Root>
+			<div class="mt-2">
+				<Label
+					for="pair-tunnel-address"
+					class="mb-1 block text-xs font-medium"
+				>
+					Tunnel address (optional)
+				</Label>
+				<Input
+					id="pair-tunnel-address"
+					type="text"
+					bind:value={tunnelAddress}
+					oninput={() => (draftAutosaveSuppressed = false)}
+					aria-label="Tunnel address"
+					placeholder={tunnelPlaceholder}
+					inputmode="url"
+					autocapitalize="off"
+					autocomplete="off"
+					spellcheck="false"
+					class="min-h-11 w-full rounded-md border-neutral-300 bg-white px-3 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				/>
+			</div>
+			<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+				Paste the HTTPS address from your tunnel here and it goes first in
+				the QR code, so the phone pairs over the internet with nothing to
+				type. Leave empty to use the Companion address above plus LAN
+				addresses.
+			</p>
 		</div>
 		<div class="flex flex-col gap-2 min-[480px]:flex-row sm:contents">
 			<Button

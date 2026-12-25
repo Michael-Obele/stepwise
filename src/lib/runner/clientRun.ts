@@ -333,6 +333,25 @@ export function buildCompanionBaseUrl(
 	return 'http://' + effectiveHost + ':' + validCompanionPort(port);
 }
 
+/**
+ * Canonical HTTPS tunnel address for phone QR pairing, or null when the
+ * input is not a usable tunnel address. An https origin is canonicalized
+ * through buildCompanionBaseUrl (one trailing slash stripped, port kept);
+ * a bare host with no scheme is treated as https://host (lowercased).
+ * http origins, paths, spaces, and other garbage are rejected.
+ */
+export function normalizeTunnelAddress(input: string): string | null {
+	if (typeof input !== 'string') return null;
+	const trimmed = input.trim();
+	if (trimmed.length === 0) return null;
+	if (/^http:\/\//i.test(trimmed)) return null;
+	const split = splitCompanionAddress(trimmed);
+	if (split === null) return null;
+	if (split.host.startsWith('https://')) return buildCompanionBaseUrl(split.host);
+	// No scheme and split ok: a bare host pasted from a tunnel is https.
+	return 'https://' + split.host.toLowerCase();
+}
+
 export function getCompanionHost(): string {
 	if (typeof localStorage === 'undefined') return DEFAULT_COMPANION_HOST;
 	const host = localStorage.getItem(COMPANION_HOST_KEY);

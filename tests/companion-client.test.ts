@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, companionHealthAt, decodePairPayload, defaultCompanionHost, encodePairPayload, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, fetchCompanionDevices, formatDeviceLastSeen, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, companionHealthAt, decodePairPayload, defaultCompanionHost, encodePairPayload, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, normalizeTunnelAddress, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, fetchCompanionDevices, formatDeviceLastSeen, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
 import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
@@ -206,6 +206,59 @@ describe('splitCompanionAddress', () => {
 	test('invalid input is null', () => {
 		expect(splitCompanionAddress('https://abc.example/x')).toBeNull();
 		expect(splitCompanionAddress('bad host')).toBeNull();
+	});
+});
+
+describe('normalizeTunnelAddress', () => {
+	test('canonicalizes an https tunnel url and strips the trailing slash', () => {
+		expect(normalizeTunnelAddress('https://my-machine.tail7ca934.ts.net/')).toBe(
+			'https://my-machine.tail7ca934.ts.net',
+		);
+		expect(normalizeTunnelAddress('https://abc123.trycloudflare.com')).toBe(
+			'https://abc123.trycloudflare.com',
+		);
+	});
+
+	test('keeps an explicit https port', () => {
+		expect(normalizeTunnelAddress('https://tunnel.example:8443')).toBe(
+			'https://tunnel.example:8443',
+		);
+		expect(normalizeTunnelAddress('HTTPS://Example.COM:8443/')).toBe(
+			'https://example.com:8443',
+		);
+	});
+
+	test('treats a bare host as https and lowercases it', () => {
+		expect(normalizeTunnelAddress('node.tail7ca934.ts.net')).toBe(
+			'https://node.tail7ca934.ts.net',
+		);
+		expect(normalizeTunnelAddress('My-Machine.Tail7CA934.ts.net')).toBe(
+			'https://my-machine.tail7ca934.ts.net',
+		);
+	});
+
+	test('rejects http addresses', () => {
+		expect(normalizeTunnelAddress('http://tunnel.example')).toBeNull();
+		expect(normalizeTunnelAddress('http://192.168.1.20:18923')).toBeNull();
+	});
+
+	test('rejects garbage, spaces, and paths', () => {
+		for (const bad of [
+			'not a tunnel',
+			'bad host.example',
+			'https://tunnel.example/path',
+			'https://tunnel.example?x=1',
+			'https://user@tunnel.example',
+			'ftp://tunnel.example',
+			'https://',
+		]) {
+			expect(normalizeTunnelAddress(bad)).toBeNull();
+		}
+	});
+
+	test('empty input is null', () => {
+		expect(normalizeTunnelAddress('')).toBeNull();
+		expect(normalizeTunnelAddress('   ')).toBeNull();
 	});
 });
 
