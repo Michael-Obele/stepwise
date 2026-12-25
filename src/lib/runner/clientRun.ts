@@ -196,6 +196,61 @@ export async function companionFetch(url: string, init?: RequestInit): Promise<R
 	return fetch(request);
 }
 
+export interface CompanionDevice {
+	id: string;
+	origin: string;
+	kind: 'mobile' | 'tablet' | 'desktop' | 'unknown';
+	label: string;
+	userAgent: string;
+	firstSeen: number;
+	lastSeen: number;
+}
+
+export async function fetchCompanionDevices(
+	baseUrl: string = companionBaseUrl(),
+	token: string | null = getCompanionToken(),
+): Promise<CompanionDevice[] | null> {
+	const trimmedToken = token?.trim() ?? '';
+	if (trimmedToken.length === 0) return null;
+	try {
+		const response = await companionFetch(stripTrailingSlashes(baseUrl) + '/devices', {
+			headers: { 'x-stepwise-token': trimmedToken },
+			signal: AbortSignal.timeout(8000),
+		});
+		if (!response.ok) return null;
+		const body = (await response.json()) as { devices?: unknown };
+		if (!Array.isArray(body?.devices)) return null;
+		const devices: CompanionDevice[] = [];
+		for (const entry of body.devices) {
+			if (!entry || typeof entry !== 'object') continue;
+			const e = entry as Record<string, unknown>;
+			if (typeof e.id !== 'string' || typeof e.label !== 'string' || typeof e.origin !== 'string' || typeof e.lastSeen !== 'number') continue;
+			devices.push({
+				id: e.id,
+				origin: e.origin,
+				kind: e.kind === 'mobile' || e.kind === 'tablet' || e.kind === 'desktop' ? e.kind : 'unknown',
+				label: e.label,
+				userAgent: typeof e.userAgent === 'string' ? e.userAgent : '',
+				firstSeen: typeof e.firstSeen === 'number' ? e.firstSeen : e.lastSeen,
+				lastSeen: e.lastSeen,
+			});
+		}
+		return devices;
+	} catch {
+		return null;
+	}
+}
+
+export function formatDeviceLastSeen(lastSeen: number, now: number = Date.now()): string {
+	const seconds = Math.floor(Math.max(0, now - lastSeen) / 1000);
+	if (seconds < 60) return 'just now';
+	const minutes = Math.floor(seconds / 60);
+	if (minutes < 60) return minutes + 'm ago';
+	const hours = Math.floor(minutes / 60);
+	if (hours < 24) return hours + 'h ago';
+	return Math.floor(hours / 24) + 'd ago';
+}
+
 /**
  * Companion host to prefill in pairing for a page served from pageHostname.
  * Loopback page hostnames (localhost, 127.0.0.1, ::1, [::1]) default to

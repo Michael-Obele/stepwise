@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, fetchCompanionDevices, formatDeviceLastSeen, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
 import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
@@ -590,5 +590,97 @@ describe('companionFetch', () => {
 		expect(calls).toHaveLength(1);
 		expect(typeof calls[0]).toBe('string');
 		expect(calls[0]).toBe('https://tunnel.example/health');
+	});
+});
+
+describe('fetchCompanionDevices', () => {
+	interface RecordedDeviceCall {
+		url: string;
+		token: string | null;
+	}
+
+	// Handles both companionFetch shapes: a Request (loopback space declared)
+	// and a plain (url, init) call.
+	function stubDevicesFetch(status: number, body: unknown): RecordedDeviceCall[] {
+		const calls: RecordedDeviceCall[] = [];
+		globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+			const isRequest = input instanceof Request;
+			const url = isRequest ? input.url : String(input);
+			const headers = isRequest ? input.headers : new Headers(init?.headers);
+			calls.push({ url, token: headers.get('x-stepwise-token') });
+			return new Response(JSON.stringify(body), {
+				status,
+				headers: { 'content-type': 'application/json' },
+			});
+		}) as typeof fetch;
+		return calls;
+	}
+
+	const validDevice = {
+		id: 'dev-1',
+		origin: 'https://stepws.example',
+		kind: 'mobile',
+		label: 'Phone · Android',
+		userAgent: 'Mozilla/5.0 (Linux; Android 16)',
+		firstSeen: 1000,
+		lastSeen: 2000,
+	};
+
+	test('happy path sends the token header and returns parsed devices', async () => {
+		const calls = stubDevicesFetch(200, { devices: [validDevice] });
+		const devices = await fetchCompanionDevices('http://127.0.0.1:18923', 'token-1234567890');
+		expect(devices).toEqual([validDevice]);
+		expect(calls).toEqual([{ url: 'http://127.0.0.1:18923/devices', token: 'token-1234567890' }]);
+	});
+
+	test('wrong status returns null', async () => {
+		stubDevicesFetch(401, { error: 'unauthorized' });
+		expect(await fetchCompanionDevices('https://tunnel.example', 'wrong-token')).toBeNull();
+	});
+
+	test('missing token returns null without calling fetch', async () => {
+		let called = false;
+		globalThis.fetch = (async () => {
+			called = true;
+			throw new Error('fetch must not be called without a token');
+		}) as typeof fetch;
+		expect(await fetchCompanionDevices('https://tunnel.example', null)).toBeNull();
+		expect(await fetchCompanionDevices('https://tunnel.example', '   ')).toBeNull();
+		expect(called).toBe(false);
+	});
+
+	test('malformed entries are filtered and unknown kinds coerced', async () => {
+		stubDevicesFetch(200, {
+			devices: [
+				validDevice,
+				{ id: 'dev-2', origin: 'https://x.example', lastSeen: 5 },
+				{ id: 'dev-3', label: 'Bad time', origin: 'https://x.example', lastSeen: 'recently' },
+				{ label: 'No id', origin: 'https://x.example', lastSeen: 5 },
+				'not-an-object',
+				{ id: 'dev-4', label: 'Odd kind', origin: 'https://x.example', kind: 'fridge', lastSeen: 7 },
+			],
+		});
+		const devices = await fetchCompanionDevices('https://tunnel.example', 'token-1234567890');
+		expect(devices).toEqual([
+			validDevice,
+			{ id: 'dev-4', origin: 'https://x.example', kind: 'unknown', label: 'Odd kind', userAgent: '', firstSeen: 7, lastSeen: 7 },
+		]);
+	});
+});
+
+describe('formatDeviceLastSeen', () => {
+	const now = 1_700_000_000_000;
+	test('under a minute is just now', () => {
+		expect(formatDeviceLastSeen(now - 30_000, now)).toBe('just now');
+	});
+	test('minutes', () => {
+		expect(formatDeviceLastSeen(now - 5 * 60_000, now)).toBe('5m ago');
+		expect(formatDeviceLastSeen(now - 60_000, now)).toBe('1m ago');
+	});
+	test('hours', () => {
+		expect(formatDeviceLastSeen(now - 2 * 3_600_000, now)).toBe('2h ago');
+	});
+	test('days', () => {
+		expect(formatDeviceLastSeen(now - 3 * 86_400_000, now)).toBe('3d ago');
 	});
 });

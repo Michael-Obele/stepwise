@@ -37,7 +37,12 @@
 		ProgressExport,
 		ReducedMotion,
 	} from "#lib/progress/exportImport";
-	import { getCompanionToken } from "#lib/runner/clientRun";
+	import {
+		fetchCompanionDevices,
+		formatDeviceLastSeen,
+		getCompanionToken,
+	} from "#lib/runner/clientRun";
+	import type { CompanionDevice } from "#lib/runner/clientRun";
 	import { syncProgressWithCompanion } from "#lib/runner/progressSync";
 	import {
 		companionStatus,
@@ -66,6 +71,12 @@
 	let companionChecking = $state(false);
 	let syncing = $state(false);
 	let syncMessage = $state("");
+	let devices = $state<CompanionDevice[]>([]);
+	const DEVICES_SEEN_KEY = "stepwise-known-device-ids";
+	let devicesTimer: ReturnType<typeof setInterval> | undefined;
+	const currentOrigin = $derived(
+		typeof window !== "undefined" ? window.location.origin : "",
+	);
 	let autoSyncRan = false;
 	let setupOpen = $state(true);
 	let openTracks = $state<Record<string, boolean>>({});
@@ -123,6 +134,15 @@
 	// appears in this list without a full page reload.
 	onMount(() => {
 		void invalidateAll().catch(() => {});
+	});
+
+	// Poll for newly pairing devices so a phone joining gets a "connected"
+	// toast with a Sync now action; the first fetch only seeds the known set.
+	onMount(() => {
+		devicesTimer = setInterval(() => void refreshDevices(true), 30000);
+		return () => {
+			if (devicesTimer) clearInterval(devicesTimer);
+		};
 	});
 
 	onMount(() => {
@@ -236,6 +256,54 @@
 			syncMessage =
 				"Progress synced, but this page could not reload it. Refresh to see it.";
 		}
+	}
+
+	// Refresh the companion device list for the Sync card. A null fetch keeps
+	// the old list. New device ids announce only when the known set was
+	// seeded by an earlier fetch; the first-ever fetch seeds silently.
+	async function refreshDevices(announceNew: boolean): Promise<void> {
+		const fetched = await fetchCompanionDevices(
+			companionStatus.url ?? undefined,
+		);
+		if (fetched === null) return;
+		let known: string[] = [];
+		let seeded = false;
+		try {
+			const raw = localStorage.getItem(DEVICES_SEEN_KEY);
+			seeded = raw !== null;
+			if (raw !== null) {
+				const parsed: unknown = JSON.parse(raw);
+				if (Array.isArray(parsed))
+					known = parsed.filter(
+						(x): x is string => typeof x === "string",
+					);
+			}
+		} catch {
+			known = [];
+		}
+		const knownSet = new Set(known);
+		if (announceNew && seeded) {
+			for (const d of fetched) {
+				if (knownSet.has(d.id)) continue;
+				toast.success(d.label + " connected.", {
+					action: {
+						label: "Sync now",
+						onClick: () => void syncNow(),
+					},
+				});
+			}
+		}
+		try {
+			localStorage.setItem(
+				DEVICES_SEEN_KEY,
+				JSON.stringify([
+					...new Set([...known, ...fetched.map((d) => d.id)]),
+				]),
+			);
+		} catch {
+			// Storage unavailable: the list still updates for this page load.
+		}
+		devices = fetched;
 	}
 
 	let finishedRecords = $state<FinishedRecord[]>([]);
@@ -412,6 +480,7 @@
 		if (!getCompanionToken()) return;
 		autoSyncRan = true;
 		void syncNow({ silent: true });
+		void refreshDevices(false);
 	});
 
 	function saveAiSettings(): void {
@@ -1034,6 +1103,7 @@
 					<CompanionPairing
 						onTokenSaved={() => {
 							tokenSaved = !!getCompanionToken();
+							void refreshDevices(false);
 						}}
 					/>
 					<div
@@ -1081,6 +1151,22 @@
 								>
 									{syncMessage}
 								</p>
+							</div>
+						{/if}
+						{#if devices.length > 0}
+							<div class="mt-3">
+								<h5 class="text-sm font-medium">Connected devices</h5>
+								<ul
+									class="mt-1 list-disc space-y-1 pl-5 text-sm text-neutral-600 dark:text-neutral-400"
+								>
+									{#each devices as d (d.id)}
+										<li>
+											{d.label}{d.origin === currentOrigin
+												? " (this device)"
+												: ""} · last seen {formatDeviceLastSeen(d.lastSeen)}
+										</li>
+									{/each}
+								</ul>
 							</div>
 						{/if}
 						<p

@@ -25,12 +25,13 @@ interface HttpResult {
 function httpCall(
 	method: string,
 	path: string,
-	options?: { origin?: string; token?: string; body?: unknown; base?: string },
+	options?: { origin?: string; token?: string; body?: unknown; base?: string; userAgent?: string },
 ): Promise<HttpResult> {
 	return new Promise((resolvePromise, rejectPromise) => {
 		const headers: Record<string, string> = {};
 		if (options?.origin) headers.origin = options.origin;
 		if (options?.token) headers['x-stepwise-token'] = options.token;
+		if (options?.userAgent) headers['user-agent'] = options.userAgent;
 		if (options?.body !== undefined) headers['content-type'] = 'application/json';
 		const req = httpRequest((options?.base ?? base) + path, { method, headers }, (res) => {
 			const chunks: Buffer[] = [];
@@ -745,6 +746,105 @@ describe('companion routes', () => {
 			expect(healthAfter.status).toBe(403);
 		} finally {
 			await stopCompanion(iso.proc);
+		}
+	});
+
+	test('pair-verify records devices, GET /devices lists them most-recent-first, and they survive a restart', async () => {
+		const devicesDir = join(tmpRoot, 'devices-case');
+		await mkdir(devicesDir, { recursive: true });
+		const isoConfig = join(devicesDir, 'companion.json');
+		const iso = await startIsolatedCompanion(19007, isoConfig, []);
+		const iphoneUA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+		const desktopUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+		let mobileId = '';
+		try {
+			const pairedMobile = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod.example',
+				token,
+				userAgent: iphoneUA,
+				body: {},
+			});
+			expect(pairedMobile.status).toBe(200);
+			const afterMobile = await httpCall('GET', '/devices', { base: iso.base, origin: 'https://prod.example', token });
+			expect(afterMobile.status).toBe(200);
+			expect(afterMobile.body.devices).toHaveLength(1);
+			expect(afterMobile.body.devices[0]).toMatchObject({
+				origin: 'https://prod.example',
+				kind: 'mobile',
+				label: 'Phone · prod.example',
+				userAgent: iphoneUA,
+			});
+			expect(typeof afterMobile.body.devices[0].id).toBe('string');
+			expect(afterMobile.body.devices[0].id.length).toBe(16);
+			mobileId = afterMobile.body.devices[0].id;
+			expect(typeof afterMobile.body.devices[0].firstSeen).toBe('number');
+			expect(afterMobile.body.devices[0].lastSeen).toBeGreaterThanOrEqual(afterMobile.body.devices[0].firstSeen);
+
+			const pairedAgain = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod.example',
+				token,
+				userAgent: iphoneUA,
+				body: {},
+			});
+			expect(pairedAgain.status).toBe(200);
+			const afterAgain = await httpCall('GET', '/devices', { base: iso.base, origin: 'https://prod.example', token });
+			expect(afterAgain.status).toBe(200);
+			expect(afterAgain.body.devices).toHaveLength(1);
+			expect(afterAgain.body.devices[0].id).toBe(mobileId);
+
+			const devicesPath = join(devicesDir, 'devices.json');
+			const storedDevices = JSON.parse(await readFile(devicesPath, 'utf8'));
+			expect(Array.isArray(storedDevices)).toBe(true);
+			expect(storedDevices).toHaveLength(1);
+			expect(storedDevices[0].id).toBe(mobileId);
+			expect((await stat(devicesPath)).mode & 0o777).toBe(0o600);
+
+			const wrongToken = await httpCall('GET', '/devices', {
+				base: iso.base,
+				origin: 'https://prod.example',
+				token: 'wrong-token-wrong-token-wrong',
+			});
+			expect(wrongToken.status).toBe(401);
+			expect(wrongToken.body.error).toBe('unauthorized');
+			const unallowed = await httpCall('GET', '/devices', { base: iso.base, origin: 'https://evil.example', token });
+			expect(unallowed.status).toBe(403);
+			expect(unallowed.body.error).toBe('origin-not-allowed');
+			expect(unallowed.headers['access-control-allow-origin']).toBe('https://evil.example');
+
+			await Bun.sleep(10);
+			const pairedDesktop = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://desktop.example',
+				token,
+				userAgent: desktopUA,
+				body: {},
+			});
+			expect(pairedDesktop.status).toBe(200);
+			const afterDesktop = await httpCall('GET', '/devices', { base: iso.base, origin: 'https://desktop.example', token });
+			expect(afterDesktop.status).toBe(200);
+			expect(afterDesktop.body.devices).toHaveLength(2);
+			expect(afterDesktop.body.devices[0]).toMatchObject({
+				origin: 'https://desktop.example',
+				kind: 'desktop',
+				label: 'Computer · desktop.example',
+				userAgent: desktopUA,
+			});
+			expect(afterDesktop.body.devices[1].id).toBe(mobileId);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+		const restarted = await startIsolatedCompanion(19007, isoConfig, [], { preserveConfig: true });
+		try {
+			const afterRestart = await httpCall('GET', '/devices', { base: restarted.base, origin: 'https://prod.example', token });
+			expect(afterRestart.status).toBe(200);
+			expect(afterRestart.body.devices).toHaveLength(2);
+			expect(afterRestart.body.devices[0].kind).toBe('desktop');
+			expect(afterRestart.body.devices[1].id).toBe(mobileId);
+			expect(afterRestart.body.devices[1].label).toBe('Phone · prod.example');
+		} finally {
+			await stopCompanion(restarted.proc);
 		}
 	});
 });

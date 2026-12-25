@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
@@ -193,6 +193,117 @@ function withSyncLock<T>(fn: () => Promise<T>): Promise<T> {
 	return run;
 }
 
+type CompanionDevice = { id: string; origin: string; kind: 'mobile' | 'tablet' | 'desktop' | 'unknown'; label: string; userAgent: string; firstSeen: number; lastSeen: number };
+
+const devicesPath = join(dirname(configFile), 'devices.json');
+const devices = new Map<string, CompanionDevice>();
+
+function classifyDevice(userAgent: string): CompanionDevice['kind'] {
+	if (/ipad|tablet/i.test(userAgent)) return 'tablet';
+	if (/mobi|android|iphone|ipod/i.test(userAgent)) return 'mobile';
+	if (/windows|macintosh|linux|x11|cros/i.test(userAgent)) return 'desktop';
+	return 'unknown';
+}
+
+function deviceLabel(kind: CompanionDevice['kind'], origin: string): string {
+	const kindLabels: Record<CompanionDevice['kind'], string> = { mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer', unknown: 'Device' };
+	let host: string;
+	try {
+		host = new URL(origin).hostname;
+	} catch {
+		host = origin;
+	}
+	return kindLabels[kind] + ' · ' + host;
+}
+
+async function writeDevicesStore(sorted: CompanionDevice[]): Promise<void> {
+	const dir = dirname(devicesPath);
+	await mkdir(dir, { recursive: true, mode: 0o700 });
+	const tempPath = join(dir, '.devices-' + randomBytes(6).toString('hex') + '.tmp');
+	try {
+		await writeFile(tempPath, JSON.stringify(sorted, null, 2) + '\n', { mode: 0o600 });
+		await rename(tempPath, devicesPath);
+	} catch (err) {
+		await unlink(tempPath).catch(() => {});
+		throw err;
+	}
+}
+
+let deviceQueue: Promise<unknown> = Promise.resolve();
+function queuePersist(): Promise<void> {
+	const run = deviceQueue.then(async () => {
+		try {
+			await writeDevicesStore([...devices.values()].sort((a, b) => b.lastSeen - a.lastSeen));
+		} catch (err) {
+			console.warn('Warning: could not save devices to ' + devicesPath + ' (' + (err instanceof Error ? err.message : String(err)) + ').');
+		}
+	});
+	deviceQueue = run.catch(() => {});
+	return run;
+}
+
+let devicesLoadPromise: Promise<void> | null = null;
+function loadDevices(): Promise<void> {
+	if (!devicesLoadPromise) {
+		devicesLoadPromise = (async () => {
+			let text: string;
+			try {
+				text = await readFile(devicesPath, 'utf8');
+			} catch (err) {
+				if ((err as NodeJS.ErrnoException).code === 'ENOENT') return;
+				console.warn('Warning: device store ' + devicesPath + ' could not be read (' + (err instanceof Error ? err.message : String(err)) + '). Starting with no devices.');
+				return;
+			}
+			try {
+				const parsed = JSON.parse(text) as unknown;
+				const list = Array.isArray(parsed) ? parsed : (parsed as { devices?: unknown } | null)?.devices;
+				if (!Array.isArray(list)) throw new Error('expected an array of devices');
+				for (const entry of list) {
+					if (typeof entry !== 'object' || entry === null) continue;
+					const candidate = entry as Partial<CompanionDevice>;
+					if (typeof candidate.id !== 'string' || candidate.id.length === 0 || typeof candidate.origin !== 'string') continue;
+					const userAgent = typeof candidate.userAgent === 'string' ? candidate.userAgent : '';
+					const kind: CompanionDevice['kind'] =
+						candidate.kind === 'mobile' || candidate.kind === 'tablet' || candidate.kind === 'desktop' || candidate.kind === 'unknown' ? candidate.kind : classifyDevice(userAgent);
+					devices.set(candidate.id, {
+						id: candidate.id,
+						origin: candidate.origin,
+						kind,
+						label: typeof candidate.label === 'string' && candidate.label.length > 0 ? candidate.label : deviceLabel(kind, candidate.origin),
+						userAgent,
+						firstSeen: typeof candidate.firstSeen === 'number' && Number.isFinite(candidate.firstSeen) ? candidate.firstSeen : 0,
+						lastSeen: typeof candidate.lastSeen === 'number' && Number.isFinite(candidate.lastSeen) ? candidate.lastSeen : 0,
+					});
+				}
+			} catch (err) {
+				console.warn('Warning: device store ' + devicesPath + ' is unreadable (' + (err instanceof Error ? err.message : String(err)) + '). Starting with no devices.');
+				devices.clear();
+			}
+		})();
+	}
+	return devicesLoadPromise;
+}
+
+async function recordDevice(req: Request): Promise<void> {
+	const origin = req.headers.get('origin');
+	if (!origin) return;
+	await loadDevices();
+	const userAgent = req.headers.get('user-agent') ?? '';
+	const id = createHash('sha256').update(origin + '|' + userAgent).digest('hex').slice(0, 16);
+	const now = Date.now();
+	const existing = devices.get(id);
+	if (!existing) {
+		const kind = classifyDevice(userAgent);
+		const label = deviceLabel(kind, origin);
+		devices.set(id, { id, origin, kind, label, userAgent, firstSeen: now, lastSeen: now });
+		console.log('Device connected: ' + label + ' (' + origin + ')');
+		await queuePersist();
+	} else if (now - existing.lastSeen > 60_000) {
+		existing.lastSeen = now;
+		await queuePersist();
+	}
+}
+
 function isImplicitLoopbackActive(): boolean {
 	return autoPairOrigins && isLoopbackHost(boundHost);
 }
@@ -276,6 +387,15 @@ try {
 				if (rejected) return rejected;
 				return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
 			}
+			if (url.pathname === '/devices' && req.method === 'GET') {
+				const originProblem = originRejected(req);
+				if (originProblem) return originProblem;
+				const tokenProblem = tokenRejected(req);
+				if (tokenProblem) return tokenProblem;
+				await loadDevices();
+				const sortedDevices = [...devices.values()].sort((a, b) => b.lastSeen - a.lastSeen);
+				return jsonResponse({ devices: sortedDevices }, 200, origin);
+			}
 			if (url.pathname === '/pair-verify' && req.method === 'POST') {
 				const tokenProblem = tokenRejected(req);
 				if (tokenProblem) return tokenProblem;
@@ -301,6 +421,7 @@ try {
 						console.warn('Warning: could not save paired origin ' + origin + ' to ' + configFile + ' (' + (err instanceof Error ? err.message : String(err)) + '). It will be allowed for this run only.');
 					}
 				}
+				await recordDevice(req);
 				return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
 			}
 			if (url.pathname === '/run' && req.method === 'POST') {
@@ -322,6 +443,7 @@ try {
 				if (typeof profile !== 'string' || !PROFILES.includes(profile as ProfileName) || typeof code !== 'string' || code.length > MAX_CODE || !isValidTestFiles(body.testFiles) || !isValidProjectFiles(body.files) || !isValidArgv(body.argv) || !isValidStdin(body.stdin) || !isValidDemoMain(body.demoMain)) {
 					return jsonResponse({ error: 'invalid-request', message: 'Body needs {profile, code} with code at most 1 MB, valid testFiles, optional files (at most 50 files, each at most 1 MB, 8 MB total, relative paths), argv (at most 8 strings), stdin (at most 10 KB), and optional demoMain (at most 16000 characters, cannot combine with testFiles).' }, 400, origin);
 				}
+				await recordDevice(req);
 				const result = await runProfile(profile as ProfileName, { code, testFiles: body.testFiles, files: body.files, argv: body.argv, stdin: body.stdin, demoMain: body.demoMain });
 				return jsonResponse(result, 200, origin);
 			}
@@ -477,6 +599,7 @@ try {
 						await writeSyncStore(merged);
 						return { merged, counts: progressCounts(merged) };
 					});
+					await recordDevice(req);
 					return jsonResponse({ ok: true, merged: result.merged, counts: result.counts }, 200, origin);
 				} catch (err) {
 					// The body stays generic: a raw error can carry absolute paths
