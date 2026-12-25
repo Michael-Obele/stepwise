@@ -45,6 +45,8 @@
 	import { runnerStatus } from "#lib/remote/index";
 	import { getCompanionToken } from "#lib/runner/clientRun";
 	import { companionStatus } from "#lib/runner/companionStatus.svelte";
+	import { syncProgressWithCompanion } from "#lib/runner/progressSync";
+	import { toast } from "svelte-sonner";
 	import { runnerReadyForLanguage } from "#lib/runner/setupHint";
 	import SetupHint from "./SetupHint.svelte";
 	import { Button } from "#lib/components/ui/button/index.js";
@@ -86,6 +88,8 @@
 		if (!storageFailed) storageFailed = true;
 	}
 	let previouslyFinished = $state(false);
+	let syncingProgress = $state(false);
+	let syncProgressMessage = $state("");
 	// Review start (set once at hydration when ?review=1 overrides the entry
 	// step on a finished lesson); -1 is no override, banner stays hidden.
 	let reviewStartApplied = $state(-1);
@@ -286,6 +290,42 @@
 		// and step lookup all derive from it, so it must never sit past the
 		// last step once the lesson is finished.
 		index = Math.min(index, Math.max(0, lesson.steps.length - 1));
+	}
+
+	async function syncProgressFromComplete(): Promise<void> {
+		if (syncingProgress) return;
+		if (!getCompanionToken()) {
+			syncProgressMessage =
+				"Pair the companion first (Companion box in a code step, or Dashboard), then sync here.";
+			toast.error(syncProgressMessage);
+			return;
+		}
+		syncingProgress = true;
+		syncProgressMessage = "";
+		try {
+			const result = await syncProgressWithCompanion();
+			if (result.kind === "ok") {
+				syncProgressMessage =
+					"Synced: " +
+					result.counts.finished +
+					(result.counts.finished === 1
+						? " finished lesson, "
+						: " finished lessons, ") +
+					result.counts.answers +
+					(result.counts.answers === 1 ? " answer." : " answers.");
+				toast.success(syncProgressMessage);
+			} else {
+				syncProgressMessage = result.message;
+				toast.error(result.message);
+			}
+		} catch (err) {
+			syncProgressMessage =
+				"Progress sync failed: " +
+				(err instanceof Error ? err.message : String(err));
+			toast.error(syncProgressMessage);
+		} finally {
+			syncingProgress = false;
+		}
 	}
 
 	onMount(async () => {
@@ -2320,6 +2360,25 @@
 					Keep a copy. Clearing browser data deletes progress on this
 					device.
 				</p>
+			{/if}
+			{#if recordProgress}
+				<Button
+					type="button"
+					variant="outline"
+					onclick={() => void syncProgressFromComplete()}
+					disabled={syncingProgress}
+					class="min-h-11 rounded-lg border-neutral-300 bg-white px-4 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-pine-800 dark:bg-pine-800 dark:text-neutral-100"
+				>
+					{syncingProgress ? "Syncing…" : "Sync progress"}
+				</Button>
+				{#if syncProgressMessage}
+					<p
+						class="w-full text-sm text-neutral-600 dark:text-neutral-400"
+						aria-live="polite"
+					>
+						{syncProgressMessage}
+					</p>
+				{/if}
 			{/if}
 			{#if !embedded}<a
 					href={moduleHref}
