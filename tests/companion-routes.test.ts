@@ -87,6 +87,70 @@ async function pollHealth(): Promise<HttpResult> {
 	);
 }
 
+type IsolatedCompanion = { proc: ReturnType<typeof Bun.spawn>; base: string };
+
+async function startIsolatedCompanion(portNum: number, cfgPath: string, allowedOrigins: string[], options?: { preserveConfig?: boolean }): Promise<IsolatedCompanion> {
+	if (!options?.preserveConfig) {
+		await writeFile(cfgPath, JSON.stringify({ port: portNum, token, allowedOrigins }, null, 2) + '\n', { mode: 0o600 });
+	}
+	const isoBase = 'http://127.0.0.1:' + portNum;
+	const isoProc = Bun.spawn(['bun', join(repoRoot, 'companion/index.ts')], {
+		cwd: repoRoot,
+		env: {
+			...process.env,
+			STEPWISE_COMPANION_CONFIG: cfgPath,
+			STEPWISE_COMPANION_PORT: String(portNum),
+			STEPWISE_CONTENT_ROOT: contentRoot,
+		},
+		stdout: 'pipe',
+		stderr: 'pipe',
+	});
+	const deadline = Date.now() + 5000;
+	let healthy = false;
+	while (Date.now() < deadline) {
+		try {
+			const probe = await httpCall('GET', '/health', { base: isoBase });
+			if (probe.status === 200) {
+				healthy = true;
+				break;
+			}
+		} catch {
+			/* companion not up yet */
+		}
+		await Bun.sleep(100);
+	}
+	if (!healthy) {
+		try {
+			isoProc.kill('SIGKILL');
+		} catch {
+			/* already gone */
+		}
+		throw new Error('isolated companion on port ' + portNum + ' did not become healthy');
+	}
+	return { proc: isoProc, base: isoBase };
+}
+
+async function stopCompanion(proc: ReturnType<typeof Bun.spawn>): Promise<void> {
+	try {
+		proc.kill('SIGTERM');
+	} catch {
+		/* already gone */
+	}
+	const exited = await Promise.race([
+		Promise.resolve(proc.exited).then(() => true),
+		Bun.sleep(2000).then(() => false),
+	]);
+	if (!exited) {
+		try {
+			proc.kill('SIGKILL');
+		} catch {
+			/* already gone */
+		}
+		await Promise.race([Promise.resolve(proc.exited), Bun.sleep(2000)]);
+	}
+	proc.exited?.catch?.(() => {});
+}
+
 beforeAll(async () => {
 	tmpRoot = await mkdtemp(join(tmpdir(), 'stepwise-companion-test-'));
 	configPath = join(tmpRoot, 'companion.json');
@@ -491,5 +555,122 @@ describe('companion routes', () => {
 	test('GET /nope gets 404', async () => {
 		const result = await httpCall('GET', '/nope');
 		expect(result.status).toBe(404);
+	});
+
+	test('pair-verify auto-allows a new prod origin when allowedOrigins is empty on loopback bind', async () => {
+		const isoConfig = join(tmpRoot, 'pair-auto-config.json');
+		const iso = await startIsolatedCompanion(19001, isoConfig, []);
+		try {
+			const before = await httpCall('GET', '/health', { base: iso.base, origin: 'https://prod.example.com' });
+			expect(before.status).toBe(403);
+			const result = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod.example.com',
+				token,
+				body: {},
+			});
+			expect(result.status).toBe(200);
+			expect(result.body.ok).toBe(true);
+			expect(result.headers['access-control-allow-origin']).toBe('https://prod.example.com');
+			const health = await httpCall('GET', '/health', { base: iso.base, origin: 'https://prod.example.com' });
+			expect(health.status).toBe(200);
+			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persisted.allowedOrigins).toContain('https://prod.example.com');
+			expect(persisted.token).toBe(token);
+			expect((await stat(isoConfig)).mode & 0o777).toBe(0o600);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+	});
+
+	test('pair-verify with wrong token from a new origin gets 401 and does not allow the origin', async () => {
+		const isoConfig = join(tmpRoot, 'pair-wrong-config.json');
+		const iso = await startIsolatedCompanion(19002, isoConfig, []);
+		try {
+			const result = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://wrong.example.com',
+				token: 'wrong-token-wrong-token-wrong',
+				body: {},
+			});
+			expect(result.status).toBe(401);
+			expect(result.body.error).toBe('unauthorized');
+			const health = await httpCall('GET', '/health', { base: iso.base, origin: 'https://wrong.example.com' });
+			expect(health.status).toBe(403);
+			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persisted.allowedOrigins).toEqual([]);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+	});
+
+	test('pair-verify respects an explicit allowedOrigins allowlist (403, nothing persisted)', async () => {
+		const isoConfig = join(tmpRoot, 'pair-explicit-config.json');
+		const iso = await startIsolatedCompanion(19003, isoConfig, ['https://allowed.example']);
+		try {
+			const result = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://other.example',
+				token,
+				body: {},
+			});
+			expect(result.status).toBe(403);
+			expect(result.body.error).toBe('origin-not-allowed');
+			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persisted.allowedOrigins).toEqual(['https://allowed.example']);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+	});
+
+	test('pair-verify auto-add keeps implicit loopback and auto-adds more origins, including after restart', async () => {
+		const isoConfig = join(tmpRoot, 'pair-multi-config.json');
+		const iso = await startIsolatedCompanion(19004, isoConfig, []);
+		try {
+			const pairA = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod-a.example',
+				token,
+				body: {},
+			});
+			expect(pairA.status).toBe(200);
+			const healthA = await httpCall('GET', '/health', { base: iso.base, origin: 'https://prod-a.example' });
+			expect(healthA.status).toBe(200);
+			const pairB = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod-b.example',
+				token,
+				body: {},
+			});
+			expect(pairB.status).toBe(200);
+			const healthB = await httpCall('GET', '/health', { base: iso.base, origin: 'https://prod-b.example' });
+			expect(healthB.status).toBe(200);
+			const localhost = await httpCall('GET', '/health', { base: iso.base, origin: 'http://localhost:5173' });
+			expect(localhost.status).toBe(200);
+			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persisted.allowedOrigins).toEqual(['https://prod-a.example', 'https://prod-b.example']);
+			expect(persisted.autoAllowPairedOrigins).toBe(true);
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+		const restarted = await startIsolatedCompanion(19004, isoConfig, [], { preserveConfig: true });
+		try {
+			const localhostAfterRestart = await httpCall('GET', '/health', { base: restarted.base, origin: 'http://localhost:5173' });
+			expect(localhostAfterRestart.status).toBe(200);
+			const pairC = await httpCall('POST', '/pair-verify', {
+				base: restarted.base,
+				origin: 'https://prod-c.example',
+				token,
+				body: {},
+			});
+			expect(pairC.status).toBe(200);
+			const healthC = await httpCall('GET', '/health', { base: restarted.base, origin: 'https://prod-c.example' });
+			expect(healthC.status).toBe(200);
+			const persistedAfterRestart = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persistedAfterRestart.allowedOrigins).toContain('https://prod-c.example');
+			expect(persistedAfterRestart.autoAllowPairedOrigins).toBe(true);
+		} finally {
+			await stopCompanion(restarted.proc);
+		}
 	});
 });

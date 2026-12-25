@@ -1210,7 +1210,8 @@ async function loadOrCreateConfig(path) {
     const config = {
       port: parsed.port ?? 18923,
       token: typeof parsed.token === "string" && parsed.token.length > 0 ? parsed.token : randomBytes(16).toString("hex"),
-      allowedOrigins: Array.isArray(parsed.allowedOrigins) ? parsed.allowedOrigins.filter((o) => typeof o === "string") : []
+      allowedOrigins: Array.isArray(parsed.allowedOrigins) ? parsed.allowedOrigins.filter((o) => typeof o === "string") : [],
+      autoAllowPairedOrigins: parsed.autoAllowPairedOrigins === true ? true : undefined
     };
     try {
       const st = await stat(path);
@@ -1268,6 +1269,8 @@ if (config.token.length < 16) {
 }
 var port = envPort() ?? config.port;
 var allowedOrigins = config.allowedOrigins;
+var explicitAllowlist = config.allowedOrigins.length > 0 && config.autoAllowPairedOrigins !== true;
+var autoPairOrigins = !explicitAllowlist;
 var contentRoot = resolve2(process.env.STEPWISE_CONTENT_ROOT ?? join2(process.cwd(), "content"));
 var syncStorePath = join2(dirname3(configFile), "progress-sync.json");
 function emptyProgressExport() {
@@ -1311,7 +1314,7 @@ function withSyncLock(fn) {
   return run;
 }
 function isImplicitLoopbackActive() {
-  return allowedOrigins.length === 0 && isLoopbackHost(boundHost);
+  return autoPairOrigins && isLoopbackHost(boundHost);
 }
 function isLoopbackOrigin(origin) {
   try {
@@ -1387,12 +1390,36 @@ try {
         return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
       }
       if (url.pathname === "/pair-verify" && req.method === "POST") {
-        const rejected = originRejected(req);
-        if (rejected)
-          return rejected;
         const tokenProblem = tokenRejected(req);
         if (tokenProblem)
           return tokenProblem;
+        if (origin && !originAllowed(origin)) {
+          if (autoPairOrigins && isLoopbackHost(boundHost)) {
+            if (!allowedOrigins.includes(origin))
+              allowedOrigins.push(origin);
+            config.autoAllowPairedOrigins = true;
+            try {
+              const dir = dirname3(configFile);
+              await mkdir2(dir, { recursive: true, mode: 448 });
+              const tempPath = join2(dir, ".companion-" + randomBytes(6).toString("hex") + ".tmp");
+              try {
+                await writeFile2(tempPath, JSON.stringify({ port: config.port, token: config.token, allowedOrigins: [...allowedOrigins], autoAllowPairedOrigins: true }, null, 2) + `
+`, { mode: 384 });
+                await rename(tempPath, configFile);
+              } catch (err) {
+                await unlink(tempPath).catch(() => {});
+                throw err;
+              }
+              console.log("Paired origin saved to allowedOrigins: " + origin);
+            } catch (err) {
+              console.warn("Warning: could not save paired origin " + origin + " to " + configFile + " (" + (err instanceof Error ? err.message : String(err)) + "). It will be allowed for this run only.");
+            }
+          } else {
+            const rejected = originRejected(req);
+            if (rejected)
+              return rejected;
+          }
+        }
         return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
       }
       if (url.pathname === "/run" && req.method === "POST") {
@@ -1619,13 +1646,17 @@ if (!isLoopbackHost(boundHost)) {
   }
 }
 if (isImplicitLoopbackActive()) {
-  console.log("Implicit loopback origins: active. With an empty allowedOrigins on this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted; deployed origins still need an allowedOrigins entry.");
+  console.log("Implicit loopback origins: active. On this loopback bind, pages served from localhost, 127.0.0.1, or [::1] on any port are accepted, and pairing from a new origin with a valid token saves that origin to allowedOrigins automatically.");
 } else {
-  console.log("Implicit loopback origins: inactive. Only origins listed in allowedOrigins are accepted.");
+  console.log("Implicit loopback origins: inactive. Only origins listed in allowedOrigins are accepted; pairing from a new origin will not add it automatically, so an explicit allowlist is respected.");
 }
 console.log("Config: " + configFile);
 console.log("Content root: " + contentRoot);
-console.log("To allow a browser origin, add it to allowedOrigins in " + configFile + ", then restart.");
+if (isImplicitLoopbackActive()) {
+  console.log("Pairing from a new origin saves it to allowedOrigins automatically; no restart needed.");
+} else {
+  console.log("To allow a browser origin, add it to allowedOrigins in " + configFile + ", then restart.");
+}
 if (created) {
   console.log("First run: pairing token (paste into the player Companion box): " + config.token);
 }
