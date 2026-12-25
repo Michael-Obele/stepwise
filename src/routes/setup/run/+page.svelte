@@ -169,7 +169,7 @@
 				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option A: Tailscale (private, recommended)</h4>
 				<p>Install Tailscale on the computer and the phone, sign in to the same tailnet on both, and enable HTTPS certificates (MagicDNS) for the tailnet. On the computer, publish the companion over HTTPS on your tailnet:</p>
 				<CommandBlock title="Tailscale serve" code={CMD_TAILSCALE} lines={tailscaleLines.current} />
-				<p class="text-sm">Tailscale prints the https address. Check its output for the exact address, and check <code class="font-mono">tailscale serve --help</code> if your version wants a different form (some versions take just the port, <code class="font-mono">tailscale serve --bg 18923</code>). Only devices on your tailnet can reach it.</p>
+				<p class="text-sm">Tailscale prints the https address. Check its output for the exact address, and check <code class="font-mono">tailscale serve --help</code> if your version wants a different form (some versions take just the port, <code class="font-mono">tailscale serve --bg 18923</code>). Only devices on your tailnet can reach it. If the phone browser cannot resolve the tailnet name (Chrome Secure DNS can bypass the Tailscale resolver), use Funnel in Option B instead, whose address resolves publicly.</p>
 				<p>On the phone, paste that https address into Companion address, paste the token, and choose Save token. Then choose Check connection; it should say Connected.</p>
 				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option B: Tailscale Funnel (public internet, simplest)</h4>
 				<p>Your computer only needs Tailscale signed in (MagicDNS and HTTPS certificates enabled, as for Serve). Publish the companion to a stable public HTTPS address:</p>
