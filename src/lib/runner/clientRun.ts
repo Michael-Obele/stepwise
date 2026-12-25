@@ -617,7 +617,8 @@ export async function probeCompanionStatus(
 	const candidates = companionProbeCandidates(saved, pageHostname);
 	const savedUrl = saved.length > 0 ? saved : (candidates[0] ?? null);
 	for (const url of candidates) {
-		const health = await companionHealthAt(url, timeoutMs);
+		const candidateTimeoutMs = url.startsWith('https://') ? Math.max(timeoutMs, 8000) : timeoutMs;
+		const health = await companionHealthAt(url, candidateTimeoutMs);
 		if (health.kind === 'unreachable') continue;
 		if (health.kind === 'origin-not-allowed') {
 			return {
@@ -630,7 +631,7 @@ export async function probeCompanionStatus(
 		let verifyKind: CompanionVerifyKind | null = null;
 		let origin: string | null = null;
 		if (health.demoMain) {
-			const verify = await verifyCompanionTokenAt(url, token, timeoutMs);
+			const verify = await verifyCompanionTokenAt(url, token, candidateTimeoutMs);
 			verifyKind = verify.kind;
 			if (verify.kind === 'origin-not-allowed') origin = verify.origin || pageOrigin || null;
 		}

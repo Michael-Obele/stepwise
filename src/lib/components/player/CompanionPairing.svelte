@@ -151,7 +151,10 @@
 		) {
 			draftHost = draftHostSaved;
 		} else {
-			draftHost = defaultCompanionHost(window.location.hostname);
+			draftHost =
+				pageKind === "public"
+					? ""
+					: defaultCompanionHost(window.location.hostname);
 		}
 		// Port: a saved port key wins; otherwise a valid draft port; otherwise
 		// the default. (getCompanionPort() alone cannot tell "saved 18923"
