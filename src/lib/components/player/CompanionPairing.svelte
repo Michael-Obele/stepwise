@@ -620,7 +620,7 @@
 			>
 				<Select.Trigger
 					id="pair-tunnel-service"
-					class="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+					class="min-h-11 w-72 max-w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
 				>
 					<Select.Value placeholder="Tailscale Serve or Funnel" />
 				</Select.Trigger>
