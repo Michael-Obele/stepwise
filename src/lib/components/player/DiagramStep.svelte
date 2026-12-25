@@ -109,7 +109,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 <p aria-live="polite" aria-atomic="true" class="mb-2 font-medium">{summary}</p>
 
 <div class="min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-2">
-	<svg viewBox="0 0 {width} {totalHeight}" width={width} height={totalHeight} role="img" aria-label={summary} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: 640px`}>
+	<svg viewBox="0 0 {width} {totalHeight}" width={width} height={totalHeight} role="img" aria-label={summary} class="h-auto max-w-none" style={`width: ${zoom}%; min-width: ${Math.round((640 * zoom) / 100)}px`}>
 		<defs>
 			<marker id="stepwise-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
 				<path d="M0,0 L8,4 L0,8 z" fill="var(--diagram-edge)"></path>
@@ -212,7 +212,7 @@ import { Label } from '#lib/components/ui/label/index.js';
 	<Button
 		variant="outline"
 		type="button"
-		disabled={zoom <= 100}
+		disabled={zoom <= 50}
 		onclick={() => (zoom -= 25)}
 		class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 dark:border-input bg-white dark:bg-pine-800 dark:text-neutral-100 px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
 	>Zoom out</Button>
