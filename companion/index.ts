@@ -542,6 +542,7 @@ if (autoPairOrigins) {
 } else {
 	console.log('To allow a browser origin, add it to allowedOrigins in ' + configFile + ', then restart.');
 }
+if (isLoopbackHost(boundHost)) console.log('Phone or internet access: expose this companion over HTTPS (Tailscale Funnel or a tunnel — see Setup > Run code on the site). Never port-forward this plain http address.');
 if (created) {
 	console.log('First run: pairing token (paste into the player Companion box): ' + config.token);
 }

@@ -459,8 +459,9 @@
 		{#if pageKind === "public"}
 			This site is deployed, so the address must point at your computer, not
 			this device. On the same Wi-Fi, type the LAN address the companion
-			printed at startup (for example 192.168.1.20). From anywhere, paste
-			your HTTPS tunnel address. Your browser may ask permission to reach
+			printed at startup (for example 192.168.1.20). From anywhere
+			(cellular or another network), paste your HTTPS tunnel or Funnel
+			address. Your browser may ask permission to reach
 			it; choose Allow.
 		{:else if pageKind === "lan"}
 			Same Wi-Fi: this defaults to the address this page was served from.

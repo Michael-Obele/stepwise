@@ -24,6 +24,7 @@
 	const CMD_PYTHON = 'python3 --version';
 	const CMD_COMPANION_CMD = 'stepwise-companion';
 	const CMD_TAILSCALE = 'tailscale serve --bg http://127.0.0.1:18923';
+	const CMD_TAILSCALE_FUNNEL = 'tailscale funnel --bg 18923';
 	const CMD_CLOUDFLARED = 'cloudflared tunnel --url http://127.0.0.1:18923';
 	const bunVersionLines = useHighlightedCode(() => CMD_BUN_VERSION, () => 'bash');
 	const cloneLines = useHighlightedCode(() => CMD_CLONE, () => 'bash');
@@ -37,6 +38,7 @@
 	const companionCmdLines = useHighlightedCode(() => CMD_COMPANION_CMD, () => 'bash');
 	const companionFileLines = useHighlightedCode(() => CMD_COMPANION_FILE, () => 'bash');
 	const tailscaleLines = useHighlightedCode(() => CMD_TAILSCALE, () => 'bash');
+	const funnelLines = useHighlightedCode(() => CMD_TAILSCALE_FUNNEL, () => 'bash');
 	const cloudflaredLines = useHighlightedCode(() => CMD_CLOUDFLARED, () => 'bash');
 
 	// Three ways to run code. Tabs switch the panel; hash deep links pick
@@ -161,20 +163,24 @@
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-3">
-			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from anywhere (different network)<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
+			<Collapsible.Trigger class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input">Use it from anywhere (internet)<ChevronDownIcon class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></Collapsible.Trigger>
 			<Collapsible.Content class="mt-3 space-y-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
-				<p>You need the computer and the phone online, an HTTPS address for the companion, and the tunnel running on the computer. The companion itself stays on 127.0.0.1.</p>
+				<p>You need the computer and the phone online, an HTTPS address for the companion, and the tunnel running on the computer. The companion itself stays on 127.0.0.1. This works over the internet: the phone needs no Stepwise install and no shared network, only this site open in its browser and the companion address below.</p>
 				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option A: Tailscale (private, recommended)</h4>
 				<p>Install Tailscale on the computer and the phone, sign in to the same tailnet on both, and enable HTTPS certificates (MagicDNS) for the tailnet. On the computer, publish the companion over HTTPS on your tailnet:</p>
 				<CommandBlock title="Tailscale serve" code={CMD_TAILSCALE} lines={tailscaleLines.current} />
 				<p class="text-sm">Tailscale prints the https address. Check its output for the exact address, and check <code class="font-mono">tailscale serve --help</code> if your version wants a different form (some versions take just the port, <code class="font-mono">tailscale serve --bg 18923</code>). Only devices on your tailnet can reach it.</p>
 				<p>On the phone, paste that https address into Companion address, paste the token, and choose Save token. Then choose Check connection; it should say Connected.</p>
-				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option B: Cloudflare Tunnel or ngrok (public)</h4>
+				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option B: Tailscale Funnel (public internet, simplest)</h4>
+				<p>Your computer only needs Tailscale signed in (MagicDNS and HTTPS certificates enabled, as for Serve). Publish the companion to a stable public HTTPS address:</p>
+				<CommandBlock title="Tailscale funnel" code={CMD_TAILSCALE_FUNNEL} lines={funnelLines.current} />
+				<p class="text-sm">Funnel prints the public https address (it stays the same across restarts). Anyone with that address can reach the companion login, but running code still needs your token, so treat the address like the token and never share it. Turn it off with <code class="font-mono">tailscale funnel --bg 18923 off</code>. On the phone, paste that https address into Companion address (no port), paste the token, choose Save token, then Check connection.</p>
+				<h4 class="font-medium text-neutral-900 dark:text-neutral-100">Option C: Cloudflare Tunnel or any HTTPS reverse proxy (public)</h4>
 				<p>Run a quick tunnel on the computer:</p>
 				<CommandBlock title="Cloudflare quick tunnel" code={CMD_CLOUDFLARED} lines={cloudflaredLines.current} />
-				<p class="text-sm">A quick tunnel prints a random https address. For a stable address, use a named tunnel with your own domain, or ngrok. Anyone with the URL and the token can run code on your computer, so use a private tunnel or put access control in front, and never share the token.</p>
+				<p class="text-sm">A quick tunnel prints a random https address that changes every restart, so you would paste a new address on the phone each time. For a stable address use a named tunnel with your own domain, or any HTTPS reverse proxy or tunnel that forwards to http://127.0.0.1:18923. Anyone with the URL and the token can run code on your computer, so use a private tunnel or put access control in front, and never share the token.</p>
 				<p>Pairing from the deployed site saves its origin automatically when you have not set an explicit <code class="font-mono">allowedOrigins</code> list, so no restart is needed. Only with an explicit list do you add the page origin there manually, save, and restart. For example <code class="font-mono break-all">"allowedOrigins": ["https://stepws.netlify.app", "http://127.0.0.1:5200"]</code> in <code class="font-mono">companion.json</code>.</p>
-				<p>Treat the address like the token: anyone who has both can run code on your computer. Stop the tunnel and the companion with Ctrl+C when done.</p>
+				<p>Treat the address like the token: anyone who has both can run code on your computer. Never port-forward the plain http companion address directly to the internet: the token would travel in clear text and anyone could probe the companion. Always put HTTPS in front of it. Stop the tunnel and the companion with Ctrl+C when done.</p>
 			</Collapsible.Content>
 		</Collapsible.Root>
 		<Collapsible.Root class="mt-3">
