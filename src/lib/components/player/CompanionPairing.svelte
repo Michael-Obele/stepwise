@@ -1,10 +1,14 @@
 <script lang="ts">
 	import { onMount } from "svelte";
+	import QRCode from "qrcode";
 	import {
 		COMPANION_HOST_KEY,
 		COMPANION_PORT_KEY,
+		buildCompanionBaseUrl,
 		companionBaseUrl,
 		companionHealthAt,
+		decodePairPayload,
+		encodePairPayload,
 		shouldWriteCompanionStatus,
 		defaultCompanionHost,
 		getCompanionHost,
@@ -55,6 +59,9 @@
 	let outdatedProblem = $state(false);
 	let currentOrigin = $state("");
 	let pageKind = $state<"loopback" | "lan" | "public" | "">("");
+	let qrDataUrl = $state("");
+	let qrOpen = $state(false);
+	let qrBusy = $state(false);
 	// An https address (a tunnel in front of the companion) carries its own
 	// port, so the separate port field only applies to an http address.
 	let httpsHost = $derived(
@@ -116,6 +123,65 @@
 			: isPrivateLanHost(window.location.hostname)
 				? "lan"
 				: "public";
+		// QR pairing: a #pair= fragment carries the token and candidate
+		// addresses. Consume it before the draft restore below so a stale
+		// draft cannot overwrite the paired values.
+		if (window.location.hash.startsWith("#pair=")) {
+			const payload = decodePairPayload(
+				window.location.hash.slice("#pair=".length),
+			);
+			let handled = false;
+			if (payload) {
+				try {
+					for (const candidate of payload.a) {
+						const address = splitCompanionAddress(candidate);
+						if (address === null) continue;
+						draftHost = address.host;
+						if (!address.host.startsWith("https://")) {
+							draftPort = Number.parseInt(
+								address.port ?? getCompanionPort(),
+								10,
+							);
+						}
+						draft = payload.t;
+						hostProblem = "";
+						handled = true;
+						draftAutosaveSuppressed = true;
+						saveCompanionToken(draft);
+						saveCompanionPort(draftPort);
+						saveCompanionHost(draftHost);
+						try {
+							localStorage.removeItem(DRAFT_TOKEN_KEY);
+							localStorage.removeItem(DRAFT_HOST_KEY);
+							localStorage.removeItem(DRAFT_PORT_KEY);
+						} catch {
+							// Storage unavailable: drafts simply do not persist.
+						}
+						await checkConnection(true);
+						if (status.startsWith("Companion reachable.")) {
+							onTokenSaved?.();
+							break;
+						}
+					}
+				} catch {
+					// The fragment is stripped below regardless.
+				}
+			}
+			try {
+				window.history.replaceState(
+					null,
+					"",
+					window.location.pathname + window.location.search,
+				);
+			} catch {
+				// History unavailable: pairing already happened above.
+			}
+			if (handled) {
+				draftsLoaded = true;
+				ensureCompanionStatusPolling();
+				return;
+			}
+		}
 		// A saved host wins; otherwise prefill from this page's hostname so a
 		// phone that opened the site via this PC's LAN address defaults to it.
 		const savedHost =
@@ -328,6 +394,64 @@
 		onTokenSaved?.();
 		void checkConnection();
 	}
+	async function generateQr() {
+		const token = draft.trim() || getCompanionToken();
+		if (!token) return;
+		qrBusy = true;
+		try {
+			const address = splitCompanionAddress(draftHost);
+			const typedPort =
+				address?.port !== undefined
+					? Number.parseInt(address.port, 10)
+					: draftPort;
+			const primary = buildCompanionBaseUrl(draftHost, typedPort);
+			const lanPort = primary.startsWith("https://")
+				? 18923
+				: Number.isInteger(typedPort) && typedPort >= 1 && typedPort <= 65535
+					? typedPort
+					: 18923;
+			let lanAddresses: string[] = [];
+			try {
+				const health = await companionHealthAt(
+					primary,
+					COMPANION_CHECK_TIMEOUT_MS,
+				);
+				if (health.kind === "ok") lanAddresses = health.lanAddresses;
+			} catch {
+				// LAN candidates are a bonus; the primary address still pairs.
+			}
+			const all = [
+				...new Set([
+					primary,
+					...lanAddresses.map((ip) => "http://" + ip + ":" + lanPort),
+				]),
+			];
+			const rank = (url: string): number =>
+				url.startsWith("https://")
+					? 0
+					: /127\.0\.0\.1|localhost/.test(url)
+						? 2
+						: 1;
+			const candidates = all
+				.map((url, index) => ({ url, index }))
+				.sort((x, y) => rank(x.url) - rank(y.url) || x.index - y.index)
+				.map((entry) => entry.url);
+			const text =
+				window.location.origin +
+				"/dashboard#pair=" +
+				encodePairPayload({ t: token, a: candidates });
+			qrDataUrl = await QRCode.toDataURL(text, {
+				width: 280,
+				margin: 2,
+				errorCorrectionLevel: "M",
+			});
+			qrOpen = true;
+		} catch {
+			toast.error("Could not create the pairing QR code.");
+		} finally {
+			qrBusy = false;
+		}
+	}
 </script>
 
 <details
@@ -456,8 +580,41 @@
 			>
 				Check connection
 			</Button>
+			<Button
+				type="button"
+				variant="outline"
+				disabled={qrBusy || (!draft.trim() && !getCompanionToken())}
+				onclick={() => void generateQr()}
+				class="min-h-11 w-full min-[480px]:w-auto rounded-md border-neutral-300 bg-white px-3 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+			>
+				Show phone pairing QR
+			</Button>
 		</div>
 	</div>
+	{#if qrOpen && qrDataUrl}
+		<div class="mt-3">
+			<img
+				src={qrDataUrl}
+				alt="Pairing QR code for your phone"
+				class="h-[280px] w-[280px] max-w-full rounded-md border border-neutral-300 bg-white p-2 dark:border-input"
+			/>
+			<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
+				Scan with your phone camera. It opens this site and pairs this
+				companion automatically. The code stays valid until the token
+				changes.
+			</p>
+			<div class="mt-2 flex flex-wrap gap-2">
+				<Button
+					type="button"
+					variant="outline"
+					onclick={() => (qrOpen = false)}
+					class="min-h-11 rounded-md border-neutral-300 bg-white px-3 py-2 hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-pine-800 dark:text-neutral-100"
+				>
+					Hide QR
+				</Button>
+			</div>
+		</div>
+	{/if}
 	<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
 		{#if pageKind === "public"}
 			This site is deployed, so the address must point at your computer, not

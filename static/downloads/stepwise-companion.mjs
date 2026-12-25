@@ -1199,6 +1199,19 @@ function companionHost() {
   }
   return trimmed;
 }
+function lanIPv4Addresses() {
+  const seen = new Set;
+  const addresses = [];
+  for (const entries of Object.values(networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal && !seen.has(entry.address)) {
+        seen.add(entry.address);
+        addresses.push(entry.address);
+      }
+    }
+  }
+  return addresses;
+}
 function isLoopbackHost(host) {
   const lower = host.toLowerCase();
   return lower === "127.0.0.1" || lower === "localhost" || lower === "::1" || lower === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(lower);
@@ -1494,7 +1507,7 @@ try {
         const rejected = originRejected(req);
         if (rejected)
           return rejected;
-        return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true }, 200, origin);
+        return jsonResponse({ ok: true, profiles: PROFILES, demoMain: true, lanAddresses: lanIPv4Addresses() }, 200, origin);
       }
       if (url.pathname === "/devices" && req.method === "GET") {
         const originProblem = originRejected(req);
@@ -1751,14 +1764,8 @@ try {
 console.log("Stepwise companion listening on http://" + boundHost + ":" + server.port);
 if (!isLoopbackHost(boundHost)) {
   console.log("Warning: companion is bound to " + boundHost + ", not loopback only. Anyone on this network with the token can run code here. Use only on a trusted network, and stop the companion (Ctrl+C) when done.");
-  const seen = new Set;
-  for (const entries of Object.values(networkInterfaces())) {
-    for (const entry of entries ?? []) {
-      if (entry.family === "IPv4" && !entry.internal && !seen.has(entry.address)) {
-        seen.add(entry.address);
-        console.log("Companion LAN address: http://" + entry.address + ":" + server.port);
-      }
-    }
+  for (const address of lanIPv4Addresses()) {
+    console.log("Companion LAN address: http://" + address + ":" + server.port);
   }
 }
 if (isImplicitLoopbackActive()) {

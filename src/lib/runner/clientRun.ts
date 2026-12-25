@@ -42,6 +42,36 @@ export function saveCompanionToken(token: string): void {
 	else localStorage.setItem(COMPANION_TOKEN_KEY, trimmed);
 }
 
+export interface PairPayload {
+	t: string;
+	a: string[];
+}
+
+export function encodePairPayload(payload: PairPayload): string {
+	const bytes = new TextEncoder().encode(JSON.stringify(payload));
+	let binary = '';
+	for (const byte of bytes) binary += String.fromCharCode(byte);
+	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+export function decodePairPayload(text: string): PairPayload | null {
+	try {
+		const base64 = text.replaceAll('-', '+').replaceAll('_', '/');
+		const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+		const binary = atob(padded);
+		const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+		const parsed = JSON.parse(new TextDecoder().decode(bytes)) as { t?: unknown; a?: unknown } | null;
+		if (typeof parsed !== 'object' || parsed === null) return null;
+		if (typeof parsed.t !== 'string' || parsed.t.length === 0) return null;
+		if (!Array.isArray(parsed.a)) return null;
+		const a = parsed.a.filter((value): value is string => typeof value === 'string');
+		if (a.length === 0) return null;
+		return { t: parsed.t, a };
+	} catch {
+		return null;
+	}
+}
+
 export function getCompanionPort(): string {
 	if (typeof localStorage === 'undefined') return DEFAULT_COMPANION_PORT;
 	const port = localStorage.getItem(COMPANION_PORT_KEY);
@@ -326,7 +356,7 @@ export function getCompanionBaseUrl(): string {
 }
 
 export type CompanionHealthResult =
-	| { kind: 'ok'; ok: true; profiles: string[]; demoMain: boolean }
+	| { kind: 'ok'; ok: true; profiles: string[]; demoMain: boolean; lanAddresses: string[] }
 	| { kind: 'origin-not-allowed'; ok: false; origin: string; configPath: string | null; message: string }
 	| { kind: 'unreachable'; ok: false };
 
@@ -367,8 +397,11 @@ export async function companionHealthAt(
 			}
 			return { kind: 'unreachable', ok: false };
 		}
-		const data = (await response.json()) as { ok: boolean; profiles: string[]; demoMain?: unknown };
-		return { kind: 'ok', ok: true, profiles: data.profiles ?? [], demoMain: data.demoMain === true };
+		const data = (await response.json()) as { ok: boolean; profiles: string[]; demoMain?: unknown; lanAddresses?: unknown };
+		const lanAddresses = Array.isArray(data.lanAddresses)
+			? data.lanAddresses.filter((value): value is string => typeof value === 'string')
+			: [];
+		return { kind: 'ok', ok: true, profiles: data.profiles ?? [], demoMain: data.demoMain === true, lanAddresses };
 	} catch {
 		return { kind: 'unreachable', ok: false };
 	}

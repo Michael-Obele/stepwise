@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, fetchCompanionDevices, formatDeviceLastSeen, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, companionHealthAt, decodePairPayload, defaultCompanionHost, encodePairPayload, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, fetchCompanionDevices, formatDeviceLastSeen, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
 import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
@@ -490,6 +490,7 @@ describe('demoMain companion capability gate and backstop', () => {
 			ok: true,
 			profiles: ['rust-run'],
 			demoMain: true,
+			lanAddresses: [],
 		});
 		stubFetch(200, { ok: true, profiles: ['rust-run'] });
 		expect(await companionHealth()).toEqual({
@@ -497,6 +498,23 @@ describe('demoMain companion capability gate and backstop', () => {
 			ok: true,
 			profiles: ['rust-run'],
 			demoMain: false,
+			lanAddresses: [],
+		});
+	});
+
+	test('companionHealthAt parses lanAddresses, filtering non-strings', async () => {
+		stubFetch(200, {
+			ok: true,
+			profiles: ['rust-run'],
+			demoMain: true,
+			lanAddresses: ['192.168.1.20', 42, null, '10.0.0.5'],
+		});
+		expect(await companionHealthAt('http://127.0.0.1:18923')).toEqual({
+			kind: 'ok',
+			ok: true,
+			profiles: ['rust-run'],
+			demoMain: true,
+			lanAddresses: ['192.168.1.20', '10.0.0.5'],
 		});
 	});
 
@@ -507,6 +525,29 @@ describe('demoMain companion capability gate and backstop', () => {
 		expect(mapCompanionStatusKind('ok', 'ok')).toBe('ok');
 		expect(mapCompanionStatusKind('unreachable', 'ok', false)).toBe('unreachable');
 		expect(mapCompanionStatusKind('origin-not-allowed', 'ok', false)).toBe('origin-not-allowed');
+	});
+});
+
+describe('pair payload encode/decode', () => {
+	test('round-trips a unicode token and candidate addresses as base64url', () => {
+		const payload = {
+			t: 'tökén-✓-秘密',
+			a: ['http://192.168.1.20:18923', 'https://tunnel.example'],
+		};
+		const encoded = encodePairPayload(payload);
+		expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
+		expect(decodePairPayload(encoded)).toEqual(payload);
+	});
+
+	test('garbage decodes to null', () => {
+		expect(decodePairPayload('!!!not-base64!!!')).toBeNull();
+		expect(decodePairPayload('aGVsbG8')).toBeNull();
+		expect(decodePairPayload('')).toBeNull();
+	});
+
+	test('empty candidate list and empty token decode to null', () => {
+		expect(decodePairPayload(encodePairPayload({ t: 'tok', a: [] }))).toBeNull();
+		expect(decodePairPayload(encodePairPayload({ t: '', a: ['http://127.0.0.1:18923'] }))).toBeNull();
 	});
 });
 
