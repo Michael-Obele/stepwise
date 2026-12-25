@@ -89,7 +89,7 @@ async function pollHealth(): Promise<HttpResult> {
 
 type IsolatedCompanion = { proc: ReturnType<typeof Bun.spawn>; base: string };
 
-async function startIsolatedCompanion(portNum: number, cfgPath: string, allowedOrigins: string[], options?: { preserveConfig?: boolean }): Promise<IsolatedCompanion> {
+async function startIsolatedCompanion(portNum: number, cfgPath: string, allowedOrigins: string[], options?: { preserveConfig?: boolean; env?: Record<string, string> }): Promise<IsolatedCompanion> {
 	if (!options?.preserveConfig) {
 		await writeFile(cfgPath, JSON.stringify({ port: portNum, token, allowedOrigins }, null, 2) + '\n', { mode: 0o600 });
 	}
@@ -101,6 +101,7 @@ async function startIsolatedCompanion(portNum: number, cfgPath: string, allowedO
 			STEPWISE_COMPANION_CONFIG: cfgPath,
 			STEPWISE_COMPANION_PORT: String(portNum),
 			STEPWISE_CONTENT_ROOT: contentRoot,
+			...(options?.env ?? {}),
 		},
 		stdout: 'pipe',
 		stderr: 'pipe',
@@ -671,6 +672,36 @@ describe('companion routes', () => {
 			expect(persistedAfterRestart.autoAllowPairedOrigins).toBe(true);
 		} finally {
 			await stopCompanion(restarted.proc);
+		}
+	});
+
+	test('pair-verify auto-allows a prod origin on LAN bind while implicit loopback stays off', async () => {
+		const isoConfig = join(tmpRoot, 'pair-lan-config.json');
+		const iso = await startIsolatedCompanion(19005, isoConfig, [], {
+			env: { STEPWISE_COMPANION_HOST: '0.0.0.0' },
+		});
+		try {
+			const localhostBefore = await httpCall('GET', '/health', { base: iso.base, origin: 'http://localhost:5173' });
+			expect(localhostBefore.status).toBe(403);
+			expect(localhostBefore.body.error).toBe('origin-not-allowed');
+			const result = await httpCall('POST', '/pair-verify', {
+				base: iso.base,
+				origin: 'https://prod.example',
+				token,
+				body: {},
+			});
+			expect(result.status).toBe(200);
+			expect(result.body.ok).toBe(true);
+			const health = await httpCall('GET', '/health', { base: iso.base, origin: 'https://prod.example' });
+			expect(health.status).toBe(200);
+			expect(health.headers['access-control-allow-origin']).toBe('https://prod.example');
+			const localhostAfter = await httpCall('GET', '/health', { base: iso.base, origin: 'http://localhost:5173' });
+			expect(localhostAfter.status).toBe(403);
+			const persisted = JSON.parse(await readFile(isoConfig, 'utf8'));
+			expect(persisted.allowedOrigins).toContain('https://prod.example');
+			expect(persisted.autoAllowPairedOrigins).toBe(true);
+		} finally {
+			await stopCompanion(iso.proc);
 		}
 	});
 });

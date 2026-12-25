@@ -109,7 +109,7 @@
 				<Accordion.Trigger class="min-h-11 px-4 text-base">The companion says origin-not-allowed</Accordion.Trigger>
 				<Accordion.Content class="px-4">
 					<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-						A page served from localhost usually needs no origin edit. On a loopback bind with an empty <code class="font-mono">allowedOrigins</code>, localhost, 127.0.0.1, and [::1] origins are accepted. If you see <code class="font-mono">origin-not-allowed</code>, the app is likely deployed or the companion is in LAN mode. Edit <code class="font-mono">~/.config/stepwise/companion.json</code>,
+						A page served from localhost usually needs no origin edit. With no explicit <code class="font-mono">allowedOrigins</code> list, localhost, 127.0.0.1, and [::1] origins are accepted, and pairing from a deployed or LAN page saves that page origin automatically. If you still see <code class="font-mono">origin-not-allowed</code>, you have likely set an explicit <code class="font-mono">allowedOrigins</code> list. Then edit <code class="font-mono">~/.config/stepwise/companion.json</code>,
 						add the exact origin of the page you opened to <code class="font-mono">allowedOrigins</code> (for example
 						<code class="font-mono">"allowedOrigins": ["http://127.0.0.1:5200"]</code> with your real page address). Save. Restart the companion. The error names the refused origin.
 					</p>
