@@ -15,7 +15,7 @@
 	} from '#lib/content/pack';
 	import { createZipBlob } from '#lib/content/zip';
 	import { invalidateAll } from '$app/navigation';
-	import { companionBaseUrl, getCompanionToken } from '#lib/runner/clientRun';
+	import { companionBaseUrl, companionFetch, getCompanionToken } from '#lib/runner/clientRun';
 	import {
 		ensureCompanionStatusPolling,
 		resolveCompanionRequestBaseUrl,
@@ -162,7 +162,7 @@
 		let base = companionBaseUrl();
 		try {
 			base = await resolveCompanionRequestBaseUrl();
-			const response = await fetch(base + '/import-curriculum', {
+			const response = await companionFetch(base + '/import-curriculum', {
 				method: 'POST',
 				headers: {
 					'content-type': 'application/json',

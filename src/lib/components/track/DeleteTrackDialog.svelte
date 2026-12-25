@@ -3,7 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { getCompanionToken } from '#lib/runner/clientRun';
+	import { companionFetch, getCompanionToken } from '#lib/runner/clientRun';
 	import { resolveCompanionRequestBaseUrl } from '#lib/runner/companionStatus.svelte';
 
 	let {
@@ -57,7 +57,7 @@
 		let base = '';
 		try {
 			base = await resolveCompanionRequestBaseUrl();
-			const response = await fetch(base + '/delete-track', {
+			const response = await companionFetch(base + '/delete-track', {
 				method: 'POST',
 				headers: {
 					'content-type': 'application/json',

@@ -158,6 +158,44 @@ export function isPrivateLanHost(hostname: string): boolean {
 	return false;
 }
 
+export function companionAddressSpace(baseUrl: string): 'loopback' | 'local' | undefined {
+	let hostname: string;
+	try {
+		hostname = new URL(baseUrl).hostname;
+	} catch {
+		return undefined;
+	}
+	const host = hostname.toLowerCase();
+	const unbracketed = host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host;
+	if (unbracketed === 'localhost' || unbracketed === '::1') return 'loopback';
+	const labels = unbracketed.split('.');
+	if (
+		labels.length === 4 &&
+		labels[0] === '127' &&
+		labels.every((label) => /^\d+$/.test(label) && Number.parseInt(label, 10) <= 255)
+	) {
+		return 'loopback';
+	}
+	if (isPrivateLanHost(unbracketed)) return 'local';
+	return undefined;
+}
+
+export async function companionFetch(url: string, init?: RequestInit): Promise<Response> {
+	const space = companionAddressSpace(url);
+	if (!space) return fetch(url, init);
+	let request: Request;
+	try {
+		request = new Request(url, { ...(init ?? {}), targetAddressSpace: space } as RequestInit);
+	} catch {
+		return fetch(url, init);
+	}
+	// Engines without Local Network Access drop the member; plain fetch there.
+	if ((request as Request & { targetAddressSpace?: string }).targetAddressSpace === undefined) {
+		return fetch(url, init);
+	}
+	return fetch(request);
+}
+
 /**
  * Companion host to prefill in pairing for a page served from pageHostname.
  * Loopback page hostnames (localhost, 127.0.0.1, ::1, [::1]) default to
@@ -242,7 +280,7 @@ export async function companionHealthAt(
 	timeoutMs?: number,
 ): Promise<CompanionHealthResult> {
 	try {
-		const response = await fetch(
+		const response = await companionFetch(
 			stripTrailingSlashes(baseUrl) + '/health',
 			timeoutMs === undefined ? undefined : { signal: AbortSignal.timeout(timeoutMs) },
 		);
@@ -323,7 +361,7 @@ async function verifyCompanionTokenAt(
 	const value = typeof token === 'string' ? token.trim() : '';
 	if (value.length === 0) return { kind: 'no-token', ok: false };
 	try {
-		const response = await fetch(base + '/pair-verify', {
+		const response = await companionFetch(base + '/pair-verify', {
 			method: 'POST',
 			headers: { 'x-stepwise-token': value },
 			...(timeoutMs === undefined ? {} : { signal: AbortSignal.timeout(timeoutMs) }),
@@ -681,7 +719,7 @@ export async function tryCompanionRun(
 		}
 	}
 	try {
-		const response = await fetch(companionBaseUrl() + '/run', {
+		const response = await companionFetch(companionBaseUrl() + '/run', {
 			// Must exceed the longest legitimate server-side wait: test profiles cap
 			// at 300s and the run-slot queue wait caps at 60s, so 660s covers a queued
 			// 300s run (300s + 60s) with generous margin instead of aborting it mid-flight.
@@ -769,7 +807,7 @@ export async function runSnippet(input: SnippetRunInput): Promise<SnippetRunOutc
 		result: {
 			kind: 'skipped',
 			reason:
-				'The app server runner did not return a result. Start the dev server locally, pair the companion, or continue without running.',
+				'No runner answered. Pair the companion so code runs on your machine, or continue without running.',
 		},
 		via: 'Runner unavailable',
 	};

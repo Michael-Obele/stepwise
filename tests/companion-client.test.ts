@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionBaseUrl, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
+import { buildCompanionBaseUrl, classifyPairVerifyStatus, companionAddressSpace, companionBaseUrl, companionFetch, companionHealth, defaultCompanionHost, getCompanionBaseUrl, getCompanionHost, isPrivateLanHost, mapCompanionStatusKind, normalizeCompanionHost, resetCompanionDemoMainCapabilityCache, runSnippet, saveCompanionHost, splitCompanionAddress, verifyCompanionToken, COMPANION_HOST_KEY, COMPANION_TOKEN_KEY } from '../src/lib/runner/clientRun';
 import type { RunResult } from '../src/lib/runner/profiles';
 
 const originalFetch = globalThis.fetch;
+const originalRequest = globalThis.Request;
 
 afterEach(() => {
 	resetCompanionDemoMainCapabilityCache();
 	globalThis.fetch = originalFetch;
+	globalThis.Request = originalRequest;
 	// @ts-expect-error test cleanup: remove any localStorage stub installed below
 	delete globalThis.localStorage;
 });
@@ -336,10 +338,14 @@ describe('demoMain companion capability gate and backstop', () => {
 	}): RecordedCall[] {
 		const calls: RecordedCall[] = [];
 		globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
-			const urlString = String(url);
-			const method = init?.method ?? 'GET';
+			const isRequest = url instanceof Request;
+			const urlString = isRequest ? url.url : String(url);
+			const method = isRequest ? url.method : (init?.method ?? 'GET');
 			let body: Record<string, unknown> | null = null;
-			if (typeof init?.body === 'string') {
+			if (isRequest) {
+				const text = await url.clone().text();
+				if (text.length > 0) body = JSON.parse(text) as Record<string, unknown>;
+			} else if (typeof init?.body === 'string') {
 				body = JSON.parse(init.body) as Record<string, unknown>;
 			}
 			calls.push({ url: urlString, method, body });
@@ -504,3 +510,85 @@ describe('demoMain companion capability gate and backstop', () => {
 	});
 });
 
+describe('companionAddressSpace', () => {
+	test('loopback hosts are loopback', () => {
+		expect(companionAddressSpace('http://127.0.0.1:18923/health')).toBe('loopback');
+		expect(companionAddressSpace('http://localhost:18923/health')).toBe('loopback');
+		expect(companionAddressSpace('http://[::1]:18923/health')).toBe('loopback');
+	});
+
+	test('private LAN hosts are local', () => {
+		expect(companionAddressSpace('http://192.168.1.20:18923/health')).toBe('local');
+		expect(companionAddressSpace('http://10.0.0.5:18923/health')).toBe('local');
+	});
+
+	test('https tunnels, public IPs, and invalid URLs declare no space', () => {
+		expect(companionAddressSpace('https://tunnel.example/health')).toBeUndefined();
+		expect(companionAddressSpace('http://8.8.8.8:18923/health')).toBeUndefined();
+		expect(companionAddressSpace('not a url')).toBeUndefined();
+	});
+});
+
+describe('companionFetch', () => {
+	// Bun's Request drops targetAddressSpace, so capture it on a subclass
+	// instance for the assertion; browsers expose it natively.
+	function stubCapturingRequest(): { calls: unknown[]; constructed: () => number } {
+		let constructed = 0;
+		class CapturingRequest extends originalRequest {
+			targetAddressSpace?: string;
+			constructor(input: RequestInfo | URL, init?: RequestInit) {
+				super(input, init);
+				constructed++;
+				this.targetAddressSpace = (
+					init as { targetAddressSpace?: string } | undefined
+				)?.targetAddressSpace;
+			}
+		}
+		globalThis.Request = CapturingRequest as typeof Request;
+		const calls: unknown[] = [];
+		globalThis.fetch = (async (input: unknown) => {
+			calls.push(input);
+			return new Response(JSON.stringify({ ok: true }), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		}) as typeof fetch;
+		return { calls, constructed: () => constructed };
+	}
+
+	test('loopback url fetches a Request declaring the loopback space', async () => {
+		const { calls, constructed } = stubCapturingRequest();
+		const response = await companionFetch('http://127.0.0.1:18923/health');
+		expect(response.ok).toBe(true);
+		expect(constructed()).toBe(1);
+		expect(calls).toHaveLength(1);
+		const request = calls[0] as Request & { targetAddressSpace?: string };
+		expect(request instanceof originalRequest).toBe(true);
+		expect(request.targetAddressSpace).toBe('loopback');
+		expect(request.url).toBe('http://127.0.0.1:18923/health');
+	});
+
+	test('loopback url falls back to plain fetch when Request drops targetAddressSpace', async () => {
+		globalThis.Request = originalRequest;
+		const calls: unknown[] = [];
+		globalThis.fetch = (async (input: unknown) => {
+			calls.push(input);
+			return new Response(JSON.stringify({ ok: true }), { status: 200 });
+		}) as typeof fetch;
+		const response = await companionFetch('http://127.0.0.1:18923/health');
+		expect(response.ok).toBe(true);
+		expect(calls).toHaveLength(1);
+		expect(typeof calls[0]).toBe('string');
+		expect(calls[0]).toBe('http://127.0.0.1:18923/health');
+	});
+
+	test('https tunnel url uses plain fetch with the string url, no Request', async () => {
+		const { calls, constructed } = stubCapturingRequest();
+		const response = await companionFetch('https://tunnel.example/health');
+		expect(response.ok).toBe(true);
+		expect(constructed()).toBe(0);
+		expect(calls).toHaveLength(1);
+		expect(typeof calls[0]).toBe('string');
+		expect(calls[0]).toBe('https://tunnel.example/health');
+	});
+});

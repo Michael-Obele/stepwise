@@ -323,6 +323,7 @@
 					fill={nodeFill}
 					stroke={nodeStroke}
 					stroke-width={nodeStrokeWidth}
+					class="motion-safe:transition-[fill,stroke,stroke-width] motion-safe:duration-200"
 				></rect>
 				{#if focusedKey === 'node:' + pos.node.id}
 					<rect x={pos.x - 4} y={pos.y - 4} width={pos.w + 8} height={pos.h + 8} rx="10" fill="none" stroke="var(--diagram-highlight)" stroke-width="3" stroke-dasharray="5 4" pointer-events="none" />

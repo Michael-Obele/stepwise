@@ -1,4 +1,4 @@
-import { companionBaseUrl, getCompanionToken } from './clientRun';
+import { companionBaseUrl, companionFetch, getCompanionToken } from './clientRun';
 import { companionStatus } from './companionStatus.svelte';
 import { parseProgress, progressCounts, serializeProgress } from '#lib/progress/exportImport';
 import type { ProgressCounts, ProgressExport } from '#lib/progress/exportImport';
@@ -77,7 +77,7 @@ export async function syncProgressWithCompanion(
 	);
 	let response: Response;
 	try {
-		response = await fetch(base + '/sync', {
+		response = await companionFetch(base + '/sync', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'x-stepwise-token': value },
 			body: JSON.stringify({ progress: local }),

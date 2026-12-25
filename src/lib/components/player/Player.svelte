@@ -1098,8 +1098,9 @@
 		const current = lesson.steps[index];
 		if (!current || (current.type !== "run" && current.type !== "edit"))
 			return null;
-		if (runner.current)
-			return runnerReadyForLanguage(runner.current, current.lang);
+		if (runner.current?.kind === "local")
+			return runnerReadyForLanguage(runner.current.profiles, current.lang);
+		if (runner.current?.kind === "loopback-only") return false;
 		if (runner.error) return false;
 		return null;
 	});

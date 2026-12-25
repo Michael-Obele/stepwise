@@ -156,6 +156,11 @@ export const runCode = form(runInputSchema, async (data) => {
 });
 
 export const runnerStatus = query(async () => {
-	assertLoopbackRequest(requestClientAddress());
-	return statusProfiles();
+	try {
+		assertLoopbackRequest(requestClientAddress());
+		return { kind: 'local' as const, profiles: await statusProfiles() };
+	} catch (e) {
+		if ((e as { status?: unknown })?.status === 403) return { kind: 'loopback-only' as const };
+		throw e;
+	}
 });
