@@ -384,7 +384,7 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 	</div>
 {/if}
 
-<div class="mt-4"><AiExplainPanel trackTitle={trackId} lessonTitle={lesson.title} stepType="edit" contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + stepIndex} disabledReason={examMode ? 'AI help is not available during an exam.' : undefined} /></div>
+<div class="mt-4"><AiExplainPanel trackTitle={trackId} lessonTitle={lesson.title} stepType="edit" contextText={aiContext} storageKey={'ai:' + trackId + ':' + lesson.id + ':' + stepIndex} lang={step.lang} disabledReason={examMode ? 'AI help is not available during an exam.' : undefined} /></div>
 
 <ShowAnswerGate visible={showAnswerAvailable && !examMode && !revealed} onShowAnswer={revealAnswer} />
 

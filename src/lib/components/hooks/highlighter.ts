@@ -10,25 +10,41 @@ import { DARK_TOKEN_REMAP, LIGHT_TOKEN_REMAP } from "#lib/content/tokenRemap.js"
 // Add the languages you need. Each one loads the first time it is used.
 const languages = {
 	bash: () => import("shiki/langs/shellscript.mjs"),
+	c: () => import("shiki/langs/c.mjs"),
+	cpp: () => import("shiki/langs/cpp.mjs"),
 	css: () => import("shiki/langs/css.mjs"),
+	dart: () => import("shiki/langs/dart.mjs"),
 	diff: () => import("shiki/langs/diff.mjs"),
+	go: () => import("shiki/langs/go.mjs"),
 	html: () => import("shiki/langs/html.mjs"),
+	java: () => import("shiki/langs/java.mjs"),
 	javascript: () => import("shiki/langs/javascript.mjs"),
 	json: () => import("shiki/langs/json.mjs"),
 	jsx: () => import("shiki/langs/jsx.mjs"),
+	kotlin: () => import("shiki/langs/kotlin.mjs"),
+	lua: () => import("shiki/langs/lua.mjs"),
 	markdown: () => import("shiki/langs/markdown.mjs"),
+	php: () => import("shiki/langs/php.mjs"),
 	python: () => import("shiki/langs/python.mjs"),
+	ruby: () => import("shiki/langs/ruby.mjs"),
+	rust: () => import("shiki/langs/rust.mjs"),
 	sql: () => import("shiki/langs/sql.mjs"),
 	svelte: () => import("shiki/langs/svelte.mjs"),
+	swift: () => import("shiki/langs/swift.mjs"),
 	tsx: () => import("shiki/langs/tsx.mjs"),
 	typescript: () => import("shiki/langs/typescript.mjs"),
 	yaml: () => import("shiki/langs/yaml.mjs"),
+	zig: () => import("shiki/langs/zig.mjs"),
 };
 
 const aliases: Record<string, keyof typeof languages> = {
+	"c++": "cpp",
+	cxx: "cpp",
+	golang: "go",
 	js: "javascript",
 	md: "markdown",
 	py: "python",
+	rs: "rust",
 	sh: "bash",
 	shell: "bash",
 	shellscript: "bash",
@@ -50,7 +66,7 @@ function getHighlighter() {
 }
 
 function getLanguage(language: string) {
-	const name = language.toLowerCase();
+	const name = language.trim().toLowerCase().replace(/-(run|test)$/, "");
 
 	if (name === "ansi") {
 		return name;

@@ -31,12 +31,13 @@
 		assistant?: AiThreadMessage;
 	}
 
-	let { trackTitle, lessonTitle, stepType, contextText, storageKey, disabledReason = undefined }: {
+	let { trackTitle, lessonTitle, stepType, contextText, storageKey, lang = undefined, disabledReason = undefined }: {
 		trackTitle: string;
 		lessonTitle: string;
 		stepType: string;
 		contextText: string;
 		storageKey: string;
+		lang?: string;
 		disabledReason?: string;
 	} = $props();
 
@@ -244,7 +245,7 @@
 					{#each olderExchanges as exchange, i}
 						<Accordion.Item value={`turn-${i}`} class="border-b border-neutral-200 last:border-b-0 dark:border-pine-800">
 							<Accordion.Trigger><span class="line-clamp-1">{exchange.user?.content || DEFAULT_QUESTION}</span></Accordion.Trigger>
-							<Accordion.Content>{#if exchange.assistant}<MarkdownText text={exchange.assistant.content} />{/if}</Accordion.Content>
+							<Accordion.Content>{#if exchange.assistant}<MarkdownText text={exchange.assistant.content} lang={lang} />{/if}</Accordion.Content>
 						</Accordion.Item>
 					{/each}
 				</Accordion.Root>
@@ -267,7 +268,7 @@
 								</Trace.TraceCollapsible>
 							</Trace.Trace>
 						{/if}
-						<div class="max-h-80 overflow-y-auto"><MarkdownText text={latestExchange.assistant.content} /></div>
+						<div class="max-h-80 overflow-y-auto"><MarkdownText text={latestExchange.assistant.content} lang={lang} /></div>
 					{/if}
 				</div>
 			{/if}

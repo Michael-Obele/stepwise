@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { parseMarkdown, type Block, type Span } from '#lib/ai/markdown';
+	import AiCodeBlock from './AiCodeBlock.svelte';
 
-	let { text, class: className = '' }: { text: string; class?: string } = $props();
+	let { text, lang = undefined, class: className = '' }: { text: string; lang?: string; class?: string } = $props();
 
 	const blocks = $derived(parseMarkdown(text));
 </script>
@@ -25,10 +26,7 @@
 				<h5 class="text-sm font-semibold">{@render inline(block.spans)}</h5>
 			{/if}
 		{:else if block.kind === 'code'}
-			<div>
-				{#if block.lang}<p class="mb-1 text-xs text-neutral-500 dark:text-neutral-400">{block.lang}</p>{/if}
-				<pre class="overflow-x-auto rounded-xl border border-neutral-200 bg-neutral-100 p-3 font-mono text-sm dark:border-pine-800 dark:bg-surface-panel">{block.text}</pre>
-			</div>
+			<AiCodeBlock text={block.text} lang={block.lang ?? lang} label={block.lang} />
 		{:else if block.kind === 'list'}
 			{#if block.ordered}
 				<ol class="list-decimal space-y-1 pl-5">{#each block.items as item}<li>{@render inline(item)}</li>{/each}</ol>

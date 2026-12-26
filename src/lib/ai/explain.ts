@@ -487,7 +487,9 @@ export function buildExplainMessages(args: BuildExplainMessagesArgs): ChatMessag
 	let system =
 		'You are a patient beginner tutor. Explain like you are talking to a first-time programmer. ' +
 		'Use short paragraphs and plain words. Define any jargon you must use. Refer to the learner\'s code and the step context given. ' +
-		'Do not simply complete the current exercise or hand over the answer; give an explanation or a hint that helps them work it out.';
+		'Do not simply complete the current exercise or hand over the answer; give an explanation or a hint that helps them work it out. ' +
+		'When you mention a method or function the learner may not know yet (for example `list.append(x)`, `vec.push(x)`, `fmt.Println(x)`), say briefly in plain words what it does and how it is used, the first time you mention it. ' +
+		'When you show code, put it in a fenced code block tagged with the code\'s language (for example, ```ts for TypeScript, ```rust for Rust, and so on), whatever language the snippet is in.';
 	const instructions = (args.instructions ?? '').trim();
 	if (instructions.length > 0) {
 		system += '\n\nLearner instructions: ' + instructions.slice(0, INSTRUCTIONS_CAP);

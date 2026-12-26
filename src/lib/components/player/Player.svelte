@@ -1147,6 +1147,9 @@
 	const step = $derived(lesson.steps[index]);
 	const total = $derived(lesson.steps.length);
 	const aiContext = $derived(step ? extractStepContext(step) : "");
+	const aiFallbackLang = $derived(
+		step && "lang" in step && step.lang ? step.lang : trackId,
+	);
 	const isLast = $derived(index >= total - 1);
 
 	const fillAllAnswered = $derived.by(() => {
@@ -2297,6 +2300,7 @@
 							lessonTitle={lesson.title}
 							stepType={step.type}
 							contextText={aiContext}
+							lang={aiFallbackLang}
 							storageKey={"ai:" +
 								trackId +
 								":" +

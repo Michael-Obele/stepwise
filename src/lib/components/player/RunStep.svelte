@@ -228,6 +228,6 @@ import { Textarea } from '#lib/components/ui/textarea/index.js';
 <OutputPanel title={result ? 'Output' : 'Expected output'} output={step.expectedOutput} note={result ? undefined : step.note} {result} {via} {fixPrompt} pairingBelow onRetry={() => void execute()} />
 <DocsLine {sources} />
 {#if !examMode}
-	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} /></div>
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="run" contextText={aiContext} storageKey={aiStorageKey} lang={step.lang} /></div>
 {/if}
 {#if !noRunner}<CompanionPairing forceOpen={companionForceOpen} />{/if}

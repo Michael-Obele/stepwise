@@ -306,5 +306,5 @@ import * as Select from '#lib/components/ui/select/index.js';
 	{/if}
 {/if}
 {#if !examMode}
-	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="fill" contextText={aiContext} storageKey={aiStorageKey} /></div>
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="fill" contextText={aiContext} storageKey={aiStorageKey} lang={lang} /></div>
 {/if}

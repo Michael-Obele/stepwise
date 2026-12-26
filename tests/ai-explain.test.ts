@@ -278,6 +278,30 @@ describe('buildExplainMessages', () => {
 		expect(messages[0].role).toBe('system');
 	});
 
+	test('tells the AI to tag fenced code blocks with the code language', () => {
+		const messages = buildExplainMessages({
+			trackTitle: 'Rust',
+			lessonTitle: 'Loops',
+			stepType: 'showCode',
+			contextText: 'ctx'
+		});
+		const system = messages.find((m) => m.role === 'system');
+		expect(system?.content).toContain('```ts for TypeScript, ```rust for Rust');
+		expect(system?.content).toContain('whatever language the snippet is in');
+	});
+
+	test('tells the AI to explain unfamiliar methods and functions on first mention', () => {
+		const messages = buildExplainMessages({
+			trackTitle: 'Python',
+			lessonTitle: 'Lists',
+			stepType: 'showCode',
+			contextText: 'ctx'
+		});
+		const system = messages.find((m) => m.role === 'system');
+		expect(system?.content).toContain('what it does and how it is used');
+		expect(system?.content).toContain('the first time you mention it');
+	});
+
 	test('appends learner instructions capped at 1000 chars', () => {
 		const messages = buildExplainMessages({
 			trackTitle: 'Python',

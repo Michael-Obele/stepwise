@@ -237,5 +237,5 @@ import { Button } from '#lib/components/ui/button/index.js';
 	</div>
 {/if}
 {#if !examMode}
-	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="showCode" contextText={aiContext} storageKey={aiStorageKey} /></div>
+	<div class="mt-4"><AiExplainPanel trackTitle={trackTitle} lessonTitle={lessonTitle} stepType="showCode" contextText={aiContext} storageKey={aiStorageKey} lang={step.lang} /></div>
 {/if}
