@@ -13,7 +13,14 @@
 	} from '@codemirror/view';
 	import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 	import { HighlightStyle, StreamLanguage, bracketMatching, syntaxHighlighting } from '@codemirror/language';
-	import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+	import {
+		autocompletion,
+		closeBrackets,
+		closeBracketsKeymap,
+		completionKeymap,
+		type CompletionSource
+	} from '@codemirror/autocomplete';
+	import { buildCompletions } from './codeCompletions';
 	import { tags } from '@lezer/highlight';
 	import { rust } from '@codemirror/lang-rust';
 	import { go } from '@codemirror/lang-go';
@@ -57,6 +64,7 @@
 
 	const readOnly = new Compartment();
 	const attrs = new Compartment();
+	const completions = new Compartment();
 
 	function languageFor(raw: string): Extension {
 		const key = raw.trim().toLowerCase().replace(/-(run|test)$/, '');
@@ -65,6 +73,19 @@
 		if (key === 'python') return python();
 		if (key === 'dart') return StreamLanguage.define(dart);
 		return [];
+	}
+
+	function completionExtensions(raw: string): Extension {
+		const source: CompletionSource = (context) => {
+			const word = context.matchBefore(/[\w$]+/);
+			if (!word && !context.explicit) return null;
+			return {
+				from: word ? word.from : context.pos,
+				options: buildCompletions(raw, context.state.doc.toString()),
+				validFor: /^[\w$]*$/
+			};
+		};
+		return autocompletion({ override: [source], activateOnTyping: true });
 	}
 
 	function readOnlyExtensions(isDisabled: boolean): Extension {
@@ -167,6 +188,16 @@
 			'.cm-matchingBracket': {
 				backgroundColor: 'var(--cm-match-bg)',
 				outline: '1px solid var(--cm-match-outline)'
+			},
+			// Selected row ties CM baseTheme at (0,4,2) and wins by source order; keep after it if another theme is added.
+			'.cm-tooltip.cm-tooltip-autocomplete': {
+				backgroundColor: 'var(--cm-tooltip-bg)',
+				border: '1px solid var(--cm-tooltip-border)',
+				color: 'var(--cm-tooltip-text)',
+				'& > ul > li[aria-selected]': {
+					backgroundColor: 'var(--cm-tooltip-selected-bg)',
+					color: 'var(--cm-tooltip-selected-text)'
+				}
 			}
 		});
 	}
@@ -189,6 +220,7 @@
 				}
 			}),
 			keymap.of([
+				...completionKeymap,
 				{ key: 'Tab', run: insertTab },
 				{ key: 'Escape', run: leaveEditor },
 				{ key: 'Enter', run: continueIndent },
@@ -203,6 +235,7 @@
 			readOnly.of(readOnlyExtensions(disabled)),
 			attrs.of(attrsFor(ariaLabel)),
 			languageFor(lang),
+			completions.of(completionExtensions(lang)),
 			EditorView.updateListener.of((update) => {
 				if (!update.docChanged || syncing) return;
 				const text = update.state.doc.toString();
@@ -260,6 +293,11 @@
 		const label = ariaLabel;
 		view?.dispatch({ effects: attrs.reconfigure(attrsFor(label)) });
 	});
+
+	$effect(() => {
+		const key = lang;
+		view?.dispatch({ effects: completions.reconfigure(completionExtensions(key)) });
+	});
 </script>
 
 <div
@@ -292,6 +330,11 @@
 		--cm-selection: rgb(5 150 105 / 0.25);
 		--cm-match-bg: rgb(4 120 87 / 0.15);
 		--cm-match-outline: #047857;
+		--cm-tooltip-bg: #ffffff;
+		--cm-tooltip-border: #666666;
+		--cm-tooltip-text: #171717;
+		--cm-tooltip-selected-bg: #047857;
+		--cm-tooltip-selected-text: #ffffff;
 	}
 	:global(.dark) .cm-shell {
 		--cm-text: #f5f5f5;
@@ -310,5 +353,10 @@
 		--cm-selection: rgb(110 231 183 / 0.25);
 		--cm-match-bg: rgb(110 231 183 / 0.2);
 		--cm-match-outline: #6ee7b7;
+		--cm-tooltip-bg: #1d3a2f;
+		--cm-tooltip-border: #a3a3a3;
+		--cm-tooltip-text: #f5f5f5;
+		--cm-tooltip-selected-bg: #6ee7b7;
+		--cm-tooltip-selected-text: #071613;
 	}
 </style>
