@@ -89,6 +89,9 @@ let { tracks }: { tracks: Array<{ id: string; title: string }> } = $props();
 					<li>
 						<a href="https://github.com/Michael-Obele/stepwise" target="_blank" rel="noreferrer" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300">GitHub repo</a>
 					</li>
+					<li>
+						<a href="/llms.txt" class="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-neutral-700 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-300">For AI tools (llms.txt)</a>
+					</li>
 				</ul>
 			</nav>
 

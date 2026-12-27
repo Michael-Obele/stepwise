@@ -1,0 +1,82 @@
+# Stepwise
+
+> Stepwise is a free, open-source site for learning to code one click at a time. Lessons are short sequences of visual steps (a worked example, a prediction question, then code you complete or write), checked by real tests. There are no accounts: progress saves in the learner's browser only, and lesson code runs on the learner's own machine, never on a Stepwise server.
+
+This file is the entry point for AI agents. Fetch it from any Stepwise origin at `/llms.txt`. For the full text of every document named below in one file, fetch `/llms-full.txt` instead. Repo files are linked with absolute GitHub URLs so they work from any deployed copy.
+
+## Start here
+
+- [Full text for AI agents](llms-full.txt): README handbook, content authoring guide, curriculum skill, and pack prompt concatenated, with the live catalog below.
+- [README handbook](https://github.com/Michael-Obele/stepwise/blob/main/README.md): how the site works, how to run and host it, how code execution works, progress export/import, licences.
+- [Source repository](https://github.com/Michael-Obele/stepwise): AGPL-3.0-or-later. Clone it to run your own copy.
+
+## Catalog (generated from content/ by scripts/build-llms.ts)
+
+| Track | URL | Modules | Lessons | Toolchain measured |
+| --- | --- | --- | --- | --- |
+| Dart | /dart | 10 | 54 | Dart SDK 3.14.3 (measured 2026-12-11) |
+| Go | /go | 12 | 64 | go1.25.4 linux/amd64 (measured 2026-12-11) |
+| Python | /python | 2 | 5 | Python 3.12.3 (measured 2026-12-12) |
+| Rust | /rust | 11 | 59 | cargo 1.97.1 (measured 2026-12-11) |
+| Total | /lessons | 35 | 182 | |
+
+- [All lessons](/lessons): every installed track, module, and lesson, with search.
+- [Lesson types](/lesson-types): every step type the player supports (predict, fill-in, quiz, diagram, parsons, order, match, trace, spotbug, recall, recap, run, edit).
+
+## How to use the site (for a learner)
+
+1. Open a track (`/dart`, `/go`, `/python`, `/rust`) and pick a module, or open [All lessons](/lessons).
+2. Each lesson is a sequence of steps: read a worked example, predict what code does, answer, then complete or write code. Non-code steps need no setup.
+3. Run and edit steps need one of three paths, in this order: the companion app on your machine (paired with a token), a locally served Stepwise copy, or a downloadable exercise folder you check yourself. A deployed copy with neither companion nor local server cannot run code steps.
+4. Progress saves in the browser (IndexedDB). Export, import, and reset live in Settings at the bottom of the [home page](/). No account, no server copy.
+5. [Dashboard](/dashboard): your progress, plus companion pairing and progress sync when a companion is connected.
+
+## How to run or host your own copy
+
+- Requirements: Bun >= 1.4.0 (app server and companion) plus the toolchain for the language you learn (Dart, Go, Rust, or Python). Lessons without code steps need no toolchain.
+- Install and typecheck: `bun install`, then `bun run check`.
+- Dev server: `bun run dev --port 5200 --host 127.0.0.1` (pick any free port >= 5199; do not kill another process to free one).
+- Production: `bun run build`, then `bun run preview`. The app uses adapter-auto; what the build contains depends on the detected host.
+- Tests: `bun test`. Content check: `bun run content:check` (compiles and runs every shipped code sample with the real toolchains; allow several minutes).
+- Companion (runs lesson code on the learner's machine, binds 127.0.0.1 only): `bun run companion` in a clone, or download [stepwise-companion.mjs](/downloads/stepwise-companion.mjs) and run `bun stepwise-companion.mjs`. Installers: [install-companion.sh](/install-companion.sh), [install-companion.ps1](/install-companion.ps1). Rebuild the bundle with `bun run companion:bundle`.
+- Setup pages on the site: [Setup](/setup), [Run code on your machine](/setup/run), [Build your own lessons](/setup/build), [Progress and help](/setup/help). `/guide` redirects to `/setup`.
+
+## Key pages
+
+- [Home](/): what Stepwise is, track list, settings (progress export/import/reset).
+- [About](/about): why Stepwise exists.
+- [Setup](/setup): companion install, pairing, tunnels, and data sync.
+- [Build your own lessons](/setup/build): copy the AI prompt, paste the AI reply, import a track or lesson pack.
+- [Dashboard](/dashboard): progress overview and companion controls.
+- [Sitemap](sitemap.xml): every public page URL, generated from the live catalog.
+
+Page patterns: `/{trackId}` (track), `/{trackId}/{moduleId}` (module), `/learn/{trackId}/{lessonId}` (lesson player), `/preview/{trackId}/{lessonId}` (preview), `/concepts/{trackId}/{conceptId}` (concept).
+
+## Machine-readable endpoints
+
+- [Search index](/api/search-index): JSON index of every lesson (id, title, concept, snippet) served by the app server.
+- `/content-files/{trackId}/track.json` and `/content-files/{trackId}/modules/{moduleId}/module.json`: raw catalog JSON as installed.
+- [Companion bundle](/downloads/stepwise-companion.mjs): the single-file companion program.
+- [Build curriculum skill](/build-curriculum-skill.md): the skill an AI follows to generate Stepwise lessons.
+- [Build a pack prompt](/prompts/build-stepwise-pack.md): the prompt the setup page gives learners to paste into an AI.
+- This file: [/llms.txt](/llms.txt), and the full version: [/llms-full.txt](/llms-full.txt). Regenerate both with `bun scripts/build-llms.ts`.
+
+## For agents building content
+
+- [Content authoring guide](https://github.com/Michael-Obele/stepwise/blob/main/content/AUTHORING.md): the fixed procedure for writing lessons. Read this before authoring anything.
+- [Build curriculum skill](https://github.com/Michael-Obele/stepwise/blob/main/static/build-curriculum-skill.md): skill file with intake, modes (new track, continue track, deep-dive, exam, mini-game), JSON shapes, and done criteria.
+- [Pack prompt](https://github.com/Michael-Obele/stepwise/blob/main/static/prompts/build-stepwise-pack.md): paste-ready prompt that produces a `stepwise-pack` JSON reply.
+- Content layout: `content/{trackId}/track.json`, `content/{trackId}/modules/{moduleId}/module.json`, `content/{trackId}/modules/{moduleId}/lessons/{lessonId}.json`. A new lesson id must be registered in its module.json or the checker never sees it.
+- Verify any content change with `bun run content:check` before it ships; `bun run content:import <reply.json>` expands an AI reply pack into a content folder.
+- Import flow on the site: `/setup/build` copies the prompt and accepts the AI reply through the importer; the companion writes files under the content root when connected, otherwise a zip can be downloaded.
+
+## Privacy model
+
+- No accounts, no telemetry, no logs collected by design.
+- Lesson code runs on the learner's machine (companion, local server, or exercise folder), never on the lesson host.
+- Progress stays in the learner's browser unless they export the JSON file or sync it to their own companion.
+- The companion is token-paired and origin-allowlisted; pairing tokens live in `~/.config/stepwise/companion.json` on the learner's machine and must never be shared.
+
+## Licence
+
+Stepwise is AGPL-3.0-or-later ([LICENSE](https://github.com/Michael-Obele/stepwise/blob/main/LICENSE)). Dependency licences are in [THIRD-PARTY-LICENSES.md](https://github.com/Michael-Obele/stepwise/blob/main/THIRD-PARTY-LICENSES.md).

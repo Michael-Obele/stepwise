@@ -1,3 +1,6 @@
 # allow crawling everything by default
+# AI agents: start at /llms.txt (machine-readable site guide); /llms-full.txt
+# carries the full handbook, authoring guide, and prompts in one file.
+# /sitemap.xml lists every public page URL.
 User-agent: *
 Disallow:

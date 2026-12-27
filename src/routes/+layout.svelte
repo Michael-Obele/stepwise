@@ -207,6 +207,7 @@
 <svelte:head>
     <link rel="icon" href={favicon} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Stepwise for AI agents" />
     <link
         rel="preload"
         href={interWoff2}
