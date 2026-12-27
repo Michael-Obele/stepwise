@@ -850,3 +850,119 @@ describe('companion routes', () => {
 		}
 	});
 });
+
+describe('companion content endpoints', () => {
+	test('catalog and file enforce gates, list seeded files, and refuse escapes and oversized files', async () => {
+		const isoDir = join(tmpRoot, 'content-hub');
+		const isoContentRoot = join(isoDir, 'content');
+		const lessonsDir = join(isoContentRoot, 'demo-track', 'modules', '01-basics', 'lessons');
+		await mkdir(lessonsDir, { recursive: true });
+		const trackText = '{"id":"demo-track","title":"Demo"}\n';
+		const moduleText = '{"id":"01-basics","title":"Basics"}\n';
+		const lessonText = '{"id":"01-hello","title":"Hello"}\n';
+		const readmeText = '# Demo\n';
+		const hugeText = 'x'.repeat(1024 * 1024 + 1);
+		await writeFile(join(isoContentRoot, 'demo-track', 'track.json'), trackText);
+		await writeFile(join(isoContentRoot, 'demo-track', 'README.md'), readmeText);
+		await writeFile(join(isoContentRoot, 'demo-track', 'notes.txt'), 'ignored');
+		await writeFile(join(isoContentRoot, 'demo-track', 'modules', '01-basics', 'module.json'), moduleText);
+		await writeFile(join(lessonsDir, '01-hello.json'), lessonText);
+		await writeFile(join(lessonsDir, '02-huge.json'), hugeText);
+		const outside = join(isoDir, 'outside.json');
+		await writeFile(outside, 'SECRET\n');
+		await mkdir(join(isoContentRoot, 'linked-track'), { recursive: true });
+		await symlink(outside, join(isoContentRoot, 'linked-track', 'track.json'));
+		await mkdir(join(isoContentRoot, 'internal-track'), { recursive: true });
+		await writeFile(join(isoContentRoot, 'internal-track', 'track.json'), trackText);
+		await symlink(join(isoContentRoot, 'internal-track'), join(isoContentRoot, 'linked-internal-track'));
+		await mkdir(join(isoDir, 'outside-track'), { recursive: true });
+		await writeFile(join(isoDir, 'outside-track', 'track.json'), 'OUTSIDE\n');
+		await symlink(join(isoDir, 'outside-track'), join(isoContentRoot, 'linked-outside-track'));
+		const isoConfig = join(isoDir, 'companion.json');
+		const iso = await startIsolatedCompanion(19008, isoConfig, [], {
+			env: { STEPWISE_CONTENT_ROOT: isoContentRoot },
+		});
+		try {
+			const noTokenCatalog = await httpCall('GET', '/content/catalog', { base: iso.base });
+			expect(noTokenCatalog.status).toBe(401);
+			expect(noTokenCatalog.body.error).toBe('unauthorized');
+			const noTokenFile = await httpCall('GET', '/content/file?path=demo-track/track.json', { base: iso.base });
+			expect(noTokenFile.status).toBe(401);
+			const badOrigin = await httpCall('GET', '/content/catalog', {
+				base: iso.base,
+				origin: 'https://evil.example',
+				token,
+			});
+			expect(badOrigin.status).toBe(403);
+			expect(badOrigin.body.error).toBe('origin-not-allowed');
+
+			const catalog = await httpCall('GET', '/content/catalog', {
+				base: iso.base,
+				origin: 'http://localhost:5173',
+				token,
+			});
+			expect(catalog.status).toBe(200);
+			expect(catalog.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+			expect(Array.isArray(catalog.body.files)).toBe(true);
+			const paths = catalog.body.files.map((f: { path: string }) => f.path);
+			expect(paths).toEqual([...paths].sort());
+			expect(paths).toEqual([
+				'demo-track/README.md',
+				'demo-track/modules/01-basics/lessons/01-hello.json',
+				'demo-track/modules/01-basics/module.json',
+				'demo-track/track.json',
+				'internal-track/track.json',
+				'linked-internal-track/track.json',
+			]);
+			const trackEntry = catalog.body.files.find((f: { path: string }) => f.path === 'demo-track/track.json');
+			const trackStat = await stat(join(isoContentRoot, 'demo-track', 'track.json'));
+			expect(trackEntry.size).toBe(trackStat.size);
+			expect(trackEntry.mtimeMs).toBe(trackStat.mtimeMs);
+
+			const file = await httpCall('GET', '/content/file?path=demo-track%2Fmodules%2F01-basics%2Flessons%2F01-hello.json', {
+				base: iso.base,
+				token,
+			});
+			expect(file.status).toBe(200);
+			expect(file.body).toEqual({
+				path: 'demo-track/modules/01-basics/lessons/01-hello.json',
+				text: lessonText,
+				size: Buffer.byteLength(lessonText),
+				mtimeMs: (await stat(join(lessonsDir, '01-hello.json'))).mtimeMs,
+			});
+
+			for (const bad of [
+				'../outside.json',
+				'/etc/passwd',
+				'demo-track/notes.txt',
+				'linked-track/track.json',
+				'UPPER/track.json',
+				'demo-track/../demo-track/track.json',
+			]) {
+				const rejected = await httpCall('GET', '/content/file?path=' + encodeURIComponent(bad), {
+					base: iso.base,
+					token,
+				});
+				expect(rejected.status).toBe(400);
+				expect(rejected.body.error).toBe('invalid-path');
+			}
+			const absent = await httpCall('GET', '/content/file?path=never-track%2Ftrack.json', { base: iso.base, token });
+			expect(absent.status).toBe(404);
+			expect(absent.body.error).toBe('not-found');
+
+			const oversized = await httpCall('GET', '/content/file?path=demo-track%2Fmodules%2F01-basics%2Flessons%2F02-huge.json', {
+				base: iso.base,
+				token,
+			});
+			expect(oversized.status).toBe(413);
+			expect(oversized.body.error).toBe('file-too-large');
+
+			await rm(isoContentRoot, { recursive: true, force: true });
+			const empty = await httpCall('GET', '/content/catalog', { base: iso.base, token });
+			expect(empty.status).toBe(200);
+			expect(empty.body).toEqual({ files: [] });
+		} finally {
+			await stopCompanion(iso.proc);
+		}
+	});
+});

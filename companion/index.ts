@@ -1,9 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir, networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { isInsideRootRealpath, writeTargetEscapesRoot } from '#lib/content/pathSafety';
+import { isInsideRootRealpath, readTargetEscapesRoot, writeTargetEscapesRoot } from '#lib/content/pathSafety';
 import { mergeProgress, parseProgress, progressCounts } from '#lib/progress/exportImport';
 import type { ProgressExport } from '#lib/progress/exportImport';
 import { isSafeProjectFilePath, runProfile, validateProjectFiles } from '#lib/runner/profiles';
@@ -14,6 +14,53 @@ type CompanionConfig = { port: number; token: string; allowedOrigins: string[]; 
 const PROFILES: ProfileName[] = ['dart-run', 'dart-test', 'go-run', 'go-test', 'rust-run', 'rust-test', 'python-run', 'python-test'];
 const MAX_CODE = 1024 * 1024;
 const OUTPUT_CAP = 100_000;
+const CONTENT_PATH_PATTERN = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
+
+type CompanionFileEntry = { path: string; size: number; mtimeMs: number };
+
+async function scanContentFiles(rootReal: string): Promise<CompanionFileEntry[]> {
+	const files: CompanionFileEntry[] = [];
+	async function walk(dirAbs: string, prefix: string, depth: number): Promise<void> {
+		if (depth > 4) return;
+		let entries;
+		try {
+			entries = await readdir(dirAbs, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const entry of entries) {
+			const rel = prefix ? prefix + '/' + entry.name : entry.name;
+			const abs = join(dirAbs, entry.name);
+			let info;
+			try {
+				info = await stat(abs);
+			} catch {
+				continue;
+			}
+			if (info.isDirectory()) {
+				if (depth >= 4) continue;
+				try {
+					const real = await realpath(abs);
+					if (!isInsideRootRealpath(rootReal, real) || real === rootReal) continue;
+					await walk(real, rel, depth + 1);
+				} catch {
+					// Skip directories that vanish or escape the root.
+				}
+			} else if (info.isFile() && CONTENT_PATH_PATTERN.test(rel)) {
+				try {
+					const real = await realpath(abs);
+					if (!isInsideRootRealpath(rootReal, real) || real === rootReal) continue;
+					if (info.size > MAX_CODE) continue;
+					files.push({ path: rel, size: info.size, mtimeMs: info.mtimeMs });
+				} catch {
+					// Skip entries that vanish or cannot be read.
+				}
+			}
+		}
+	}
+	await walk(rootReal, '', 0);
+	return files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
 
 function configPath(): string {
 	const fromEnv = process.env.STEPWISE_COMPANION_CONFIG;
@@ -486,7 +533,6 @@ try {
 				if (typeof body.files !== 'object' || body.files === null || Array.isArray(body.files)) {
 					return jsonResponse({ error: 'invalid-request', message: 'Body needs {files: Record<string,string>}.' }, 400, origin);
 				}
-				const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
 				const written: string[] = [];
 				const rejected: Array<{ path: string; reason: string }> = [];
 				let count = 0;
@@ -497,7 +543,7 @@ try {
 					if (value.length > 1024 * 1024) { rejected.push({ path: rawPath, reason: 'File is over 1 MB.' }); continue; }
 					if (!isSafeProjectFilePath(rawPath)) { rejected.push({ path: rawPath, reason: 'Path must be relative, non-empty, and contain no parent-directory segment on either separator.' }); continue; }
 					const normalized = rawPath.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^content\//, '');
-					if (!pathPattern.test(normalized)) { rejected.push({ path: rawPath, reason: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app.' }); continue; }
+					if (!CONTENT_PATH_PATTERN.test(normalized)) { rejected.push({ path: rawPath, reason: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app.' }); continue; }
 					const target = resolve(contentRoot, normalized);
 					if (!target.startsWith(contentRoot + '/')) { rejected.push({ path: rawPath, reason: 'Path escapes the content folder.' }); continue; }
 					try {
@@ -621,6 +667,84 @@ try {
 					console.error('Progress sync failed: ' + (err instanceof Error ? err.message : String(err)));
 					return jsonResponse({ error: 'sync-failed', message: 'Could not save synced progress.' }, 500, origin);
 				}
+			}
+			// GET /content/catalog lists the import-layout files under the local
+			// content root with their size and mtime, so another browser can
+			// cache them. Same origin + token gates as /run.
+			if (url.pathname === '/content/catalog' && req.method === 'GET') {
+				const originProblem = originRejected(req);
+				if (originProblem) return originProblem;
+				const tokenProblem = tokenRejected(req);
+				if (tokenProblem) return tokenProblem;
+				let rootReal: string;
+				try {
+					rootReal = await realpath(contentRoot);
+					if (!(await stat(rootReal)).isDirectory()) {
+						await recordDevice(req);
+						return jsonResponse({ files: [] }, 200, origin);
+					}
+				} catch (err) {
+					const code = (err as NodeJS.ErrnoException).code;
+					if (code === 'ENOENT' || code === 'ENOTDIR') {
+						await recordDevice(req);
+						return jsonResponse({ files: [] }, 200, origin);
+					}
+					return jsonResponse({ error: 'catalog-failed', message: 'Could not read the content folder.' }, 500, origin);
+				}
+				const files = await scanContentFiles(rootReal);
+				await recordDevice(req);
+				return jsonResponse({ files }, 200, origin);
+			}
+			// GET /content/file?path=<p> serves one import-layout file as UTF-8
+			// text. Same gates as /run; paths and symlink escapes are refused
+			// and files over 1 MB are rejected with 413.
+			if (url.pathname === '/content/file' && req.method === 'GET') {
+				const originProblem = originRejected(req);
+				if (originProblem) return originProblem;
+				const tokenProblem = tokenRejected(req);
+				if (tokenProblem) return tokenProblem;
+				const rel = url.searchParams.get('path') ?? '';
+				if (!isSafeProjectFilePath(rel) || !CONTENT_PATH_PATTERN.test(rel)) {
+					return jsonResponse({ error: 'invalid-path', message: 'Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids.' }, 400, origin);
+				}
+				let rootReal: string;
+				try {
+					rootReal = await realpath(contentRoot);
+				} catch {
+					return jsonResponse({ error: 'not-found', message: 'Content file not found.' }, 404, origin);
+				}
+				const target = resolve(contentRoot, rel);
+				if (!target.startsWith(contentRoot + '/')) {
+					return jsonResponse({ error: 'invalid-path', message: 'Path escapes the content folder.' }, 400, origin);
+				}
+				if (await readTargetEscapesRoot(rootReal, target)) {
+					return jsonResponse({ error: 'invalid-path', message: 'Path escapes the content folder through a symlink.' }, 400, origin);
+				}
+				let real: string;
+				let info;
+				try {
+					real = await realpath(target);
+					if (!isInsideRootRealpath(rootReal, real) || real === rootReal) {
+						return jsonResponse({ error: 'invalid-path', message: 'Path escapes the content folder.' }, 400, origin);
+					}
+					info = await stat(real);
+					if (!info.isFile()) {
+						return jsonResponse({ error: 'not-found', message: 'Content file not found.' }, 404, origin);
+					}
+				} catch {
+					return jsonResponse({ error: 'not-found', message: 'Content file not found.' }, 404, origin);
+				}
+				if (info.size > MAX_CODE) {
+					return jsonResponse({ error: 'file-too-large', message: 'File is over 1 MB.' }, 413, origin);
+				}
+				let text: string;
+				try {
+					text = await readFile(real, 'utf8');
+				} catch {
+					return jsonResponse({ error: 'not-found', message: 'Content file could not be read.' }, 404, origin);
+				}
+				await recordDevice(req);
+				return jsonResponse({ path: rel, text, size: info.size, mtimeMs: info.mtimeMs }, 200, origin);
 			}
 			return jsonResponse({ error: 'not-found', message: 'Unknown route: ' + req.method + ' ' + url.pathname }, 404, origin);
 		},

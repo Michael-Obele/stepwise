@@ -5,6 +5,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { companionFetch, getCompanionToken } from '#lib/runner/clientRun';
 	import { resolveCompanionRequestBaseUrl } from '#lib/runner/companionStatus.svelte';
+	import { syncContentWithCompanion } from '#lib/runner/contentSync';
 
 	let {
 		trackId,
@@ -104,6 +105,7 @@
 			deleting = false;
 		}
 		if (refreshOnDelete) await invalidateAll().catch(() => {});
+		void syncContentWithCompanion().catch(() => {});
 		await onDeleted?.();
 	}
 </script>

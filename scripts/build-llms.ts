@@ -127,7 +127,7 @@ Page patterns: \`/{trackId}\` (track), \`/{trackId}/{moduleId}\` (module), \`/le
 - [Pack prompt](${BLOB}/static/prompts/build-stepwise-pack.md): paste-ready prompt that produces a \`stepwise-pack\` JSON reply.
 - Content layout: \`content/{trackId}/track.json\`, \`content/{trackId}/modules/{moduleId}/module.json\`, \`content/{trackId}/modules/{moduleId}/lessons/{lessonId}.json\`. A new lesson id must be registered in its module.json or the checker never sees it.
 - Verify any content change with \`bun run content:check\` before it ships; \`bun run content:import <reply.json>\` expands an AI reply pack into a content folder.
-- Import flow on the site: \`/setup/build\` copies the prompt and accepts the AI reply through the importer; the companion writes files under the content root when connected, otherwise a zip can be downloaded.
+- Import flow on the site: \`/setup/build\` copies the prompt and accepts the AI reply through the importer; a validated reply saves into this browser's storage (IndexedDB) and is usable immediately, with no companion and no file written to disk. A zip download is offered only to put the files in a repo clone. Imported lessons live in that browser only; clearing site data removes them.
 
 ## Privacy model
 

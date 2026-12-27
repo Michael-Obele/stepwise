@@ -22,6 +22,7 @@ const { resolveCompanionSyncBaseUrl, syncProgressWithCompanion } = await import(
 );
 const {
 	clearProgress,
+	deleteSettingValue,
 	getSettingValue,
 	loadProgress,
 	mergeProgressIntoDb,
@@ -47,12 +48,20 @@ function exportPayload(overrides: Partial<ProgressExport> = {}): ProgressExport 
 	};
 }
 
+async function clearContentSyncSettings(): Promise<void> {
+	const { settings } = await loadProgress();
+	for (const record of settings) {
+		if (record.id.startsWith('contentSync:')) await deleteSettingValue(record.id);
+	}
+}
+
 afterAll(async () => {
 	// Bun 1.5 has mock.restore() but cannot evict an already cached ESM
 	// namespace, so reset the shared mock object as well: no live state is
 	// left behind for later test files.
 	mockCompanionStatus.url = null;
 	mock.restore();
+	await clearContentSyncSettings().catch(() => undefined);
 	await clearProgress().catch(() => undefined);
 	const g = globalThis as unknown as Record<string, unknown>;
 	delete g['window'];
@@ -64,6 +73,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
 	await clearProgress();
+	await clearContentSyncSettings();
 });
 
 describe('loadProgress on an empty database', () => {
@@ -109,6 +119,21 @@ describe('replaceProgress success', () => {
 		await replaceProgress(exportPayload());
 		await clearProgress();
 		await expect(loadProgress()).resolves.toEqual({ finished: [], answers: [], settings: [] });
+	});
+
+	test('clearProgress keeps contentSync:* settings', async () => {
+		await replaceProgress(exportPayload());
+		await putSettingValue('contentSync:manifest', { files: [] });
+		await putSettingValue('contentSync:file:go/track.json', '{"id":"go"}');
+		await putSettingValue('contentSync:newTracks', ['go']);
+		await putSettingValue('demo:pick', { track: 'go' });
+
+		await clearProgress();
+
+		expect((await loadProgress()).settings.filter((s) => !s.id.startsWith('contentSync:'))).toEqual([]);
+		expect(await getSettingValue('contentSync:manifest')).toEqual({ files: [] });
+		expect(await getSettingValue('contentSync:file:go/track.json')).toBe('{"id":"go"}');
+		expect(await getSettingValue('contentSync:newTracks')).toEqual(['go']);
 	});
 });
 

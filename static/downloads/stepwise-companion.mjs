@@ -667,7 +667,7 @@ var init_exportImport = __esm(() => {
 // companion/index.ts
 import { createHash as createHash2, randomBytes, timingSafeEqual } from "crypto";
 import { existsSync } from "fs";
-import { chmod, mkdir as mkdir2, readFile, realpath as realpath2, rename, rm as rm2, stat, unlink, writeFile as writeFile2 } from "fs/promises";
+import { chmod, mkdir as mkdir2, readdir, readFile, realpath as realpath2, rename, rm as rm2, stat, unlink, writeFile as writeFile2 } from "fs/promises";
 import { homedir, networkInterfaces } from "os";
 import { dirname as dirname3, join as join2, resolve as resolve2 } from "path";
 
@@ -696,6 +696,16 @@ async function writeTargetEscapesRoot(rootReal, targetAbs) {
       return true;
   } catch {}
   return false;
+}
+async function readTargetEscapesRoot(rootReal, fileAbs) {
+  if (!await isSymlinkFile(fileAbs))
+    return false;
+  try {
+    const finalReal = await realpath(fileAbs);
+    return !isInsideRootRealpath(rootReal, finalReal);
+  } catch {
+    return false;
+  }
 }
 
 // companion/index.ts
@@ -1148,6 +1158,51 @@ var RUNNER_LANGUAGES = [
 // companion/index.ts
 var PROFILES = ["dart-run", "dart-test", "go-run", "go-test", "rust-run", "rust-test", "python-run", "python-test"];
 var MAX_CODE = 1024 * 1024;
+var CONTENT_PATH_PATTERN = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
+async function scanContentFiles(rootReal) {
+  const files = [];
+  async function walk(dirAbs, prefix, depth) {
+    if (depth > 4)
+      return;
+    let entries;
+    try {
+      entries = await readdir(dirAbs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const rel = prefix ? prefix + "/" + entry.name : entry.name;
+      const abs = join2(dirAbs, entry.name);
+      let info;
+      try {
+        info = await stat(abs);
+      } catch {
+        continue;
+      }
+      if (info.isDirectory()) {
+        if (depth >= 4)
+          continue;
+        try {
+          const real = await realpath2(abs);
+          if (!isInsideRootRealpath(rootReal, real) || real === rootReal)
+            continue;
+          await walk(real, rel, depth + 1);
+        } catch {}
+      } else if (info.isFile() && CONTENT_PATH_PATTERN.test(rel)) {
+        try {
+          const real = await realpath2(abs);
+          if (!isInsideRootRealpath(rootReal, real) || real === rootReal)
+            continue;
+          if (info.size > MAX_CODE)
+            continue;
+          files.push({ path: rel, size: info.size, mtimeMs: info.mtimeMs });
+        } catch {}
+      }
+    }
+  }
+  await walk(rootReal, "", 0);
+  return files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+}
 function configPath() {
   const fromEnv = process.env.STEPWISE_COMPANION_CONFIG;
   if (fromEnv && fromEnv.length > 0)
@@ -1590,7 +1645,6 @@ try {
         if (typeof body.files !== "object" || body.files === null || Array.isArray(body.files)) {
           return jsonResponse({ error: "invalid-request", message: "Body needs {files: Record<string,string>}." }, 400, origin);
         }
-        const pathPattern = /^[a-z0-9][a-z0-9-]*\/(track\.json|README\.md|modules\/[a-z0-9-]+\/(module\.json|lessons\/[a-z0-9-]+\.json))$/;
         const written = [];
         const rejected = [];
         let count = 0;
@@ -1613,7 +1667,7 @@ try {
             continue;
           }
           const normalized = rawPath.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^content\//, "");
-          if (!pathPattern.test(normalized)) {
+          if (!CONTENT_PATH_PATTERN.test(normalized)) {
             rejected.push({ path: rawPath, reason: "Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids. README.md is written to disk and ignored by the app." });
             continue;
           }
@@ -1730,6 +1784,82 @@ try {
           console.error("Progress sync failed: " + (err instanceof Error ? err.message : String(err)));
           return jsonResponse({ error: "sync-failed", message: "Could not save synced progress." }, 500, origin);
         }
+      }
+      if (url.pathname === "/content/catalog" && req.method === "GET") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        let rootReal;
+        try {
+          rootReal = await realpath2(contentRoot);
+          if (!(await stat(rootReal)).isDirectory()) {
+            await recordDevice(req);
+            return jsonResponse({ files: [] }, 200, origin);
+          }
+        } catch (err) {
+          const code = err.code;
+          if (code === "ENOENT" || code === "ENOTDIR") {
+            await recordDevice(req);
+            return jsonResponse({ files: [] }, 200, origin);
+          }
+          return jsonResponse({ error: "catalog-failed", message: "Could not read the content folder." }, 500, origin);
+        }
+        const files = await scanContentFiles(rootReal);
+        await recordDevice(req);
+        return jsonResponse({ files }, 200, origin);
+      }
+      if (url.pathname === "/content/file" && req.method === "GET") {
+        const originProblem = originRejected(req);
+        if (originProblem)
+          return originProblem;
+        const tokenProblem = tokenRejected(req);
+        if (tokenProblem)
+          return tokenProblem;
+        const rel = url.searchParams.get("path") ?? "";
+        if (!isSafeProjectFilePath(rel) || !CONTENT_PATH_PATTERN.test(rel)) {
+          return jsonResponse({ error: "invalid-path", message: "Path must look like <track>/track.json, <track>/README.md, <track>/modules/<module>/module.json, or <track>/modules/<module>/lessons/<lesson>.json with lowercase kebab ids." }, 400, origin);
+        }
+        let rootReal;
+        try {
+          rootReal = await realpath2(contentRoot);
+        } catch {
+          return jsonResponse({ error: "not-found", message: "Content file not found." }, 404, origin);
+        }
+        const target = resolve2(contentRoot, rel);
+        if (!target.startsWith(contentRoot + "/")) {
+          return jsonResponse({ error: "invalid-path", message: "Path escapes the content folder." }, 400, origin);
+        }
+        if (await readTargetEscapesRoot(rootReal, target)) {
+          return jsonResponse({ error: "invalid-path", message: "Path escapes the content folder through a symlink." }, 400, origin);
+        }
+        let real;
+        let info;
+        try {
+          real = await realpath2(target);
+          if (!isInsideRootRealpath(rootReal, real) || real === rootReal) {
+            return jsonResponse({ error: "invalid-path", message: "Path escapes the content folder." }, 400, origin);
+          }
+          info = await stat(real);
+          if (!info.isFile()) {
+            return jsonResponse({ error: "not-found", message: "Content file not found." }, 404, origin);
+          }
+        } catch {
+          return jsonResponse({ error: "not-found", message: "Content file not found." }, 404, origin);
+        }
+        if (info.size > MAX_CODE) {
+          return jsonResponse({ error: "file-too-large", message: "File is over 1 MB." }, 413, origin);
+        }
+        let text;
+        try {
+          text = await readFile(real, "utf8");
+        } catch {
+          return jsonResponse({ error: "not-found", message: "Content file could not be read." }, 404, origin);
+        }
+        await recordDevice(req);
+        return jsonResponse({ path: rel, text, size: info.size, mtimeMs: info.mtimeMs }, 200, origin);
       }
       return jsonResponse({ error: "not-found", message: "Unknown route: " + req.method + " " + url.pathname }, 404, origin);
     }

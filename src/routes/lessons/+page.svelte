@@ -15,24 +15,80 @@
 	import * as Tabs from "#lib/components/ui/tabs/index.js";
 	import DeleteTrackDialog from "#lib/components/track/DeleteTrackDialog.svelte";
 	import { searchLessons } from "./lessonSearch";
-	import { tick } from "svelte";
+	import { onMount, tick } from "svelte";
+	import { getCompanionToken } from "#lib/runner/clientRun";
+	import {
+		buildCompanionCatalog,
+		getNewMarkers,
+		mergeCompanionCatalog,
+		syncContentWithCompanion,
+		type CompanionCatalog,
+		type CompanionLessonMeta,
+		type MergeableTrack,
+		type MergedTrack,
+	} from "#lib/runner/contentSync";
 	import type { PageProps } from "./$types";
 
 	let { data }: PageProps = $props();
 
+	type DisplayLesson = CompanionLessonMeta & { fromCompanion?: boolean };
+	type DisplayTrack = Omit<MergeableTrack, "lessons"> & {
+		lessons: DisplayLesson[];
+		fromCompanion?: boolean;
+	};
+
 	let tabsListEl = $state<HTMLElement | null>(null);
 	let tabsBarEl = $state<HTMLDivElement | null>(null);
+	let overlay = $state<{
+		catalog: CompanionCatalog;
+		markers: { tracks: Set<string>; lessons: Set<string> };
+	} | null>(null);
+	const tracks = $derived<DisplayTrack[]>(
+		overlay ? mergeCompanionCatalog(data.tracks, overlay.catalog) : data.tracks,
+	);
+	const newMarkers = $derived(
+		overlay?.markers ?? { tracks: new Set<string>(), lessons: new Set<string>() },
+	);
+
+	async function refreshOverlay(): Promise<void> {
+		await syncContentWithCompanion().catch(() => null);
+		const [catalog, markers] = await Promise.all([
+			buildCompanionCatalog(),
+			getNewMarkers(),
+		]);
+		overlay = { catalog, markers };
+	}
+
+	onMount(() => {
+		if (!getCompanionToken()) return;
+		void refreshOverlay().catch(() => {});
+	});
+
+	function isNewTrack(trackId: string): boolean {
+		return newMarkers.tracks.has(trackId);
+	}
+	function isNewLesson(trackId: string, lessonId: string): boolean {
+		return newMarkers.lessons.has(trackId + "/" + lessonId);
+	}
+	function lessonFromCompanion(trackId: string, lessonId: string): boolean {
+		return (
+			tracks
+				.find((item) => item.track.id === trackId)
+				?.lessons.find((lesson) => lesson.lessonId === lessonId)
+				?.fromCompanion === true
+		);
+	}
 
 	const totalLessons = $derived(
-		data.tracks.reduce((sum, item) => sum + item.lessons.length, 0),
+		tracks.reduce((sum, item) => sum + item.lessons.length, 0),
 	);
 	const totalModules = $derived(
-		data.tracks.reduce((sum, item) => sum + item.modules.length, 0),
+		tracks.reduce((sum, item) => sum + item.modules.length, 0),
 	);
 
 	const conceptTitles = $derived(
 		new Map(
-			data.tracks.flatMap((item) =>
+			tracks.flatMap((item) =>
 				item.concepts.map(
 					(concept) =>
 						[
@@ -49,19 +105,25 @@
 
 	let query = $state("");
 	let activeTrack = $state("all");
+	const activeTab = $derived(
+		activeTrack === "all" ||
+			tracks.some((item) => item.track.id === activeTrack)
+			? activeTrack
+			: "all",
+	);
 	// Undefined means "all modules open", so the default needs no copy of the
 	// loaded data and stays right if the content is reloaded.
 	let openModules = $state<Record<string, string[] | undefined>>({});
 	const trimmedQuery = $derived(query.trim());
 	const searching = $derived(trimmedQuery.length > 0);
-	const searchResults = $derived(searchLessons(data.tracks, query));
+	const searchResults = $derived(searchLessons(tracks, query));
 	const matchCount = $derived(
 		searchResults.reduce((sum, result) => sum + result.count, 0),
 	);
 
 	function allModuleIds(trackId: string): string[] {
 		return (
-			data.tracks
+			tracks
 				.find((item) => item.track.id === trackId)
 				?.modules.map((mod) => mod.id) ?? []
 		);
@@ -110,6 +172,44 @@
 	/>
 </svelte:head>
 
+{#snippet newChip()}
+	<span
+		class="ml-1.5 rounded-md bg-primary px-1.5 py-0.5 align-middle text-xs font-semibold text-primary-foreground"
+	>
+		New
+	</span>
+{/snippet}
+
+{#snippet trackHeading(item: DisplayTrack)}
+	{#if item.fromCompanion}
+		<span>{item.track.title}</span>
+	{:else}
+		<a
+			href={"/" + item.track.id}
+			class="rounded-md underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+		>
+			{item.track.title}
+		</a>
+	{/if}
+	{#if item.fromCompanion && isNewTrack(item.track.id)}
+		{@render newChip()}
+	{/if}
+{/snippet}
+
+{#snippet lessonTitle(
+	trackId: string,
+	lessonId: string,
+	title: string,
+	fromCompanion: boolean,
+)}
+	<span class="block text-sm font-medium break-words">
+		{title}
+		{#if fromCompanion && isNewLesson(trackId, lessonId)}
+			{@render newChip()}
+		{/if}
+	</span>
+{/snippet}
+
 <main class="mx-auto w-full max-w-6xl min-w-0 px-4 py-10">
 	<p
 		class="text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
@@ -129,8 +229,8 @@
 	<div class="mt-4 flex flex-wrap items-center gap-2">
 		<Badge variant="secondary">
 			<LibraryIcon aria-hidden="true" />
-			{data.tracks.length}
-			{data.tracks.length === 1 ? "track" : "tracks"}
+			{tracks.length}
+			{tracks.length === 1 ? "track" : "tracks"}
 		</Badge>
 		<Badge variant="secondary">
 			<LayersIcon aria-hidden="true" />
@@ -153,7 +253,7 @@
 		</div>
 	</div>
 
-	{#if data.tracks.length === 0}
+	{#if tracks.length === 0}
 		<Card.Root class="mt-8">
 			<Card.Content class="items-start gap-3">
 				<p class="font-medium">No tracks installed yet.</p>
@@ -236,12 +336,7 @@
 						<Card.Root class="min-w-0">
 							<Card.Header>
 								<Card.Title role="heading" aria-level={2}>
-									<a
-										href={"/" + result.track.track.id}
-										class="rounded-md underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-									>
-										{result.track.track.title}
-									</a>
+									{@render trackHeading(result.track)}
 								</Card.Title>
 								<Card.Description>
 									{result.track.track.languageVersion} · {result.count ===
@@ -279,11 +374,15 @@
 													class="h-auto min-h-11 w-full justify-between gap-3 whitespace-normal px-3 py-2 text-left"
 												>
 													<span class="min-w-0">
-														<span
-															class="block text-sm font-medium break-words"
-														>
-															{match.lesson.title}
-														</span>
+														{@render lessonTitle(
+															result.track.track.id,
+															match.lesson.lessonId,
+															match.lesson.title,
+															lessonFromCompanion(
+																result.track.track.id,
+																match.lesson.lessonId,
+															),
+														)}
 														<span
 															class="block text-xs font-normal text-muted-foreground"
 														>
@@ -310,7 +409,12 @@
 				</div>
 			{/if}
 		{:else}
-			<Tabs.Root bind:value={activeTrack} class="mt-6">
+			<Tabs.Root
+				value={activeTab}
+				onValueChange={(value) =>
+					(activeTrack = typeof value === "string" ? value : "all")}
+				class="mt-6"
+			>
 				<div
 					bind:this={tabsBarEl}
 					class="sticky top-14 z-20 scroll-mt-20 rounded-xl border border-neutral-200 bg-white/95 p-1 backdrop-blur dark:border-pine-800 dark:bg-pine-900/95"
@@ -329,10 +433,10 @@
 								variant="secondary"
 								class="bg-white/80 text-current dark:bg-pine-950/80"
 							>
-								{data.tracks.length}
+								{tracks.length}
 							</Badge>
 						</Tabs.Trigger>
-						{#each data.tracks as item (item.track.id)}
+						{#each tracks as item (item.track.id)}
 							<Tabs.Trigger
 								value={item.track.id}
 								class="h-auto min-h-11 flex-none gap-1.5 px-3 whitespace-nowrap hover:bg-neutral-100 hover:text-neutral-900 data-active:bg-emerald-100 data-active:text-emerald-950 data-active:hover:bg-emerald-200/80 dark:hover:bg-pine-800 dark:hover:text-white dark:data-active:bg-pine-800 dark:data-active:text-emerald-100 dark:data-active:hover:bg-pine-700"
@@ -351,16 +455,11 @@
 
 				<Tabs.Content value="all" class="mt-6">
 					<div class="grid gap-4 sm:grid-cols-2">
-						{#each data.tracks as item (item.track.id)}
+						{#each tracks as item (item.track.id)}
 							<Card.Root class="min-w-0">
 								<Card.Header>
 									<Card.Title role="heading" aria-level={2}>
-										<a
-											href={"/" + item.track.id}
-											class="rounded-md underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-										>
-											{item.track.title}
-										</a>
+										{@render trackHeading(item)}
 									</Card.Title>
 									<Card.Description>
 										{item.track.languageVersion}
@@ -395,12 +494,11 @@
 										<div class="flex flex-wrap gap-1.5">
 											{#each item.modules as mod (mod.id)}
 												<Badge
-													href={"/" +
-														item.track.id +
-														"/" +
-														mod.id}
+													href={item.fromCompanion
+														? undefined
+														: "/" + item.track.id + "/" + mod.id}
 													variant="secondary"
-													class="hover-edge rounded-md h-auto min-h-11 max-w-full justify-start gap-1 py-1.5 pr-2.5 pl-1.5 text-left whitespace-normal"
+													class="rounded-md h-auto min-h-11 max-w-full justify-start gap-1 py-1.5 pr-2.5 pl-1.5 text-left whitespace-normal {item.fromCompanion ? '' : 'hover-edge'}"
 												>
 													<ChevronRightIcon
 														class="shrink-0"
@@ -423,21 +521,24 @@
 										Browse lessons
 										<ArrowRightIcon aria-hidden="true" />
 									</Button>
-									<Button
-										href={"/" + item.track.id}
-										variant="outline"
-										class="min-h-11"
-									>
-										Open track
-									</Button>
+									{#if !item.fromCompanion}
+										<Button
+											href={"/" + item.track.id}
+											variant="outline"
+											class="min-h-11"
+										>
+											Open track
+										</Button>
+									{/if}
 									<DeleteTrackDialog
 										trackId={item.track.id}
 										trackTitle={item.track.title}
 										lessonCount={item.lessons.length}
 										label="Delete"
-										onDeleted={() => {
+										onDeleted={async () => {
 											if (activeTrack === item.track.id)
 												activeTrack = "all";
+											await refreshOverlay().catch(() => {});
 										}}
 									/>
 								</Card.Footer>
@@ -446,7 +547,7 @@
 					</div>
 				</Tabs.Content>
 
-				{#each data.tracks as item (item.track.id)}
+				{#each tracks as item (item.track.id)}
 					<Tabs.Content value={item.track.id} class="mt-6">
 						<Card.Root class="min-w-0">
 							<Card.Header>
@@ -455,12 +556,7 @@
 									role="heading"
 									aria-level={2}
 								>
-									<a
-										href={"/" + item.track.id}
-										class="rounded-md underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
-									>
-										{item.track.title}
-									</a>
+									{@render trackHeading(item)}
 								</Card.Title>
 								<Card.Description>
 									{item.track.languageVersion} · {moduleCount(
@@ -486,20 +582,23 @@
 									>
 										Collapse all
 									</Button>
-									<Button
-										href={"/" + item.track.id}
-										class="min-h-11"
-									>
-										Open track
-										<ArrowRightIcon aria-hidden="true" />
-									</Button>
+									{#if !item.fromCompanion}
+										<Button
+											href={"/" + item.track.id}
+											class="min-h-11"
+										>
+											Open track
+											<ArrowRightIcon aria-hidden="true" />
+										</Button>
+									{/if}
 									<DeleteTrackDialog
 										trackId={item.track.id}
 										trackTitle={item.track.title}
 										lessonCount={item.lessons.length}
-										onDeleted={() => {
+										onDeleted={async () => {
 											if (activeTrack === item.track.id)
 												activeTrack = "all";
+											await refreshOverlay().catch(() => {});
 										}}
 									/>
 								</div>
@@ -589,11 +688,12 @@
 																	<span
 																		class="min-w-0"
 																	>
-																		<span
-																			class="block text-sm font-medium break-words"
-																		>
-																			{lesson.title}
-																		</span>
+																		{@render lessonTitle(
+																			item.track.id,
+																			lesson.lessonId,
+																			lesson.title,
+																			lesson.fromCompanion === true,
+																		)}
 																		<span
 																			class="block text-xs font-normal text-muted-foreground"
 																		>

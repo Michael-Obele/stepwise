@@ -167,12 +167,18 @@ export async function probeStorage(): Promise<boolean> {
 	}
 }
 
+const CONTENT_CACHE_PREFIX = 'contentSync:';
+
 export async function clearProgress(): Promise<void> {
 	const db = getDb();
 	if (!db) return;
 	await db.finished.clear();
 	await db.answers.clear();
-	await db.settings.clear();
+	const settings = (await db.settings.getAll()) as unknown as SettingsRecord[];
+	for (const record of settings) {
+		if (typeof record?.id === 'string' && record.id.startsWith(CONTENT_CACHE_PREFIX)) continue;
+		await db.settings.delete(record.id);
+	}
 }
 
 async function writeProgressData(data: ProgressExport): Promise<void> {
@@ -218,8 +224,9 @@ export async function replaceProgress(data: ProgressExport): Promise<void> {
 	// cross-store transaction here, so rollback is best effort and documented
 	// as such; the thrown error names replaceProgress. On success the import
 	// replaces current progress and generic settings are reset, because
-	// clearProgress clears all stores and only the imported reducedMotion is
-	// written back (see the import confirm copy on the home page).
+	// clearProgress clears finished/answers and non-content settings, and only
+	// the imported reducedMotion is written back (see the import confirm copy
+	// on the home page). contentSync:* cache keys survive.
 	const snapshot = await loadProgress();
 	try {
 		await clearProgress();

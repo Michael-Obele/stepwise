@@ -15,11 +15,7 @@
 	} from '#lib/content/pack';
 	import { createZipBlob } from '#lib/content/zip';
 	import { invalidateAll } from '$app/navigation';
-	import { companionBaseUrl, companionFetch, getCompanionToken } from '#lib/runner/clientRun';
-	import {
-		ensureCompanionStatusPolling,
-		resolveCompanionRequestBaseUrl,
-	} from '#lib/runner/companionStatus.svelte';
+	import { saveLocalContent } from '#lib/runner/contentSync';
 	import type { Module, Track } from '#lib/content/types';
 	import { formatImportSuccess, formatImportSummary } from './importSummary';
 
@@ -58,10 +54,9 @@
 		reason: string;
 	}
 
-	interface CompanionImportResult {
+	interface LocalImportResult {
 		written: string[];
 		rejected: Array<{ path: string; reason: string }>;
-		targetDir?: string;
 	}
 
 	const CURRICULUM_PATH =
@@ -84,16 +79,14 @@
 	);
 	let importing = $state(false);
 	let importError = $state('');
-	let companionDown = $state(false);
 	let preview = $state<{ files: PackFile[]; summary: ImportSummary } | null>(null);
 	let previewText = $state('');
-	let importResult = $state<CompanionImportResult | null>(null);
+	let importResult = $state<LocalImportResult | null>(null);
 	let importedTrack = $state<{ id: string; title: string } | null>(null);
 	let staged = $state<StagedFile[]>([]);
 
 	onMount(() => {
 		pasteLoaded = true;
-		ensureCompanionStatusPolling();
 	});
 
 	// Editing the reply after a check or failed save invalidates the old
@@ -104,7 +97,6 @@
 			preview = null;
 			previewText = '';
 			importError = '';
-			companionDown = false;
 		}
 	});
 
@@ -150,116 +142,31 @@
 		return 'Import failed: ' + short;
 	}
 
-	type PostOutcome =
-		| { kind: 'ok'; result: CompanionImportResult }
-		| { kind: 'no-token' }
-		| { kind: 'error'; message: string };
-
-	async function postToCompanion(files: Record<string, string>): Promise<PostOutcome> {
-		const token = getCompanionToken();
-		if (!token) return { kind: 'no-token' };
+	// Save validated files in this browser's storage. No companion, no disk
+	// folder: the lessons are playable from this browser right away.
+	async function persistRecord(record: Record<string, string>): Promise<LocalImportResult> {
 		importing = true;
-		let base = companionBaseUrl();
+		importError = '';
 		try {
-			base = await resolveCompanionRequestBaseUrl();
-			const response = await companionFetch(base + '/import-curriculum', {
-				method: 'POST',
-				headers: {
-					'content-type': 'application/json',
-					'x-stepwise-token': token,
-				},
-				body: JSON.stringify({ files }),
-				signal: AbortSignal.timeout(30_000),
-			});
-			if (!response.ok) {
-				if (response.status === 401) {
-					return {
-						kind: 'error',
-						message: 'Companion rejected the saved token. Paste the token from its terminal again.',
-					};
-				}
-				let message = 'Companion answered status ' + response.status + '.';
-				try {
-					const body = (await response.json()) as {
-						message?: string;
-						error?: string;
-						origin?: string;
-						configPath?: string;
-					};
-					if (body.message) message = body.message;
-					if (body.error === 'origin-not-allowed' || message.includes('not in allowedOrigins')) {
-						let origin = typeof body.origin === 'string' ? body.origin : '';
-						let configPath = typeof body.configPath === 'string' ? body.configPath : '';
-						if (!origin || !configPath) {
-							const match = message.match(/^Origin (.+?) is not in allowedOrigins in (.+)$/);
-							if (match) {
-								origin = origin || match[1];
-								configPath = configPath || match[2];
-							}
-						}
-						message +=
-							' Add "' +
-							(origin || '(unknown origin)') +
-							'" to allowedOrigins in ' +
-							(configPath || 'the companion config file') +
-							', save the config, and restart the companion.';
-					}
-				} catch {
-					// keep the status message
-				}
-				return { kind: 'error', message };
+			const { saved, rejected } = await saveLocalContent(record);
+			const result: LocalImportResult = { written: saved, rejected };
+			importResult = result;
+			if (result.written.length > 0) {
+				// Refresh route data so the nav, dashboard, and import catalog see the
+				// new track or lessons without a hard reload.
+				void invalidateAll().catch(() => {});
 			}
-			return { kind: 'ok', result: (await response.json()) as CompanionImportResult };
-		} catch {
-			return {
-				kind: 'error',
-				message:
-					'The companion did not answer at ' +
-					base +
-					'. Start it with stepwise-companion (curl install), bun stepwise-companion.mjs (downloaded file), or bun run companion (repo clone), or download the files and unzip them into your content folder.',
-			};
+			return result;
+		} catch (err) {
+			importError =
+				'Could not save in this browser storage: ' +
+				(err instanceof Error ? err.message : String(err)) +
+				' Download the zip instead, or free browser storage and try again.';
+			toast.error('Could not save in this browser. See below, or download the zip instead.');
+			return { written: [], rejected: [] };
 		} finally {
 			importing = false;
 		}
-	}
-
-	function finishOutcome(
-		outcome: PostOutcome,
-		successMessage: string,
-		clearPaste: boolean,
-		submittedText = '',
-	): boolean {
-		if (outcome.kind === 'no-token') {
-			companionDown = true;
-			return false;
-		}
-		if (outcome.kind === 'error') {
-			companionDown = true;
-			importError = outcome.message;
-			toast.error('Companion did not save the files. See below, or download them instead.');
-			return false;
-		}
-		importResult = outcome.result;
-		if (outcome.result.written.length > 0) {
-			// Refresh route data so the nav, dashboard, and import catalog see the
-			// new track or lessons without a hard reload.
-			void invalidateAll().catch(() => {});
-		}
-		if (outcome.result.rejected.length > 0) {
-			toast.error('Some files were rejected. See below for the list.');
-			return false;
-		}
-		toast.success(successMessage);
-		if (clearPaste && pasteText === submittedText) {
-			pasteText = '';
-			try {
-				localStorage.removeItem(IMPORT_PASTE_KEY);
-				localStorage.removeItem(OLD_PASTE_KEY);
-			} catch {
-				// Storage unavailable: nothing to clear.
-			}
-		}
-		return true;
 	}
 
 	async function saveResolved(
@@ -270,10 +177,22 @@
 		const record: Record<string, string> = {};
 		for (const f of files) record[f.path] = f.content;
 		importedTrack = null;
-		const outcome = await postToCompanion(record);
-		finishOutcome(outcome, formatImportSuccess(summary), true, submittedText);
-		if (outcome.kind === 'ok' && outcome.result.written.length > 0) {
-			importedTrack = { id: summary.trackId, title: summary.trackTitle };
+		const result = await persistRecord(record);
+		if (result.written.length === 0) return;
+		importedTrack = { id: summary.trackId, title: summary.trackTitle };
+		if (result.rejected.length > 0) {
+			toast.error('Some files were not saved. See below for the list.');
+			return;
+		}
+		toast.success(formatImportSuccess(summary));
+		if (pasteText === submittedText) {
+			pasteText = '';
+			try {
+				localStorage.removeItem(IMPORT_PASTE_KEY);
+				localStorage.removeItem(OLD_PASTE_KEY);
+			} catch {
+				// Storage unavailable: nothing to clear.
+			}
 		}
 	}
 
@@ -281,7 +200,6 @@
 		if (importing || !pasteText.trim()) return;
 		importError = '';
 		importResult = null;
-		companionDown = false;
 		preview = null;
 		const submittedText = pasteText;
 		const resolved = resolveImport(submittedText, buildCatalog());
@@ -390,7 +308,6 @@
 		if (importing || !list || list.length === 0) return;
 		importResult = null;
 		importError = '';
-		companionDown = false;
 		const next: StagedFile[] = [];
 		for (const file of Array.from(list)) {
 			const rel =
@@ -477,21 +394,20 @@
 		if (ready.length === 0 || importing) return;
 		importError = '';
 		importResult = null;
-		companionDown = false;
 		const record: Record<string, string> = {};
 		for (const f of ready) record[f.path] = f.text;
-		const outcome = await postToCompanion(record);
-		let successMessage = '';
-		if (outcome.kind === 'ok') {
-			successMessage =
-				'Saved ' +
-				outcome.result.written.length +
-				(outcome.result.written.length === 1 ? ' file.' : ' files.');
-		}
 		importedTrack = null;
-		finishOutcome(outcome, successMessage, false);
-		if (outcome.kind === 'ok' && outcome.result.rejected.length === 0) {
+		const result = await persistRecord(record);
+		if (result.written.length > 0 && result.rejected.length === 0) {
 			staged = [];
+			toast.success(
+				'Saved ' +
+					result.written.length +
+					(result.written.length === 1 ? ' file' : ' files') +
+					' in this browser.',
+			);
+		} else if (result.written.length > 0) {
+			toast.error('Some files were not saved. See below for the list.');
 		}
 	}
 
@@ -499,7 +415,6 @@
 		staged = [];
 		importResult = null;
 		importError = '';
-		companionDown = false;
 	}
 
 	async function pasteFromClipboard(): Promise<void> {
@@ -530,8 +445,8 @@
 		<h3 id={headingId} class="text-lg font-semibold">{heading}</h3>
 	{/if}
 	<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Paste the AI's whole reply here. The app finds the JSON, checks it, and adds the lessons to
-		your copy.
+		Paste the AI's whole reply here. The app finds the JSON, checks it, and saves the lessons in
+		this browser.
 	</p>
 
 	<div class="mt-4">
@@ -604,49 +519,8 @@
 				{preview.summary.fileCount === 1 ? 'file' : 'files'} ready.
 			</p>
 			{#if importing}
-				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Saving to your copy...</p>
+				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Saving in this browser...</p>
 			{/if}
-		</div>
-	{/if}
-
-	{#if companionDown}
-		<div
-			class="mt-3 rounded-xl border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900"
-			aria-live="polite"
-		>
-			<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Import checked your reply, but saving into Stepwise needs the companion helper app — it writes the files and runs code on your machine. Pair it once, then import again. The zip download is for people running Stepwise from a repo clone.
-			</p>
-			<div class="mt-2 flex flex-wrap items-center gap-3">
-				<a
-					href="/dashboard#companion-settings"
-					class="inline-flex min-h-11 items-center rounded-md px-1 font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
-				>
-					Pair the companion
-				</a>
-				{#if preview}
-					<Button
-						type="button"
-						variant="outline"
-						disabled={importing}
-						onclick={downloadPreviewZip}
-						class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
-					>
-						Download lessons (.zip, for a clone)
-					</Button>
-				{/if}
-				{#if staged.length > 0}
-					<Button
-						type="button"
-						variant="outline"
-						disabled={importing || okCount === 0}
-						onclick={downloadStagedZip}
-						class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
-					>
-						Download chosen files (.zip)
-					</Button>
-				{/if}
-			</div>
 		</div>
 	{/if}
 
@@ -657,12 +531,11 @@
 		>
 			<p class="font-medium text-emerald-950 dark:text-emerald-100">
 				Saved {importResult.written.length}
-				{importResult.written.length === 1 ? 'file' : 'files'}{#if importResult.targetDir}
-					to <span class="break-all">{importResult.targetDir}</span>{/if}.
+				{importResult.written.length === 1 ? 'file' : 'files'} in this browser.
 			</p>
 			{#if importResult.rejected.length > 0}
 				<div role="alert" class="mt-2 text-sm text-red-900 dark:text-red-100">
-					<p>Rejected by the companion:</p>
+					<p>Not saved:</p>
 					<ul class="mt-1 list-disc space-y-1 pl-5">
 						{#each importResult.rejected as item (item.path + '|' + item.reason)}
 							<li>
@@ -697,10 +570,22 @@
 						All lessons
 					</a>
 				{/if}
+				{#if preview}
+					<Button
+						type="button"
+						variant="outline"
+						disabled={importing}
+						onclick={downloadPreviewZip}
+						class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input dark:bg-transparent"
+					>
+						Download lessons (.zip, for a clone)
+					</Button>
+				{/if}
 			</div>
 			{#if importResult.written.length > 0}
 				<p class="mt-2 text-sm text-emerald-900 dark:text-emerald-200">
-					New lessons are live in this copy. If you built the site statically, rebuild it first.
+					These lessons live in this browser only, on this device. Clearing this site's browser
+					data removes them. The zip puts them in a repo clone instead.
 				</p>
 			{/if}
 			{#if importResult.written.length > 0}
@@ -708,7 +593,7 @@
 					<Collapsible.Trigger
 						class="group gap-2 inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
 					>
-						Files written<ChevronDownIcon
+						Files saved<ChevronDownIcon
 							class="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180"
 							aria-hidden="true"
 						/>
@@ -831,8 +716,9 @@
 		</Collapsible.Trigger>
 		<Collapsible.Content class="mt-2">
 			<p class="max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				Everything stays on your computer. The companion writes into ./content on this machine.
-				Nothing goes to a Stepwise server. Import checks structure only; compile proof is <code
+				Everything stays in this browser. Imported lessons save in this browser's storage on this
+				device; no file is written to a folder on disk and nothing goes to a Stepwise server.
+				Import checks structure only; compile proof is <code
 					class="font-mono">bun run content:check</code
 				> in a clone.
 			</p>

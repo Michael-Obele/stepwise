@@ -44,6 +44,7 @@
 	} from "#lib/runner/clientRun";
 	import type { CompanionDevice } from "#lib/runner/clientRun";
 	import { syncProgressWithCompanion } from "#lib/runner/progressSync";
+	import { syncContentWithCompanion } from "#lib/runner/contentSync";
 	import {
 		companionStatus,
 		companionStatusDotClass,
@@ -208,8 +209,8 @@
 			companionChecking = false;
 		}
 	}
-	// Device-to-device sync: this browser posts its progress to the companion,
-	// merges the merged copy that comes back, and refreshes the lists below.
+	// Device-to-device sync: progress merges with the companion while content
+	// files are pulled into this browser; either failure leaves the other intact.
 	// Auto-sync runs once per page load when the companion is connected and
 	// stays quiet; the button reports through toasts.
 	async function syncNow(options: { silent?: boolean } = {}): Promise<void> {
@@ -219,28 +220,64 @@
 		syncMessage = "";
 		const loadingId = silent
 			? undefined
-			: toast.loading("Syncing progress...");
+			: toast.loading("Syncing progress and lessons...");
 		let synced = false;
 		try {
-			const result = await syncProgressWithCompanion();
+			const [result, contentResult] = await Promise.all([
+				syncProgressWithCompanion().catch((err) => ({
+					kind: "local-error" as const,
+					ok: false as const,
+					message: err instanceof Error ? err.message : String(err),
+				})),
+				syncContentWithCompanion().catch((err) => ({
+					kind: "local-error" as const,
+					ok: false as const,
+					message: err instanceof Error ? err.message : String(err),
+				})),
+			]);
+			const lines: string[] = [];
 			if (result.kind === "ok") {
 				synced = true;
-				syncMessage =
+				lines.push(
 					"Progress synced: " +
-					result.counts.finished +
-					(result.counts.finished === 1
-						? " finished lesson, "
-						: " finished lessons, ") +
-					result.counts.answers +
-					(result.counts.answers === 1 ? " answer." : " answers.");
-				if (!silent) toast.success(syncMessage);
+						result.counts.finished +
+						(result.counts.finished === 1
+							? " finished lesson, "
+							: " finished lessons, ") +
+						result.counts.answers +
+						(result.counts.answers === 1 ? " answer." : " answers.")
+				);
 			} else {
-				syncMessage = result.message;
-				if (!silent) toast.error(result.message);
+				lines.push("Progress: " + result.message);
+			}
+			if (contentResult.kind === "ok") {
+				lines.push(
+					"Content synced: " +
+						contentResult.fetched +
+						(contentResult.fetched === 1 ? " file" : " files") +
+						" fetched, " +
+						contentResult.total +
+						(contentResult.total === 1 ? " file" : " files") +
+						" cached." +
+						(contentResult.skipped > 0
+							? " " +
+								contentResult.skipped +
+								(contentResult.skipped === 1 ? " file" : " files") +
+								" skipped (will retry)."
+							: "")
+				);
+			} else {
+				lines.push("Content: " + contentResult.message);
+			}
+			syncMessage = lines.join(" ");
+			if (!silent) {
+				if (result.kind === "ok" && contentResult.kind === "ok")
+					toast.success(syncMessage);
+				else toast.error(syncMessage);
 			}
 		} catch (err) {
 			syncMessage =
-				"Progress sync failed: " +
+				"Sync failed: " +
 				(err instanceof Error ? err.message : String(err));
 			if (!silent) toast.error(syncMessage);
 		} finally {
@@ -1109,12 +1146,12 @@
 					<div
 						class="mt-4 rounded-xl border border-neutral-200 bg-white p-4 dark:border-pine-800 dark:bg-pine-900"
 					>
-						<h4 class="font-medium">Sync progress</h4>
+						<h4 class="font-medium">Sync progress and lessons</h4>
 						<p
 							class="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
 						>
-							Keep progress the same on your phone and this
-							computer through your companion.
+							Keep progress and installed lessons the same on your
+							phone and this computer through your companion.
 						</p>
 						{#if companionChecking}
 							<p

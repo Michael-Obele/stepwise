@@ -199,7 +199,7 @@
 	<section id="import" aria-labelledby="import-heading" class="mt-12 scroll-mt-32">
 		<h2 id="import-heading" class="text-2xl font-semibold">Step 2: Paste the reply</h2>
 		<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Paste the final reply only. Saving writes files into this copy of Stepwise through the companion helper app; without it, Import only checks the reply and offers a zip for a repo clone.
+			Paste the final reply only. Import checks the reply and saves the lessons in this browser — no companion needed. A zip download is there only if you want the files in a repo clone.
 		</p>
 		<div class="mt-4">
 			<CurriculumImport
