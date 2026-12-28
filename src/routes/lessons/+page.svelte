@@ -16,7 +16,6 @@
 	import DeleteTrackDialog from "#lib/components/track/DeleteTrackDialog.svelte";
 	import { searchLessons } from "./lessonSearch";
 	import { onMount, tick } from "svelte";
-	import { getCompanionToken } from "#lib/runner/clientRun";
 	import {
 		buildCompanionCatalog,
 		getNewMarkers,
@@ -53,14 +52,16 @@
 	async function refreshOverlay(): Promise<void> {
 		await syncContentWithCompanion().catch(() => null);
 		const [catalog, markers] = await Promise.all([
-			buildCompanionCatalog(),
+			buildCompanionCatalog(data.tracks.map((item) => item.track)),
 			getNewMarkers(),
 		]);
 		overlay = { catalog, markers };
 	}
 
 	onMount(() => {
-		if (!getCompanionToken()) return;
+		// Always load the overlay: browser-only imports live in the local
+		// cache and their New markers must show without a companion token.
+		// The companion sync inside is a no-op when no token is saved.
 		void refreshOverlay().catch(() => {});
 	});
 
@@ -70,15 +71,6 @@
 	function isNewLesson(trackId: string, lessonId: string): boolean {
 		return newMarkers.lessons.has(trackId + "/" + lessonId);
 	}
-	function lessonFromCompanion(trackId: string, lessonId: string): boolean {
-		return (
-			tracks
-				.find((item) => item.track.id === trackId)
-				?.lessons.find((lesson) => lesson.lessonId === lessonId)
-				?.fromCompanion === true
-		);
-	}
-
 	const totalLessons = $derived(
 		tracks.reduce((sum, item) => sum + item.lessons.length, 0),
 	);
@@ -191,7 +183,7 @@
 			{item.track.title}
 		</a>
 	{/if}
-	{#if item.fromCompanion && isNewTrack(item.track.id)}
+	{#if isNewTrack(item.track.id)}
 		{@render newChip()}
 	{/if}
 {/snippet}
@@ -200,11 +192,10 @@
 	trackId: string,
 	lessonId: string,
 	title: string,
-	fromCompanion: boolean,
 )}
 	<span class="block text-sm font-medium break-words">
 		{title}
-		{#if fromCompanion && isNewLesson(trackId, lessonId)}
+		{#if isNewLesson(trackId, lessonId)}
 			{@render newChip()}
 		{/if}
 	</span>
@@ -378,10 +369,6 @@
 															result.track.track.id,
 															match.lesson.lessonId,
 															match.lesson.title,
-															lessonFromCompanion(
-																result.track.track.id,
-																match.lesson.lessonId,
-															),
 														)}
 														<span
 															class="block text-xs font-normal text-muted-foreground"
@@ -692,7 +679,6 @@
 																			item.track.id,
 																			lesson.lessonId,
 																			lesson.title,
-																			lesson.fromCompanion === true,
 																		)}
 																		<span
 																			class="block text-xs font-normal text-muted-foreground"

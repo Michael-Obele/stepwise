@@ -142,7 +142,7 @@
 		importing = true;
 		importError = '';
 		try {
-			const { saved, rejected } = await saveLocalContent(record);
+			const { saved, rejected } = await saveLocalContent(record, tracks);
 			const result: LocalImportResult = { written: saved, rejected };
 			importResult = result;
 			if (result.written.length > 0) {

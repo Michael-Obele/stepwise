@@ -312,9 +312,10 @@ export interface SaveLocalContentResult {
 // marked local so a later companion sync keeps them.
 export function saveLocalContent(
   files: Record<string, string>,
+  seedTracks: Track[] = [],
 ): Promise<SaveLocalContentResult> {
   return enqueue(async () => {
-    const { files: oldFiles } = await loadCachedContent();
+    const { files: oldFiles, texts: oldTexts } = await loadCachedContent();
     const saved: string[] = [];
     const rejected: SaveLocalContentResult["rejected"] = [];
     for (const [path, text] of Object.entries(files)) {
@@ -326,6 +327,20 @@ export function saveLocalContent(
       saved.push(path);
     }
     if (saved.length === 0) return { saved, rejected };
+    // Imports into an existing track save no track.json (nothing changed
+    // there), but the local catalog and lesson rescue read it from cache.
+    // Seed the known server track object when the cache has none. Seed
+    // writes stay out of `saved`, so they never badge a track as new.
+    const seededTracks: string[] = [];
+    for (const path of saved) {
+      const trackId = trackIdFromPath(path);
+      if (!trackId || seededTracks.includes(trackId)) continue;
+      seededTracks.push(trackId);
+      const trackPath = trackId + "/track.json";
+      if (oldTexts.has(trackPath) || trackPath in files) continue;
+      const seed = seedTracks.find((candidate) => candidate.id === trackId);
+      if (seed) await putSettingValue(fileKey(trackPath), JSON.stringify(seed));
+    }
     const manifestByPath = new Map(oldFiles.map((f) => [f.path, f]));
     const now = Date.now();
     for (const path of saved) {
@@ -335,6 +350,19 @@ export function saveLocalContent(
         mtimeMs: now,
         local: true,
       });
+    }
+    for (const trackId of seededTracks) {
+      const trackPath = trackId + "/track.json";
+      if (manifestByPath.has(trackPath)) continue;
+      const seed = seedTracks.find((candidate) => candidate.id === trackId);
+      if (seed) {
+        manifestByPath.set(trackPath, {
+          path: trackPath,
+          size: JSON.stringify(seed).length,
+          mtimeMs: now,
+          local: true,
+        });
+      }
     }
     await putSettingValue(MANIFEST_KEY, {
       files: [...manifestByPath.values()].sort(byPath),
@@ -700,16 +728,24 @@ function stringList(value: unknown): string[] {
     : [];
 }
 
-export async function buildCompanionCatalog(): Promise<CompanionCatalog> {
+export async function buildCompanionCatalog(
+  knownTracks: Track[] = [],
+): Promise<CompanionCatalog> {
   const { texts } = await loadCachedContent();
   const trackIds = new Set<string>();
   for (const path of [...texts.keys()].sort()) {
     const parts = path.split("/");
     if (parts.length === 2 && parts[1] === "track.json") trackIds.add(parts[0]);
   }
+  // Browser imports into an existing track save only the changed files (no
+  // track.json), so seed known server tracks too: their cached module and
+  // lesson texts still contribute locally added lessons to the merge.
+  for (const known of knownTracks) trackIds.add(known.id);
   const catalog: CompanionCatalog = [];
   for (const trackId of trackIds) {
-    const track = parseTrack(texts.get(trackId + "/track.json"));
+    const track =
+      parseTrack(texts.get(trackId + "/track.json")) ??
+      knownTracks.find((known) => known.id === trackId);
     if (!track) continue;
     const modules: Module[] = [];
     const lessons: CompanionLessonMeta[] = [];
