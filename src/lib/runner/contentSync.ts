@@ -801,13 +801,20 @@ export async function buildCompanionCatalog(
 export async function loadContentOverlay(knownTracks: Track[]): Promise<{
   catalog: CompanionCatalog;
   markers: { tracks: Set<string>; lessons: Set<string> };
+  readmeByTrack: Record<string, string>;
 }> {
   await syncContentWithCompanion().catch(() => null);
-  const [catalog, markers] = await Promise.all([
+  const [catalog, markers, { texts }] = await Promise.all([
     buildCompanionCatalog(knownTracks),
     getNewMarkers(),
+    loadCachedContent(),
   ]);
-  return { catalog, markers };
+  const readmeByTrack: Record<string, string> = {};
+  for (const [path, text] of texts) {
+    const match = /^([^/]+)\/README\.md$/.exec(path);
+    if (match?.[1]) readmeByTrack[match[1]] = text;
+  }
+  return { catalog, markers, readmeByTrack };
 }
 
 export async function loadCompanionLesson(

@@ -15,7 +15,7 @@
 	} from '#lib/content/pack';
 	import { createZipBlob } from '#lib/content/zip';
 	import { invalidateAll } from '$app/navigation';
-	import { saveLocalContent } from '#lib/runner/contentSync';
+	import { loadContentOverlay, saveLocalContent, type CompanionCatalog } from '#lib/runner/contentSync';
 	import type { Module, Track } from '#lib/content/types';
 	import { formatImportSuccess, formatImportSummary } from './importSummary';
 
@@ -84,9 +84,19 @@
 	let importResult = $state<LocalImportResult | null>(null);
 	let importedTrack = $state<{ id: string; title: string } | null>(null);
 	let staged = $state<StagedFile[]>([]);
+	let localCatalog = $state<CompanionCatalog>([]);
+
+	async function refreshLocalCatalog(): Promise<void> {
+		try {
+			localCatalog = (await loadContentOverlay(tracks)).catalog;
+		} catch {
+			// Cache unavailable: imports fall back to the server catalog.
+		}
+	}
 
 	onMount(() => {
 		pasteLoaded = true;
+		void refreshLocalCatalog();
 	});
 
 	// Editing the reply after a check or failed save invalidates the old
@@ -117,22 +127,102 @@
 	});
 
 	function buildCatalog(): PasteCatalog {
-		return {
-			lessons: catalogLessons,
-			modules: Object.entries(modulesByTrack).flatMap(([trackId, mods]) =>
-				mods.map((m) => ({
+		const lessons = new Map<string, CatalogLesson>();
+		for (const lesson of catalogLessons) {
+			lessons.set(lesson.trackId + '/' + lesson.lessonId, lesson);
+		}
+		const modules = new Map<
+			string,
+			{
+				trackId: string;
+				moduleId: string;
+				conceptIds: string[];
+				lessonIds: string[];
+				module: Module;
+			}
+		>();
+		for (const [trackId, mods] of Object.entries(modulesByTrack)) {
+			for (const m of mods) {
+				modules.set(trackId + '/' + m.id, {
 					trackId,
 					moduleId: m.id,
 					conceptIds: m.concepts.map((c) => c.id),
 					lessonIds: m.lessons,
 					module: m,
-				})),
-			),
-			tracks: tracks.map((t) => ({
-				trackId: t.id,
-				moduleIds: t.modules,
-				trackFile: t,
-			})),
+				});
+			}
+		}
+		const catalogTracks = new Map<string, { trackId: string; moduleIds: string[]; trackFile: Track }>();
+		for (const t of tracks) {
+			catalogTracks.set(t.id, { trackId: t.id, moduleIds: t.modules, trackFile: t });
+		}
+		// Local entries merge over server: a locally created track and a
+		// locally modified module.json (with its earlier local lessons) must
+		// be the merge base, but server-newer content is never dropped.
+		for (const entry of localCatalog) {
+			const trackId = entry.track.id;
+			const serverTrack = catalogTracks.get(trackId);
+			const mergedModuleIds = serverTrack
+				? [...serverTrack.moduleIds, ...entry.track.modules.filter((id) => !serverTrack.moduleIds.includes(id))]
+				: entry.track.modules;
+			catalogTracks.set(trackId, {
+				trackId,
+				moduleIds: mergedModuleIds,
+				trackFile: serverTrack ? { ...serverTrack.trackFile, ...entry.track, modules: mergedModuleIds } : entry.track,
+			});
+			for (const mod of entry.modules) {
+				const key = trackId + '/' + mod.id;
+				const serverEntry = modules.get(key);
+				if (!serverEntry) {
+					modules.set(key, {
+						trackId,
+						moduleId: mod.id,
+						conceptIds: mod.concepts.map((c) => c.id),
+						lessonIds: mod.lessons,
+						module: mod,
+					});
+					continue;
+				}
+				const conceptById = new Map(serverEntry.module.concepts.map((c) => [c.id, c]));
+				for (const c of mod.concepts) conceptById.set(c.id, c);
+				const mergedConcepts = [...conceptById.values()];
+				const lessonConcept = new Map<string, string>();
+				for (const l of lessons.values()) if (l.trackId === trackId && l.moduleId === mod.id) lessonConcept.set(l.lessonId, l.conceptId);
+				for (const l of entry.lessons) if (l.moduleId === mod.id) lessonConcept.set(l.lessonId, l.conceptId);
+				const mergedLessonIds = [...serverEntry.lessonIds];
+				for (const lid of mod.lessons) {
+					if (mergedLessonIds.includes(lid)) continue;
+					const concept = lessonConcept.get(lid);
+					let insertAt = mergedLessonIds.length;
+					for (let i = mergedLessonIds.length - 1; i >= 0; i--) {
+						if (lessonConcept.get(mergedLessonIds[i]) === concept) {
+							insertAt = i + 1;
+							break;
+						}
+					}
+					mergedLessonIds.splice(insertAt, 0, lid);
+				}
+				modules.set(key, {
+					trackId,
+					moduleId: mod.id,
+					conceptIds: mergedConcepts.map((c) => c.id),
+					lessonIds: mergedLessonIds,
+					module: { ...serverEntry.module, ...mod, concepts: mergedConcepts, lessons: mergedLessonIds },
+				});
+			}
+			for (const lesson of entry.lessons) {
+				lessons.set(lesson.trackId + '/' + lesson.lessonId, {
+					trackId: lesson.trackId,
+					moduleId: lesson.moduleId,
+					lessonId: lesson.lessonId,
+					conceptId: lesson.conceptId,
+				});
+			}
+		}
+		return {
+			lessons: [...lessons.values()],
+			modules: [...modules.values()],
+			tracks: [...catalogTracks.values()],
 		};
 	}
 
@@ -149,6 +239,7 @@
 				// Refresh route data so the nav, dashboard, and import catalog see the
 				// new track or lessons without a hard reload.
 				void invalidateAll().catch(() => {});
+				await refreshLocalCatalog();
 			}
 			return result;
 		} catch (err) {
@@ -201,6 +292,7 @@
 		importResult = null;
 		preview = null;
 		const submittedText = pasteText;
+		await refreshLocalCatalog();
 		const resolved = resolveImport(submittedText, buildCatalog());
 		if (!resolved.ok) {
 			importError = resolved.error;
@@ -291,6 +383,7 @@
 
 	async function stageFiles(list: FileList | File[] | null): Promise<void> {
 		if (importing || !list || list.length === 0) return;
+		await refreshLocalCatalog();
 		importResult = null;
 		importError = '';
 		const next: StagedFile[] = [];
