@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CheckIcon from '@lucide/svelte/icons/check';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import { File, Folder, Tree } from '#lib/components/magic/file-tree/index.js';
 	import { onMount } from 'svelte';
@@ -21,7 +22,7 @@
 	const BUILD_SECTIONS = [
 		{ id: 'build-with-ai', label: 'Build with AI' },
 		{ id: 'import', label: 'Import' },
-		{ id: 'downloads', label: 'Downloads' }
+		{ id: 'downloads', label: 'For developers' }
 	];
 
 	// Single source of truth: static/prompts/build-stepwise-pack.md, served at
@@ -31,10 +32,36 @@
 	let promptError = $state(false);
 	let promptOpen = $state(false);
 	let promptPromise: Promise<string> | undefined;
-	let selectedTrack = $state('');
+	const BUILD_TRACK_KEY = 'stepwise:build-track';
+	const BUILD_COPIED_KEY = 'stepwise:build-copied';
+	function readStorage(key: string): string {
+		try {
+			return typeof localStorage === 'undefined' ? '' : (localStorage.getItem(key) ?? '');
+		} catch {
+			return '';
+		}
+	}
+	let selectedTrack = $state(readStorage(BUILD_TRACK_KEY));
+	let copiedTrack = $state<string | null>(null);
+	try {
+		const savedCopied = readStorage(BUILD_COPIED_KEY);
+		if (savedCopied) copiedTrack = (JSON.parse(savedCopied) as { track?: string }).track ?? '';
+	} catch {
+		copiedTrack = null;
+	}
+	$effect(() => {
+		try {
+			if (selectedTrack) localStorage.setItem(BUILD_TRACK_KEY, selectedTrack);
+			else localStorage.removeItem(BUILD_TRACK_KEY);
+		} catch {
+			// Storage unavailable: the choice simply does not persist.
+		}
+	});
 	const catalogOverview = $derived(buildCatalogOverview(selectedTrack, data.tracks, data.modulesByTrack, data.catalogLessons));
 	const copyText = $derived(catalogOverview ? buildPrompt + '\n\n' + catalogOverview : buildPrompt);
 	const selectedTrackTitle = $derived(data.tracks.find((t) => t.id === selectedTrack)?.title ?? null);
+	const copiedCurrent = $derived(copiedTrack !== null && copiedTrack === selectedTrack);
+	const copiedTrackTitle = $derived(copiedTrack ? (data.tracks.find((t) => t.id === copiedTrack)?.title ?? null) : null);
 
 	async function loadPrompt(): Promise<string> {
 		if (!promptPromise) {
@@ -66,6 +93,12 @@
 			await loadPrompt();
 			if (!copyText) throw new Error('prompt unavailable');
 			await navigator.clipboard.writeText(copyText);
+			copiedTrack = selectedTrack;
+			try {
+				localStorage.setItem(BUILD_COPIED_KEY, JSON.stringify({ track: selectedTrack, at: Date.now() }));
+			} catch {
+				// Storage unavailable: the copied state lasts for this visit only.
+			}
 			toast.success(catalogOverview ? 'Prompt copied with your catalog attached. Paste it into any AI chat or coding agent.' : 'Prompt copied. Paste it into any AI chat or coding agent.');
 		} catch {
 			toast.error('Copy failed. Open the prompt and copy it by hand.');
@@ -106,10 +139,39 @@
 
 <SetupSubnav sections={BUILD_SECTIONS} label="Build sections" />
 
-<main id="build-ai" class="mx-auto w-full max-w-4xl scroll-mt-32 px-4 pt-6 pb-10">
+<main id="build-ai" class="mx-auto w-full max-w-4xl scroll-mt-32 px-4 pt-6 pb-28 md:pb-10">
 	<a href="/setup" class="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-emerald-800 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"><ArrowLeft class="size-4" aria-hidden="true" />All setup</a>
 	<h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Build your own lessons</h1>
 	<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">Give any AI the prompt. Paste its reply. The app adds the lessons. No files to upload.</p>
+
+	<ol aria-label="How adding a lesson works" class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+		<li aria-current={copiedTrack === null ? 'step' : undefined} class="inline-flex min-h-11 items-center gap-2 font-medium">
+			{#if copiedTrack !== null}
+				<span class="inline-flex size-6 items-center justify-center rounded-full bg-emerald-700 text-white dark:bg-emerald-600"><CheckIcon class="size-4" aria-hidden="true" /></span><span class="text-neutral-500 dark:text-neutral-400">Prompt copied</span>
+			{:else}
+				<span class="inline-flex size-6 items-center justify-center rounded-full border-2 border-emerald-700 font-semibold text-emerald-800 dark:border-emerald-300 dark:text-emerald-200">1</span>Copy the prompt
+			{/if}
+		</li>
+		<li aria-hidden="true" class="hidden text-neutral-400 min-[480px]:inline">→</li>
+		<li aria-current={copiedTrack !== null ? 'step' : undefined} class="inline-flex min-h-11 items-center gap-2 font-medium">
+			<span class="inline-flex size-6 items-center justify-center rounded-full border-2 {copiedTrack !== null ? 'border-emerald-700 font-semibold text-emerald-800 dark:border-emerald-300 dark:text-emerald-200' : 'border-neutral-300 text-neutral-500 dark:border-neutral-600 dark:text-neutral-400'}">2</span>Paste it in an AI chat
+		</li>
+		<li aria-hidden="true" class="hidden text-neutral-400 min-[480px]:inline">→</li>
+		<li class="inline-flex min-h-11 items-center gap-2 font-medium text-neutral-600 dark:text-neutral-300">
+			<span class="inline-flex size-6 items-center justify-center rounded-full border-2 border-neutral-300 font-semibold text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">3</span>Paste the reply back here
+		</li>
+	</ol>
+
+	{#if copiedTrack !== null}
+		<div class="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950" role="status">
+			<p class="text-sm leading-relaxed text-emerald-950 dark:text-emerald-100">
+				<strong>Prompt copied{#if copiedTrackTitle}{' with '}{copiedTrackTitle} attached{/if}.</strong>
+				Now paste it into any AI chat and reply <strong>go</strong> (or answer its questions). When it replies with a JSON block, paste that final reply in
+				<a href="#import" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-200">Step 2 below</a>.
+				{#if !copiedCurrent}You changed the language above, so copy again to include the new one.{/if}
+			</p>
+		</div>
+	{/if}
 
 	<section id="build-with-ai" aria-labelledby="build-with-ai-heading" class="mt-10 scroll-mt-32">
 		<h2 id="build-with-ai-heading" class="text-2xl font-semibold">Step 1: Copy the prompt</h2>
@@ -118,34 +180,38 @@
 				The prompt tells the AI to ask a few questions, then reply with one JSON block. It never asks for your files.
 			</p>
 			<div class="mt-4">
-				<Label for="catalog-track" class="leading-5 font-medium">Your lesson continues</Label>
+				<Label for="catalog-track" class="leading-5 font-medium">Which language is this lesson for?</Label>
 				<Select.Root type="single" value={selectedTrack} onValueChange={(v) => (selectedTrack = v)} items={[...data.tracks.map((t) => ({ value: t.id, label: t.title + ' (' + t.id + ') — ' + trackLessonCount(t.id, data.catalogLessons) + ' lessons' })), { value: NEW_TRACK_SELECTION, label: 'A new language (not listed yet)' }]}>
 					<Select.Trigger id="catalog-track" class="mt-1 min-h-11 w-full border-neutral-300 bg-white px-3 py-2 font-medium dark:border-input dark:bg-pine-800 sm:w-96">
 						<Select.Value placeholder="Choose a language (optional)" />
 					</Select.Trigger>
 					<Select.Content>
-						{#each data.tracks as t (t.id)}<Select.Item value={t.id} label={t.title + ' (' + t.id + ') — ' + trackLessonCount(t.id, data.catalogLessons) + ' lessons'}>{t.title} ({t.id}) — {trackLessonCount(t.id, data.catalogLessons)} lessons</Select.Item>{/each}
-						<Select.Item value={NEW_TRACK_SELECTION} label="A new language (not listed yet)">A new language (not listed yet)</Select.Item>
+						{#each data.tracks as t (t.id)}<Select.Item value={t.id} label={t.title + ' (' + t.id + ') — ' + trackLessonCount(t.id, data.catalogLessons) + ' lessons'} class="min-h-11">{t.title} ({t.id}) — {trackLessonCount(t.id, data.catalogLessons)} lessons</Select.Item>{/each}
+						<Select.Item value={NEW_TRACK_SELECTION} label="A new language (not listed yet)" class="min-h-11">A new language (not listed yet)</Select.Item>
 					</Select.Content>
 				</Select.Root>
 				<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
 					{#if selectedTrack === NEW_TRACK_SELECTION}
-						New language: the copied prompt will say this track is brand-new, so the AI starts it from Step 0.
+						New language: the copied prompt will say this track is brand-new, so the AI starts it from scratch.
 					{:else if selectedTrackTitle}
-						{selectedTrackTitle} selected: its modules, concepts and lessons will be attached to the copied prompt so the AI continues from them instead of guessing.
+						{selectedTrackTitle} selected: your existing {selectedTrackTitle} lessons will be attached to the copied prompt so the AI continues from them instead of guessing.
 					{:else}
 						Optional: pick the language your lesson belongs to so the AI sees your existing lessons and continues from them. Leave unchosen to copy the plain prompt.
 					{/if}
 				</p>
 			</div>
-			<div class="mt-3 flex flex-wrap items-center gap-3">
+			<div class="mt-4 flex flex-wrap items-center gap-3">
 				<Button
 					type="button"
 					variant="default"
 					onclick={() => void copyPrompt()}
-					class="min-h-11 rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+					class="min-h-12 rounded-md px-6 py-2 text-base font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 				>
-					Copy prompt
+					{#if copiedCurrent}
+						<CheckIcon class="size-5" aria-hidden="true" />Copied — copy again
+					{:else}
+						Copy prompt for your AI chat
+					{/if}
 				</Button>
 				<Button
 					type="button"
@@ -155,23 +221,22 @@
 				>
 					View prompt
 				</Button>
+			</div>
+			<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600 dark:text-neutral-400">
 				<a
 					href="/prompts/build-stepwise-pack.md"
 					download
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-4 py-2 font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+					class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 				>
-					Download prompt
+					Download prompt (.md)
 				</a>
 				<a
 					href="/build-curriculum-skill.md"
 					download
-					class="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-4 py-2 font-medium hover-surface focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
+					class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 				>
-					Download skill
+					Download skill for a coding agent (.md)
 				</a>
-			</div>
-			<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-				In a repo clone, use the skill file with your coding agent.
 			</p>
 			{#if promptError}
 				<div class="mt-2 flex flex-wrap items-center gap-3">
@@ -319,6 +384,16 @@
 		</div>
 	</section>
 </main>
+
+<div class="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 backdrop-blur md:hidden dark:border-pine-800 dark:bg-pine-950/95" role="region" aria-label="Next step">
+	<div class="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+		{#if copiedTrack !== null}
+			<a href="#import" class="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Step 2: paste the AI reply</a>
+		{:else}
+			<Button type="button" variant="default" onclick={() => void copyPrompt()} class="min-h-12 flex-1 rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Copy prompt for your AI chat</Button>
+		{/if}
+	</div>
+</div>
 
 <Dialog.Root bind:open={promptOpen}>
 	<Dialog.Content class="sm:max-w-2xl">

@@ -243,7 +243,7 @@
 			{totalLessons === 1 ? "lesson" : "lessons"}
 		</Badge>
 		<div class="flex flex-wrap gap-2 sm:ml-auto">
-			<Button href="/setup/build#import" class="min-h-11">
+			<Button href="/setup/build" class="min-h-11">
 				Add with AI
 				<ArrowRightIcon aria-hidden="true" />
 			</Button>
@@ -260,7 +260,7 @@
 				<p class="text-muted-foreground">
 					Add a track with any AI, then it shows up here.
 				</p>
-				<Button href="/setup/build#import" class="min-h-11">
+				<Button href="/setup/build" class="min-h-11">
 					Add with AI
 					<ArrowRightIcon aria-hidden="true" />
 				</Button>

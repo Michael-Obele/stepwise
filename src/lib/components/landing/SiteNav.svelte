@@ -379,6 +379,23 @@
 									All lessons
 								</NavigationMenu.Link>
 							</li>
+							<li>
+								<NavigationMenu.Link
+									href="/setup/build"
+									aria-current={pathname === "/setup/build" ||
+									pathname.startsWith("/setup/build/")
+										? "page"
+										: undefined}
+									class={cn(
+										"w-full px-2 py-1.5",
+										(pathname === "/setup/build" ||
+											pathname.startsWith("/setup/build/")) &&
+											ACTIVE_PILL,
+									)}
+								>
+									Add a lesson with AI
+								</NavigationMenu.Link>
+							</li>
 							<li
 								aria-hidden="true"
 								class="my-1 border-t border-neutral-200 dark:border-pine-800"
@@ -528,6 +545,14 @@
 							class={sheetLinkClass(pathname === "/lessons")}
 						>
 							All lessons
+						</a>
+						<a
+							href="/setup/build"
+							aria-current={pathname === "/setup/build" || pathname.startsWith("/setup/build/") ? "page" : undefined}
+							onclick={() => (sheetOpen = false)}
+							class={sheetLinkClass(pathname === "/setup/build" || pathname.startsWith("/setup/build/"))}
+						>
+							Add a lesson with AI
 						</a>
 						{#each tracks as track (track.id)}
 							<a

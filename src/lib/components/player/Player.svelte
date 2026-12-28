@@ -1810,6 +1810,11 @@
 					concept: {nextConcept.title}{:else if moduleHref !== "/"}Back to
 					module{:else}Back to track{/if}
 			</a>
+			{#if !nextLesson}
+				<p class="mt-2">
+					<a href="/setup/build" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Add the next lesson with AI</a>
+				</p>
+			{/if}
 		{:else if examMode && !examStarted && !examResult}
 			<p
 				class="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-400 uppercase"

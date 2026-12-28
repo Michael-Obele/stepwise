@@ -136,12 +136,6 @@
 		};
 	}
 
-	function shortError(message: string): string {
-		const first = message.split('.')[0] ?? message;
-		const short = first.length > 140 ? first.slice(0, 140) + '...' : first;
-		return 'Import failed: ' + short;
-	}
-
 	// Save validated files in this browser's storage. No companion, no disk
 	// folder: the lessons are playable from this browser right away.
 	async function persistRecord(record: Record<string, string>): Promise<LocalImportResult> {
@@ -198,6 +192,11 @@
 
 	async function importPasted(): Promise<void> {
 		if (importing || !pasteText.trim()) return;
+		// Confirm tap: a checked reply is already waiting, so save it now.
+		if (preview && previewText === pasteText) {
+			await saveResolved(preview.files, preview.summary, pasteText);
+			return;
+		}
 		importError = '';
 		importResult = null;
 		preview = null;
@@ -205,12 +204,10 @@
 		const resolved = resolveImport(submittedText, buildCatalog());
 		if (!resolved.ok) {
 			importError = resolved.error;
-			toast.error(shortError(resolved.error));
 			return;
 		}
 		preview = { files: resolved.files, summary: resolved.summary };
 		previewText = submittedText;
-		await saveResolved(resolved.files, resolved.summary, submittedText);
 	}
 
 	function downloadRecord(files: Record<string, string>, filename: string): void {
@@ -238,18 +235,6 @@
 		const record: Record<string, string> = {};
 		for (const f of staged.filter((file) => file.ok)) record[f.path] = f.text;
 		downloadRecord(record, 'stepwise-lessons.zip');
-	}
-
-	async function copyPrompt(): Promise<void> {
-		try {
-			const response = await fetch('/prompts/build-stepwise-pack.md');
-			if (!response.ok) throw new Error('prompt fetch failed');
-			const text = await response.text();
-			await navigator.clipboard.writeText(text);
-			toast.success('Prompt copied. Paste it into any AI chat or coding agent.');
-		} catch {
-			toast.error('Copy failed. Open the prompt and copy it by hand.');
-		}
 	}
 
 	function normalizePath(raw: string): string {
@@ -445,8 +430,9 @@
 		<h3 id={headingId} class="text-lg font-semibold">{heading}</h3>
 	{/if}
 	<p class="mt-2 leading-relaxed text-neutral-600 dark:text-neutral-400">
-		Paste the AI's whole reply here. The app finds the JSON, checks it, and saves the lessons in
-		this browser.
+		Paste the AI's final reply here (the whole message is fine; the app finds the JSON block in
+		it). Tap Check reply first: nothing is saved until you confirm. Lessons then save in this
+		browser.
 	</p>
 
 	<div class="mt-4">
@@ -482,9 +468,21 @@
 			onclick={() => void importPasted()}
 			class="min-h-11 rounded-md px-4 py-2 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
 		>
-			{importing ? 'Importing...' : 'Import lessons'}
+			{importing
+				? 'Importing...'
+				: preview && previewText === pasteText
+					? 'Import lessons'
+					: 'Check reply'}
 		</Button>
+		{#if !pasteText.trim()}
+			<p class="text-sm text-neutral-500 dark:text-neutral-400">Paste a reply above first, then tap Check reply.</p>
+		{/if}
 	</div>
+	<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+		Safe to retry: a lesson with the same id replaces the old copy, new lessons join their module,
+		and nothing else is deleted. To remove imported lessons later, use
+		<a href="/lessons" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">All lessons</a>.
+	</p>
 
 	{#if importError}
 		<p
@@ -520,6 +518,8 @@
 			</p>
 			{#if importing}
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Saving in this browser...</p>
+			{:else}
+				<p class="mt-1 text-sm font-medium text-neutral-700 dark:text-neutral-200">Looks right? Tap Import lessons above to save.</p>
 			{/if}
 		</div>
 	{/if}
@@ -723,19 +723,11 @@
 				> in a clone.
 			</p>
 			<div class="mt-3 flex flex-wrap items-center gap-3">
-				<Button
-					type="button"
-					variant="outline"
-					onclick={() => void copyPrompt()}
-					class="min-h-11 rounded-md border border-neutral-300 px-4 py-2 font-medium hover-quiet hover:text-inherit focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:border-input"
-				>
-					Copy lesson-building prompt
-				</Button>
 				<a
 					href="/setup/build#build-with-ai"
 					class="inline-flex min-h-11 items-center rounded-md px-1 font-medium text-emerald-800 underline focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300"
 				>
-					Open the build steps
+					Open the build steps to copy the prompt
 				</a>
 			</div>
 		</Collapsible.Content>

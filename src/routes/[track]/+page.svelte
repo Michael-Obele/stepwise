@@ -97,6 +97,9 @@
 		{/if}
 		{#if data.modules.length === 0}
 			<p class="text-neutral-600 dark:text-neutral-400">No modules in this track yet.</p>
+			<p class="mt-2">
+				<a href="/setup/build" class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">Add a lesson with AI</a>
+			</p>
 		{/if}
 		{#each data.modules as mod}
 			{@const moduleLessons = data.lessons.filter((l) => l.moduleId === mod.id)}
@@ -107,7 +110,7 @@
 				</a>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{mod.outcome}</p>
 				{#if moduleLessons.length === 0}
-					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">No lessons in this module yet.</p>
+					<p class="mt-3 text-sm text-neutral-600 dark:text-neutral-400">No lessons in this module yet. <a href="/setup/build" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Add a lesson with AI</a></p>
 				{:else}
 					<Collapsible.Root open={moduleIsOpen(mod.id)} onOpenChange={(open) => (moduleOpen[mod.id] = open)}>
 						<Collapsible.Trigger aria-label={`${mod.title}: ${moduleLessons.length} lessons, ${mounted && storageOk ? doneCount : 0} finished`} class="group mt-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-md text-left text-xs text-neutral-600 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-neutral-400 dark:hover:text-neutral-100">
