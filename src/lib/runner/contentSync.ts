@@ -798,6 +798,18 @@ export async function buildCompanionCatalog(
   return catalog;
 }
 
+export async function loadContentOverlay(knownTracks: Track[]): Promise<{
+  catalog: CompanionCatalog;
+  markers: { tracks: Set<string>; lessons: Set<string> };
+}> {
+  await syncContentWithCompanion().catch(() => null);
+  const [catalog, markers] = await Promise.all([
+    buildCompanionCatalog(knownTracks),
+    getNewMarkers(),
+  ]);
+  return { catalog, markers };
+}
+
 export async function loadCompanionLesson(
   trackId: string,
   lessonId: string,

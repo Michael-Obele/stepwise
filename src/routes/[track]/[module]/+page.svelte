@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { finishedConceptIds, lessonIsLocked, missingConceptPrerequisites, nextLessonInOrder, unfinishedProbeConcepts } from '#lib/progress/logic';
 	import { loadProgress } from '#lib/progress/store';
+	import { loadContentOverlay, mergeCompanionCatalog, type CompanionCatalog } from '#lib/runner/contentSync';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
@@ -11,11 +12,17 @@
 	let storageOk = $state(true);
 	let storageError = $state('');
 	let finishedKeys = $state<Set<string>>(new Set());
+	let overlay = $state<{ catalog: CompanionCatalog; markers: { tracks: Set<string>; lessons: Set<string> } } | null>(null);
+	const newMarkers = $derived(overlay?.markers ?? { tracks: new Set<string>(), lessons: new Set<string>() });
+	const displayTrack = $derived(overlay ? mergeCompanionCatalog([{ track: data.track, modules: [], lessons: data.allLessons, concepts: data.concepts, error: null }], overlay.catalog)[0] ?? null : null);
+	const displayAllLessons = $derived(displayTrack?.lessons ?? data.allLessons);
+	const displayLessonMetas = $derived(displayAllLessons.filter((l) => l.moduleId === data.mod.id));
+	const displayConcepts = $derived(displayTrack?.concepts ?? data.concepts);
 
-	const finishedConcepts = $derived(finishedConceptIds(data.allLessons, finishedKeys));
+	const finishedConcepts = $derived(finishedConceptIds(displayAllLessons, finishedKeys));
 	const conceptTitles = $derived.by(() => {
 		const map = new Map<string, string>();
-		for (const c of data.concepts) if (!map.has(c.conceptId)) map.set(c.conceptId, c.title);
+		for (const c of displayConcepts) if (!map.has(c.conceptId)) map.set(c.conceptId, c.title);
 		return map;
 	});
 	function conceptTitle(id: string): string {
@@ -28,7 +35,7 @@
 		return missingConceptPrerequisites(data.track.id, prerequisites, finishedConcepts).map(conceptTitle);
 	}
 	// One definition everywhere: the track-wide next lesson in catalog order.
-	const nextLesson = $derived(mounted && storageOk ? nextLessonInOrder(data.allLessons, finishedKeys) : undefined);
+	const nextLesson = $derived(mounted && storageOk ? nextLessonInOrder(displayAllLessons, finishedKeys) : undefined);
 	const upNextId = $derived(nextLesson?.lessonId);
 
 	onMount(async () => {
@@ -42,6 +49,7 @@
 			storageOk = false;
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
+		void loadContentOverlay([data.track]).then((o) => { overlay = o; }).catch(() => {});
 	});
 </script>
 
@@ -56,13 +64,13 @@
 	{#if storageError}
 		<p class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100" role="alert">{storageError}</p>
 	{/if}
-	{#if data.lessonMetas.length === 0}
+	{#if displayLessonMetas.length === 0}
 	<p class="mt-8 text-neutral-600 dark:text-neutral-400">No lessons in this module yet. <a href="/setup/build" class="inline-flex min-h-11 items-center font-medium text-emerald-800 underline decoration-emerald-700/40 underline-offset-4 hover-link focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none dark:text-emerald-300">Add a lesson with AI</a></p>
 	{:else}
 	<p class="mt-8 text-sm text-neutral-600 dark:text-neutral-400">Locked lessons are marked. Finish the earlier lesson to unlock, or open it anyway.</p>
 	{/if}
 	<ol class="mt-3 flex flex-col gap-3">
-		{#each data.lessonMetas as lesson}
+		{#each displayLessonMetas as lesson (lesson.lessonId)}
 			{@const locked = mounted && storageOk && lessonIsLocked({ trackId: data.track.id, lessonId: lesson.lessonId, conceptId: lesson.conceptId, prerequisites: lesson.prerequisites }, finishedConcepts, finishedKeys)}
 			<li>
 				{#if locked}
@@ -74,6 +82,7 @@
 								href={'/learn/' + data.track.id + '/' + lesson.lessonId}
 								class="inline-flex min-h-11 items-center font-medium text-neutral-600 underline decoration-emerald-700/40 underline-offset-4 hover-link dark:text-neutral-400 rounded-md focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">{lesson.title}</a
 							>
+							{#if newMarkers.lessons.has(data.track.id + '/' + lesson.lessonId)}<span class="ml-1.5 rounded-md bg-primary px-1.5 py-0.5 align-middle text-xs font-semibold text-primary-foreground">New</span>{/if}
 							<span class="rounded-md bg-neutral-500 px-2 py-0.5 text-xs font-bold text-white">Locked</span>
 						</span>
 						<span class="mt-1 block text-sm text-neutral-600 dark:text-neutral-400">
@@ -87,6 +96,7 @@
 					>
 						<span class="flex flex-wrap items-center gap-2 font-medium">
 							{lesson.title}
+							{#if newMarkers.lessons.has(data.track.id + '/' + lesson.lessonId)}<span class="ml-1.5 rounded-md bg-primary px-1.5 py-0.5 align-middle text-xs font-semibold text-primary-foreground">New</span>{/if}
 							{#if upNextId === lesson.lessonId}
 								<span class="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">Up next</span>
 							{/if}
@@ -103,13 +113,13 @@
 		{/each}
 	</ol>
 	{#if mounted && storageOk}
-		{@const probeConcepts = unfinishedProbeConcepts(data.concepts, finishedConcepts, data.mod.id)}
+		{@const probeConcepts = unfinishedProbeConcepts(displayConcepts, finishedConcepts, data.mod.id)}
 		{#if probeConcepts.length > 0}
 			<section aria-labelledby="test-out-heading" class="mt-8 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm">
 				<h2 id="test-out-heading" class="text-base font-semibold">Already know a concept?</h2>
 				<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Skip straight to its test-out lesson. Finishing it counts the same as finishing any lesson that teaches the concept.</p>
 				<ul class="mt-3 flex flex-col gap-2">
-					{#each probeConcepts as concept}
+					{#each probeConcepts as concept (concept.conceptId)}
 						{@const missingConcept = missingConceptTitles(concept.prerequisites)}
 						<li class="flex flex-wrap items-center gap-2 text-sm">
 							{#if missingConcept.length > 0}
