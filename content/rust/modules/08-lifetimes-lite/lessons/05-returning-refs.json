@@ -6,7 +6,7 @@
   "prerequisites": [
     "struct-lifetimes"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html",
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A returned reference must borrow from an input, self, or 'static data. Returning a reference to a local dangles, as dangling rules showed earlier."
+      "say": "Returning a reference looks simple until you ask what it borrows from. A reference to a local value satisfies the shape of the signature, yet the compiler rejects it as dangling. By the end of this lesson you will be able to tell where a returned reference may borrow from, namely an input, `self`, or `'static` data, recognize the rejected dangling shape, and return the longer of two input references, so every returned reference has a living source. You already know structs holding references, tied to an owner by a lifetime parameter. The new twist is choosing the source a returned reference borrows from. You will trace the safe sources in a diagram and code, predict and check them, fill in a piece, run it, and then write the longer-reference return yourself. Key terms:\n- Dangling: a reference to a local value that does not outlive the function.\n- `'static` data: data available for the whole program, safe to borrow from."
     },
     {
       "type": "diagram",

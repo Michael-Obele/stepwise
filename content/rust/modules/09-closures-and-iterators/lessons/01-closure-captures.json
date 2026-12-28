@@ -6,14 +6,14 @@
   "prerequisites": [
     "returning-refs"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-01-closures.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A closure captures variables from its environment, borrowing them in the least powerful way its body needs: read, write, or move."
+      "say": "You want a small closure to scale each item by a `factor` from outside, but you cannot yet say how the closure holds onto that outside value. By the end of this lesson you will be able to predict whether a closure reads, writes, or owns its captured variables, and return the sum of every element multiplied by `factor`, because the capture choice decides what else can use the value. You already know returning references from the earlier lesson on returning references. The new twist is that a closure captures those outer variables itself, in the way its body uses them. First you will see a diagram of the three capture kinds. Then you will predict captures in shown code, fill in missing pieces, and run the code. Finally you will edit it to return the scaled sum.\n- **reading** with `&` borrows a captured value so the body can look at it\n- **writing** with `&mut` borrows a captured value so the body can change it\n- **move** owns the captured value outright, which can force ownership on the closure"
     },
     {
       "type": "diagram",

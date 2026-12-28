@@ -6,7 +6,7 @@
   "prerequisites": [
     "control-flow-basics"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://dart.dev/language/patterns",
     "https://dart.dev/language/enums"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A switch expression picks one of several values by matching patterns. The chosen value is the expression result, ready to store or print."
+      "say": "You have several possible values to pick from, and a chain of `if` tests gets long and hard to read. What if you could match patterns and store the result you want?\n\nBy the end of this lesson you will be able to explain that a switch expression returns the matched case value, that patterns such as equality or wildcard choose the case, and that wildcard covers other values.\n\nYou already know `if` and loops. The new twist is returning a value from the match, instead of running a branch.\n\nHere is how you will work:\n- Read a switch expression and note the matching pattern.\n- Predict the chosen value, complete the missing piece, and run it.\n\nA **pattern** is tested against your input, and the **wildcard** case catches values not matched earlier."
     },
     {
       "type": "showCode",

@@ -6,14 +6,14 @@
   "prerequisites": [
     "iterators"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Result<T, E> models expected failure: Ok carries the value, Err carries the reason. Callers match both arms instead of hoping."
+      "say": "You cannot honestly report a predictable failure yet. When odd input arrives, your function has nowhere typed to put the reason, so callers must guess or hope. By the end of this lesson you will be able to return a `Result` carrying either a success value or a failure reason, halving even numbers and reporting odd ones, so callers handle both outcomes clearly. You already know iterators from the previous lesson. The new twist is turning expected failure into part of the return type. You will first see the two arms in a diagram and read them in code, then predict what odd input returns, then run a known good parse, and finally write your own halving function. Key terms:\n- `Result`: a return type with two possible outcomes, success or failure.\n- `Ok` and `Err`: `Ok` carries the value and `Err` carries the reason."
     },
     {
       "type": "diagram",

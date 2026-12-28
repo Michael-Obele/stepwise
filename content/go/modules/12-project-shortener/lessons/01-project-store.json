@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "This project builds a URL shortener over three lessons. First the store: a map from short code to URL, guarded by a mutex for concurrent requests."
+      "say": "This project builds a URL shortener step by step, and the first piece is where saved links live. Multiple requests arrive at the same time, so a shared store must stay safe under concurrent access. By the end of this lesson you will be able to finish Set and Get in a mutex guarded store so a saved short code returns its URL and a missing code reports not found, giving the shortener a safe memory. You already know modules and go.mod from the last module. The new twist is a small in-memory store: a map guarded by a mutex, ready for handlers in later lessons. First you will read the store code and predict what Get returns. Next you will answer checks on map access and locking. Then you will edit Set and Get so saved codes return URLs and missing codes report not found. A **mutex** is a lock controlling access to the map, and the **comma-ok** form tells a missing code apart from a stored empty value."
     },
     {
       "type": "showCode",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A moved String leaves its old name invalid. Now find the line that uses a name after its value moved away."
+      "say": "A program can look almost right and still fail because one name is used after its value has moved away. Finding that line quickly turns a confusing error into a fix.\n\nBy the end of this lesson you will be able to spot the line that uses a name after its `String` moved, explain why the old name is invalid, and point to the new owner to use instead.\n\nYou already know that assignment moves a `String` to its new owner. The new twist is putting that rule to work as detective work on code that contains the mistake.\n\nYou will read a flawed example, predict where it breaks, hunt the faulty line, answer a check, and fill in the corrected use. A move bug means code uses the old name after ownership has left it."
     },
     {
       "type": "showCode",

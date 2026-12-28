@@ -6,7 +6,7 @@
   "prerequisites": [
     "type-inference"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/language/type-system",
     "https://dart.dev/language/variables",
@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "final means set once at run time. const means the value must be known at compile time, before the program runs."
+      "say": "Some values should not change after they are set, yet reassignment invites mistakes. Timing matters. Is a value fixed while the program runs, or known before running starts?\n\nBy the end of this lesson you will be able to tell `final` from `const`, say when each value is locked in, and explain why a `const` list cannot change its elements. Timing decides which promises code can make.\n\nYou already know type inference, including writing types explicitly when you prefer. The new twist is when a value becomes fixed. One choice locks a value at run time, and the other needs it known at compile time.\n\nYou will read code, predict output, answer questions, complete code, run code, and recall the contrast. **final** is set once when the program runs. **const** must be known at compile time."
     },
     {
       "type": "showCode",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "thread::spawn runs a closure on a new thread and returns a JoinHandle. join waits for that thread and hands back its return value."
+      "say": "Your program so far does one piece of work at a time in a single flow. You cannot yet start a closure on a new thread and collect what it returns when it finishes. By the end of this lesson you will be able to spawn a thread for a closure and join its handle to get the return value back, because the handle tracks that one thread for you. You already know iterator chains from the last module, reading sources, adapters, and one consumer in order. The new twist is running work on a separate thread instead of in the main flow. First you will see a diagram of a spawned thread and its handle. Then you will predict the joined result in shown code and fill in missing pieces. Finally you will run the code and watch the thread value come back through `join`.\n- `thread::spawn` starts a closure on a new thread right away\n- a `JoinHandle` tracks that one spawned thread\n- `join` waits for the thread and hands back its return value"
     },
     {
       "type": "diagram",

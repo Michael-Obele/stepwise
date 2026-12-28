@@ -6,7 +6,7 @@
   "prerequisites": [
     "unit-tests"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch11-03-test-organization.html",
     "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Integration tests live in the crate-level tests/ folder as separate crates. Each file imports the library's public API exactly like an outside user."
+      "say": "Unit tests sit beside the code, but you cannot yet check the library the way an outside user sees it. That outside view uses separate files, not helpers hidden inside the crate. By the end of this lesson you will be able to place integration tests in the crate level `tests/` folder and edit a check to return true exactly when the input number is even, because each test file imports only the public API like an outside user. You already know unit tests beside the code under `#[cfg(test)]`. The new twist is testing from a separate crate that can see only `pub` items. First you will see a diagram of the crate boundary. Then you will predict outcomes in shown code and fill in missing pieces. Finally you will run the code and make the edit to the even check.\n- an **integration test** is a file in `tests/` compiled as its own crate\n- only the library's `pub` API is visible across that crate boundary"
     },
     {
       "type": "diagram",

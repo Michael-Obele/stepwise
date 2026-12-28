@@ -6,7 +6,7 @@
   "prerequisites": [
     "nil-pointers"
   ],
-  "minutes": 9,
+  "minutes": 17,
   "sources": [
     "https://go.dev/tour/methods/5",
     "https://go.dev/ref/spec"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A type satisfies an interface by having its methods. No declaration connects them; assignment proves it."
+      "say": "You have a type with the right methods, but no declaration links it to the interface you want to use. You need a way to know whether assignment to that interface will work. By the end of this lesson you will be able to tell whether a type satisfies an interface from its methods, assign it to an interface value, and call its concrete methods through that value, because implicit matching is how Go interfaces connect types. You already know nil pointers from the prerequisite lesson. The new twist is that having the methods is enough, with no connecting declaration.\nYou will:\n- Read code and a diagram of a value in an interface.\n- Predict output and answer a quiz on matching.\n- Complete code, run it, and confirm the assignment works.\nKey term: a type **satisfies** an interface when it has the methods that interface requires."
     },
     {
       "type": "showCode",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A string is a sequence of characters, each with an index. A grid view shows how the index counts from left to right."
+      "say": "When a slice result surprises you, the cause is usually position counting rather than the characters themselves. Without a clear map of positions, picking the first, middle, or last character feels like guessing.\n\nBy the end of this lesson you will be able to point to the character at each index starting from 0, use negative indexes from the end, and explain why a slice stops before its end index, so string pieces come out where you expect.\n\nYou already know how to index and slice a string and build text with an f-string. The new twist is viewing those positions as a grid, which makes counting from either end easier to see.\n\n- Study a diagram of a string as numbered cells and label positions yourself.\n- Predict slice results, fill in missing indexes, and recap the counting rules.\n\nAn `index` is one numbered cell, and a `slice` is the range of cells taken together, ending before the stop position you name."
     },
     {
       "type": "showCode",

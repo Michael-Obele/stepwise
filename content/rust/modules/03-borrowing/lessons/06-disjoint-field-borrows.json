@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Two different fields of one struct are two different places. The compiler can allow a mutable borrow of each field at the same time."
+      "say": "Borrowing a whole struct just to change one field can block work on another field. You may need to update left and right at the same time, yet a single whole value borrow gets in the way.\n\nBy the end of this lesson you will be able to borrow different fields mutably at the same time, explain why two mutable borrows of one field still clash, and add values to left and right in turn. That lets you work on separate places without fighting over the whole struct.\n\nYou already know the borrow rules, many readers or one writer. The new twist is that borrows are tracked per place, not per whole value, so disjoint fields count as separate places.\n\nHere is the order you will follow:\n- Read code that borrows two fields separately.\n- Predict which field borrows the compiler allows.\n- Add 1 to left and 10 to right yourself.\n\n**Disjoint fields**: different fields of one struct, treated as separate places for borrowing. **Place**: one specific location the compiler tracks for a borrow."
     },
     {
       "type": "showCode",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A signature names a function, its parameter types, and its result types. Callers depend on all three."
+      "say": "You call a function by name and pass values in, then receive results back. Something in that exchange breaks when the names, types, or order on either side stop matching what the function declared.\n\nBy the end of this lesson you will be able to read a signature's name, parameter types, and result types, including grouped parameters. The signature alone tells you what callers can pass and receive.\n\nYou have just finished work on defer in the control flow module. The new twist is the contract at the top of a function: the signature callers depend on, ahead of any code inside.\n\nIn this lesson you will:\n- Read signatures and predict what a call passes and receives\n- Fill in missing parts of a signature and run the code to check\n\nThe key term here is the **signature**, the fixed line naming the function, its parameter types, and its result types."
     },
     {
       "type": "showCode",

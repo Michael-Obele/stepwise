@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A where clause moves bounds below the signature, where several of them stay readable. The constraint is identical; only the placement differs."
+      "say": "Inline bounds work, but several of them pile up in the signature until the function name is hard to find. The requirements are sound, just unreadable where they sit. By the end of this lesson you will be able to move bounds into a `where` clause below the signature, return an item's description through that bounded generic, and explain that the constraint is identical, so long signatures stay scannable while the body relies on the same guarantees. You already know trait bounds written inline on a type parameter. The new twist is placement only: the same bounds, written underneath. You will trace the placement in a diagram and code, predict and check it, fill in a piece, run it, and then write the description return yourself. Key terms:\n- `where` clause: the block below the signature that states the bounds.\n- Inline bound: the same requirement written directly on the type parameter."
     },
     {
       "type": "diagram",

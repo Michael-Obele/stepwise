@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A slice is a view of part of a contiguous value, borrowed without ownership. String slices are called &str and keep the owner alive."
+      "say": "You may need only the first part of a text value, but copying it would create a separate owned String you do not need. A slice lets you view part of the original value and work with that part directly.\n\nBy the end of this lesson you will be able to create slice views of a String, pass a slice to a function, and return the length of text up to the first space. That gives you a light way to inspect part of a value without taking ownership of a copy.\n\nYou already know from dangling references that a reference must not outlive its owner. The new twist is borrowing only a contiguous part of that owner, not the whole value at once. One example builds its values with `vec!`, which is a short way to make a vector holding several numbers.\n\nHere is the order you will follow:\n- See one owner String viewed by two slices.\n- Predict and read slice code with different ranges.\n- Return the length up to the first space yourself.\n\n**Slice**: a borrowed view of part of a contiguous value. `&str` is the slice type for text handed to functions, and the owner stays alive while it is borrowed."
     },
     {
       "type": "diagram",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Borrowing follows one rule: many readers, or one writer. Immutable borrows can coexist; a mutable borrow must be the only live borrow."
+      "say": "Two references to the same value can be fine together, or they can clash and make the code unsafe. You need a clear rule for when readers and a writer may share one value.\n\nBy the end of this lesson you will be able to say when many immutable borrows may live together, when one mutable borrow must be alone, and return borrowed text as a new owned String in square brackets. That last skill matters when callers need to keep text after a borrow ends.\n\nYou already know slices and borrowing part of an owner from slice references. The new twist is the coexistence rule for several borrows of the same value at the same time.\n\nHere is the order you will follow:\n- See readers and a writer sharing one value.\n- Predict which borrow combinations stay allowed.\n- Return owned text wrapped in square brackets yourself.\n\n**Immutable borrow**: a borrowed view for reading that can coexist with other readers. **Mutable borrow**: a borrowed view for writing that must be the only live borrow."
     },
     {
       "type": "diagram",

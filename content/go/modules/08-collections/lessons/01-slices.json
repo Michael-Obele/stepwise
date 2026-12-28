@@ -6,7 +6,7 @@
   "prerequisites": [
     "custom-errors"
   ],
-  "minutes": 10,
+  "minutes": 19,
   "sources": [
     "https://go.dev/tour/moretypes/15",
     "https://go.dev/blog/slices-intro"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A slice is a window over an array: pointer, length, and capacity. Append may grow a new backing array."
+      "say": "You want a list that can grow as you add items, but a fixed size collection forces you to decide the count up front. You also need to know how much room a slice has before you append more.\n\nBy the end of this lesson you will be able to describe a slice as pointer, length, and capacity, explain when `append` grows a new backing array, and use `len` for elements and `cap` for room. That lets you predict growth instead of being surprised by it.\n\nYou already know custom errors and the Go basics behind them. The new twist here is the slice itself, a window over an array whose length and capacity can differ.\n\nHere is your route:\n- Read the slice code and use the diagram to predict length and capacity.\n- Complete the growth checks, run the code, and confirm what changes.\n- Edit `head` to return the first element of the slice.\n\nTwo terms to hold onto: **capacity** is the room available behind the length, and a **backing array** is the storage a slice points into. `append` may allocate a new backing array when the slice is full."
     },
     {
       "type": "showCode",

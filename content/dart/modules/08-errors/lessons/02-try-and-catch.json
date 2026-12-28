@@ -6,14 +6,14 @@
   "prerequisites": [
     "throwing-exceptions"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "try wraps code that may throw. catch receives the thrown object, and the rest of the try block is skipped after a throw."
+      "say": "You have code that may fail, such as parsing input that turns out not to be a number. Without handling that failure where it happens, your program stops instead of returning a sensible fallback value.\n\nBy the end of this lesson you will be able to wrap risky code in `try`, receive the thrown object in `catch` and handle it, and know that a throw skips the rest of the `try` block. In the edit task you will return the parsed integer, or -1 when the input cannot be parsed.\n\nYou already know throwing exceptions from the previous lesson. The new twist is catching the thrown object close to the risky code and responding with a fallback.\n\nHere is how you will work:\n- Read a `try` block with a `catch` handler.\n- Predict what is printed or returned after a failure.\n- Complete code, run it, then write the parse fallback yourself.\n\n`try` marks the risky block, and `catch` receives the thrown object so your code can handle it."
     },
     {
       "type": "showCode",

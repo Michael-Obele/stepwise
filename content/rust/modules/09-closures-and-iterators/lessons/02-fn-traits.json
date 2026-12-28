@@ -6,14 +6,14 @@
   "prerequisites": [
     "closure-captures"
   ],
-  "minutes": 10,
+  "minutes": 19,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-01-closures.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Closures secretly implement Fn traits by how they capture. Fn can be called repeatedly, FnMut may mutate captures, FnOnce consumes them once."
+      "say": "Two closures can both use an outside value, yet one can be called again while another is used up by a single call. You cannot yet read which kind of closure you are looking at. By the end of this lesson you will be able to name the `Fn`, `FnMut`, and `FnOnce` bounds in reading form, and call a closure on `x` and then again on that result, because the bound tells you what later calls can still do. You already know that closures capture their environment from the previous lesson. The new twist is that closures secretly implement these `Fn` traits based on how they capture. First you will see a diagram of the three bounds. Then you will predict behavior in shown code, match closures to bounds, and fill in missing pieces. Finally you will run the code and edit it to make two calls in a row.\n- `Fn` only reads captures, so the closure can be called repeatedly\n- `FnMut` may also mutate captures between calls\n- `FnOnce` may consume captures, so it allows one call"
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Send types may move to another thread; Sync types may share references across threads. i32 and String are both, while Rc is neither, hence Arc."
+      "say": "When a type crosses threads, you cannot yet tell at a glance whether it is allowed to move there or be shared there. You cannot yet read those two promises in a type's name. By the end of this lesson you will be able to read `Send` and `Sync` in reading form and say for a type whether the value itself may move threads or its references may be shared, because those promises decide which concurrency patterns compile. You already know sharing mutation with `Arc` and `Mutex` from the previous lesson. The new twist is reading the two trait promises behind those fixes. First you will see a diagram of values and references crossing threads. Then you will predict which types qualify in shown code and fill in missing pieces. Finally you will run the code and confirm the reading for common types.\n- `Send` means the value itself may move to another thread\n- `Sync` means references to the value may be shared across threads\n- `Rc` is neither, which is why `Arc` and `Mutex` are the fixes"
     },
     {
       "type": "diagram",

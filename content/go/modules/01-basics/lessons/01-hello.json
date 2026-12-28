@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Every Go program starts in package main. The main function is where execution begins, and fmt.Println writes a line to the screen."
+      "say": "You have not run a Go program yet, so you cannot make the screen show a greeting or a simple sum. Your first output is the proof that the tools on this machine and the code you write actually connect.\n\nBy the end of this lesson you will be able to write a program that starts in package main, begins in func main, and uses fmt.Println to print text and evaluated expressions, so you can explain what your first run did.\n\nThis lesson starts from zero and assumes nothing, so no earlier programming knowledge is needed. You will learn what a first Go program needs, step by step.\n\nIn this lesson you will:\n- Read a short Go program line by line\n- Predict what it will print\n- Complete short exercises and run the program to check\n\nA **package main** is the starting package of a runnable program. The **main function** is where execution begins."
     },
     {
       "type": "showCode",

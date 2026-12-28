@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A function names its inputs, does work, and can return a value to its caller. In Dart the return type comes first, then the name and parameters."
+      "say": "You have stored values and printed results, but code so far still runs as one straight sequence. This probe shows what you already know, ready to use in code.\n\nBy the end of this lesson you will make `add` return the sum of its two arguments. The task type is predict, fill, run, and edit, so your code is the evidence.\n\nYou come in knowing variables from the prerequisites. Nothing new is taught here first. You will read the shown code, predict its output, and complete the edit task with the knowledge you bring."
     },
     {
       "type": "showCode",

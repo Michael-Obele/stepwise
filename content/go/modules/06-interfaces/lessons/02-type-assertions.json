@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An assertion i.(T) extracts the concrete value T from an interface value i, if that is what it holds."
+      "say": "An interface value hides the concrete value inside it, so you cannot yet pull the original int back out. Guessing the type and reaching in carelessly can panic when your guess is wrong. By the end of this lesson you will be able to unwrap a concrete value from an interface, choose the safe comma-ok form when the type is uncertain, and make a helper return a fallback for the wrong type, because recovering the real value is how interfaces become useful. You already know interface satisfaction from the prerequisite lesson. The new twist is extracting the concrete value safely.\nYou will:\n- Read code and predict what an assertion produces.\n- Answer a quiz and complete code that unwraps a value.\n- Run code, read a safe-form example, and edit a helper.\nKey terms: a **type assertion** extracts a concrete value from an interface. The **comma-ok form** also reports whether the extraction worked."
     },
     {
       "type": "showCode",

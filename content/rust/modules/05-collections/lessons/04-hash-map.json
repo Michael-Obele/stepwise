@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A HashMap<K, V> stores key-value pairs for lookup by key. get returns Option, because a perfect hash still cannot promise presence."
+      "say": "Finding a value by counting positions in a list gets painful when you know a name or key instead. You need storage that returns the value tied to that key, and admits when the key is absent.\n\nBy the end of this lesson you will be able to store key and value pairs for lookup by key, read a value with get as an Option, avoid relying on iteration order, and return the stored value for a key or 0 when it is absent. That makes lookup by name direct and honest about missing keys.\n\nYou already know String as growable heap text. The new twist is pairing keys with values so lookup no longer depends on position.\n\nHere is the order you will follow:\n- See key and value pairs stored together.\n- Predict what get returns for present and absent keys.\n- Return the stored value or 0 yourself.\n\n**HashMap**: storage of key and value pairs looked up by key. `get` returns an Option, with None for an absent key."
     },
     {
       "type": "diagram",

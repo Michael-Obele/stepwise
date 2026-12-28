@@ -6,7 +6,7 @@
   "prerequisites": [
     "error-vs-exception"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://dart.dev/language/async",
     "https://dart.dev/libraries/dart-async"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A Future<T> is a placeholder for a T value that arrives later. await retrieves the value once the future completes."
+      "say": "Some values are not ready yet. A download or timer finishes later, so your code cannot use the result on the next line. How do you represent a value still on its way?\n\nBy the end of this lesson you will be able to explain that a `Future<T>` stands for a later `T` value, that `await` gets the completed value, and that a future can complete with an error.\n\nYou already know error versus exception ideas. The new twist is a placeholder for a value, or an error, that arrives later.\n\nHere is how you will work:\n- Read code that waits for a delayed value.\n- Predict the result, complete the missing piece, and run it.\n\nA **Future** is a placeholder for a later result, and to **await** is to pause until it is ready."
     },
     {
       "type": "showCode",

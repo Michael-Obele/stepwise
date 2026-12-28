@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A question mark after a type says the variable may hold null. Without the question mark, the type promises a real value."
+      "say": "Code often meets a value that is simply not there yet, and treating it as real text can break a run. You need the risk marked in the type itself.\n\nBy the end of this lesson you will be able to mark a type as nullable, explain the promise a type without `?` makes, and say what an unassigned nullable local holds. The question mark turns a surprise into a declared possibility.\n\nYou already know `final` and `const` from the previous lesson. The new twist is absence as a legal value. A `?` after a type allows null, while a type without that mark cannot hold null.\n\nYou will read code, predict output, answer questions, complete code, and run code. A **nullable type** may hold null as well as a real value of the named kind."
     },
     {
       "type": "showCode",

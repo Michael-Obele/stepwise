@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A function takes inputs, does work, and can hand back a result. In Go you name the function, list its parameters, and say what type it returns."
+      "say": "Before you are taught functions, this probe asks you to show what you already know about getting a result back from a helper. Your attempt here will show whether that idea is familiar or still new to you.\n\nBy the end of this probe you will have shown whether you can make add return the sum of its two arguments, with main calling it and printing the result.\n\nYou already know the Hello program and how it prints a result to the screen. The new part here is the task itself, a check of that earlier knowledge."
     },
     {
       "type": "showCode",

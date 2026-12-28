@@ -6,14 +6,14 @@
   "prerequisites": [
     "adapters"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-02-iterators.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "collect() materializes an iterator into a container type chosen by annotation. The same chain can build a Vec, a String, or a HashMap."
+      "say": "An adapter chain can reshape a stream, but the reshaped values still vanish unless something gathers them into a container you can use. You cannot yet turn that stream into a `Vec` you can return. By the end of this lesson you will be able to use `collect()` to build the container named by your annotation, and return a `Vec` holding each element squared in order, because `collect()` materializes the whole chain at once. You already know iterator adapters that filter, map, and enumerate a stream. The new twist is ending the chain by collecting it into a chosen container type. First you will see a diagram of a chain ending in collection. Then you will predict the built container in shown code and fill in missing pieces. Finally you will run the code and edit it to return the squared values.\n- `collect()` builds the container type chosen by annotation\n- a **target** type such as `Vec`, `String`, or `HashMap` must be pinned by an annotation or the use site"
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "The spread operator ... inserts the elements of a collection into a new one. ...? inserts nothing when the collection is null."
+      "say": "Building a new collection by copying elements one at a time is slow to write and easy to mistype. Loops inside a literal also bury the simple idea of putting collections together.\n\nBy the end of this lesson you will be able to insert the elements of a collection into a new one, handle a null collection without inserting anything, and use the same move in lists, sets, and maps. In the edit task you will return one list holding the elements of a followed by the elements of b. Combining collections becomes a short, readable step instead of manual copying.\n\nYou already know maps, lists, and sets as separate collections. The new twist is pouring one collection into another at the point of writing. The spread operator inserts each element, and its null aware form inserts nothing when the collection is null.\n\nYou will read code, predict output, study a second example, answer questions, complete code, run code, and finish the edit task. Think of `...` as unpacking a collection into the new one, and `...?` as the same unpacking that adds nothing for null."
     },
     {
       "type": "showCode",

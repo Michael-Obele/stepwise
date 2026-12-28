@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Go never mixes types silently. To combine an int with a float64, convert one value explicitly first."
+      "say": "You try to add an `int` count to a `float64` price, or divide two whole numbers and lose the fraction. The finished output you want needs both values in a shared type, and the program stops you until you choose one.\n\nBy the end of this lesson you will be able to convert between numeric types on purpose, predict what truncating a float into an `int` leaves behind, and turn a numeric code into a character. Explicit conversion keeps the change of type visible.\n\nYou already know the zero values for the basic types. The new twist is changing a value from one type to another on purpose, in the open, before you use it.\n\nIn this lesson you will:\n- Read code that mixes numeric types and predict the output\n- Fill in conversions and run the code to check the result\n\nTwo terms to hold on to: **conversion** means rewriting a value in a new type, and **truncation** means cutting off the fractional part when a float becomes an integer."
     },
     {
       "type": "showCode",

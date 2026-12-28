@@ -6,14 +6,14 @@
   "prerequisites": [
     "matching"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch08-01-vectors.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A Vec<T> stores same-type values in one growable list. Indexing reads elements, and push adds new ones at the end."
+      "say": "One variable holds one value, so storing many numbers quickly turns into a pile of separate names. You need one growable list that keeps same type values in order and lets you add more later.\n\nBy the end of this lesson you will be able to store same type values in a `Vec`, add values at the end, remove and return the last one, read elements by index or safely with get, and return the sum of all elements in a slice. That gives you a basic list you can grow as needed.\n\nYou already know pattern matching from the prerequisites. The new twist is a growable ordered list type for many values of one type.\n\nHere is the order you will follow:\n- See a Vec holding values in order.\n- Predict indexing, adding, and removing results.\n- Return the sum of every element yourself.\n\n**Vec**: a growable list of same type values in order. `push` appends a value, and `pop` removes and returns the last one."
     },
     {
       "type": "diagram",

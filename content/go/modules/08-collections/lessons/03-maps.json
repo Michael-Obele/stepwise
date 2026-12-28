@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A map stores values by key. Lookup by key is fast; a missing key returns the zero value."
+      "say": "Scanning a slice to find one item by name gets slow as the list grows, and you have no direct way to ask for a value by its key. You also need a reliable way to tell whether a key was actually present.\n\nBy the end of this lesson you will be able to store values in a map keyed for fast lookup, handle a missing key that returns a zero value, use comma-ok to tell which case happened, and remove a key with `delete`. That gives you direct lookup by name or id.\n\nYou already know arrays and their fixed length from the previous lessons. The new twist here is key based storage, where the key selects the value.\n\nHere is your route:\n- Read the map code and predict lookup results for present and missing keys.\n- Spot the bug, answer the checks, and complete the lookup pattern.\n- Run the code and recap how missing keys and `delete` behave.\n\nTwo terms to hold onto: **comma-ok** is the two result lookup form that also reports whether the key existed, and a **zero value** is the default result returned for a missing key."
     },
     {
       "type": "showCode",

@@ -6,7 +6,7 @@
   "prerequisites": [
     "type-assertions"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/methods/11",
     "https://go.dev/tour/methods/10"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A type switch branches on the dynamic type inside an interface, like a switch over types."
+      "say": "You need different behaviour for each concrete type inside an interface, and a chain of single assertions makes that logic long and fragile. One wrong guess in the chain can panic before the right branch runs. By the end of this lesson you will be able to branch on the dynamic type inside an interface with a type switch, knowing that cases are checked in order and that a default case catches the rest, because one switch replaces a chain of risky assertions. You already know type assertions from the prerequisite lesson. The new twist is branching on type in a single construct.\nYou will:\n- Read code and predict which case runs for a value.\n- Answer a quiz on case order and the default case.\n- Complete code, run it, and verify each branch.\nKey terms: a **type switch** branches on a value's dynamic type. The **dynamic type** is the concrete type stored inside the interface."
     },
     {
       "type": "showCode",

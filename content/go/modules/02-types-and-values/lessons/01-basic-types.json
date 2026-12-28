@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Every variable in Go has a type. The type says what values it can hold and which operations make sense on it."
+      "say": "You declare a variable for a whole count, then try to store a decimal or a piece of text in it. Go stops you, because a variable type limits what values it can hold and which operations make sense on it.\n\nBy the end of this lesson you will be able to choose among int, float64, bool, and string for a variable, explain what values the chosen type can hold, and say why integer division drops the fraction.\n\nYou already know conditionals from the previous lesson and can choose between blocks of code. The new twist is naming the type of a variable yourself and choosing it deliberately before you store anything.\n\nIn this lesson you will read sample code, predict what each line stores and prints, follow a diagram of the types, complete short exercises, and run code to check your answers.\n\nA **type** says what values a variable can hold. Whole numbers use int, decimals use float64, and true or false answers use bool."
     },
     {
       "type": "showCode",

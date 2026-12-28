@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A list holds an ordered sequence of values. Elements are reached by position, starting at index 0."
+      "say": "One variable holding one value runs out quickly with a roster, a cart, or a week of temperatures. Separate names for each item make order and counting painful.\n\nBy the end of this lesson you will be able to build a list, reach elements by position, count them with `length`, and append one with `add`. Ordered groups of values are a basic building block in programs.\n\nYou already know late variables from the prerequisites. The new twist is grouping values in sequence. A list holds values in order, and positions start at index 0.\n\nYou will study a diagram, read code, predict output, answer questions, spot a bug, complete code, and run code. An **index** is the position used to reach an element. **length** counts the elements."
     },
     {
       "type": "diagram",

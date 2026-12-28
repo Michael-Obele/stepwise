@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "go mod init example.com/shop creates go.mod holding the module path and Go version for the project."
+      "say": "A folder of Go files needs a name and a declared version before tools know how to build it as one project. Without that file, builds have no stated module to root them. By the end of this lesson you will be able to create a go.mod file with a module path and Go version, sync the related sum file with a tidy command, and explain how that file roots the module builds. You already know gofmt and go vet for formatting and checking code. The new twist is giving the project itself a recorded identity that builds and tools can rely on. First you will read a go.mod example and predict the recorded path. Next you will answer checks, complete a fill-in piece, and run the code. Then you will set the module path to the shop example from the lesson. A **module** is the named unit of Go code, and **go.mod** is the small file that records its path and version."
     },
     {
       "type": "showCode",

@@ -6,7 +6,7 @@
   "prerequisites": [
     "collecting"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-02-iterators.html",
     "https://doc.rust-lang.org/book/ch13-01-closures.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Long chains read left to right: source, then adapters in order, then one consumer. fold is the accumulating consumer for custom reductions."
+      "say": "A long adapter chain can look like one tangled line, and you cannot yet read it confidently from start to finish. The finished output you are heading for lists the words longer than two letters, uppercased, in their original order. By the end of this lesson you will be able to read a full chain as source, adapters in order, then one consumer, and build that word result yourself, because each stage has one job in the flow. You already know collecting iterator results into containers. The new twist is reading the whole chain left to right, including `fold` for custom reductions. First you will see a diagram of a complete chain. Then you will predict its output in shown code and fill in missing pieces. Finally you will run the code and edit it to produce the cleaned up words.\n- a **consumer** is the final stage that pulls items and ends the chain\n- `fold` accumulates values with a seed and a closure, step by step"
     },
     {
       "type": "diagram",

@@ -20,7 +20,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "This timed exam checks working Dart: imports, prefixes, style, and doc comments. Feedback waits until you submit."
+      "say": "This is a timed exam, and you must show what you know about imports, prefixes, style, and doc comments without corrections along the way. Feedback waits until you submit, so each answer has to stand on its own.\n\nBy the end of this lesson you will have been tested on whether you can use a prefixed import to reach library names, apply style rules such as final, and place `///` comments so they document the declaration below them.\n\nYou already know dart format in reading form from the previous lessons, including analyze and format before committing. The new twist is doing the same tasks under time, with a pass mark of 70 percent and feedback held back until you submit.\n\nIn this lesson you will read code, predict output, answer questions, assemble and edit code, then submit for feedback.\n\nNo new concepts are introduced here. The exam checks the working Dart skills you have already studied, including imports, prefixes, style, and doc comments."
     },
     {
       "type": "showCode",

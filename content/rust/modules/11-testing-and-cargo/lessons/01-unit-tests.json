@@ -6,14 +6,14 @@
   "prerequisites": [
     "joining"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch11-01-writing-tests.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Unit tests live in a #[cfg(test)] module in the same file as the code. #[test] functions assert behavior, and a failed assert fails the test."
+      "say": "You can write functions, but you cannot yet prove what they do without running the program by hand every time. A quiet, repeatable check would catch a wrong result right where the code lives. By the end of this lesson you will be able to place unit tests beside the code in the same file and run them with `cargo test`, because tests sitting next to the code check that exact behavior. You already know joining threads from the previous module. The new twist is keeping the checks in a test module inside the same file as the code. First you will see a diagram of code and tests side by side. Then you will predict outcomes in shown code and fill in missing pieces. Finally you will run the tests and see whether each assert passes or fails the run.\n- a **unit test** lives in a `#[cfg(test)]` module in the same file\n- `#[test]` marks the functions that `cargo test` collects to run\n- passing asserts stay silent, while a failed assert fails that test"
     },
     {
       "type": "diagram",

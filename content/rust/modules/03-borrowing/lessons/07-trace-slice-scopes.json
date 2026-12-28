@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A slice borrows part of an owner. When the block holding the slice ends, the owner can change, and a new slice can view the new text."
+      "say": "A slice can be useful inside one block and then become irrelevant when that block ends. After the block, the owner may have changed, so an old view no longer describes the current text.\n\nBy the end of this lesson you will be able to trace a slice through its block, explain what happens after the block ends, and return the first two bytes of a value as a slice. That helps you follow why a new slice may be needed after the owner changes.\n\nYou already know slice references from the previous lesson, including borrowing part of an owner. The new twist is tracking that slice across a change made after its block has ended, where the text lake became lakeside and a new slice viewed side.\n\nHere is the order you will follow:\n- Read slice code inside one block first.\n- Trace how the owner changes after that block ends.\n- Return the first two bytes as a slice yourself.\n\n**Scope**: the block where a slice is live and borrows its owner. After the block, the owner can change and a fresh slice can view the new text."
     },
     {
       "type": "showCode",

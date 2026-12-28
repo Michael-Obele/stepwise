@@ -6,14 +6,14 @@
   "prerequisites": [
     "parameters-deeper"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://dart.dev/language/functions"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Curly braces make named parameters. A named parameter with = has a default, and required means the caller must supply it."
+      "say": "With several positional values, a call can get hard to read because the labels are missing. You have to count positions to know what each value means, and a missing optional value has nowhere to fall back to.\nBy the end of this lesson you will be able to declare named parameters in curly braces, mark required ones that a caller must supply by label, and give optional ones defaults, so your calls say what each value is for.\nYou already know positional parameters from Parameters, deeper. The new twist is naming parameters with labels at the call site instead of relying on position alone.\n- Read code that declares named and optional parameters.\n- Predict results, answer a check, and complete calls yourself.\n- Run the final code and recap how labels and defaults work.\nA **named parameter** is supplied by its label. A **required** named parameter must be supplied by the caller. A **default** is the value used when an optional parameter is omitted."
     },
     {
       "type": "showCode",

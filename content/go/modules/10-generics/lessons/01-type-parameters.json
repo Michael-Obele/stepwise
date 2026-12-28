@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A type parameter [T any] makes a function work for many types. The caller picks T, often by inference."
+      "say": "You need one function that works for several element types, but copying the body for each type multiplies maintenance. You want the caller to pick the type while you write the logic once.\n\nBy the end of this lesson you will be able to declare a type parameter with `[T any]`, explain how `T` is inferred from argument types, and show how one function serves many element types. That is the building block behind generic collections and helpers.\n\nYou already know goroutine leaks and the concurrency module behind you. The new twist here is a type parameter in the declaration itself, so the function is written once for many types.\n\nHere is your route:\n- Read the generic function and predict the inferred type at each call.\n- Answer the checks, match the type parameter forms, and complete the declaration.\n- Run the code and recap how inference serves several element types.\n\nOne term to hold onto: a **type parameter** such as `T` is a placeholder for a type the caller supplies, often inferred from the arguments."
     },
     {
       "type": "showCode",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Arc<T> shares ownership across threads with atomic counting. Mutex<T> guards the value so only one thread mutates it at a time."
+      "say": "Channels move values between threads, but you cannot yet let several threads share and update one counter safely. Without that, a shared total stays out of reach. By the end of this lesson you will be able to share a `Mutex` counter through `Arc`, spawn a worker that adds 7 to it, and return the result, because the lock guards the value while threads take turns. You already know passing messages with `mpsc` from the previous lesson. The new twist is sharing one value across threads instead of sending copies along. First you will see a diagram of threads reaching one guarded value. Then you will predict the final counter in shown code and fill in missing pieces. Finally you will run the code and edit it so the worker adds 7 before you join and read.\n- `Arc` shares ownership of the value safely across threads\n- `Mutex` guards the value, and `lock()` yields the exclusive **guard**\n- you join the writers before reading the final value"
     },
     {
       "type": "diagram",

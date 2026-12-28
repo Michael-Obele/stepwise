@@ -6,14 +6,14 @@
   "prerequisites": [
     "event-loop"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/libraries"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "import loads a library so its names can be used. dart:core is imported automatically; other dart: libraries need an import line."
+      "say": "You write code that needs a handy helper for the larger of two numbers, and Dart cannot find that name. The name exists, but inside a library you have not loaded into your program yet.\n\nBy the end of this lesson you will be able to import dart:math, return the larger of a and b with max, and explain how a prefix keeps library names separate where you use them.\n\nYou already know how Dart runs your code from the event loop lesson. The new twist is loading a library first, so its names become available before you use them.\n\nIn this lesson you will:\n- Read sample code and predict what runs\n- Complete short exercises on imports and prefixes\n- Run code to check your answers\n- Edit a function to import dart:math and use max\n\nAn **import** loads a library into your program. A **library** is a bundle of names you can reuse, and dart:core is imported automatically."
     },
     {
       "type": "showCode",

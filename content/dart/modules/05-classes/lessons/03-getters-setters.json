@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A getter computes a value each time it is read, like a field. A setter runs when a field is assigned, so it can guard the value."
+      "say": "A plain field gives back its stored value on read and accepts a new value on assignment. That leaves no place to compute a friendlier view of the data, or to check a value before it is stored.\nBy the end of this lesson you will be able to use a getter that computes a value on each read, a setter that runs on assignment and can validate the incoming value, and an underscore name to make a member private.\nYou already know named constructors and initializers from the lesson before this one. The new twist is controlling reads and writes through computed accessors instead of exposing a plain stored field directly.\n- Read code with a getter, a setter, and a private member.\n- Predict printed values and answer checks on guarding and privacy.\n- Complete a snippet yourself, run the code, and recap accessors.\nA **getter** computes a value each time it is read. A **setter** runs when a value is assigned. A **private** member has a leading underscore in its name."
     },
     {
       "type": "showCode",

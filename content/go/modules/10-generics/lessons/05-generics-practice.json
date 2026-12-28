@@ -6,7 +6,7 @@
   "prerequisites": [
     "when-not-generics"
   ],
-  "minutes": 10,
+  "minutes": 19,
   "sources": [
     "https://go.dev/tour/generics/1",
     "https://go.dev/tour/generics/2",
@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Choose per call site: generic when types vary, concrete when they do not. contains needs comparable."
+      "say": "You have met generic types and seen that plain code sometimes wins. Practice is deciding at each call site which path fits, because constraints follow the operations your code actually performs. By the end of this lesson you will be able to choose a generic or concrete form per call site, let inference fill in the type parameter from arguments, and make a contains check scan a slice for a target. You already know when generics help and when plain code reads better. The new twist is putting that judgement into practice, including why a contains helper needs a comparable constraint for its element type. First you will read the example and predict the result of a search. Next you will answer a check and complete the missing pieces. Then you will run the code and edit contains so it scans the slice and reports whether the target is present. **Inference** means the compiler fills in the type parameter from the arguments you pass."
     },
     {
       "type": "showCode",

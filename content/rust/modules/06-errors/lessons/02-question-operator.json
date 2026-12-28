@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "The ? operator unwraps an Ok on the spot, or returns the Err from the whole function. It only works inside a matching Result function."
+      "say": "Matching every fallible step soon buries the success path. Each parse or calculation forces a match before you can use the number you wanted. By the end of this lesson you will be able to parse input, pass an `Err` straight back automatically, and continue with the unwrapped number to return it plus two, so failures still surface without a match at each step. You already worked with `Result`, returning `Ok` or `Err` and matching both arms. The new twist is that `?` unwraps success or returns failure for you inside a matching function. You will see the flow in a diagram and in code, predict and check the behavior, fill in the success path, run it, and then write the parsing version yourself. Key terms:\n- `?`: the operator that unwraps an `Ok` or returns the `Err` from the whole function.\n- Compatible return type: a function return type that matches the `Result` being propagated."
     },
     {
       "type": "diagram",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A named constructor adds a second way to create an object, like Point.origin(). An initializer list after a colon sets final fields."
+      "say": "One constructor decides a single way to build an object, yet some starting points need different values. A point at the origin, for example, wants both coordinates set to 0 without the caller passing those numbers in.\nBy the end of this lesson you will be able to add named constructors as alternative creation ways, read an initializer list that starts after a colon, and make `Point.origin` create a point whose x and y are both 0.\nYou already know basic constructors from Constructors, where a constructor runs at creation and `this.field` stores an argument. The new twist is adding named alternatives and setting final fields in an initializer list before the body.\n- Read a class with a named constructor and an initializer list.\n- Predict the point values, answer a check, and complete a creation yourself.\n- Run the code, edit `Point.origin` to use 0 and 0, and recap the colon list.\nA **named constructor** is an extra creation path with its own name. An **initializer list** is the part after a colon that sets final fields before the body runs."
     },
     {
       "type": "showCode",

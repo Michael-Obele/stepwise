@@ -6,14 +6,14 @@
   "prerequisites": [
     "lifetime-annotations"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Elision lets the compiler infer lifetimes in common shapes: each input gets its own, one input lends to the output, and &self lends to methods."
+      "say": "Writing a lifetime name on every reference gets noisy fast. In the common shapes, the compiler can work out each scope itself, but you still need to read the result correctly. By the end of this lesson you will be able to read elided signatures, state the three inference rules, and return the first four bytes of a borrowed string as a slice, so omitted names stop looking like missing information. You already know explicit annotations like `'a` tying a result to its inputs. The new twist is that the compiler infers those lifetimes in common shapes. You will trace the rules in a diagram and code, predict and check them, fill in a piece, run it, read more code, and then write the slice return yourself. Key term:\n- Elision: the compiler inferring lifetimes the writer left out, by rule."
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Now the HTTP layer: POST /shorten saves a URL, GET /{code} redirects to it. Tests drive the handler in-process with httptest, no server port."
+      "say": "A store alone cannot shorten links for a visitor. You need HTTP endpoints that accept a URL, return a short code, and send a later visitor to the saved address. By the end of this lesson you will be able to implement shorten and resolve handlers so a POST saves a URL and returns its code, a GET redirects to the saved URL, and an unknown code answers 404. You already have a mutex guarded store that saves codes and reports missing ones. The new twist is the HTTP layer on top, tested in process with httptest rather than through a live server port. First you will read the handler code and predict each response. Next you will answer checks on decoding, path values, and redirects. Then you will implement both handlers in main.go. An **httptest recorder** is a fake response catcher that lets tests drive the whole mux in process."
     },
     {
       "type": "showCode",

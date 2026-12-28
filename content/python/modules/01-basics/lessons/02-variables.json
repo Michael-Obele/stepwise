@@ -6,7 +6,7 @@
   "prerequisites": [
     "hello"
   ],
-  "minutes": 4,
+  "minutes": 8,
   "sources": [
     "https://docs.python.org/3/tutorial/introduction.html",
     "https://docs.python.org/3/reference/executionmodel.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A variable is a name that labels a value. Assign once, then assign again to rebind the name to a new value."
+      "say": "Printing your name once is fine, but a value you might reuse or change wants a label. Without one, you retype the text each time. By the end of this lesson you will be able to label a value with a name, rebind that name to a new value, and print the current value it labels. You already know print and f-strings from the hello lesson, which place a value inside braces. The new twist is giving that value a reusable name. First you will trace a short program and predict each printed line. Next you will fill in the missing pieces. Then you will look at a diagram of the name and value. A **variable** is a name that labels a value, and **rebinding** means assigning that name a new value later."
     },
     {
       "type": "showCode",

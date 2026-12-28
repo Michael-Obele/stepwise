@@ -6,7 +6,7 @@
   "prerequisites": [
     "panic"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html",
     "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "main may return Result<(), E>. On Err the runtime prints the error's Debug form and exits with a failure code for shells to see."
+      "say": "Your helpers can return an `Err` cleanly, but the program entry point still needs a way to report that failure to the shell. Without it, a failed run can look deceptively ordinary. By the end of this lesson you will be able to let `main` return a `Result`, explain that `Err` prints its Debug form and exits nonzero without panicking, and keep the `?` logic in helpers, so scripts can see the failure. You already know reading panic and propagating errors with `?` inside functions. The new twist is `main` itself returning the helpers' `Result` instead of handling it there. You will trace this in a diagram, read the code, predict and check the exit behavior, fill in a piece, run the example, and recap it. Key terms:\n- `main` returning `Result`: the entry point hands its result to the runtime.\n- Debug form: the readable representation printed when `main` returns `Err`."
     },
     {
       "type": "diagram",

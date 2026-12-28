@@ -6,7 +6,7 @@
   "prerequisites": [
     "subtests"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://pkg.go.dev/testing#B",
     "https://go.dev/doc/code"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A benchmark is a BenchmarkXxx func taking *testing.B. It runs only under go test -bench, reporting ns/op."
+      "say": "Your tests can tell you whether code gives the right answer, but not what that answer costs in time. Without a timing measure, a slow path hides until users feel it. By the end of this lesson you will be able to read a benchmark result, explain the ns/op figure as the cost per operation, and know benchmarks run with a bench flag while a normal run skips them. You already know subtests and verbose test output from the last lesson. The new twist is measuring speed rather than correctness, using a special testing type built for repeated loops. First you will read a benchmark function and predict how it is invoked. Next you will answer checks and complete a fill-in piece. Then you will run the code and see the reported timing. **ns/op** is the average time for one operation, and the loop count drives how many repetitions run."
     },
     {
       "type": "showCode",

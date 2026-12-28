@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "showCode",
-      "say": "The shell is written; the body is yours next. `joined_sum` takes two values, and `main` prints the placeholder result for 6 and 10.",
+      "say": "The shell already prints a placeholder result for 6 and 10, and that printed value is still 0. The finished output you are heading for is the sum of the two values passed in. By the end of this lesson you will be able to fill the `joined_sum` body by spawning a worker for each input, joining both, and returning their sum, because main adds the joined values only after the waits finish. You already know joining threads for results from the previous lesson. The new twist is that the shell and `main` are written for you, so only the body is yours to write. First you will predict the shell output, then fill small gaps and run it. Finally you will edit the body until `main` prints the joined sum for 6 and 10.",
       "lang": "rust",
       "code": "fn joined_sum(first: i32, second: i32) -> i32 {\n    // body below: spawn a worker for first, a worker for second, join both\n    first * 0 + second * 0\n}\n\nfn main() {\n    println!(\"{}\", joined_sum(6, 10));\n}",
       "expectedOutput": "0",

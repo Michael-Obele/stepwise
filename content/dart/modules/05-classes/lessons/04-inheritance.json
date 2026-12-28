@@ -6,14 +6,14 @@
   "prerequisites": [
     "getters-and-setters"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://dart.dev/language/classes"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "extends makes a subclass that inherits fields and methods. @override replaces an inherited method for the subclass."
+      "say": "Two similar classes that share most fields and methods force you to copy the same code twice. Changes then need repeating in both places, and the kinship between the two shapes stays hidden.\nBy the end of this lesson you will be able to use `extends` so a subclass inherits fields and methods, forward a value with `super.name`, and use `@override` to replace an inherited method for the subclass.\nYou already know getters and setters from the lesson before this one. The new twist is inheriting behaviour from a superclass instead of writing the shared parts again.\n- Study a diagram of a class and its subclass, then read the code.\n- Predict output, answer a check, and complete a snippet yourself.\n- Run the code and recap inheritance, forwarding, and overriding.\nA **subclass** is the class that inherits from another class. A **superclass** is the class being inherited from. **Override** means replacing an inherited method in the subclass."
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An array has a fixed length that is part of its type. [3]int and [4]int are different types."
+      "say": "You need a collection with a size fixed at compile time, but a slice lets the length grow and change. Without that fixed size, you cannot rely on the type itself to describe the shape of your data.\n\nBy the end of this lesson you will be able to explain that array length is fixed and part of the type, that elements start at zero values, and when a slice is the better choice because the size can grow. That helps you pick the right collection for the job.\n\nYou already know slices and growth from the previous lesson. The new twist here is the contrast with arrays, where `[3]int` and `[4]int` are different types.\n\nHere is your route:\n- Read the array code and predict the values and types you will see.\n- Answer the check on length and type, then complete the missing pieces.\n- Run the code and recap when an array fits and when a slice fits better.\n\nOne term to hold onto: an **array** has a fixed length built into its type, and its elements start at their zero values."
     },
     {
       "type": "showCode",

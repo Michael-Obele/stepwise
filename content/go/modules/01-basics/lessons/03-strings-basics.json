@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A string holds text in double quotes. Join strings with plus, and put a space between words yourself when you want one."
+      "say": "You want a printed line to read as one neat sentence, but the greeting and the name live in separate strings. Joining them without care can lose the space between words or wrap the text in unwanted quotes.\n\nBy the end of this lesson you will be able to join strings with plus, include spaces yourself where you want them, and use the Printf verbs %s and %q with \\n so text prints with the right spacing, quoting, and line breaks.\n\nYou already know variables from earlier lessons and can store values for later use. The new twist is formatting text at the moment you print it.\n\nIn this lesson you will:\n- Read sample code and predict the printed line\n- Complete short exercises on joining and formatting\n- Run code to check spacing and quoting\n\nA **string** is text held in double quotes. A **verb** is a placeholder such as %s that Printf fills in when it prints."
     },
     {
       "type": "showCode",

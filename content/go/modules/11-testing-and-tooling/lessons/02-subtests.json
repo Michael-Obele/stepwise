@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "t.Run(name, fn) turns each table row into a named subtest, shown separately with go test -v."
+      "say": "A table test with many rows can fail as one blunt result. You see that something broke, but the named case behind the failure stays hidden in a long list. By the end of this lesson you will be able to turn each table row into a named subtest, run them with verbose output, and see exactly which name failed, so larger tables stay readable when something breaks. You already know table tests, where one loop runs rows pairing inputs with wanted outputs. The new twist is naming each row as its own subtest so results report case by case. First you will read the subtest code and predict the verbose output. Next you will complete a fill-in check and run the code. Then you will edit the classifier so named subtests for A, B, and F pass. A **subtest** is a named test inside a parent test, reported under its own name."
     },
     {
       "type": "showCode",

@@ -4,7 +4,7 @@
   "title": "Hello, Dart",
   "concept": "hello",
   "prerequisites": [],
-  "minutes": 5,
+  "minutes": 10,
   "sources": [
     "https://dart.dev/language/variables",
     "https://dart.dev/language/built-in-types"
@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Programs start running at main. Inside main, statements run in order, and print writes a line to the screen."
+      "say": "You cannot yet make the screen show your own words, and a page of code gives no result until it runs.\n\nBy the end of this lesson you will be able to say where execution starts, write a line to the screen, and insert a variable value into a string. Those moves sit inside larger programs later.\n\nThis is your first lesson, so it starts from zero and assumes nothing. The new twist is simply running code yourself for the first time.\n\nYou will look at a diagram, read a small program, predict its output, complete code, and run code. `main` is where execution starts, `print` writes one line, and `$name` inside a string inserts the value of a variable called name."
     },
     {
       "type": "diagram",

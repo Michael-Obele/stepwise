@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Int holds whole numbers and float64 holds fractional ones. Go keeps them separate: mixing them needs an explicit conversion."
+      "say": "You divide two numbers expecting a fraction in the answer, and Go gives you a whole number instead. That missing fraction is not a rounding choice you made. It comes from the types of the values involved.\n\nBy the end of this lesson you will be able to choose int division when dropping the fraction is acceptable, convert a value to float64 before dividing when the fraction matters, and make halve return the integer half of x.\n\nYou already know variables from earlier lessons and can store whole and fractional values. The new twist is that Go keeps int and float64 separate, so mixing them needs an explicit conversion.\n\nIn this lesson you will:\n- Read sample code and predict each division result\n- Complete short exercises on conversions\n- Run code to check your predictions\n- Edit halve so it returns the integer half of x\n\n**int** holds whole numbers. **float64** holds fractional numbers. A **conversion** changes a value from one type to another type."
     },
     {
       "type": "showCode",

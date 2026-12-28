@@ -6,7 +6,7 @@
   "prerequisites": [
     "errors-is-as"
   ],
-  "minutes": 9,
+  "minutes": 17,
   "sources": [
     "https://go.dev/tour/methods/15",
     "https://pkg.go.dev/errors#As"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Any type with an Error() string method is an error. Struct fields let errors carry data."
+      "say": "A simple error carries a message and nothing else, so callers cannot act on details like which field failed or what value was rejected. Sometimes the message alone is not enough. By the end of this lesson you will be able to define your own error type with an Error method, store data in its struct fields, and extract that custom error safely from a chain, because errors that carry data let callers respond to specifics. You already know errors.Is and errors.As from the prerequisite lesson. The new twist is a struct type that is itself the error.\nYou will:\n- Read code that defines a custom error type.\n- Predict the message it produces and answer a quiz.\n- Complete code, run it, and verify the data is carried.\nKey terms: a **custom error type** is your own type with an Error method. Its **fields** carry data alongside the message."
     },
     {
       "type": "showCode",

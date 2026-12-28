@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A method with a pointer receiver mutates the original value. A value receiver mutates only a copy."
+      "say": "You write a method that should move a counter, you call it, and the counter stays put. The method ran on a copy, so the change vanished when the call returned. By the end of this lesson you will be able to choose a pointer receiver for a mutating method so the original value changes, and explain why a value receiver leaves the original alone, because methods that update state must act on the real value. You already know pointers from the prerequisite lesson. The new twist is the receiver choice that decides whether a method mutates the original.\nYou will:\n- Read code and predict whether a counter changes.\n- Answer a quiz and complete the receiver choice.\n- Run code, then edit a method so its change sticks.\nKey terms: a **pointer receiver** lets a method mutate the original value. A **value receiver** works on a copy of the struct."
     },
     {
       "type": "showCode",

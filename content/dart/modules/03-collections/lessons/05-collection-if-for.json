@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Collection if adds an element only when its condition holds. Collection for adds one element per item of an iterable."
+      "say": "Building a list by hand often means deciding which items belong and repeating a pattern for the rest. Writing them inside the literal keeps rule and result together.\n\nBy the end of this lesson you will be able to include an element only when a condition holds, produce one element per item of a collection, and use both moves inside list, set, and map literals. Collections can then carry their own filtering.\n\nYou already know spread, with poured collections. The new twist is decision and repetition there. Collection if adds an element only when its condition holds, and collection for adds an element per item.\n\nYou will read code, study a second example, predict output, answer questions, complete code, and run code. **Collection if** is a conditional element inside a literal. **Collection for** generates one element per item."
     },
     {
       "type": "showCode",

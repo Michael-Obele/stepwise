@@ -4,7 +4,7 @@
   "title": "Hello, Python",
   "concept": "hello",
   "prerequisites": [],
-  "minutes": 5,
+  "minutes": 11,
   "sources": [
     "https://docs.python.org/3/tutorial/introduction.html",
     "https://docs.python.org/3/builtins/stdtypes.html"
@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Python prints with `print`. An f-string puts a value inside braces, so the text can use a variable."
+      "say": "A program that says hello is the smallest useful program you can write. Fixed text alone feels like a note until a value you choose can appear inside it. By the end of this lesson you will be able to print a greeting with a chosen value inside it and see that value appear in the output. This is your first lesson, so it starts from zero and assumes nothing. The new twist is placing a named value inside the greeting. First you will read a greeting program and predict what appears. Next you will match and fill in the missing pieces. Then you will run the code and compare the output. **print** writes its argument plus a newline, and an **f-string** is text that inserts a value from braces."
     },
     {
       "type": "showCode",

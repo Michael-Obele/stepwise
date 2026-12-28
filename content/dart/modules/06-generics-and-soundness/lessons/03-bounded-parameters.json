@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A bound limits a type parameter: <T extends num> allows only subtypes of num, and guarantees num members such as + are available."
+      "say": "A generic function with a bare type parameter cannot use number behaviour, because `T` might stand for a type with no addition or comparison. The code wants a promise about what `T` can do.\nBy the end of this lesson you will be able to limit a type parameter with `extends`, use bound members such as `+` and `compareTo` inside the body, and accept any subtype of the bound at the call.\nYou already know generic functions, where a function declares `<T>` and the type is inferred from arguments. The new twist is adding a bound that narrows what `T` is allowed to be.\n- Read code with a bounded type parameter and its call.\n- Predict results, answer checks, and complete a snippet yourself.\n- Run the final code and recap how the bound grants usable members.\nA **bound** is the limit named after `extends` in `<T extends num>`. A **subtype** is a type that fits inside that bound and can stand in for it."
     },
     {
       "type": "showCode",

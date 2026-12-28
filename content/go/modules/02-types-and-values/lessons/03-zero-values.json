@@ -6,7 +6,7 @@
   "prerequisites": [
     "constants-and-iota"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://go.dev/tour/basics/11",
     "https://go.dev/ref/spec"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Every variable starts at its zero value until you assign something else. The zero is chosen by the type."
+      "say": "You declare a counter, a flag, or a name, then print it before assigning anything. A value appears anyway, and it shapes your program from the first line.\n\nBy the end of this lesson you will be able to predict the starting value of a declared variable for `int`, `float64`, `bool`, and `string`, and spot a value still at its starting point before assignment.\n\nYou have just worked with constants and the basic types behind them. The new twist is that a declared variable already holds a usable value, chosen by its type.\n\nIn this lesson you will read code, trace what each variable holds, predict output, fill in missing pieces, and run the code. The **zero value** is the starting value a type gives a variable, such as 0, false, or an empty string."
     },
     {
       "type": "showCode",

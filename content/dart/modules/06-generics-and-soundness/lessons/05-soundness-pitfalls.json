@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Dart generics are reified: a list remembers its real element type at run time. That memory blocks wrong-typed adds through a wider view."
+      "say": "You can view a list of integers as a list of Object values, then try to add a string through that wider view. Should that add succeed and quietly corrupt your list, or should something stop it?\n\nBy the end of this lesson you will be able to explain why a wrong typed add through a wider view is blocked, and why a correctly typed add through the same view still works. That matters because a view should not let bad values sneak past the type rules.\n\nYou already know generic collections from the previous lesson. The new twist is what happens at run time, after the list has been created and viewed more widely.\n\nHere is how you will work:\n- Read code that tries a wrong typed add through a wider view.\n- Predict what is printed, then complete the guard yourself.\n- Run a correct add and check that the list can still grow.\n\nTwo terms: **reified** means a generic type is remembered at run time, and a **wider view** means seeing a list through a broader element type."
     },
     {
       "type": "showCode",

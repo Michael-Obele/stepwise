@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "cargo build compiles a runnable binary; cargo check type-checks without producing one. cargo clippy lints for idiomatic Rust, and cargo fmt reformats source to standard style."
+      "say": "You know `cargo test` runs your tests, but you cannot yet pick the right everyday command for checking, linting, or formatting a change. Using the wrong one wastes time or leaves mistakes in place. By the end of this lesson you will be able to choose between `cargo build`, `cargo check`, `cargo clippy`, and `cargo fmt` for a given job, because each command answers a different question about your code. You already know doc tests, where examples compile as separate crates under `cargo test`. The new twist is reading the wider everyday command set in reading form. First you will see a diagram of the four commands and their jobs. Then you will predict what happens in shown code and fill in missing pieces. Finally you will run the code and confirm which command fits each task.\n- `cargo build` compiles a binary, while `cargo check` type checks without producing one\n- `cargo clippy` lints for idiomatic Rust, and `cargo fmt` reformats source to standard style"
     },
     {
       "type": "diagram",

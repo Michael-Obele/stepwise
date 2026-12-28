@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "showCode",
-      "say": "The shell is written; the body is yours next. `evensUpTo` takes `max`, and `main` reads the stream until it ends, then prints `done`.",
+      "say": "The shell is written and the body is yours next, but the stream produces nothing yet. Without that body there are no values for main to read, so the run cannot reach its printed done.\n\nBy the end of this lesson you will be able to complete the body so the stream yields each multiple of 3 from 3 up to max, inclusive, and main can print done after reading to the end.\n\nYou already know async generators, including that an async* function returns a Stream and yield emits one value at a time. The new twist is choosing the values inside the loop body yourself.\n\nFirst predict what the shell should print, then complete the body, run it, and check the output against your prediction. Here **yield** means hand out one value, then pause until the reader asks for the next.",
       "lang": "dart",
       "code": "Stream<int> evensUpTo(int max) async* {\n  // body below: yield each even number from 2 up to max\n}\n\nvoid main() async {\n  await for (var n in evensUpTo(6)) {\n    print(n);\n  }\n  print('done');\n}",
       "expectedOutput": "done",

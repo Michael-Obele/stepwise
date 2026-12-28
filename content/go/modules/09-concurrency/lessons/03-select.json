@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "select waits on several channel cases at once and runs the first one that is ready."
+      "say": "A goroutine waiting on one channel cannot react when a different channel becomes ready first, and polling in a loop wastes effort checking each one. You need a way to wait on several channels at once.\n\nBy the end of this lesson you will be able to use `select` to run the first ready channel case, add a `default` case to make the wait non-blocking, and explain why several ready cases are chosen at random. That lets a goroutine respond to whichever event arrives.\n\nYou already know channels and how sends and receives meet from the previous lessons. The new twist here is `select`, which waits across several cases together.\n\nHere is your route:\n- Read the select code and predict which case runs in each scenario.\n- Answer the checks, complete the select form, and run the code.\n- Edit `first` to return the received value, or `none` when nothing is ready.\n\nOne term to hold onto: `select` is a statement that waits on several channel cases and runs a ready one, with **non-blocking** meaning it does not wait when no case is ready."
     },
     {
       "type": "showCode",

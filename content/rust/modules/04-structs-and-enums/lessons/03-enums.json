@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An enum lists named variants, and each variant may carry its own data. The type itself says which shapes of value are possible."
+      "say": "A value may come in only a few possible shapes, and each shape may carry different data. Plain separate values do not say which shapes are allowed, so callers can guess wrong.\n\nBy the end of this lesson you will be able to define an enum that names the possible shapes of a value, carry typed payload data in a variant, and read which variant is present with match. That makes the possible cases part of the type itself.\n\nYou already know methods on structs from the previous lesson. The new twist is one type that lists named variants, where each variant may carry its own data.\n\nHere is the order you will follow:\n- See an enum and its named variants.\n- Predict which variant and payload a value holds.\n- Read the variant present with match in code and checks.\n\n**Enum**: a type listing the possible shapes a value can take. **Variant**: one named shape, which may carry typed payload data."
     },
     {
       "type": "diagram",

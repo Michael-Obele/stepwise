@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "throw creates an exception object and stops the current path at once. The caller decides whether to catch it or let it go further."
+      "say": "Something has gone wrong partway through a function, and simply carrying on would produce nonsense results. How do you stop the current path at once and hand the problem to code that knows how to respond?\n\nBy the end of this lesson you will be able to explain that `throw` creates an exception object and stops the current path at once, and that a caller can catch and handle it or let it travel further. That gives your code a clear way to signal failure.\n\nYou already know destructuring from the previous lesson. The new twist is raising a problem instead of returning a normal value, leaving the caller to decide what happens next.\n\nHere is how you will work:\n- Read code that throws and stops at that point.\n- Predict what runs after the throw point.\n- Complete the missing piece and run the code.\n\nAn **exception** is an object that describes a failure, and to **throw** is to raise that object and stop the current path."
     },
     {
       "type": "showCode",

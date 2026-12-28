@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Combine the pieces: a counting loop and a switch that grades each score it meets."
+      "say": "You know the loop forms, case selection, and cleanup scheduling as separate ideas. The finished program you are heading for puts them together: a counting loop meets score after score, grades each one, and cleans up when the function returns.\n\nBy the end of this lesson you will be able to combine the forms of `for`, pick the first matching `switch` case, and place `defer` to run at return. You will also make classify return A, B, or F for a score.\n\nYou finished the last lesson on defer, after switch and the forms of for. The new twist is combination: no new syntax, just familiar pieces carrying one job from start to finish.\n\nIn this lesson you will:\n- Read code, predict output, and fill in missing pieces, then run the code\n- Edit classify so each score lands in its grade band\n\nWatch how the three recap ideas show up together: the loop forms, the first matching case, and deferred cleanup at return."
     },
     {
       "type": "showCode",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Null-aware operators handle maybe-null values safely. ?? supplies a fallback, and ?. reads a member only when the value exists."
+      "say": "Reading a member from a value that might be null is a common crash shape. You check for null, add a branch, and repeat the check in the next line until simple code turns noisy.\n\nBy the end of this lesson you will be able to supply a fallback with `??`, read a member safely with `?.`, and pair nullable parameters with a fallback. In the edit task you will return the name when it is not null, and `guest` when it is null. Missing values become a handled case instead of a broken run.\n\nYou already know nullable types and what the `?` mark promises. The new twist is acting on maybe null values without a pile of branches. One operator offers a fallback, and the other reads a member safely, yielding null when the value is null.\n\nYou will read code, predict output, study a second example, answer questions, complete code, run code, and finish the edit task. Think of `??` as a fallback beside a null value, and `?.` as a safe read that gives null on null."
     },
     {
       "type": "showCode",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A dartdoc comment starts with /// and sits above the declaration it documents. Bracketed names like [doubled] link to that declaration."
+      "say": "You open a function in unfamiliar code and have to guess what it returns or what each parameter is for. A clear comment above it removes that guess before you read the body.\n\nBy the end of this lesson you will be able to write a `///` comment above a declaration, link to another declaration with bracketed names, and say how documentation tools render those comments, so readers understand your API faster.\n\nYou already know Effective Dart style, including lowerCamelCase names and final for values set once. The new twist is writing documentation above a declaration that tools can turn into readable pages.\n\nIn this lesson you will:\n- Read sample comments above declarations\n- Predict how the documentation will render\n- Complete short exercises and run code to check your answers\n\nA **dartdoc comment** is a documentation comment that sits above the declaration it describes. A **bracketed name** inside it links to another declaration."
     },
     {
       "type": "showCode",

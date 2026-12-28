@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "In a terminal, dart analyze checks a file or package without running it. It reports type errors and warnings with file and line numbers."
+      "say": "You run a program and it fails, but the message does not tell you exactly which line to fix. Hunting for the fault wastes time you could spend fixing it.\n\nBy the end of this lesson you will be able to read a dart analyze report, find the file and line it names, and explain why you analyze first and then run the fixed program.\n\nYou already know dartdoc comments from the previous lesson. The new twist is checking a file or package in a terminal, without running it, and letting the report point to the problem.\n\nIn this lesson you will read sample output, predict what the report will name, complete exercises, and run the fixed program to check it.\n\nHere **analyze** means check code without running it. Reports name the file and line to fix."
     },
     {
       "type": "showCode",

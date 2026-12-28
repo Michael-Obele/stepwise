@@ -6,14 +6,14 @@
   "prerequisites": [
     "type-conversion"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://go.dev/tour/flowcontrol/5"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "An if statement can start with a short init statement. Its variables live only until the if-else chain ends."
+      "say": "You need to test a value you just computed, and a long chain of conditions soon buries the setup work that feeds it. A variable created for that single test can also linger past the test and confuse the code that follows.\n\nBy the end of this lesson you will be able to place a short init statement before an if condition, run else if tests in order until one is true, and say where its variable ends. Setup beside its test is easier to follow.\n\nYou already know how to convert values between types from the last lesson. The new twist is setting up and testing in one statement, with each test considered in order.\n\nIn this lesson you will:\n- Read an if chain and predict which branch runs\n- Fill in the missing pieces and run the code to check your answers\n\nTwo terms to hold on to: an **init statement** is the short setup placed before the condition, and the **scope** of its variable runs until the if else chain ends."
     },
     {
       "type": "showCode",

@@ -6,14 +6,14 @@
   "prerequisites": [
     "named-and-optional-parameters"
   ],
-  "minutes": 6,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/functions"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "An arrow body is a single expression, and that expression is the return value. Conditionals and calls fit in one expression."
+      "say": "A short function that returns one computed value can still look heavy with braces and a separate return line. The useful work sits inside one expression.\nBy the end of this lesson you will be able to write arrow bodies that return their following expression, use conditionals as single expressions, and tell when braces and an explicit return are needed instead.\nYou already know named and optional parameters. The new twist is shrinking a one value body to an arrow, while keeping larger bodies in braces.\n- Read short bodies and predict what they print.\n- Answer a check, complete a body yourself, and run the code.\nAn **arrow body** uses `=>` and returns the single expression after it. An **expression** produces one value."
     },
     {
       "type": "showCode",

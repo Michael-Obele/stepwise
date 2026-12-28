@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A trait names shared behavior as method signatures. impl Trait for Type supplies the bodies, and the trait must be in scope to call them."
+      "say": "You know how to store data in structs, but shared behavior across types has no name yet. Two types may both be able to describe themselves, with nothing in common you can require or call. By the end of this lesson you will be able to define a trait as method signatures, implement `describe` for `Note` so it returns its text prefixed with `note:`, and call trait methods only where the trait is in scope, so shared behavior has one named contract. You already know generic structs like `Pair<T>`, where field values fix the type. The new twist is naming behavior separately from the data that carries it. You will trace the idea in a diagram and code, predict and check the rules, fill in a piece, run it, and then write the `Note` implementation yourself. Key terms:\n- Trait: named shared behavior written as method signatures, without bodies.\n- Implementation: the separate block that supplies the bodies for one type."
     },
     {
       "type": "diagram",

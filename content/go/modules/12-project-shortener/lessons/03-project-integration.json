@@ -6,7 +6,7 @@
   "prerequisites": [
     "shortener-handlers"
   ],
-  "minutes": 25,
+  "minutes": 43,
   "sources": [
     "https://pkg.go.dev/net/http",
     "https://pkg.go.dev/encoding/json"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Last lesson: validation. A missing or empty url and malformed JSON get 400, and the method patterns answer 405 to the wrong verb."
+      "say": "Happy path handlers are not enough once real input arrives. Malformed JSON, a missing url, and the wrong HTTP verb each need a clear, correct error response instead of a silent failure. By the end of this lesson you will be able to reject malformed JSON, a missing url, and an empty url with 400, keep the method routes giving 405 for the wrong verb, and leave the happy path unchanged. You already have shorten and resolve handlers saving and redirecting URLs. The new twist is validation around them, so bad input gets a proper status while good requests keep working as before. First you will read the validation code and predict status codes for bad input. Next you will answer checks on decode errors and method patterns. Then you will edit shorten to add the shared 400 guard. The full httptest suite then covers the happy path and the errors together."
     },
     {
       "type": "showCode",

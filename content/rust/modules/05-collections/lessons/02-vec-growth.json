@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A Vec keeps spare capacity behind its length. When push meets a full buffer, Rust allocates a larger one and moves the elements over."
+      "say": "A Vec that grows seems simple until push meets a full buffer underneath. Then Rust must find room elsewhere, and knowing why helps you understand the cost behind a simple append.\n\nBy the end of this lesson you will be able to tell length apart from capacity, explain what happens when push meets a full Vec, and describe elements being copied to a bigger buffer while the old one is freed. That explains the hidden work behind growing a list.\n\nYou already know Vec basics, including storing values in order and appending them. The new twist is the spare capacity kept behind the length, and what growth does when that room runs out.\n\nHere is the order you will follow:\n- See length and capacity side by side.\n- Predict what push does on a full buffer.\n- Read growth steps and check your understanding.\n\n**Length**: how many elements a Vec currently holds. **Capacity**: reserved room the Vec has behind its length for more elements."
     },
     {
       "type": "diagram",

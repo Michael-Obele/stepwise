@@ -6,14 +6,14 @@
   "prerequisites": [
     "specific-catches"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Exception covers expected, recoverable failures like bad input. Error covers programming mistakes, and a general catch receives both kinds."
+      "say": "Not all failures are the same kind of problem. Bad input is an expected hiccup you can recover from, while a broken assumption in your own code points to a programming mistake. Treating both alike can hide real bugs.\n\nBy the end of this lesson you will be able to tell Exception, which covers expected recoverable failures, from Error, which covers programming mistakes and broken invariants, and explain that a general `catch` receives both kinds. That helps you respond sensibly and spot bugs.\n\nYou already know specific catches with `on` from the previous lesson. The new twist is judging which kind of failure you are looking at before choosing a response.\n\nHere is how you will work:\n- Read examples of expected failures and programming mistakes.\n- Predict which handler receives each thrown object.\n- Complete the missing piece and run the code to confirm.\n\nAn **Exception** is a recoverable failure, an **Error** signals a programming mistake, and an **invariant** is an assumption your code relies on."
     },
     {
       "type": "showCode",

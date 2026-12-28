@@ -6,7 +6,7 @@
   "prerequisites": [
     "type-conversion"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://pkg.go.dev/fmt#Printf",
     "https://go.dev/tour/basics/11"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Printing the type itself, %T, helps you see what a variable really is when values look alike."
+      "say": "Two values can print in ways that look alike while carrying different types underneath. A division can also drop its fraction without any warning in the output, so a profile or an average quietly comes out wrong.\n\nBy the end of this lesson you will be able to print a value's type with `%T`, convert before dividing, and fix an average to return the true float result. The right type keeps the fraction from vanishing.\n\nYou have just learned to convert between types on purpose. The new twist is putting that skill to work in a small calculation, reading types first and converting at the point where the fraction would otherwise vanish.\n\nIn this lesson you will:\n- Read code and predict output, using `%T` to check what each value is\n- Fill in conversions, run the code, then edit the average to keep its fraction\n\nOne term to hold on to: `%T` is the marker that asks printing code to show a value's type instead of the value itself."
     },
     {
       "type": "showCode",

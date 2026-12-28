@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An unbuffered channel is a handoff. A send waits for a receive, then both sides resume."
+      "say": "You know an unbuffered send blocks, but the exact moment both goroutines resume after a handoff is easy to get wrong. Predicting that order matters when you debug a concurrent program.\n\nBy the end of this lesson you will be able to trace an unbuffered send waiting until a receiver takes the value, describe the send and receive meeting in one handoff, and explain how a buffer of 1 lets one send finish early. That gives you a precise mental model of channel timing.\n\nYou already know channels from the previous lessons in this module. The new twist here is slowing the handshake down step by step so the meeting point is visible.\n\nHere is your route:\n- Read the handshake code and use the diagram to predict each side in turn.\n- Order the stages, complete the handoff form, and check your predictions.\n- Recap what changes when the channel has a buffer of 1.\n\nOne term to hold onto: a **handshake** is the meeting where a blocked sender and a ready receiver exchange one value, then both goroutines continue."
     },
     {
       "type": "showCode",

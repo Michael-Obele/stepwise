@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An error is a value with an Error() string method. nil means no error happened."
+      "say": "Your program hits a problem, but right now failure is just something you notice yourself. You need a way to represent failure as a value you can pass back, check, and describe. By the end of this lesson you will be able to recognise an error value and its message, treat a nil error as success, and create a simple error, because errors as values let calling code decide how to respond. You already know Stringer from the prerequisite lesson, where a method satisfies an interface. The new twist is an error value whose message comes from its Error method.\nYou will:\n- Read code that creates and checks an error value.\n- Predict output and answer a quiz on nil meaning success.\n- Complete code, run it, and recall the key facts.\nKey terms: an **error value** carries a failure message. **`errors.New`** creates a simple error from text."
     },
     {
       "type": "showCode",

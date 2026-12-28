@@ -159,6 +159,8 @@ Every lesson, in order:
 
 Every `say`: aim for at most 60 visible words, one idea, plain words. That word count is guidance only: the checker sets no word-count limit, the schema allows up to 4000 characters as a sanity bound only, and the checker enforces that 4000-character bound plus the rich-text safety rules (no unmatched backticks or `**`, no link syntax, headings, raw HTML tags, or more than 4 bullets). Aim to keep every lesson file under 100 KB.
 
+The first step is the opener, the one `say` exempt from the 60-word aim (full rule in AUTHORING.md and the build prompt OPENER RULE). Four beats in order: hook (a concrete thing the learner cannot do yet), payoff ("By the end of this lesson you will be able to ...", observable, from the recap and edit task), bridge (what the prerequisites taught plus the one new twist; a track's first lesson says it starts from zero), then a short roadmap of learner actions plus at most 2 to 3 new terms defined in plain words, no syntax. Aim for 90 to 140 words under 8 minutes and 130 to 200 words at 8 minutes or more, hard cap 250. No solution code and no construct teaching on the opener; exam openers state what is tested without revealing answers; probe openers never teach (hook, goal, bridge only). Opener words count in the minutes estimate, so set `minutes` after writing it.
+
 
 Beginner coverage rules (checker WARN, R1-R8; fix every warning before shipping):
 

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A trait bound on T limits the generic to types with that behavior. fn show<T: Describe> works for every describing type and nothing else."
+      "say": "A generic function is written once, but its body may want to call a method that the type parameter might not have. Without a restriction, the compiler cannot promise that behavior is there. By the end of this lesson you will be able to read a trait bound on `T`, explain that the body may call only the guaranteed trait methods, and recognize missing bounds as compile errors rather than runtime surprises, so generic code states its requirements up front. You already know defining traits and implementing them for types. The new twist is attaching a bound to a generic type parameter. You will trace this in a diagram, read the code, predict and answer checks, fill in a missing piece, run the example, and recap the rule. Key terms:\n- Trait bound: a restriction that limits `T` to types implementing a trait.\n- Guaranteed method: a trait method the body may call because the bound promises it."
     },
     {
       "type": "diagram",

@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "showCode",
-      "say": "The shell is written; the body is yours next. `parseImportLabel` takes one line, and `main` prints check values from the placeholder result.",
+      "say": "The CLI shell is written and waiting for its body. A single import line still needs splitting into the values the program prints, and a malformed line should report failure cleanly. By the end of this lesson you will be able to split a line into fields and return a code, URL, and label with true for a three field line, or blanks with false for any other shape. You already know the shortener keeps its error handling in shape from earlier lessons. The new twist adds a label as a third field to parse. You will read the code above, predict the check values, complete the missing pieces, and run it. Then you will write the parser body. `strings.Fields` splits a line on runs of whitespace.",
       "lang": "go",
       "code": "package main\n\nimport \"fmt\"\n\nfunc parseImportLabel(line string) (string, string, string, bool) {\n\t// body below: split line into code, URL, and label\n\treturn \"\", \"\", \"\", false\n}\n\nfunc main() {\n\tcode, url, label, ok := parseImportLabel(\"gopl https://example.org docs\")\n\tfmt.Println(code == \"\", url == \"\", label == \"\", ok)\n}",
       "expectedOutput": "true true true false",

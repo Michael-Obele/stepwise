@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Generic functions abstract over element types. A constraint like int|float64 limits the allowed types."
+      "say": "You have written a sum for integers and then a near copy for floats, and maintaining both versions is tedious. Adding a third element type means writing the same logic again.\n\nBy the end of this lesson you will be able to write a generic function over slice element types, limit it with a constraint such as `int | float64`, and rely on the caller getting type `T` inferred from the arguments. That lets one tested function serve several numeric types.\n\nYou already know `range` and collection iteration from the previous lessons. The new twist here is a type parameter that abstracts over the element type itself.\n\nHere is your route:\n- Read the generic sum and predict results for int and float64 inputs.\n- Answer the checks, complete the function, and run both cases.\n- Edit the generic `sum` so it adds up its slice for int and float64 inputs.\n\nTwo terms to hold onto: a **type parameter** like `T` stands in for a type chosen by the caller, and a **constraint** limits which types `T` may be."
     },
     {
       "type": "showCode",

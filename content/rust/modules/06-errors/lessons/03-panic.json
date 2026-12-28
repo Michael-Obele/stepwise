@@ -6,7 +6,7 @@
   "prerequisites": [
     "question"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html",
     "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Panic means an unrecoverable bug: unwinding stops the thread instead of returning a value. Expected failures belong in Result, not panic."
+      "say": "Some failures should not be returned and handled. They signal a broken assumption in the program itself, where continuing normally no longer makes sense. By the end of this lesson you will be able to recognize `panic` when reading code, explain that unwinding ends the thread, and keep expected failures in `Result` instead, so you can tell a bug from ordinary bad input. You already know `?` propagating an `Err` out of a function. The new twist is reading panic as a separate, unrecoverable path. You will trace the flow in a diagram, read the code, predict and check it, run the example, and recap the distinction. Key terms:\n- `panic!`: an unrecoverable stop that unwinds the stack and ends the thread.\n- Invariant: an assumption the program relies on staying true."
     },
     {
       "type": "diagram",

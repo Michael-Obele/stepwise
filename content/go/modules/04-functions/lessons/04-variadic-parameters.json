@@ -6,7 +6,7 @@
   "prerequisites": [
     "named-results"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://go.dev/tour/basics/5",
     "https://go.dev/ref/spec"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A variadic parameter collects any number of arguments into a slice inside the function."
+      "say": "A helper that adds numbers works for two arguments, then a caller arrives with five, and the helper needs rewriting for the new count. Fixing a fixed count into the signature makes callers fit the function instead of the other way around.\n\nBy the end of this lesson you will be able to collect arguments of any count into a slice through a **variadic parameter**, call with individual values or a spread slice, and predict the empty slice from zero arguments. One function then fits many callers.\n\nYou already know named results and how a bare return sends them back. The new twist is on the parameter side: the count of arguments arriving can vary from call to call.\n\nIn this lesson you will:\n- Read calls with different argument counts and predict the slice inside\n- Fill in missing pieces and run the code to check your answers\n\nHold on to two terms: the **variadic parameter** itself, and **spread**, which sends the items of a slice in as separate arguments."
     },
     {
       "type": "showCode",

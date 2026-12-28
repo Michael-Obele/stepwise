@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A table test lists input and want pairs in a slice, then loops. One failure names its case."
+      "say": "Testing one case at a time means writing the same setup and check again and again. When a failure shows up, you are left hunting for which input produced the wrong output. By the end of this lesson you will be able to list input and wanted output pairs in a table, run one loop over the rows, and read a failure that names the case that broke, so your tests grow by adding rows. You come to this lesson after finishing the generics work, so tests are a fresh shape here. The new twist is organising cases as data, with one loop running rows uniformly. First you will read a table test and predict its result. Next you will answer checks and complete a fill-in piece. Then you will run the code and edit the function so it passes each row. A **table test** is a slice of cases pairing an input with the wanted output, run by one loop."
     },
     {
       "type": "showCode",

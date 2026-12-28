@@ -6,7 +6,7 @@
   "prerequisites": [
     "hash-map"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://doc.rust-lang.org/book/ch08-03-hash-maps.html",
     "https://doc.rust-lang.org/book/ch08-01-vectors.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Match each collection type to a value that has that type. The clue is the shape of the value on the right."
+      "say": "Collection types can look alike at a glance, yet each one promises a different shape of value. Reading the type should tell you whether values are ordered, owned text, or paired by key.\n\nBy the end of this lesson you will be able to match each collection type to a value of that type by reading its generics. You will tell ordered integer elements from owned text and from string keys mapped to integer values, using the clue on the right side of the value.\n\nYou already know HashMap lookup by key from the prerequisites. The new twist is using the type alone, read carefully, to identify the shape of a matching value.\n\nHere is the order you will follow:\n- Read collection types and their generics first.\n- Predict the shape each type promises.\n- Match each type to a value with that shape.\n\n**Generics**: the type parameters that name what a collection holds. `Vec<i32>` holds i32 elements in order, `String` owns text, and `HashMap<String, i32>` maps string keys to i32 values."
     },
     {
       "type": "showCode",

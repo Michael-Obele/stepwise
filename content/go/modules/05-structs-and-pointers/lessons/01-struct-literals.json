@@ -6,7 +6,7 @@
   "prerequisites": [
     "closures"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://go.dev/tour/moretypes/2",
     "https://go.dev/tour/moretypes/5"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A struct bundles named fields into one value. A literal fills those fields at creation time."
+      "say": "You can describe a struct type, but you cannot yet create a value with chosen field values in one step. Without that, a point or a book exists as a type, not as usable data you can read back. By the end of this lesson you will be able to declare a struct with typed fields, create a value through a literal by position or by field name, and read a field back, because creating values this way is how you build real data. You already know closures from the prerequisite lesson, so returning and keeping values is familiar to you. The new twist is bundling named fields into one value and filling them at creation time.\nYou will:\n- Read code that declares a struct and fills its fields.\n- Predict output, answer a quiz, and complete a literal.\n- Run code with named fields and check the values.\nKey terms: a **struct literal** creates a struct value with its fields filled in. **Positional** means values match the declared field order."
     },
     {
       "type": "showCode",

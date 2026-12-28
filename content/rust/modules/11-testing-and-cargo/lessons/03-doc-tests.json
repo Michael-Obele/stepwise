@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Doc comments can carry runnable examples in fenced blocks. cargo test compiles and runs them as doc tests, so examples cannot silently rot."
+      "say": "Examples in documentation can quietly stop matching the code, and you cannot yet make the build notice when that happens. Stale examples mislead every reader who trusts them. By the end of this lesson you will be able to put a runnable example in a `///` doc comment and know that `cargo test` compiles and runs it, because a false example assert fails the whole test run. You already know integration tests as separate crates importing the library. The new twist is living examples inside doc comments instead of test files. First you will see a diagram of a doc comment becoming a test crate. Then you will predict example outcomes in shown code and fill in missing pieces. Finally you will run the tests and confirm the example still agrees with the code it documents.\n- a **doc test** is a runnable example held in a fenced `///` block\n- `cargo test` compiles each example as a separate crate, like an integration test"
     },
     {
       "type": "diagram",

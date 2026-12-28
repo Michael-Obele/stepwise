@@ -6,14 +6,14 @@
   "prerequisites": [
     "where-clauses"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Lifetime parameters like 'a connect the scopes of references in a signature. Readers meet this shape first in longest-style functions."
+      "say": "A function returning a borrowed string leaves one question open: how long may the caller keep using that result? The signature must say, or the reader is guessing. By the end of this lesson you will be able to read a lifetime parameter like `'a` in a signature, explain how a shared `'a` ties the result scope to both inputs, and return the longer of two borrowed strings, so borrowed results state their limits plainly. You already know where clauses, which place bounds below a signature. The new twist is a lifetime parameter, declared much like a type parameter. You will see the shape in a diagram and code, predict and check which input wins, fill in a piece, run it, and then write the longer-string return yourself. Key terms:\n- Lifetime parameter `'a`: a named scope that connects references in a signature.\n- Shared `'a`: one name tying the result to both input references."
     },
     {
       "type": "diagram",

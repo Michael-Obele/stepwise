@@ -6,14 +6,14 @@
   "prerequisites": [
     "send-sync"
   ],
-  "minutes": 9,
+  "minutes": 17,
   "sources": [
     "https://doc.rust-lang.org/book/ch16-01-threads.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "JoinHandle::join waits for the thread and returns its value inside a Result. If the thread panicked, join returns Err instead of a value."
+      "say": "You can spawn workers that each return a value, but if you print results as threads finish, the output order can surprise you. You cannot yet gather per thread results in main's chosen order. By the end of this lesson you will be able to spawn workers returning 6 and 10, join both handles, and return their sum, because `join` waits for each thread and returns its value in a `Result`. You already know `Send` and `Sync` read as promises from the previous lesson. The new twist is collecting each `JoinHandle` result in main, including the error case. First you will see a diagram of joins gathering results. Then you will put output in order, predict shown code, and fill in missing pieces. Finally you will run the code and edit it to add the two joined values.\n- `join` waits for one thread and returns a `Result` for that thread\n- a panicked worker surfaces as `Err` from `join` instead of a value\n- printing after the joins keeps output in a deterministic order"
     },
     {
       "type": "diagram",

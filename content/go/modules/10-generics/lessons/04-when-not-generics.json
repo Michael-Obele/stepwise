@@ -6,7 +6,7 @@
   "prerequisites": [
     "generic-types"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://go.dev/tour/generics/1",
     "https://go.dev/doc/go1.18"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Generics pay off across many types. For one fixed type, a plain function is clearer to read."
+      "say": "Generics are powerful, but reaching for a type parameter has a cost in readability. When your code handles a single fixed type, that extra generality can make a plain signature harder to follow for no real gain. By the end of this lesson you will be able to judge when repeated logic across types calls for generics and when one concrete type is better served by a plain function with a clearer signature. You already know how to build generic types from the previous lesson. The new twist is restraint: choosing plain, concrete code when a type parameter would add complexity without paying for itself. First you will read a short example and predict which approach fits. Next you will answer questions about the trade-off and complete a small fill-in check. Then you will run the code to confirm the plain version reads more clearly."
     },
     {
       "type": "showCode",

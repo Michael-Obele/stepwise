@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An if statement tests a boolean condition and runs one block when it is true. The else block runs when the condition is false."
+      "say": "Your program prints the same label no matter what score it is given, because nothing in it chooses between pass and retry. A decision based on a test is what makes output respond to the input it receives.\n\nBy the end of this lesson you will be able to write if and else blocks controlled by a boolean condition, compare values with == instead of =, join conditions with && when both sides must be true, and make label return pass at a score of 60 or higher and retry otherwise.\n\nYou already know numbers from the previous lesson, including whole numbers and fractional values. The new twist is testing a value and choosing which block of code runs next.\n\nIn this lesson you will read code, follow a diagram, predict which branch runs, complete short exercises, run code to check, and edit label to return the right word.\n\nA **boolean condition** is a test that comes out true or false. The **if block** runs when it is true, and the else block runs when it is false."
     },
     {
       "type": "showCode",

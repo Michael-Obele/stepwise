@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Types can be generic too: Stack[T] is a template, and Stack[int] is one concrete instantiation."
+      "say": "You can write a generic function for many types, but you still need a separate stack type for int values and another for strings. The shape is the same, so that copy work is wasteful. By the end of this lesson you will be able to declare a generic type, use it with a concrete type argument, and write methods on it that reuse the type parameter, so one definition serves many value types. You already know constraints, which limit what a type parameter can do. The new twist is using a type parameter on a named type, so the type itself becomes a template rather than a fixed shape. First you will read the stack code and predict its output. Next you will complete the missing pieces and run the code. Then you will finish Push so it appends its value to the slice. A **generic type** is a template type waiting for a concrete type argument, and an **instantiation** is that template filled in with one chosen type such as int."
     },
     {
       "type": "showCode",

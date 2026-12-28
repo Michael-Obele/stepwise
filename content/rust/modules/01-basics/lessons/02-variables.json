@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "let binds a value to a name, and Rust infers the type from how the value is used. You rarely need to write the type yourself here."
+      "say": "Storing a value under a name should be quick, but writing out its type every time repeats information Rust can often work out from the value itself.\n\nBy the end of this lesson you will be able to bind a value with `let`, let Rust infer the type from values and uses, and explain why a plain binding cannot simply be reassigned.\n\nYou already know a first Rust program runs from `main` and prints with `println!`. The new twist is naming a stored value with `let` while leaving its type unstated.\n\nYou will read a short example, predict what it prints, answer a check, fill in a missing binding, and run the code. `let` binds a value to a name, and inference means Rust works out the binding type from the value and its use."
     },
     {
       "type": "showCode",

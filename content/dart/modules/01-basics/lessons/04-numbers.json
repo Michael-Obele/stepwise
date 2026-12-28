@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Int holds whole numbers and double holds fractional ones. In Dart, slash always divides as a double; tilde-slash truncates to an int."
+      "say": "Whole numbers alone cannot hold a price with cents, and dividing two whole numbers can surprise you when a fractional answer is expected.\n\nBy the end of this lesson you will be able to choose between `int` and `double`, predict what slash division gives, and name the shared supertype of both. The wrong type can change the answer your program prints.\n\nYou already know variables and strings from the earlier lessons. The new twist is that form matters. A whole value and a fractional value need different types, and the division symbol you pick changes the result.\n\nYou will read code, trace values, predict output, answer questions, complete code, and run code. **int** holds whole numbers, **double** holds fractional numbers, and `~/` truncates to an int, and **num** is their shared supertype."
     },
     {
       "type": "showCode",

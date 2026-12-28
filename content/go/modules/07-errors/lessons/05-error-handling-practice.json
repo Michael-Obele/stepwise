@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Real handlers wrap sentinels with context, then test with Is instead of matching text."
+      "say": "Your load function can report that a record is missing, but the caller learns nothing about which id failed. Matching on error text also breaks the moment wording changes in a handler.\n\nBy the end of this lesson you will be able to wrap `ErrNotFound` with context that includes the id, test for it with `errors.Is` instead of text, and explain how custom error types carry data through `Error()`. That keeps failures readable and testable in real handlers.\n\nYou already know custom error types from the previous lesson. The new twist here is combining wrapped sentinels with added context, then checking them in the way real code does.\n\nHere is your route:\n- Read the handler code and predict how the wrapped error is checked.\n- Complete the checks, run the code, and fill in the wrapping details.\n- Edit `load` so it wraps `ErrNotFound` with load context that includes the id.\n\nTwo terms to hold onto: a **sentinel** is a named error value you test against, such as `ErrNotFound`. **Wrapping** keeps a link to the original error while adding context around it."
     },
     {
       "type": "showCode",

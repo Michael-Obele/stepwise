@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Methods live in an impl block for a struct. Calling rect.area() passes &self, borrowing the instance instead of moving it."
+      "say": "A rectangle value knows its width and height, yet a separate function has to be passed that value every time. Tying the area calculation to the type itself would make calls shorter and clearer.\n\nBy the end of this lesson you will be able to define methods in an impl block, borrow the instance inside each method, call an associated function by type name, and implement area to return the product of the two fields. That keeps behaviour with the data it works on.\n\nYou already know struct definitions, fields, and instances. The new twist is attaching methods to the type in an impl block instead of writing loose functions.\n\nHere is the order you will follow:\n- See methods attached to a struct type.\n- Predict how a method call borrows the instance.\n- Implement the area method yourself.\n\n**Method**: a function defined in an `impl` block for a type. `&self` borrows the instance inside a method, rather than moving it."
     },
     {
       "type": "diagram",

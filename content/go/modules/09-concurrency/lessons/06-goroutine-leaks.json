@@ -6,7 +6,7 @@
   "prerequisites": [
     "race-detector"
   ],
-  "minutes": 9,
+  "minutes": 18,
   "sources": [
     "https://go.dev/tour/concurrency/2",
     "https://pkg.go.dev/sync#WaitGroup"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A leaked goroutine blocks forever, holding memory and work. A done channel gives it an exit."
+      "say": "A worker goroutine can block waiting for work that does not arrive, holding memory and staying alive after its job is done. Over time, those stuck goroutines pile up in a long running program.\n\nBy the end of this lesson you will be able to recognize a leaked goroutine blocked forever, give workers an exit through a `done` channel, and use `close(done)` to broadcast the stop signal to the workers. That lets background work shut down cleanly instead of lingering.\n\nYou already know the race detector and concurrent testing from the previous lesson. The new twist here is the exit path, a `done` channel that tells blocked workers to stop.\n\nHere is your route:\n- Read the worker code and predict which goroutines remain blocked.\n- Answer the checks, complete the `done` pattern, and run the code.\n- Recap how closing `done` broadcasts the signal to the workers together.\n\nTwo terms to hold onto: a **leak** here is a goroutine blocked forever holding memory and work, and a **`done` channel** is a signal channel workers watch for their exit."
     },
     {
       "type": "showCode",

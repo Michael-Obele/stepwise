@@ -6,7 +6,7 @@
   "prerequisites": [
     "variables"
   ],
-  "minutes": 6,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/built-in-types",
     "https://dart.dev/language/variables"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Join strings with plus, or interpolate values directly. Curly braces extend interpolation to expressions such as a length."
+      "say": "Printed words go stale fast when they cannot include a name, a count, or a result you just calculated. The greeting was written before the facts were known.\n\nBy the end of this lesson you will be able to join strings with plus, insert values directly into a string, evaluate an expression inside a string, and write a triple quoted string across multiple lines. Output mixes words with live values.\n\nYou already know variables and inferred types from the earlier lessons. The new twist is building text from pieces. Spaces are not added for you.\n\nYou will read code, predict output, look at a second example, complete code, and run code. **Interpolation** inserts a value into a string, and braced interpolation with curly braces evaluates an expression such as a length."
     },
     {
       "type": "showCode",

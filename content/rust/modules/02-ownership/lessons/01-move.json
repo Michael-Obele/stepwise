@@ -6,7 +6,7 @@
   "prerequisites": [
     "functions"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Rust gives each String one owner. When ownership moves to a new binding, the old name stops owning the value."
+      "say": "After you hand a piece of text to new code, using the old name again can fail. Rust needs one clear owner for a `String`, and guessing who owns it leads to confusion.\n\nBy the end of this lesson you will be able to explain that a `String` has one owner at a time, trace what assignment does to the old name, and say where the new owner drops the value.\n\nYou already know Rust functions from the previous lesson. The new twist is ownership: giving a `String` to a new binding moves ownership, so the old name stops owning the value.\n\nYou will follow diagrams of ownership moving between names, read code showing the handover, predict what remains usable, and check the rule before filling it in. Ownership means being the one binding responsible for a value."
     },
     {
       "type": "diagram",

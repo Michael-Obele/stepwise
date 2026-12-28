@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "on clauses catch only matching types. Put specific on clauses before a general catch so each failure gets its own handling."
+      "say": "Different failures need different handling, such as one response for bad input and another for a failed connection. A single general handler treats them alike, so useful detail gets lost.\n\nBy the end of this lesson you will be able to explain that `on` catches the named type, that specific clauses belong before a general `catch`, and that a general `catch` handles other failures. That lets each kind of failure get its own response.\n\nYou already know `finally` from the previous lesson. The new twist is sorting thrown objects by type, so matching handlers get first chance.\n\nHere is how you will work:\n- Read specific and general handlers side by side.\n- Predict which handler runs for a given thrown type.\n- Complete the missing piece and run the code.\n\nAn `on` clause is a typed filter for one kind of thrown object, and a **general catch** is the fallback handler for the rest."
     },
     {
       "type": "showCode",

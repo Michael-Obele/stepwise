@@ -6,14 +6,14 @@
   "prerequisites": [
     "borrow"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A reference lets code read a value without taking ownership. The owner keeps the value, and readers borrow it for a while."
+      "say": "Reading through borrowed access is useful, but code also needs to reach the actual value behind a reference, not treat the reference itself as the thing.\n\nBy the end of this lesson you will be able to borrow with `&name` without moving ownership, read the borrowed value through the reference, and explain that the owner can use the value after the borrow ends.\n\nYou already know borrowing to read without moving. The new twist is naming that access a reference and reaching the borrowed value through it.\n\nYou will study a diagram of owner and reader, read worked code, predict what prints, answer a check, fill in a missing piece, and run the program. A reference is borrowed access to a value owned elsewhere."
     },
     {
       "type": "diagram",

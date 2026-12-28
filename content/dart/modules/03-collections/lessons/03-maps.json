@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A map links keys to values. square brackets look a key up, and a missing key reads as null."
+      "say": "Looking a value up by position works until the thing you hold is a name or a code. Then position tells you nothing, and you need a direct path from a key to its paired value.\n\nBy the end of this lesson you will be able to store key and value pairs in a map, look a value up by key, and insert or update a value by assigning to a key. Lookup by meaning makes stored data useful.\n\nYou already know sets, where membership and uniqueness matter. The new twist is pairing. A map links keys to values, and a missing key lookup returns null.\n\nYou will study a diagram, read code, predict output, answer questions, complete code, and run code. A **key** is the label you use to reach the value stored beside it."
     },
     {
       "type": "diagram",

@@ -6,14 +6,14 @@
   "prerequisites": [
     "bounded-parameters"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/generics"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Core collections carry their element type: List<String>, Map<String, int>. The type travels with the collection and checks every element."
+      "say": "A list with no element type gives little help when you add items, because a value of the wrong kind can slip in without a warning while you write the code.\nBy the end of this lesson you will be able to read collections that carry their element type, spot wrong typed additions rejected at compile time, and tell when type arguments are written out or inferred.\nYou know bounded type parameters. The new twist is seeing that core collections carry their element type with them.\n- Read `List<String>` and `Map<String, int>` and predict what compiles.\n- Answer a check, complete a declaration yourself, and run the code.\nAn **element type** is the type of items inside a collection. A **type argument** is the concrete type supplied for it."
     },
     {
       "type": "showCode",

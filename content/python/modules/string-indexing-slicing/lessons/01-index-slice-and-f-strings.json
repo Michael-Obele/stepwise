@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "You know variables and functions. Here you will index a string for one character, slice it for a part, and build text with an f-string."
+      "say": "A greeting or a name stored in a variable is hard to use when you only need its first letter, its last letters, or a short part buried inside it. You cannot reach inside the text yet.\n\nBy the end of this lesson you will be able to pick one character with an index, take a range with a slice, and build a sentence with an f-string, so plain stored text becomes pieces you can reuse.\n\nThis lesson starts from zero and assumes nothing, so no earlier Python idea is required. The new twist is that each character in a string has a numbered position you can address and combine.\n\n- Look at code that indexes and slices a name, then predict which characters each expression selects.\n- Fill in missing pieces, recall the rules, and use an f-string to build text from values.\n\nAn `index` is a numbered position, a `slice` is a range taken from those positions, and an f-string is text that inserts values where braces appear."
     },
     {
       "type": "showCode",

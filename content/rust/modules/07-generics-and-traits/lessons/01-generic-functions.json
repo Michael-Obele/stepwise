@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A type parameter like T stands for a concrete type chosen at each call. One generic function serves every type that meets its bounds."
+      "say": "A largest-element helper written for one concrete type forces you to copy it for the next type. The logic is identical, only the element type changes. By the end of this lesson you will be able to write one generic function using a type parameter and bounds, return the largest element of a non-empty slice, and explain why the compiler specializes it per used type, so one definition serves many calls. You have just chosen error types for `Result`. The new twist is a type parameter standing for a concrete type chosen at each call. You will see the idea in a diagram and code, predict and check the bounds, fill in a piece, run it, and then write the largest-element version yourself. Key terms:\n- Type parameter `T`: a placeholder replaced by a concrete type at each call.\n- Bounds: requirements, such as ordering and copying, that a type must meet."
     },
     {
       "type": "diagram",

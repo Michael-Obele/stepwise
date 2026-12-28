@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A constant is a value fixed at compile time. Unlike a variable, you never assign to it again."
+      "say": "You want numbered labels for a set of related values, say the levels in a game or the days of a week. Writing each number by hand works until a gap or a repeat slips in and the whole set shifts.\n\nBy the end of this lesson you will be able to declare fixed values with `const`, number constant block lines with `iota`, and reuse the previous expression on a repeated line. Fixed values protect names you rely on.\n\nYou already know the basic types a value can have. The new twist is that a constant is set once and a block can count its own lines for you.\n\nIn this lesson you will:\n- Read a constant block and predict the number on each line\n- Fill in missing lines and run the code to check your answers\n\nTwo terms to hold on to: a **constant** is a fixed value set at compile time, and `iota` numbers constant block lines starting at 0."
     },
     {
       "type": "showCode",

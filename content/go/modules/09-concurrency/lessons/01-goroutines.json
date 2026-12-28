@@ -6,7 +6,7 @@
   "prerequisites": [
     "generics-over-collections"
   ],
-  "minutes": 9,
+  "minutes": 17,
   "sources": [
     "https://go.dev/tour/concurrency/1",
     "https://go.dev/tour/concurrency/2"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "The go keyword starts a function in its own goroutine. main must wait, or it can exit first."
+      "say": "Your program needs to run a task in the background while the rest continues, but a normal function call runs to completion before anything else happens. You also need main to stay alive long enough for that work to finish.\n\nBy the end of this lesson you will be able to start a function with the `go` keyword in its own goroutine, explain why main exiting ends that work instantly, and use a `WaitGroup` to coordinate completion. That is the starting point for concurrent programs.\n\nYou already know generics over collections from the previous module. The new twist here is concurrent execution, where `go` launches work that runs alongside the rest of your program.\n\nHere is your route:\n- Read the goroutine code and use the diagram to predict the output order.\n- Answer the checks on `go` and main, then complete the launch form.\n- Run the code and recap how waiting keeps background work alive.\n\nTwo terms to hold onto: a **goroutine** is a function running in its own concurrent execution, and a `WaitGroup` tracks work so main can wait for workers to finish."
     },
     {
       "type": "showCode",

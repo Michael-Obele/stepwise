@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A data race is unsynchronized concurrent access to one variable. The race detector finds it at runtime."
+      "say": "Your concurrent program sometimes gives the wrong total, yet the code reads correctly and fails under certain timing. Without a tool, you are left guessing where the unsynchronized access hides.\n\nBy the end of this lesson you will be able to define a data race as unsynchronized concurrent access to one variable, run `go test -race` to detect races at runtime, and point to mutexes and channels as ways to remove them. That turns a flaky result into a reported problem you can fix.\n\nYou already know `sync` basics and guarding shared state from the previous lesson. The new twist here is detection, using the race detector while tests run.\n\nHere is your route:\n- Read the racy code and predict what the detector will report.\n- Answer the checks, complete the test command form, and run the code.\n- Recap why mutexes and channels remove the races the detector finds.\n\nOne term to hold onto: a **data race** is unsynchronized concurrent access to one variable, and the **race detector** finds such access at runtime during tests."
     },
     {
       "type": "showCode",

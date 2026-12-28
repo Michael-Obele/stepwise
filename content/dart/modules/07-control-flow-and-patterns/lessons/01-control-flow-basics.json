@@ -6,7 +6,7 @@
   "prerequisites": [
     "soundness-pitfalls"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://dart.dev/language/loops",
     "https://dart.dev/language/patterns"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "if and else choose a branch by a condition. for repeats a counted number of times, for-in visits each element, and while checks each round."
+      "say": "Straight line code runs from top to bottom, so how do you run one action when a condition holds, skip it when it does not, or repeat a block for a list of values? Without branching and looping, your program cannot react to different inputs or handle repeated work neatly.\n\nBy the end of this lesson you will be able to choose between branches with `if` and `else`, repeat a known number of rounds with `for`, visit values with `for-in`, and keep checking a condition with `while`. That gives you basic control over what runs and how often.\n\nYou already know soundness pitfalls from the previous lesson. The new twist here is control flow, deciding which code runs and how many times it runs.\n\nHere is how you will work:\n- Read examples of conditions, counted repeats, and element visits.\n- Predict outputs, answer a check, then put loop parts in order.\n- Complete missing code and run it to confirm the result.\n\nStart with the plain idea: a **condition** is a true or false test that chooses a path, and a **loop** repeats a block while its test or remaining values say to continue."
     },
     {
       "type": "showCode",

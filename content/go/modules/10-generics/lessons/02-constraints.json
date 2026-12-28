@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A constraint limits which types a type parameter may be. int | float64 allows only those two."
+      "say": "A type parameter with `any` accepts types your function body cannot handle, so using arithmetic or equality inside fails or loses safety. You need a way to limit the types a type parameter may be.\n\nBy the end of this lesson you will be able to declare constraints that restrict type parameters, read `int | float64` as admitting exactly those types, and use `comparable` to enable `==` checks. That gives generic code the capabilities its body needs.\n\nYou already know type parameters and `[T any]` from the previous lesson. The new twist here is the constraint, which narrows which types `T` may be.\n\nHere is your route:\n- Read the constrained function and predict which calls the compiler accepts.\n- Answer the checks, complete the constraint forms, and run the code.\n- Recap how `int | float64` and `comparable` each limit the allowed types.\n\nTwo terms to hold onto: a **constraint** limits which types a type parameter may be, and **`comparable`** is a constraint that permits `==` checks on values."
     },
     {
       "type": "showCode",

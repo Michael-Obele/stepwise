@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An unassigned pointer is nil. Dereferencing nil crashes, so check before you use a pointer."
+      "say": "A function receives a pointer, the sender left it unset, and your code crashes the moment it tries to use it. That crash could have been a calm check and a sensible fallback instead. By the end of this lesson you will be able to spot a nil pointer before dereferencing it, guard functions that accept pointers, and make a function return a safe fallback for nil, because checking first turns a panic into handled behaviour. You already know pointer receivers from the prerequisite lesson. The new twist is treating nil as a real case to plan for.\nYou will:\n- Read code and predict what happens with a nil pointer.\n- Answer a quiz and complete a nil check.\n- Run code, read a second example, and edit a guard.\nKey terms: a **nil pointer** is a declared pointer with no address assigned. A **guard** is an early check that handles nil before use."
     },
     {
       "type": "showCode",

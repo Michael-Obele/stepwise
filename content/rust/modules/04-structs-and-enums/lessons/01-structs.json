@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A struct groups named fields under one type. Define the fields once, then build values by naming each field in an instance."
+      "say": "Related values such as a width and a height are easy to mix up when they travel as loose variables. You need one named type that keeps those fields together and says what each one is.\n\nBy the end of this lesson you will be able to define a struct with named fields and types, build an instance by setting each field, read a field by dot access, and return width times height for a rectangle. Grouping values this way makes their meaning clear in your code.\n\nYou already know the borrow rules from the prerequisites. The new twist is grouping named fields under one type instead of passing separate values around.\n\nHere is the order you will follow:\n- See a struct definition and an instance.\n- Predict and read field access by name.\n- Return the area from width and height yourself.\n\n**Struct**: a type that groups named fields under one name. **Instance**: one value of that struct with each field set by name."
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A stream emits many values over time, unlike a future with one. await for reads a stream value by value, in order."
+      "say": "A future gives you one result, but many real inputs arrive as a series, such as sensor readings or messages over time. Handling that series one manual step at a time gets tangled.\n\nBy the end of this lesson you will be able to explain that streams emit values over time, that `await for` reads them in the order they are emitted, and that `map` transforms values on the way. That lets you process a flow of values as it arrives.\n\nYou already know `async` and `await` from the previous lesson. The new twist is moving from one awaited result to a sequence of values arriving over time.\n\nHere is how you will work:\n- Read a stream being consumed value by value.\n- Predict the values in order, including any transformation.\n- Complete the missing piece and run the code.\n\nA **stream** emits many values over time, and `await for` reads those values in emission order."
     },
     {
       "type": "showCode",

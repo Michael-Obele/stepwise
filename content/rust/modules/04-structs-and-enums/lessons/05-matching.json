@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Match tries patterns in order and must cover every case. if let is the concise form when only one pattern needs handling."
+      "say": "Checking a value case by case with loose conditions can miss one case entirely. When an enum can be Start or Score, your code should be forced to handle every shape it may take.\n\nBy the end of this lesson you will be able to match patterns in order, bind carried payloads, rely on exhaustiveness checking, use `if let` when only one pattern matters, and return 0 for Start or the carried number for Score. That stops missed cases before code runs.\n\nYou already know Option and handling present or absent values. The new twist is matching every case in order and letting the compiler check that none is missing.\n\nHere is the order you will follow:\n- See match trying patterns in order.\n- Predict which pattern binds which payload.\n- Return the right number for each variant yourself.\n\n**Match**: code that tries patterns in order and must cover every case. **Exhaustive**: covering all possible cases, which the compiler checks."
     },
     {
       "type": "diagram",

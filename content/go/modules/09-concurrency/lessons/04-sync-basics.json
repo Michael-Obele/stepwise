@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "sync.Mutex guards shared state so only one goroutine mutates it at a time. WaitGroup waits for workers."
+      "say": "Several goroutines updating one counter at the same time can lose increments, because each read and write can interleave with the others. You need a way to serialize access to shared state and to wait for a known set of workers.\n\nBy the end of this lesson you will be able to guard shared state with a `sync.Mutex` so access is serialized, wait for a known worker count with a `WaitGroup`, and use pointer receivers so the guarded value is shared rather than copied. That keeps concurrent updates correct.\n\nYou already know `select` and channel cases from the previous lesson. The new twist here is the `sync` package for guarding state that goroutines share.\n\nHere is your route:\n- Read the sync code and predict the counter result with concurrent workers.\n- Answer the checks, complete the locking forms, and run the code.\n- Edit `Inc` so it updates the real counter instead of a copy.\n\nTwo terms to hold onto: a **mutex** is a lock that serializes access to shared state, and a **pointer receiver** makes a method act on the original value."
     },
     {
       "type": "showCode",

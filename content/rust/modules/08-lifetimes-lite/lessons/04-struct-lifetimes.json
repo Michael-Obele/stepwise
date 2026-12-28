@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A struct holding a reference must declare a lifetime parameter. Excerpt<'a> promises its text reference stays valid for 'a."
+      "say": "A struct that stores borrowed text looks innocent until someone asks how long that text must stay valid. Without saying so on the type, the borrow could outlive its owner. By the end of this lesson you will be able to read a struct lifetime parameter like `Excerpt<'a>`, explain how it ties the text borrow to its owner, and return the first four bytes of an excerpt's text, so structs holding references state their terms on the type. You already know `'a` naming a scope relationship between references. The new twist is putting that parameter on the struct itself. You will trace the tie in a diagram and code, predict and check it, fill in a piece, run it, and then write the text slice return yourself. Key terms:\n- Struct lifetime parameter: the `'a` a struct must declare when a field holds a reference.\n- `Excerpt<'a>`: a struct whose text borrow is tied to an owner for `'a`."
     },
     {
       "type": "diagram",

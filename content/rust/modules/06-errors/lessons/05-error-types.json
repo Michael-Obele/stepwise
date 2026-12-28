@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Error types trade simplicity for detail: String for quick reasons, Box<dyn Error> for flexible returns, a custom enum when callers must branch on causes."
+      "say": "Callers often need more than a vague failure message. A plain string reason says something went wrong, but not whether the input was zero or odd, so the caller cannot branch on the cause. By the end of this lesson you will be able to choose between a quick `String`, a flexible boxed error, and a custom enum, returning typed errors for zero and odd input and the half for success, so callers can react to each cause. You already know letting `main` return a `Result`. The new twist is choosing what type fills the error slot in the first place. You will compare the options in a diagram and code, predict and check each case, fill in a piece, run it, and then write the typed returns yourself. Key terms:\n- `String` error: a quick, opaque reason with no branchable detail.\n- `Box<dyn Error>` is a flexible return that can carry many error kinds.\n- Custom enum: named cases, like zero or odd, that callers can match on."
     },
     {
       "type": "diagram",

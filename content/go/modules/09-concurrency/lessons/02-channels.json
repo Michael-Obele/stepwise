@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Channels pass values between goroutines. An unbuffered send blocks until a receiver takes the value."
+      "say": "Two goroutines need to hand a value from one to the other, but shared variables alone give you no signal for when that value is ready. A sender can also run ahead and overwrite work nobody has collected yet.\n\nBy the end of this lesson you will be able to pass values between goroutines over a channel, explain why an unbuffered send blocks until a receiver takes the value, and use `close` to end a `range` loop over a channel. That makes goroutines coordinate through values instead of shared state.\n\nYou already know goroutines and the `go` keyword from the previous lesson. The new twist here is the channel connecting sender and receiver.\n\nHere is your route:\n- Read the channel code and use the diagram to predict the handoff order.\n- Answer the checks, complete the send and receive forms, and run the code.\n- Recap how blocking sends and `close` shape the loop behaviour.\n\nOne term to hold onto: a **channel** is a typed pipe between goroutines, and **unbuffered** means a send waits until a receiver is ready to take the value."
     },
     {
       "type": "showCode",

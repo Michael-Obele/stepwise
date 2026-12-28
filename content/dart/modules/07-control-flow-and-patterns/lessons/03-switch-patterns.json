@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A switch statement runs the matching branch instead of returning a value. Patterns in either form can match ranges, types, and shapes."
+      "say": "Sometimes you do not need a value back. You need the program to take an action, and the right action depends on a range, a type, or an exact value. A simple equality check may not describe those cases well.\n\nBy the end of this lesson you will be able to explain that a switch statement runs the matching branch, that patterns can match ranges, types, and exact values, and that `break` ends a statement case. That helps you route different inputs to different actions clearly.\n\nYou already know switch expressions from the previous lesson. The new twist is using a switch to run a branch, with patterns doing richer matching than plain equality.\n\nHere is how you will work:\n- Read statement examples with range, type, and exact value patterns.\n- Predict which branch runs for a given input.\n- Complete the missing piece and run the code to confirm.\n\nA **pattern** is the test a case uses against the value, and `break` is the statement that ends the current case."
     },
     {
       "type": "showCode",

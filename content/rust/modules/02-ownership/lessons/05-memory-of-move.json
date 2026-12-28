@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A `String` stores a small handle on the stack that points to bytes on the heap. A move transfers that handle; a copy duplicates a plain value."
+      "say": "Rules about moves and copies can feel arbitrary until you see where the data actually lives. A `String` is more than its text, and using the old name after a handover only makes sense once you picture the handle and the bytes behind it.\n\nBy the end of this lesson you will be able to explain that an `i32` assignment copies the value on the stack, a `String` handle on the stack points to heap bytes, and a move transfers that handle so the old binding stops owning the `String`.\n\nYou already know that `i32` copies and `String` moves, and how borrowing changes who may read a value. The new twist is the memory picture underneath those rules.\n\n- Read code beside diagrams of stack and heap, then predict what a move or copy leaves behind.\n- Spot a memory mistake in a diagram, fill in missing pieces, and recap how handle transfer differs from copying a plain value.\n\nThe `stack` holds small values and handles in use now, while the heap is the storage a `String` handle points to for its bytes."
     },
     {
       "type": "showCode",

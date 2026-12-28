@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Go functions can return several values at once. The caller receives them in order, in one assignment."
+      "say": "A function computes two answers worth keeping, such as a result and a note about it, but a single return value squeezes them into one slot. The caller then has to rerun work or guess which answer arrived.\n\nBy the end of this lesson you will be able to return several values in declared order, receive one variable per result, and make swap return its arguments reversed. Related answers travel back together.\n\nYou already know how to read a function signature and its parameter and result types. The new twist is quantity: the result side of the signature can carry more than one value.\n\nIn this lesson you will:\n- Read code and predict the values a caller receives, and in what order\n- Fill in missing pieces, run the code, then edit swap to return its arguments reversed\n\nOne term to hold on to: **multiple results** are the several values a function returns together, listed in the order the caller receives them."
     },
     {
       "type": "showCode",

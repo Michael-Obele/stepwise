@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "String is a growable, UTF-8 heap text type. push_str and push append text and chars, growing the buffer like a Vec."
+      "say": "Text often needs to grow piece by piece, but fixed text cannot gain new characters. Building a longer message means appending safely while keeping the text valid.\n\nBy the end of this lesson you will be able to grow text with `String`, append a slice of text at once, append one char at a time, and explain why integer indexing is refused. That gives you owned text you can extend as a Vec of bytes grows.\n\nYou already know how a Vec grows its buffer when push fills it. The new twist is applying that growth to UTF-8 heap text that you append to in pieces.\n\nHere is the order you will follow:\n- See a String growing on the heap.\n- Predict appends of text slices and single chars.\n- Read why integer indexing is refused and use slices or chars instead.\n\n**String**: a growable UTF-8 heap text type. `push_str` appends a slice, while `push` appends one char."
     },
     {
       "type": "diagram",

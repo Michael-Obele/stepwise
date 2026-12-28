@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Assignment treats types differently. An i32 is Copy, which means assignment copies the value and the first name stays usable. A String moves instead."
+      "say": "Not every stored value behaves the same way when assigned. Some names vanish after giving their value away, while others keep working. Knowing which kind you have prevents a whole class of surprises.\n\nBy the end of this lesson you will be able to tell that `i32` assignment copies the value and both names stay usable, while `String` assignment moves instead, and return x plus a copy of x in the edit task.\n\nYou already know borrowing lets a function read text while the caller keeps ownership. The new twist is assignment itself: for Copy types, giving the value away copies it rather than moving it.\n\n- Read code comparing `i32` assignment with a `String` move, then predict which names remain usable.\n- Answer checks, fill in missing pieces, run an example, and edit code to return x plus a copy of x yourself.\n\n`Copy` means assignment duplicates the plain value, so the original name stays usable, unlike a `String` move where ownership transfers to the new name."
     },
     {
       "type": "showCode",

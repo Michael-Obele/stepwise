@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Option<T> wraps a value that may be absent: Some holds it, None says there is none. Code must handle both cases explicitly."
+      "say": "Looking up the first element of a slice can fail when the slice is empty. Pretending a value is always there hides that case, and a special fallback value can be mistaken for real data.\n\nBy the end of this lesson you will be able to use `Option` to represent a present or absent value, handle both cases explicitly, read a present value safely, and return the first element or a fallback when the slice is empty. That keeps absence visible in the type.\n\nYou already know enums and variants that carry data. The new twist is `Option`, where one variant holds a value and the other says there is none.\n\nHere is the order you will follow:\n- See present and absent cases side by side.\n- Predict how code handles each case.\n- Return the first element or the fallback yourself.\n\n**Option**: a type that is either a present value or no value. **Some**: the case holding a value. **None**: the case saying there is none."
     },
     {
       "type": "diagram",

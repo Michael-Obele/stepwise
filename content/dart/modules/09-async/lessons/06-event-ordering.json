@@ -6,7 +6,7 @@
   "prerequisites": [
     "event-loop"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://dart.dev/language/async",
     "https://dart.dev/libraries/dart-async"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Put the prints in the order Dart runs them.\n- Synchronous prints run first.\n- The queued microtask runs next.\n- The timer callback runs last."
+      "say": "You can explain the queues, yet you still mix up which print lands first when code, a microtask, and a timer all compete. One wrong ordering makes your answer look wrong, even if each line on its own is right.\n\nBy the end of this lesson you will be able to put synchronous prints, a queued microtask, and a timer callback in the order Dart runs them, and say that the loop ends when every queue is empty.\n\nYou already know from The event loop that synchronous code runs first and microtasks run before timer events. The new twist is applying that order yourself to prints you have not seen run yet.\n\nIn this lesson you will:\n- Follow the diagram of code, microtask queue, and event queue\n- Predict the order before you press run\n- Sort the prints into first, next, and last\n- Run the code and check it against your sorted order\n\nThe simple rule to apply is synchronous code first, then the queued microtask, then the timer callback."
     },
     {
       "type": "diagram",

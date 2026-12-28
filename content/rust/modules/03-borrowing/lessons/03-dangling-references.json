@@ -6,14 +6,14 @@
   "prerequisites": [
     "mutable-references"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A reference must not outlive its owner. Returning a reference to a local value would dangle after the drop, so the compiler rejects it."
+      "say": "A reference that points to a value already dropped can produce nonsense reading. Rust must refuse code that returns borrowed access to something with a shorter life than the reference.\n\nBy the end of this lesson you will be able to explain why a reference must never outlive its owner, recognize when returning a reference to a local is rejected, and choose returning the owned value instead.\n\nYou already know mutable references and exclusive borrowing. The new twist is lifetime order: borrowed access cannot live longer than the value it points to.\n\nYou will see a diagram of lifetimes, read code the compiler rejects, predict outcomes, answer a check, fill in a missing piece, and run a corrected version. A dangling reference would point to a dropped local value."
     },
     {
       "type": "diagram",

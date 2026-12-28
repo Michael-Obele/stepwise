@@ -6,14 +6,14 @@
   "prerequisites": [
     "try-and-catch"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://dart.dev/language/error-handling"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "finally runs whether the try block throws or not. It is the place for cleanup that must always happen."
+      "say": "Some cleanup must happen as a block exits, whether the code inside succeeded or failed. If cleanup sits after the risky code on the success path only, a failure can skip it and leave things untidy.\n\nBy the end of this lesson you will be able to explain that `finally` runs after `try`, on success or failure, and that it runs before a throw reaches an outer `catch`. That makes `finally` a reliable home for cleanup as the `try` block exits.\n\nYou already know `try` and `catch` from the previous lesson. The new twist is a block that runs on the way out, regardless of the outcome inside.\n\nHere is how you will work:\n- Read examples where the `try` block succeeds and where it throws.\n- Put the execution steps in order and predict the output.\n- Complete the missing piece and run the code to confirm.\n\n**Finally** is the cleanup block attached to `try`, and an **outer catch** is a handler further out that receives a throw after local cleanup."
     },
     {
       "type": "showCode",

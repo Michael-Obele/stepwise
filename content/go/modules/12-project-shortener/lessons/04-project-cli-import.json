@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "One more door for the shortener: a bulk import. Each import line holds a code and a URL, and a small front end reads a code from argv and a URL from stdin."
+      "say": "One more door for the shortener is bulk import, where many code and URL pairs arrive together. Typing lines by hand is slow, and the program needs a way to read a code from arguments and a URL from stdin. By the end of this lesson you will be able to implement parseImport so a line holding exactly a code and a URL returns both with true, while any other shape returns empty strings with false, ready for bulk import lines. You already have a tested shortener with handlers, validation, and correct statuses. The new twist is a small front end that reads one code from argv and a URL from stdin, plus lines pairing code with URL for import. First you will read the CLI code and predict what parsed lines return. Next you will answer checks on arguments, scanning, and splitting. Then you will run a sample and edit parseImport for the two field shape. **argv** here means the program arguments after the program name, and **stdin** is the input stream a scanner reads line by line."
     },
     {
       "type": "showCode",

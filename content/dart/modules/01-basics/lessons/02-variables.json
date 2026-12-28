@@ -6,14 +6,14 @@
   "prerequisites": [
     "hello"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/language/variables"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A var declaration lets Dart infer the type from the starting value. A final variable keeps that first value and cannot be reassigned."
+      "say": "A value typed into code works once, then you must type it again and again. Storing a value under a name lets you reuse it.\n\nBy the end of this lesson you will be able to store values in variables, explain how Dart infers a type from a starting value, and say why a `final` variable keeps its first value. Naming values is how programs remember things.\n\nYou already know how to start at `main` and print a line from the hello lesson. The new twist is choice. Some variables may be assigned again, and some stay fixed after the first value.\n\nYou will read code, predict output, answer questions, complete code, and run code. **var** lets Dart infer the type from the starting value. **final** keeps that first value and cannot be reassigned."
     },
     {
       "type": "showCode",

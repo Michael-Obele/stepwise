@@ -6,14 +6,14 @@
   "prerequisites": [
     "imports-and-libraries"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/effective-dart/style"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Style rules are code rules: camelCase names, final for values that never change, grouped imports, and braces on every branch."
+      "say": "Code can run correctly and still be hard to read, because names, branches, and imports are arranged in ways readers must decode. Small style slips slow readers down.\n\nBy the end of this lesson you will be able to name variables and functions in lowerCamelCase, prefer final for values set once, group imports, and use braces on branches, so your code follows Effective Dart style.\n\nYou already know how to import libraries from the previous lesson. The new twist is choosing names and structure that match the expected style rules.\n\nIn this lesson you will read sample code, predict which version follows the rules, complete short exercises, and run code to check your answers.\n\n**lowerCamelCase** starts with a small letter and capitalizes later words. **final** marks a value that is set once and then stays fixed."
     },
     {
       "type": "showCode",

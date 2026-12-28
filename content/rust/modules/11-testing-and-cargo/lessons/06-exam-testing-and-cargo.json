@@ -19,7 +19,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "This timed exam checks testing and Cargo: unit tests beside the code, running them with cargo test, and the everyday build loop. Feedback waits until you submit your exam."
+      "say": "This is a timed exam, and you cannot yet show under time pressure which testing and Cargo skills you have actually settled. Feedback waits until you submit, so there is no coach looking over each step. By the end of this exam you will be tested on placing unit tests beside the code, reading what a failing assert does under `cargo test`, ordering the everyday build loop, and editing a small function for rectangle sides. You already built these skills across the module on build and test workflow, from unit tests to the daily loop. The new twist is doing it all timed, in one sitting, without hints between steps. First you will work through shown code and predictions. Then you will answer quizzes, fill gaps, and order steps. Finally you will make the edit and submit the exam for feedback."
     },
     {
       "type": "showCode",

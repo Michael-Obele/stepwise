@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "The empty interface any accepts every type. Values store their dynamic type inside it."
+      "say": "Until now, an interface asked a value for specific methods before it would fit. Sometimes you want to store a value without requiring any methods at all. By the end of this lesson you will be able to store a value of any type in the empty interface, explain why its dynamic type travels with it, and use an assertion or a type switch to get the value back, because a method-free container fits values whose concrete type you handle later. You already know type switches from the prerequisite lesson. The new twist is an interface that requires no methods.\nYou will:\n- Read code that stores a value as the empty interface.\n- Predict output and answer a quiz on stored types.\n- Complete code, run it, and check the value comes back.\nKey terms: the **empty interface**, written as `any`, accepts a value of any type. Its **dynamic type** is stored alongside the value."
     },
     {
       "type": "showCode",

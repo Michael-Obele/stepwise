@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Generic structs put type parameters on the type itself. Each field may use T, and different fields may use different parameters."
+      "say": "You can write one generic function, but a reusable pair type still forces a new struct per element type. Numbers, strings, and mixed fields each want their own definition. By the end of this lesson you will be able to define a generic struct `Pair<T>`, explain that field values fix `T` for each instance, and return a pair with its first and second fields swapped, so one pair type serves many element types. You already know generic functions, where `T` stands for a concrete type per call. The new twist is putting the type parameter on the struct type itself. You will see this in a diagram and code, predict and check which type gets fixed, fill in a piece, run it, read more code, and then write the swapped pair yourself. Key terms:\n- Generic struct: a struct type that carries its own type parameters.\n- `Pair<T>`: a pair whose element type is fixed by the values it holds."
     },
     {
       "type": "diagram",

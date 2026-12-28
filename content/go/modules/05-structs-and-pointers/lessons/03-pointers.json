@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A pointer holds the address of a value. Dereferencing it reaches the value it points to."
+      "say": "You can pass and copy a struct value, but you cannot yet reach back to the original variable it came from. When you want a function to read or change that original, a copy is the wrong tool. By the end of this lesson you will be able to take the address of a value, follow a pointer to read and write the value it points to, and access struct fields through a pointer, because sharing the original location avoids working on a copy. You already know fields and embedding from the prerequisite lesson. The new twist is working through an address instead of the value itself.\nYou will:\n- Read code and a diagram showing where a value lives.\n- Predict output and answer a quiz on addresses.\n- Complete code, run it, and verify the original changed.\nKey terms: a **pointer** holds the address of a value. To **dereference** means follow that address to reach the value."
     },
     {
       "type": "showCode",

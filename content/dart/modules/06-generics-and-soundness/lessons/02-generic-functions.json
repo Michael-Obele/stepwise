@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A generic function declares its own type parameter, like T first<T>(...). T is usually inferred from the arguments."
+      "say": "A helper that returns the first item of a list has to be rewritten for lists of different element types. A version for ints will not serve strings, and the copies multiply as types change.\nBy the end of this lesson you will be able to declare a generic function with its own `<T>`, let `T` be inferred from the arguments when you omit it, and write code that returns the first element of items or a fallback when items is empty.\nYou already know generic classes, where each use supplies a real type for `T`. The new twist is moving the type parameter onto the function itself, so one function serves many element types.\n- Read a generic function and calls with different element types.\n- Predict output, answer a check, and complete a call yourself.\n- Run the code, edit the function to return a fallback for an empty list, and recap inference.\nA **generic function** declares its own type parameter. **Inferred** means the type is worked out from the arguments you pass."
     },
     {
       "type": "showCode",

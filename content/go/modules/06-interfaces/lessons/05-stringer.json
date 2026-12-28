@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "fmt.Stringer is satisfied by a String() string method. fmt then uses it wherever %v prints."
+      "say": "When you print a struct value, the default output shows braces and raw fields instead of a readable form. A point should print as coordinates you can read at a glance. By the end of this lesson you will be able to add a String method to a type so printing through fmt uses your format, and you will make a point print in the form (1,2) instead of the default, because a clear printed form makes debugging and output easier to read. You already know the empty interface from the prerequisite lesson. The new twist is one specific method that fmt looks for.\nYou will:\n- Read code and predict how a struct prints by default.\n- Answer a quiz and complete the method signature.\n- Run code, read a second example, and edit a String method.\nKey terms: **`fmt.Stringer`** is the interface a String method satisfies. A **`String()` method** returns the text used when the value prints."
     },
     {
       "type": "showCode",

@@ -6,7 +6,7 @@
   "prerequisites": [
     "switch-patterns"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://dart.dev/language/records",
     "https://dart.dev/language/patterns"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A record groups several values into one immutable value. Positional fields are read as $1, $2; named fields use their names."
+      "say": "You often need to return or pass several values together, but a plain list mixes up positions. How do you group different kinds of values into one tidy value?\n\nBy the end of this lesson you will be able to describe a record as one immutable value grouping several values, read positional fields as `$1`, `$2`, and so on, and read named fields by name.\n\nYou already know switch statements and pattern matching. The new twist is accessing record fields by position or by name.\n\nHere is how you will work:\n- Read records with positional and named fields.\n- Predict the values, match fields, complete an access, and run it.\n\nA **record** is an immutable bundle, **positional** fields are reached by position, and **named** fields by name."
     },
     {
       "type": "showCode",

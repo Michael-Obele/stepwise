@@ -6,14 +6,14 @@
   "prerequisites": [
     "arrow-syntax-deeper"
   ],
-  "minutes": 7,
+  "minutes": 12,
   "sources": [
     "https://dart.dev/language/functions"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Functions are values in Dart. You can store a function in a variable, pass it as an argument, and return it."
+      "say": "So far you define a function and call it by name. Code that wants to store behaviour, pass it along, or get it back cannot yet treat the function itself as a value.\nBy the end of this lesson you will be able to store a function in a variable, pass a function as an argument, and return a function from another function.\nYou know arrow bodies that return one expression. The new twist is treating a function itself as a value.\n- Read code that stores, passes, and returns functions.\n- Predict output, answer a check, complete a snippet, and run the code.\nA **first class function** is a function treated as a value, so it can be stored, passed, or returned."
     },
     {
       "type": "showCode",

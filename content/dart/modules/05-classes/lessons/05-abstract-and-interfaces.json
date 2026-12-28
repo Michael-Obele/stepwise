@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An abstract class declares a contract and cannot be created directly. implements adopts a contract without inheriting any implementation."
+      "say": "Sometimes you need a shared contract that code can rely on, without an object you can create directly from that contract. You also need a way to adopt a contract without inheriting ready made implementation code.\nBy the end of this lesson you will be able to tell an abstract class that cannot be instantiated from a class linked by `extends`, and use `implements` where a class must supply the members the contract demands.\nYou already know inheritance, where `extends` brings fields and methods down to a subclass. The new twist is separating the contract from its implementation, through abstract classes and `implements`.\n- Read code that contrasts abstract classes, `extends`, and `implements`.\n- Predict what runs, answer checks, and complete a snippet yourself.\n- Run the final code and recap which link inherits implementation and which supplies members.\nAn **abstract class** declares a contract and cannot be created directly. To **implement** is to adopt a contract and supply its members yourself."
     },
     {
       "type": "showCode",

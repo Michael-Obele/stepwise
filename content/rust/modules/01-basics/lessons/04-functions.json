@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A Rust function names its parameters with types and states its return type after an arrow. The final expression, without a semicolon, is the return value."
+      "say": "You have stored values, changed some of them, and replaced others with fresh bindings. Now it is time to show what you already know about grouping steps so a caller can get a result back.\n\nBy the end of this lesson you will have shown, through code you read, predict, assemble, and complete yourself, whether you can make a caller receive and print a sum, without this opener teaching the syntax first.\n\nYou already know variables, mutability, and shadowing from the lessons before this probe. The new twist is that this lesson asks you to demonstrate function knowledge rather than introducing it step by step here."
     },
     {
       "type": "showCode",

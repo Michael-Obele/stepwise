@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Moving a String into a function takes the name away from the caller. Borrowing with &String lets the function read the text while the caller keeps owning it."
+      "say": "Handing a `String` to a helpful function usually moves ownership, so the caller loses the name it still needs. That makes simple jobs like measuring text awkward. You need a way for a function to read without taking over.\n\nBy the end of this lesson you will be able to let a function borrow text with `&String`, show that the caller keeps ownership after the call, and return the borrowed text length as an `i32`, so reading help no longer steals your value.\n\nYou already know moves and that a moved name becomes invalid. The new twist is borrowing for reading: access through a reference while ownership stays with the caller.\n\n- See diagrams contrasting a move with a borrow, then read code where a function reads borrowed text.\n- Predict results, answer checks, fill in missing pieces, and edit code to return the length yourself.\n\nA borrow is temporary access without ownership transfer, and `&String` names borrowed text the function may read while the caller remains the owner."
     },
     {
       "type": "diagram",

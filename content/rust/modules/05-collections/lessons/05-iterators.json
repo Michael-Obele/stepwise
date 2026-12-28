@@ -6,7 +6,7 @@
   "prerequisites": [
     "hash-map"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://doc.rust-lang.org/book/ch13-02-iterators.html",
     "https://doc.rust-lang.org/book/ch08-01-vectors.html"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Iterators yield values lazily, one at a time. Adapters like filter and map transform the stream until a consumer such as sum collects it."
+      "say": "Processing every value in a list by hand means writing loops that visit, test, change, and total each element. A smoother way lets you describe those steps as a stream and collect the final result.\n\nBy the end of this lesson you will be able to iterate over borrowed values one at a time, chain lazy adapters that filter and map the stream, pull values through with a consumer, and return the sum of every element doubled. That turns a manual loop into a readable chain.\n\nYou already know HashMap lookup from the prerequisites. The new twist is lazy iteration, where adapters transform values only when a consumer pulls them through.\n\nHere is the order you will follow:\n- See values yielded one at a time.\n- Predict lazy filtering and mapping steps.\n- Return the sum of doubled elements yourself.\n\n**Iterator**: a source yielding borrowed values one at a time. **Adapter**: a lazy step such as filter or map that transforms the stream."
     },
     {
       "type": "diagram",

@@ -6,7 +6,7 @@
   "prerequisites": [
     "cargo-commands"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://doc.rust-lang.org/book/ch11-02-running-tests.html",
     "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html",
@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "The daily loop is fmt, check, clippy, test, then build. Fix the first failing gate before moving on; release builds optimize harder and take longer."
+      "say": "You know the individual Cargo commands, but you cannot yet put them in a daily order that catches mistakes early while you change code. Guessing the order means finding easy problems late. By the end of this lesson you will be able to run the everyday loop of fmt, check, clippy, test, then build, fixing the first failing gate before proceeding, and edit a function to return width times height for the rectangle sides. You already know the Cargo commands in reading form from the previous lesson. The new twist is treating those commands as one loop where each gate guards the next. First you will see a diagram of the loop in order. Then you will predict outcomes in shown code and fill in missing pieces. Finally you will run the loop and make the rectangle edit.\n- a **gate** is one loop step that must pass before you move on\n- the release build at the end optimizes harder and takes longer"
     },
     {
       "type": "diagram",

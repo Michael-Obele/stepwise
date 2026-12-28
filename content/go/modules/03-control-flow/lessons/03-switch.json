@@ -6,7 +6,7 @@
   "prerequisites": [
     "for-forms"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://go.dev/tour/flowcontrol/7",
     "https://go.dev/tour/flowcontrol/9"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "switch picks the first case whose value matches. There is no fallthrough to the next case by default."
+      "say": "A long else if chain comparing one value against case after case takes up space and hides the shape of the decision. Each test repeats the same value, and the reader has to scan line after line to find the choices.\n\nBy the end of this lesson you will be able to run the first matching case with `switch`, use boolean cases with no tag, and catch the rest with default. A compact choice list is easier to scan.\n\nYou already know the forms of `for`, including loops that count and loops that wait on a condition. The new twist is choosing among cases with a single decision point instead of a chain of tests.\n\nIn this lesson you will:\n- Read a switch and predict which case runs for a given value\n- Fill in missing cases and run the code to check your answers\n\nTerms to hold on to: a **case** is one labelled choice the value can match, and **fallthrough** is the rare decision to continue into the next case after matching."
     },
     {
       "type": "showCode",

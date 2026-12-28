@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "range walks slices, arrays, maps, and strings. It yields an index or key plus the value."
+      "say": "Walking a slice or map by hand means tracking indices yourself, and it is easy to read the wrong slot or miss an entry. You want one loop form that hands you the position and value together.\n\nBy the end of this lesson you will be able to use `range` over slices, arrays, maps, and strings, read the index or key plus the value it yields, discard an index with `_` when you do not need it, and sort map keys when order matters. That makes iteration shorter and clearer.\n\nYou already know maps from the previous lesson. The new twist here is `range`, one loop that walks each collection type in a consistent way.\n\nHere is your route:\n- Read the range examples and predict what each loop prints.\n- Answer the checks, complete the loop forms, and run the code.\n- Recap why map order varies and when sorting keys is worth doing.\n\nOne term to hold onto: **iteration** here means visiting each element in turn, with `range` supplying the index or key alongside the value."
     },
     {
       "type": "showCode",

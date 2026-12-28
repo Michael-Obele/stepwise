@@ -6,14 +6,14 @@
   "prerequisites": [
     "variables"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Variables are immutable by default. Add mut to allow reassignment, or shadow a name with a fresh let binding that replaces it."
+      "say": "A stored value sometimes needs to change, yet Rust will stop a plain reassignment. You need a clear way to say which names may change and which may not, instead of guessing.\n\nBy the end of this lesson you will be able to explain why plain `let` bindings are immutable by default, use `mut` when reassignment is intended, and shadow a name with a fresh `let`.\n\nYou already know `let` binds a value and Rust infers its type. The new twist is control over change: permission to reassign, or a new binding that hides the old one.\n\nYou will see a diagram of the options, read worked code, predict outcomes, answer checks, then fill in and run a binding yourself. `mut` allows reassignment, and shadowing means a later `let` hides the earlier binding."
     },
     {
       "type": "diagram",

@@ -6,14 +6,14 @@
   "prerequisites": [
     "closures"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://dart.dev/language/classes"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A class describes an object shape: its fields and what it can do. A constructor runs when an object is created and fills the fields."
+      "say": "A class can describe the shape of an object, with fields and methods, but describing the shape does not by itself create a ready object. Something still has to fill those fields with starting values when an object appears.\nBy the end of this lesson you will be able to define a class with fields and methods, write a constructor that runs when an object is created, and use `this.field` to store a passed argument into that field.\nYou come here after closures, so you already know how functions can carry state with them. The new twist moves that idea into objects, where a constructor sets up the fields at creation time.\n- Look at a diagram of a class, then read its constructor and a call.\n- Predict the printed values and answer a check on field setup.\n- Complete a call yourself, run the code, and recap what a constructor does.\nA **field** is a named slot declared inside a class. A **constructor** is the special setup code that runs when an object is created."
     },
     {
       "type": "diagram",

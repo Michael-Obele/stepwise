@@ -6,7 +6,7 @@
   "prerequisites": [
     "switch"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://go.dev/tour/flowcontrol/10",
     "https://go.dev/tour/flowcontrol/11"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "defer schedules a call to run when the surrounding function returns, not when the line is reached."
+      "say": "You open a file, do your work, and mean to close it at the end. If the function returns early, or you simply forget the closing line, the cleanup is skipped and the problem shows up later.\n\nBy the end of this lesson you will be able to schedule a call with `defer` to run at function return, predict deferred order, and use it for cleanup like closing files. Return time cleanup is hard to skip.\n\nYou already know how to choose among cases with switch. The new twist is timing: the call is written now but held back until the function is about to return.\n\nIn this lesson you will:\n- Read code with deferred calls and predict the order output appears\n- Put deferred calls in order, fill in missing pieces, and run the code\n\nTerms to hold on to: a **deferred call** is scheduled now and run at return, and deferred calls run in last in, first out order, like a stack of plates."
     },
     {
       "type": "showCode",

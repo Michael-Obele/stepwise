@@ -6,14 +6,14 @@
   "prerequisites": [
     "collection-if-for"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/language/functions"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "Positional parameters receive arguments in order. Each argument lands in the parameter in its position."
+      "say": "When you call subtract with two values, swapping the order can turn a positive result into a negative one, because each argument fills the parameter in its position.\nBy the end of this lesson you will be able to say which parameter each argument fills, predict what swapping arguments does, and read the types declared in a signature.\nYou have the earlier collection lesson behind you. The new twist is looking closely at positional order and at the types declared for each parameter.\n- Read a signature and its calls, then predict the result.\n- Complete a call yourself and run code using both parameters.\nA **positional parameter** is filled by its position in the call. A **signature** is the declared list of parameter names with their types."
     },
     {
       "type": "showCode",

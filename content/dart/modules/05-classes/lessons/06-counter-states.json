@@ -12,7 +12,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A guarded setter keeps a Counter inside a range. Each stored value is a state, and the setter chooses the next one."
+      "say": "A counter that must stay within a small range needs more than a plain stored number. Values below the range and above the range should land on clear boundary states, while values inside become the next state directly.\nBy the end of this lesson you will be able to explain how a guarded setter keeps a counter in range, map values below 0 to the zero state and values above 2 to the two state, and trace the stored value the getter reads.\nYou already know getters and setters, including private members with an underscore. The new twist is using that guarded setter to choose a state for each incoming value.\n- Read the counter code and study a diagram of its states.\n- Predict the state after assignments and answer a check.\n- Complete a snippet yourself, then recap how the setter guards writes.\nA **state** here is one stored counter value that names where the counter sits. A **guarded setter** checks an incoming value and stores a chosen state instead of the raw input."
     },
     {
       "type": "showCode",

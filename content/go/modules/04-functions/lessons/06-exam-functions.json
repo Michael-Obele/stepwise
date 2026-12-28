@@ -18,7 +18,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "This timed exam checks the functions module: signatures, closures, and captured variables. Feedback waits until you submit."
+      "say": "You get no feedback until you submit, so each choice here is yours alone. A closure that looks right on paper can still share or separate its captured variables in ways you must predict. By the end of this lesson you will be tested on writing clear function signatures and on predicting closure behaviour, including fresh captured variables from a new factory call, because a passing score shows you can use closures without hints. You already know closures from the prerequisite lesson. The new twist is the timed exam itself: you apply that knowledge on your own and wait until submission for a result.\nYou will:\n- Read code and predict what it prints.\n- Answer a quiz and complete code without help.\n- Put lines in order and edit code to finish.\nKey terms: a **closure factory** is a function call that returns a closure. A **captured variable** is held by one closure and persists between its calls."
     },
     {
       "type": "showCode",

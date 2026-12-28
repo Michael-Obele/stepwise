@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An annotation never encodes a length. 'a states a relationship: this result may live only as long as the inputs it borrows from."
+      "say": "Reading `'a` as a length promise is an easy trap. The name looks like a measurement, but it guarantees nothing about how long a string is or what it contains. By the end of this lesson you will be able to explain that `'a` names a scope relationship between references, that a shared `'a` caps the result at the shorter input's end, and that lengths and contents stay unrelated to the annotation, so you stop expecting a duration from a relationship. You already know elision, where the compiler infers lifetimes by rule. The new twist is focusing on what the name means: a relationship, not a length. You will trace the relationship in a diagram, read the code, predict and answer checks, fill in a piece, run the example, and recap it. Key term:\n- Scope relationship: a promise that one reference may live only as long as another."
     },
     {
       "type": "diagram",

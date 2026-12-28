@@ -6,7 +6,7 @@
   "prerequisites": [
     "multiple-returns"
   ],
-  "minutes": 8,
+  "minutes": 14,
   "sources": [
     "https://go.dev/tour/basics/7",
     "https://go.dev/tour/basics/6"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Result parameters can be named. They start at their zero values and a bare return sends them back."
+      "say": "A computation builds its answer step by step, changing the value at each stage. Returning that moving value takes care, and a bare exit can easily send back something other than what the steps produced.\n\nBy the end of this lesson you will be able to name results in a signature, start them at zero values, and send them back with a bare return. Names fit computations that build results step by step.\n\nYou already know how to return several values and receive them in order. The new twist is giving those results names in the signature itself, so the function body works with them directly.\n\nIn this lesson you will:\n- Read code and predict what named results hold at each step\n- Fill in missing pieces and run the code to check your answers\n\nTerm to hold on to: a **bare return** is a return with no values listed, which sends the current values of the named results back to the caller."
     },
     {
       "type": "showCode",

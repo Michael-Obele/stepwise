@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A closure is a function that remembers variables from the scope where it was written, even when called later elsewhere."
+      "say": "You may want a small counter that remembers its count between calls and starts fresh for a new counter. A plain function body forgets its local values when it returns, so that remembered count has nowhere to live.\nBy the end of this lesson you will be able to write a function that returns a counter counting up from 1 on each call, explain what a returned closure keeps from its defining scope, and show why separate calls to the maker create fresh state.\nYou already know first class functions, where a function can be stored, passed, and returned. The new twist is that a returned function can also remember variables from the scope where it was written.\n- Read code with a maker function and a returned inner function.\n- Predict counter output, answer a check, and complete a return yourself.\n- Run the code, then edit a counter so it counts up from 1, and recap captured state.\nA **closure** is a function that remembers variables from its defining scope. **Captured state** is that remembered value, kept alive after the outer function returns."
     },
     {
       "type": "showCode",

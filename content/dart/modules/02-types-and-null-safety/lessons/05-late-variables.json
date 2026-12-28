@@ -6,7 +6,7 @@
   "prerequisites": [
     "null-aware-operators"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://dart.dev/language/variables",
     "https://dart.dev/null-safety"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "late says a non-nullable variable will be given its value before it is read. The value can arrive after the declaration line."
+      "say": "Sometimes a value is ready later than the line that declares its variable. Without that, you fake an early value or carry doubt in a nullable type.\n\nBy the end of this lesson you will be able to explain what `late` promises, say when its initializer runs, and predict the error from reading too early. The value can arrive after the declaration line.\n\nYou already know the null aware operators and maybe null values. The new twist is timing with a firm type. Assignment can wait until before the first read.\n\nYou will study a diagram, read code, predict output, answer questions, complete code, and run code. Assignment is deferred, the initializer runs lazily at the first read, and reading too early throws a **late initialization** error."
     },
     {
       "type": "diagram",

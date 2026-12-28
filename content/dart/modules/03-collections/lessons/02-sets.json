@@ -6,7 +6,7 @@
   "prerequisites": [
     "lists"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/language/collections",
     "https://dart.dev/libraries/dart-core"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A set holds each value at most once. Adding a duplicate changes nothing, and contains checks membership."
+      "say": "A list happily stores the same name twice, which is a problem when duplicates should not count twice. Checking for a value by scanning items also turns a simple question into manual work.\n\nBy the end of this lesson you will be able to build a set, check membership with `contains`, and write an empty set. Many tasks care whether a value is present, not how often it appears.\n\nYou already know lists and ordered elements by position. The new twist is uniqueness. A set stores each value at most once, so adding a duplicate changes nothing.\n\nYou will read code, predict output, look at a second example, answer questions, complete code, and run code. **Membership** asks whether a value is already in the set, and `contains` answers that question."
     },
     {
       "type": "showCode",

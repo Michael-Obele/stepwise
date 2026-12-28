@@ -6,7 +6,7 @@
   "prerequisites": [
     "records"
   ],
-  "minutes": 8,
+  "minutes": 15,
   "sources": [
     "https://dart.dev/language/patterns",
     "https://dart.dev/language/records"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Destructuring unpacks a record or list pattern into variables in one declaration. The pattern names each piece as it binds."
+      "say": "You have a record or a list pattern holding several values, and you need those values in separate variables. Writing a separate access line for each piece is slow to read and easy to mistype.\n\nBy the end of this lesson you will be able to bind pattern variables in one declaration, unpack record and list patterns into their pieces, and use `if-case` so binding happens only when the shape matches. You will also unpack a point record and return the sum of its two values.\n\nYou already know records from the previous lesson. The new twist is unpacking a value into variables as part of one declaration, guided by its pattern.\n\nHere is how you will work:\n- Read record and list patterns being unpacked into variables.\n- Predict the bound values and check your understanding.\n- Complete missing code, run it, then unpack a point yourself.\n\n**Destructuring** means splitting a structured value into named variables in one step, and a **pattern** describes the shape being unpacked."
     },
     {
       "type": "showCode",

@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Mutable references change the borrowed value in place. An &mut borrow needs a mut binding, and it is the only borrow while it is live."
+      "say": "Reading without taking ownership solves only half the job. Sometimes a helper must change text in place, yet allowing many writers at once would make the result unpredictable. You need exclusive, temporary writing access.\n\nBy the end of this lesson you will be able to use `&mut name` as the exclusive, writable borrow, recognize that the binding must be `mut`, keep only one mutable borrow live at a time, and append a character to the borrowed `String`.\n\nYou already know references borrow without moving and the owner keeps the value. The new twist is mutability through a borrow: writable access that is exclusive while it is live.\n\n- See diagrams contrasting read only and writable borrows, then read code that changes a borrowed `String`.\n- Predict outputs, answer checks, fill in missing parts, run an example, and edit code yourself to append a character.\n\n`&mut` is a writable borrow, exclusive means only one mutable borrow is live at a time, and in place means the value changes where it already lives."
     },
     {
       "type": "diagram",

@@ -6,7 +6,7 @@
   "prerequisites": [
     "struct-literals"
   ],
-  "minutes": 9,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/moretypes/2",
     "https://go.dev/ref/spec"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Embedding a type inside a struct promotes its fields. Inner fields read as if declared directly."
+      "say": "You can build a struct value with a literal, but repeating inner fields by hand makes your type bulky and hard to change. When one struct sits inside another, you want the inner fields to feel like part of the outer value. By the end of this lesson you will be able to embed a type, read its promoted fields directly on the outer value, and still set embedded values explicitly in a literal, because embedding lets you reuse a type instead of copying its fields. You already know struct literals from the prerequisite lesson. The new twist is naming the embedded type without a field name.\nYou will:\n- Read code and a diagram of an embedded type.\n- Predict output and answer a quiz on promoted fields.\n- Complete a literal and run code that reads embedded fields.\nKey terms: **embedding** places one type inside another without naming a field. A **promoted field** is an inner field reachable directly on the outer value."
     },
     {
       "type": "showCode",

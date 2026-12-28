@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Dart runs synchronous code first. Microtasks run next, then timers and other events, until every queue is empty."
+      "say": "You schedule a timer and a future, then you must guess which print appears first. Getting that order wrong can make output look random, even when your code is correct.\n\nBy the end of this lesson you will be able to explain why synchronous code runs first, why microtasks run before timer events, and that the loop ends when every queue is empty, so you can predict a program's output with confidence.\n\nYou already know futures and async generators from earlier lessons. The new twist is the order behind them, the queues Dart empties while your statements wait their turn.\n\nIn this lesson you will:\n- Read a diagram of the queues\n- Predict the order of prints in sample code\n- Run code to check your prediction\n\nA **microtask** is a tiny task that runs soon after the current code finishes. A **timer event** is work the loop handles later, after those tiny tasks have run."
     },
     {
       "type": "diagram",

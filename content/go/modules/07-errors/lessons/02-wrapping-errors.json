@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Wrapping adds context while keeping the original error reachable in the chain."
+      "say": "Something fails deep in your code, and the error that reaches you names the failure but not where it happened. You want extra context without losing the original error behind it. By the end of this lesson you will be able to wrap an error with added context, keep the original error reachable in the chain, and explain why the chain prints the outermost context first, because wrapped errors tell the full story of a failure. You already know error values from the prerequisite lesson. The new twist is adding context with a wrapping verb instead of plain formatting.\nYou will:\n- Read code that returns a plain error and a wrapped one.\n- Predict the printed message and answer a quiz.\n- Complete code, run it, and compare the two messages.\nKey terms: **wrapping** adds context while keeping the original error in the chain. An **error chain** is the sequence from outer context to original error."
     },
     {
       "type": "showCode",

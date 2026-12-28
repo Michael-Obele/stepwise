@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Go has one loop keyword, for, and it covers counting, condition-only, and infinite loops."
+      "say": "A job can ask you to repeat a block a counted number of times, repeat it while a condition holds, or repeat it with no planned end. Separate loop tools for each kind split your attention.\n\nBy the end of this lesson you will be able to choose between the counting form, the condition alone form, and the bare form of `for`. Matching the loop shape to the job keeps repetition clear.\n\nYou just learned to branch with if statements that can carry an init statement. The new twist is repetition: the same keyword now drives counting, condition based, and open ended loops.\n\nIn this lesson you will:\n- Trace each form of loop and predict how many turns it takes\n- Fill in missing pieces and run the code to check your answers\n\nTerms to hold on to: the **counting loop** carries init, condition, and post in its header, while a **bare loop** repeats until a break or return ends it."
     },
     {
       "type": "showCode",

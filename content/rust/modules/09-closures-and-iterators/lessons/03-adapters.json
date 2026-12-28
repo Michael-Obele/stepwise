@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Iterator adapters transform the stream lazily: filter keeps matches, map changes values, enumerate adds indexes. Consumers finally pull items through."
+      "say": "You have a stream of items, but you cannot yet reshape that stream before anything pulls values from it. The finished output you are heading for keeps only some items, changes their values, and tags each one with its position. By the end of this lesson you will be able to use `filter`, `map`, and `enumerate` to shape an iterator, because adapters prepare items lazily until a consumer pulls them through. You already know the `Fn` traits in reading form, including closures that read, mutate, or consume captures. The new twist is passing such closures to adapters that transform the stream as items flow. First you will see a diagram of items moving through adapters. Then you will predict the output in shown code and fill in missing pieces. Finally you will run the code and check what the consumer receives.\n- `filter` keeps items that match the closure you give it\n- `map` transforms each item it receives into a new value\n- `enumerate` tags items with zero based indexes as they pass"
     },
     {
       "type": "diagram",

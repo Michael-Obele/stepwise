@@ -6,14 +6,14 @@
   "prerequisites": [
     "abstract-and-interfaces"
   ],
-  "minutes": 7,
+  "minutes": 13,
   "sources": [
     "https://dart.dev/language/generics"
   ],
   "steps": [
     {
       "type": "say",
-      "say": "A generic class takes a type parameter, written <T>. Each use supplies a real type in place of T, like Box<int>."
+      "say": "A box written for one type, such as holding an int, cannot hold a String without a second copy of the class. The same shape gets repeated for each new type.\nBy the end of this lesson you will be able to declare a generic class with a type parameter written `<T>`, supply a real type at each use, and use one class for many types.\nYou come here after abstract classes and interfaces, so class contracts are familiar. The new twist is letting the type itself become a parameter each use fills in.\n- Read a generic class and uses with different types.\n- Predict output, answer a check, complete a use, and run the code.\nA **type parameter** is a placeholder for a type, written `<T>` here."
     },
     {
       "type": "showCode",

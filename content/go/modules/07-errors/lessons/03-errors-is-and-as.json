@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "errors.Is finds a sentinel in the chain. errors.As finds the first error of a given type."
+      "say": "An error arrives wrapped in context, so checking its message text to identify it is fragile. The real error you care about is buried inside the chain. By the end of this lesson you will be able to search a chain for a specific sentinel error, find the first error of a given type, and make a check that detects a not-found error even when wrapped, because matching identity and type is sturdier than matching text. You already know wrapping from the prerequisite lesson. The new twist is searching the chain instead of reading its message.\nYou will:\n- Read code and predict what each check reports.\n- Answer a quiz on identity versus message text.\n- Complete code, read a worked example, and edit a check.\nKey terms: a **sentinel error** is a specific error value identified by identity. A **wrapped error** carries an earlier error inside it."
     },
     {
       "type": "showCode",

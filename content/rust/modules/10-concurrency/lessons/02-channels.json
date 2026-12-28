@@ -13,7 +13,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An mpsc channel moves owned values from senders to one receiver. Sending clones the Sender per producer; the channel closes when all senders drop."
+      "say": "You can start a thread and wait for its return value, but you cannot yet move owned values from several senders into one receiver. The finished output you are heading for adds up values that arrive one by one through a queue. By the end of this lesson you will be able to pass messages with an `mpsc` channel, spawn a sender for 1, 2, and 3, and return the sum of the received values, because values move by ownership through the channel. You already know spawning threads and joining their handles. The new twist is moving owned values through a channel instead of returning one value per thread. First you will see a diagram of senders feeding one receiver. Then you will predict received values in shown code and fill in missing pieces. Finally you will run the code and edit it to sum what arrives.\n- `channel()` gives you a **Sender** and a **Receiver** pair\n- values move by ownership through the queue from senders to receiver\n- receiving ends when every `Sender` has been dropped"
     },
     {
       "type": "diagram",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "gofmt formats source deterministically. go vet statically flags likely bugs like bad Printf verbs."
+      "say": "Hand-formatted code drifts between contributors, and a wrong print verb can pass a quick read and fail at runtime. You need tools that catch both problems before code is committed. By the end of this lesson you will be able to explain what gofmt changes in source layout, what go vet flags as a likely bug, and when to run both, so formatting and obvious mistakes are caught early. You already know how to read benchmark output from the last lesson. The new twist moves from timing code to tidying and checking it, with two standard tools doing separate jobs. First you will read examples of each tool at work and predict what it flags. Next you will answer checks and complete a fill-in piece. Then you will run the code to see formatting and vet output. **gofmt** rewrites source into one standard layout, and **go vet** scans code for likely bugs without running it."
     },
     {
       "type": "showCode",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "In a terminal, dart format rewrites files in the standard Dart style. dart format . formats a whole package before you commit."
+      "say": "Your code works, but spacing, indentation, and line breaks differ from line to line. Reviewers then spend their time on layout instead of your logic, and a whole package can look inconsistent.\n\nBy the end of this lesson you will be able to explain what dart format rewrites, why formatting changes layout and never meaning, and when to run analyze and format before committing, so a package can be formatted in one pass.\n\nYou already know dart analyze from the previous lesson and can check code without running it. The new twist is letting a tool rewrite files in the standard Dart style for you.\n\nIn this lesson you will:\n- Read sample files before and after formatting\n- Predict what will change and what will stay the same\n- Complete short exercises and run checks to confirm the result\n\n**Formatting** means applying the standard layout to code. It changes how code looks on the page, not what the code means."
     },
     {
       "type": "showCode",

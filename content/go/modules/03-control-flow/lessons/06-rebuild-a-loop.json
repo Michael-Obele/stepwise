@@ -6,7 +6,7 @@
   "prerequisites": [
     "for-forms"
   ],
-  "minutes": 8,
+  "minutes": 16,
   "sources": [
     "https://go.dev/tour/flowcontrol/1",
     "https://go.dev/tour/flowcontrol/2"
@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "Rebuild a counting loop from its lines. The condition form keeps only `for count < 3`, so the body must move `count` every turn."
+      "say": "You have read counting loops, yet building the condition alone form from scratch means placing each moving part yourself. Leave out the step that moves the counted variable and the loop has no reason to stop.\n\nBy the end of this lesson you will be able to rebuild a condition alone loop with init running once, the condition tested each turn, and the body moving the counted variable. Each part's job becomes visible.\n\nYou already know the forms of `for` from earlier in this module. The new twist is assembly: you will put the lines of a rebuilt loop in order and make the counted variable move.\n\nIn this lesson you will:\n- Read the loop and predict each turn before it runs\n- Put the lines in order, fill in missing pieces, and run the code\n\nTerms to hold on to: the **init** is the setup that runs once before the loop starts, and the **condition** is the test checked before each turn."
     },
     {
       "type": "showCode",

@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "A closure is a function value that captures variables from its surroundings and keeps them between calls."
+      "say": "You need a counter that climbs on each call: 1 first, then 2, then 3. A plain local variable starts fresh on each call, so the count resets instead of climbing, and the finished output you want slips away.\n\nBy the end of this lesson you will be able to make a returned closure count up across calls, explain capture by reference, and predict why each adder is independent. Captured state gives the returned function a memory of its own.\n\nYou already know variadic parameters and flexible argument lists. The new twist is return direction: the function hands back another function, and that returned function keeps access to variables from the call that created it.\n\nIn this lesson you will:\n- Study a diagram of the captured variable and predict each call's output\n- Fill in missing pieces, then edit the closure so it counts up from call to call\n\nThe key term is **closure**, a function value that captures variables from its surroundings and keeps them between calls."
     },
     {
       "type": "showCode",

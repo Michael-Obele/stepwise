@@ -6,7 +6,7 @@
   "prerequisites": [
     "functions"
   ],
-  "minutes": 6,
+  "minutes": 11,
   "sources": [
     "https://dart.dev/language/type-system",
     "https://dart.dev/language/variables",
@@ -15,7 +15,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "When you initialize a variable, Dart can infer its type from the starting value. The inferred type then stays fixed for that variable."
+      "say": "Writing a type beside a name feels like busywork when the starting value already shows its kind. You may wonder whether Dart will let that type drift later.\n\nBy the end of this lesson you will be able to explain how `var` infers a type from a starting value, say why the inferred type stays fixed, and write a type explicitly when you prefer. A fixed type keeps later assignments honest.\n\nYou already know functions and the variables inside them from the prerequisites. The new twist is attention to the type itself. The starting value fixes it for that variable.\n\nYou will read code, predict output, answer questions, complete code, and run code. **Inference** means Dart works out the type from the starting value. An **explicit type** is one you write yourself beside the name."
     },
     {
       "type": "showCode",

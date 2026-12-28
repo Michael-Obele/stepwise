@@ -14,7 +14,7 @@
   "steps": [
     {
       "type": "say",
-      "say": "An async* function is an async generator: yield emits values into its stream one by one, and yield* delegates to another stream."
+      "say": "You know how to read a stream with `await for`, but where do streams of generated values come from? Writing a stream by hand for a simple counted sequence is a lot of machinery for a small job.\n\nBy the end of this lesson you will be able to explain that `async*` functions return Streams, that `yield` emits one value at a time, and that `yield*` passes values from another stream. In the edit task you will yield the integers from 1 up to max, inclusive, so callers can read them with `await for`.\n\nYou already know streams from the previous lesson. The new twist is producing a stream yourself, with `yield` adding values to it one by one inside the function.\n\nHere is how you will work:\n- Read a generator that yields counted values and one that delegates.\n- Predict the emitted order, then complete a delegation yourself.\n- Run a paused generator, then write your own counting generator.\n\nAn **async generator** is a function marked `async*` that builds a stream, `yield` emits one value, and `yield*` delegates to another stream."
     },
     {
       "type": "showCode",
