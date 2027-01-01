@@ -1,17 +1,34 @@
 # Stepwise
 
-Stepwise is a browser-based coding lesson app. Learn Dart, Go, Rust, and Python through short visual steps: worked code, predictions, quizzes, exercises, and checked solutions.
+Stepwise turns AI-generated JSON into interactive lessons for programming languages, frameworks, tools, and other technical topics. Use any AI that can follow the Stepwise prompt to create lessons, then import them without writing app code for each topic.
 
-Lessons run locally on the learner's machine. Progress stays in the browser. No account or telemetry is required.
+The included Dart, Go, Rust, and Python lessons are starter content. Lesson progress stays in your browser, and code runs on your machine. No Stepwise account or telemetry is required.
 
-## Learning paths
+## Starter content
 
-| Track  | Lessons | Modules | Status       |
-| ------ | ------: | ------: | ------------ |
-| Dart   |      51 |      10 | Complete     |
-| Go     |      61 |      12 | Complete     |
-| Rust   |      53 |      11 | Complete     |
-| Python |       3 |       1 | Starter pack |
+The included Dart, Go, Rust, and Python lessons are starting points, not a limit on what Stepwise can teach. They show the lesson format and give you material to learn from right away.
+
+| Track  | Lessons | Modules | Included content |
+| ------ | ------: | ------: | ---------------- |
+| Dart   |      51 |      10 | Starter lessons  |
+| Go     |      61 |      12 | Starter lessons  |
+| Rust   |      53 |      11 | Starter lessons  |
+| Python |       3 |       1 | Starter lessons  |
+
+## Make lessons about what you want to learn
+
+Stepwise lessons are content, not app code. A lesson is stored as JSON, so you can create and share lessons for programming languages, frameworks, tools, and other technical topics without building a new page for each subject.
+
+Use the **Setup → Build with AI** page in Stepwise:
+
+1. Choose an existing track or start a new language track.
+2. Copy the prompt. It includes the Stepwise format and, when you choose an existing track, enough of its catalog for the AI to continue it.
+3. Ask any AI that can follow the prompt to make lessons for your topic and learner level.
+4. Paste the AI's JSON reply into Stepwise and import it. Stepwise needs no account or API key, and you do not need to upload files.
+
+The app checks the reply and adds the lessons to your local content. You can also import the same JSON into a repository clone and validate it with `bun run content:check`.
+
+**Runner note:** Stepwise can teach topics without executing code, using explanations, predictions, quizzes, diagrams, and other lesson steps. Built-in code runners currently support Dart, Go, Rust, and Python. Lessons for another language can still be imported and can use non-running lesson steps; running or testing that language's code requires adding a runner profile to the app.
 
 ## Quick start
 
@@ -22,7 +39,7 @@ Requirements:
 - Node.js 20 or newer is optional for app tooling
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Michael-Obele/stepwise.git
 cd stepwise
 bun install
 bun run dev
@@ -66,9 +83,9 @@ Configuration:
 
 When opening Stepwise over HTTPS, browsers cannot normally connect to a plain HTTP companion. Use a tunnel or expose the companion through an HTTPS endpoint.
 
-## Exercise folders
+## Optional: download an exercise folder
 
-Some edit steps provide a downloadable exercise folder containing the task, starter file, README, and visible tests.
+A downloadable exercise folder is one way to work on an edit step without the app runner. It is not the only lesson format or the limit of what Stepwise can teach. The folder contains that step's task, starter file, README, and visible tests.
 
 | Language | Check command                                         |
 | -------- | ----------------------------------------------------- |
