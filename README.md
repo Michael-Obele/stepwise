@@ -18,13 +18,26 @@ The included Dart, Go, Rust, and Python lessons are starter content. Your progre
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ![Build with AI page in light mode, showing the prompt copy step.](./static/showcase/ai-build-light.png) | ![Build with AI page in dark mode, showing the prompt copy step.](./static/showcase/ai-build-dark.png) |
 
-| Lesson player, light mode                                                                                        | Lesson player, dark mode                                                                                       |
-| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| ![A Go lesson in light mode with highlighted lines and a short explanation.](./static/showcase/lesson-light.png) | ![A Go lesson in dark mode with highlighted lines and a short explanation.](./static/showcase/lesson-dark.png) |
+| Predict and get feedback, light mode                                                                                                 | Predict and get feedback, dark mode                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| ![A Go prediction step in light mode with the correct answer and a short explanation.](./static/showcase/predict-feedback-light.png) | ![A Go prediction step in dark mode with the correct answer and a short explanation.](./static/showcase/predict-feedback-dark.png) |
+
+| Run code and see output, light mode                                                                                   | Run code and see output, dark mode                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| ![A Go prediction step in light mode showing the output panel with count: 3.](./static/showcase/run-output-light.png) | ![A Go prediction step in dark mode showing the output panel with count: 3.](./static/showcase/run-output-dark.png) |
+
+<details>
+<summary>More screenshots</summary>
 
 | Installed lessons, light mode                                                                                      | Installed lessons, dark mode                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | ![The installed lessons catalog in light mode with track filters and search.](./static/showcase/lessons-light.png) | ![The installed lessons catalog in dark mode with track filters and search.](./static/showcase/lessons-dark.png) |
+
+| Companion setup, light mode                                                                                                           | Companion setup, dark mode                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ![The Run code setup page in light mode with companion install commands and three code paths.](./static/showcase/companion-light.png) | ![The Run code setup page in dark mode with companion install commands and three code paths.](./static/showcase/companion-dark.png) |
+
+</details>
 
 ## Make lessons with any AI
 
