@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/roboto-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -18,6 +19,31 @@
 	   for small muted text; #666666 measures 5.41:1 / 5.27:1 there. */
   --color-neutral-500: #666666;
   --font-sans: "Inter Variable", sans-serif;
+  --font-mono: "Roboto Mono Variable", ui-monospace, monospace;
+  /* Homepage "The Map" roles: light values; .dark below swaps the same roles. */
+  --color-map-page: #faf8f3;
+  --color-map-raised: #ffffff;
+  --color-map-panel: #f2efe6;
+  --color-map-band: #f2efe6;
+  --color-map-well: #f5f2ea;
+  --color-map-ink: #171717;
+  --color-map-muted: #3f3f3a;
+  --color-map-soft: #4c4c46;
+  --color-map-line: #d5cfc3;
+  --color-map-control: #8a8378;
+  --color-map-hair: #e7e2d8;
+  --color-map-accent: #064e3b;
+  --color-map-cta: #d9f5e7;
+  --color-map-cta-ink: #052e22;
+  --color-map-cta-muted: #14453a;
+  --color-map-cta-button: #052e22;
+  --color-map-cta-button-ink: #f7f6f2;
+  --color-map-term-bg: #0b211a;
+  --color-map-term-line: #1e4035;
+  --color-map-term-ink: #eaf3ee;
+  --color-map-term-muted: #a7b8b0;
+  --color-map-term-accent: #6ee7b7;
+  --color-map-code-line: #5c5c57;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -86,7 +112,7 @@
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted-foreground: #666666;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
@@ -164,6 +190,30 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+    /* Homepage "The Map" dark values. */
+    --color-map-page: #071613;
+    --color-map-raised: #0b211a;
+    --color-map-panel: #0f2e24;
+    --color-map-band: #0a1e18;
+    --color-map-well: #0b211a;
+    --color-map-ink: #f7f6f2;
+    --color-map-muted: #b7c8bf;
+    --color-map-soft: #93afa3;
+    --color-map-line: #2a4a3e;
+    --color-map-control: #5b7f6f;
+    --color-map-hair: rgba(255, 255, 255, 0.12);
+    --color-map-accent: #6ee7b7;
+    --color-map-cta: #6ee7b7;
+    --color-map-cta-ink: #052e22;
+    --color-map-cta-muted: #14453a;
+    --color-map-cta-button: #052e22;
+    --color-map-cta-button-ink: #f7f6f2;
+    --color-map-term-bg: #0f2e24;
+    --color-map-term-line: #1e4035;
+    --color-map-term-ink: #eaf3ee;
+    --color-map-term-muted: #a7b8b0;
+    --color-map-term-accent: #6ee7b7;
+    --color-map-code-line: #93afa3;
   }
 
   body {

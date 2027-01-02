@@ -8,6 +8,7 @@ export interface LessonListTrack {
 	modules: Module[];
 	lessons: LessonMeta[];
 	concepts: ConceptMeta[];
+	readme?: string | null;
 	error: string | null;
 }
 
@@ -24,6 +25,7 @@ export const load: PageServerLoad = async () => {
 				modules: catalog.modules,
 				lessons: catalog.lessons,
 				concepts: catalog.concepts,
+				readme: catalog.readme,
 				error: null
 			});
 		} catch (err) {
@@ -32,6 +34,7 @@ export const load: PageServerLoad = async () => {
 				modules: [],
 				lessons: [],
 				concepts: [],
+				readme: null,
 				error: err instanceof Error ? err.message : String(err)
 			});
 		}

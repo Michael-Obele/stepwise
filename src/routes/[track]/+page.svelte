@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { goto, invalidateAll } from '$app/navigation';
 	import DeleteTrackDialog from '#lib/components/track/DeleteTrackDialog.svelte';
 	import MarkdownText from '#lib/components/player/MarkdownText.svelte';
@@ -16,9 +17,13 @@
 	let mounted = $state(false);
 	let storageOk = $state(true);
 	let storageError = $state('');
+	let setupOpen = $state(
+		browser && window.location.hash === '#install-and-runner-setup'
+	);
 	let finishedKeys = $state<Set<string>>(new Set());
-	let overlay = $state<{ catalog: CompanionCatalog; markers: { tracks: Set<string>; lessons: Set<string> } } | null>(null);
+	let overlay = $state<{ catalog: CompanionCatalog; markers: { tracks: Set<string>; lessons: Set<string> }; readmeByTrack: Record<string, string> } | null>(null);
 	const newMarkers = $derived(overlay?.markers ?? { tracks: new Set<string>(), lessons: new Set<string>() });
+	const readme = $derived(data.readme ?? overlay?.readmeByTrack[data.track.id] ?? null);
 	const displayTrack = $derived(overlay ? mergeCompanionCatalog([{ track: data.track, modules: data.modules, lessons: data.lessons, concepts: data.concepts, error: null }], overlay.catalog)[0] ?? null : null);
 	const displayModules = $derived(displayTrack?.modules ?? data.modules);
 	const displayLessons = $derived(displayTrack?.lessons ?? data.lessons);
@@ -62,7 +67,9 @@
 			storageOk = false;
 			storageError = 'Progress cannot be read in this browser (IndexedDB unavailable). Lessons still work.';
 		}
-		void loadContentOverlay([data.track]).then((o) => { overlay = o; }).catch(() => {});
+		void loadContentOverlay([data.track]).then((o) => {
+			overlay = { catalog: o.catalog, markers: o.markers, readmeByTrack: o.readmeByTrack };
+		}).catch(() => {});
 	});
 </script>
 
@@ -93,15 +100,15 @@
 	{:else if mounted && storageOk && displayLessons.length > 0 && finishedCount > 0 && finishedCount === displayLessons.length}
 		<p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">All lessons in this track are finished.</p>
 	{/if}
-	{#if data.readme}
-		<Collapsible.Root>
+	{#if readme}
+		<Collapsible.Root bind:open={setupOpen}>
 			<section id="install-and-runner-setup" aria-labelledby="track-readme-heading" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm scroll-mt-32">
 				<Collapsible.Trigger class="group flex min-h-11 w-full items-center justify-between gap-2 rounded-md text-left focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
 					<span><span id="track-readme-heading" class="block text-lg font-semibold">Install and runner setup</span><span class="mt-0.5 block text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">Only needed to run code on your machine. Reading lessons never needs this.</span></span>
 					<ChevronDownIcon class="size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
 				</Collapsible.Trigger>
 				<Collapsible.Content>
-					<MarkdownText text={data.readme} class="mt-3" />
+					<MarkdownText text={readme} class="mt-3" />
 				</Collapsible.Content>
 			</section>
 		</Collapsible.Root>

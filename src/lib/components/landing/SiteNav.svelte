@@ -36,7 +36,7 @@
     const onDashboard = $derived(
         pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
     );
-    // The header "Start learning" CTA duplicates the lesson chrome once a
+    // The header "Choose a language" CTA duplicates the lesson chrome once a
     // learner is already inside the learning area.
     const onLearn = $derived(
         pathname === "/learn" || pathname.startsWith("/learn/"),
@@ -62,9 +62,10 @@
     }
 
     const onThisPageLinks = [
-        { label: "Any language", href: "/#any-language" },
         { label: "How it works", href: "/#how" },
-        { label: "Curriculum", href: "/#curriculum" },
+        { label: "Runs locally", href: "/#local" },
+        { label: "Any language", href: "/#any-language" },
+        { label: "Progress", href: "/#progress" },
     ];
     const setupLinks = [
         { label: "Start", href: "/setup#start" },
@@ -81,7 +82,7 @@
     // 7.29:1. Dark: emerald-200 #a7f3d0 on pine-800 #1d3a2f = 9.64:1.
     const ACTIVE_PILL =
         "rounded-md bg-emerald-50 font-medium text-emerald-800 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-pine-800 dark:text-emerald-200 dark:hover:bg-pine-800 dark:hover:text-emerald-200";
-    const LANDING_SECTION_IDS = ["any-language", "how", "curriculum"];
+    const LANDING_SECTION_IDS = ["how", "local", "any-language", "progress"];
     const SETUP_SECTION_IDS = [
         "start",
         "setup-code",
@@ -245,6 +246,7 @@
 
     let scrolled = $state(false);
     let sheetOpen = $state(false);
+    let navMenuValue = $state("");
 
     onMount(() => {
         ensureCompanionStatusPolling();
@@ -263,11 +265,11 @@
 </script>
 
 <header
-    class="sticky top-0 z-40 border-b bg-white/80 backdrop-blur transition-[border-color,box-shadow] duration-200 dark:bg-pine-950/80 {scrolled
-        ? 'border-neutral-300 shadow-[0_8px_24px_rgba(12,35,28,0.12)] dark:border-pine-800'
-        : 'border-neutral-200 dark:border-pine-800'}"
+    class="sticky top-0 z-40 border-b bg-map-page/85 backdrop-blur transition-[border-color,box-shadow] duration-200 {scrolled
+        ? 'border-map-line shadow-[0_8px_24px_rgba(12,35,28,0.12)]'
+        : 'border-map-hair'}"
 >
-    <div class="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
+    <div class="mx-auto flex h-14 w-full max-w-[1240px] items-center gap-2 px-4 sm:px-6">
         <a
             href="/"
             class={`inline-flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none ${landing ? "rounded-md bg-emerald-50 px-2 text-emerald-800 dark:bg-pine-800 dark:text-emerald-200" : "rounded-md px-1.5"}`}
@@ -284,6 +286,8 @@
 
         <NavigationMenu.Root
             viewport={false}
+            value={navMenuValue}
+            onValueChange={(next) => (navMenuValue = next)}
             aria-label="Site"
             class="ml-1 hidden max-w-none flex-none justify-start md:flex"
         >
@@ -300,7 +304,10 @@
                             <li>
                                 <Button
                                     type="button"
-                                    onclick={() => openStartPicker()}
+                                    onclick={() => {
+                                        navMenuValue = "";
+                                        openStartPicker();
+                                    }}
                                     class="flex min-h-11 w-full items-center rounded-md px-2 py-1.5 text-left text-sm font-medium  focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
                                 >
                                     Start a lesson
@@ -410,7 +417,7 @@
                 <span class="hidden sm:inline">Companion</span>
             </a>
             <span
-                class="hidden items-center md:inline-flex [&_button]:min-h-11 [&_button]:px-1.5"
+                class="hidden items-center lg:inline-flex [&_button]:min-h-11 [&_button]:px-1.5"
             >
                 <ThemeToggle />
             </span>
@@ -419,16 +426,16 @@
                     variant="default"
                     type="button"
                     onclick={() => openStartPicker()}
-                    class="hidden min-h-11 items-center rounded-md px-3.5 text-sm font-medium whitespace-nowrap shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none lg:inline-flex"
+                    class="hidden min-h-11 items-center rounded-md px-3.5 text-sm font-medium whitespace-nowrap shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none md:inline-flex"
                 >
-                    Start learning
+                    Choose a language
                 </Button>
             {/if}
 
             <Sheet.Root bind:open={sheetOpen}>
                 <Sheet.Trigger
                     aria-label="Open menu"
-                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] md:hidden dark:border-input"
+                    class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-neutral-300 focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none [-webkit-tap-highlight-color:transparent] lg:hidden dark:border-input"
                 >
                     <MenuIcon class="size-5" aria-hidden="true" />
                     <span class="sr-only">Open menu</span>
@@ -523,28 +530,32 @@
                                 {track.title}
                             </a>
                         {/each}
-                        <p
-                            class="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
-                        >
-                            On this page
-                        </p>
-                        {#each onThisPageLinks as link (link.href)}
-                            <a
-                                href={link.href}
-                                aria-current={isAnchorActive(link.href)
-                                    ? "true"
-                                    : undefined}
-                                onclick={() => {
-                                    sheetOpen = false;
-                                    activeAnchor = sectionIdFromHref(link.href);
-                                }}
-                                class={sheetLinkClass(
-                                    isAnchorActive(link.href),
-                                )}
+                        {#if landing}
+                            <p
+                                class="px-3 pt-3 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
                             >
-                                {link.label}
-                            </a>
-                        {/each}
+                                On this page
+                            </p>
+                            {#each onThisPageLinks as link (link.href)}
+                                <a
+                                    href={link.href}
+                                    aria-current={isAnchorActive(link.href)
+                                        ? "true"
+                                        : undefined}
+                                    onclick={() => {
+                                        sheetOpen = false;
+                                        activeAnchor = sectionIdFromHref(
+                                            link.href,
+                                        );
+                                    }}
+                                    class={sheetLinkClass(
+                                        isAnchorActive(link.href),
+                                    )}
+                                >
+                                    {link.label}
+                                </a>
+                            {/each}
+                        {/if}
 
                         <p
                             class="px-3 pt-4 pb-1 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300"
@@ -636,7 +647,7 @@
                                 }}
                                 class="inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 font-medium focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:outline-none"
                             >
-                                Start learning
+                                Choose a language
                             </Button>
                         </Sheet.Footer>
                     {/if}

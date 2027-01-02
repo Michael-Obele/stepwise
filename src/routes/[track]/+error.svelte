@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
@@ -30,6 +31,9 @@
 
 	let finishedKeys = $state<Set<string>>(new Set());
 	let progressLoaded = $state(false);
+	let setupOpen = $state(
+		browser && window.location.hash === '#install-and-runner-setup'
+	);
 
 	function startRescue(track: string): void {
 		const key = track;
@@ -163,7 +167,7 @@
 			{/each}
 		</div>
 		{#if readme}
-			<Collapsible.Root>
+			<Collapsible.Root bind:open={setupOpen}>
 				<section id="install-and-runner-setup" aria-labelledby="track-readme-heading" class="mt-6 rounded-xl border border-neutral-200 dark:border-pine-800 bg-white dark:bg-pine-900 p-5 shadow-sm scroll-mt-32">
 					<Collapsible.Trigger class="group flex min-h-11 w-full items-center justify-between gap-2 rounded-md text-left focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none">
 						<span><span id="track-readme-heading" class="block text-lg font-semibold">Install and runner setup</span><span class="mt-0.5 block text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">Only needed to run code on your machine. Reading lessons never needs this.</span></span>

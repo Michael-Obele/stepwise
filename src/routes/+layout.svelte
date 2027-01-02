@@ -1,15 +1,18 @@
 <script lang="ts">
     import "./layout.css";
-    import { onMount } from "svelte";
+    import { onMount, untrack } from "svelte";
     import favicon from "#lib/assets/favicon.svg";
     // Preloaded below so the latin Inter face is ready before first paint;
     // without it the swap reflowed the page by ~26px (CLS 0.02-0.04).
     import interWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+    import robotoMonoWoff2 from "@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2?url";
     import SiteNav from "#lib/components/landing/SiteNav.svelte";
     import SiteFooter from "#lib/components/landing/SiteFooter.svelte";
     import { Toaster } from "#lib/components/ui/sonner/index.js";
     import { Button } from "#lib/components/ui/button/index.js";
     import { getReducedMotion } from "#lib/progress/store";
+    import { mergeNavTracks, refreshLocalTracks } from "#lib/runner/localTracks.svelte";
+    import { page } from "$app/state";
     import type { LayoutProps } from "./$types";
     import { browser, dev } from "$app/env";
     import { goto, invalidateAll } from "$app/navigation";
@@ -17,6 +20,15 @@
     import XIcon from "@lucide/svelte/icons/x";
 
     let { data, children }: LayoutProps = $props();
+
+    const navTracks = $derived(mergeNavTracks(data.navTracks));
+
+    // Local browser imports and companion syncs live in IndexedDB, not in the
+    // server layout load, so refresh the tracks on every route change.
+    $effect(() => {
+        void page.url.pathname;
+        void refreshLocalTracks(untrack(() => data.navTracks));
+    });
 
     // Offline feedback: no service worker, so a client navigation while
     // offline would fetch, fail, and fall back to the browser's dead offline
@@ -177,11 +189,22 @@
         }
         return "system";
     }
+    function resolvedThemeColor(): string {
+        try {
+            return document.documentElement.dataset.theme === "dark"
+                ? "#071613"
+                : "#faf8f3";
+        } catch {
+            return "#faf8f3";
+        }
+    }
     let toastTheme = $state<ToastTheme>(initialToastTheme());
+    let themeColor = $state(resolvedThemeColor());
 
     onMount(() => {
         const sync = () => {
             toastTheme = initialToastTheme();
+            themeColor = resolvedThemeColor();
         };
         sync();
         const observer = new MutationObserver(sync);
@@ -215,16 +238,14 @@
         type="font/woff2"
         crossorigin="anonymous"
     />
-    <meta
-        name="theme-color"
-        media="(prefers-color-scheme: light)"
-        content="#faf8f3"
+    <link
+        rel="preload"
+        href={robotoMonoWoff2}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
     />
-    <meta
-        name="theme-color"
-        media="(prefers-color-scheme: dark)"
-        content="#071613"
-    />
+    <meta name="theme-color" content={themeColor} />
 </svelte:head>
 
 <a
@@ -234,12 +255,12 @@
     Skip to main content
 </a>
 <div class="flex min-h-screen flex-col">
-    <SiteNav tracks={data.navTracks} />
+    <SiteNav tracks={navTracks} />
 
     <div id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
         {@render children()}
     </div>
-    <SiteFooter tracks={data.navTracks} />
+    <SiteFooter tracks={navTracks} />
 </div>
 <Toaster theme={toastTheme} position="bottom-right" closeButton />
 {#if !online && !offlineDismissed}

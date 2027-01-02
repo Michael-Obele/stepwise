@@ -16,6 +16,7 @@
 	import { createZipBlob } from '#lib/content/zip';
 	import { invalidateAll } from '$app/navigation';
 	import { loadContentOverlay, saveLocalContent, type CompanionCatalog } from '#lib/runner/contentSync';
+	import { refreshLocalTracks } from '#lib/runner/localTracks.svelte';
 	import type { Module, Track } from '#lib/content/types';
 	import { formatImportSuccess, formatImportSummary } from './importSummary';
 
@@ -240,6 +241,7 @@
 				// new track or lessons without a hard reload.
 				void invalidateAll().catch(() => {});
 				await refreshLocalCatalog();
+				await refreshLocalTracks(tracks);
 			}
 			return result;
 		} catch (err) {

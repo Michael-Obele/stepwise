@@ -17,10 +17,8 @@
 	import { searchLessons } from "./lessonSearch";
 	import { onMount, tick } from "svelte";
 	import {
-		buildCompanionCatalog,
-		getNewMarkers,
+		loadContentOverlay,
 		mergeCompanionCatalog,
-		syncContentWithCompanion,
 		type CompanionCatalog,
 		type CompanionLessonMeta,
 		type MergeableTrack,
@@ -41,28 +39,42 @@
 	let overlay = $state<{
 		catalog: CompanionCatalog;
 		markers: { tracks: Set<string>; lessons: Set<string> };
+		readmeByTrack: Record<string, string>;
 	} | null>(null);
+	let overlayReady = $state(false);
 	const tracks = $derived<DisplayTrack[]>(
 		overlay ? mergeCompanionCatalog(data.tracks, overlay.catalog) : data.tracks,
 	);
 	const newMarkers = $derived(
 		overlay?.markers ?? { tracks: new Set<string>(), lessons: new Set<string>() },
 	);
+	const readmeByTrack = $derived.by(() => {
+		const readmes: Record<string, string> = {};
+		for (const item of data.tracks) {
+			if (item.readme) readmes[item.track.id] = item.readme;
+		}
+		return { ...readmes, ...(overlay?.readmeByTrack ?? {}) };
+	});
 
 	async function refreshOverlay(): Promise<void> {
-		await syncContentWithCompanion().catch(() => null);
-		const [catalog, markers] = await Promise.all([
-			buildCompanionCatalog(data.tracks.map((item) => item.track)),
-			getNewMarkers(),
-		]);
-		overlay = { catalog, markers };
+		const result = await loadContentOverlay(
+			data.tracks.map((item) => item.track),
+		);
+		overlay = {
+			catalog: result.catalog,
+			markers: result.markers,
+			readmeByTrack: result.readmeByTrack,
+		};
+		overlayReady = true;
 	}
 
 	onMount(() => {
 		// Always load the overlay: browser-only imports live in the local
 		// cache and their New markers must show without a companion token.
 		// The companion sync inside is a no-op when no token is saved.
-		void refreshOverlay().catch(() => {});
+		void refreshOverlay().catch(() => {
+			overlayReady = true;
+		});
 	});
 
 	function isNewTrack(trackId: string): boolean {
@@ -214,10 +226,17 @@
 		class="mt-3 max-w-2xl leading-relaxed text-neutral-600 dark:text-neutral-400"
 	>
 		Every track and lesson in this copy of Stepwise, including ones you add
-		with AI. Search them, or browse one track at a time.
+		with AI. Search them, or browse one track at a time. To run code on your
+		machine, open a language's setup instructions first.
 	</p>
 
-	<div class="mt-4 flex flex-wrap items-center gap-2">
+	{#if !overlayReady}
+		<p role="status" class="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
+			Loading your lessons…
+		</p>
+	{/if}
+
+	<div class="mt-4 flex flex-wrap items-center gap-2 {overlayReady ? '' : 'hidden'}">
 		<Badge variant="secondary">
 			<LibraryIcon aria-hidden="true" />
 			{tracks.length}
@@ -508,6 +527,15 @@
 										Browse lessons
 										<ArrowRightIcon aria-hidden="true" />
 									</Button>
+									{#if readmeByTrack[item.track.id]}
+										<Button
+											href={"/" + item.track.id + "#install-and-runner-setup"}
+											variant="outline"
+											class="min-h-11"
+										>
+											Language & server setup
+										</Button>
+									{/if}
 									{#if !item.fromCompanion}
 										<Button
 											href={"/" + item.track.id}
@@ -569,6 +597,15 @@
 									>
 										Collapse all
 									</Button>
+									{#if readmeByTrack[item.track.id]}
+										<Button
+											href={"/" + item.track.id + "#install-and-runner-setup"}
+											variant="outline"
+											class="min-h-11"
+										>
+											Language & server setup
+										</Button>
+									{/if}
 									{#if !item.fromCompanion}
 										<Button
 											href={"/" + item.track.id}
